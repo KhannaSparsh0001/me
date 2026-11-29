@@ -32,7 +32,7 @@ All alternate themes are interconnected via the **Universal Magnetic Realm Switc
 The main entry point to the portfolio:
 - **Window Manager:** Draggable, resizable retro windows with z-index stacking, taskbar management, and Start Menu navigation.
 - **Classic Games:** Native in-browser WebGL & WASM execution of:
-  - **Quake (1996):** Native WebGL 3D port with WASD movement, fluid mouselook, and dedicated mobile touch controls.
+  - **LibreQuake (FOSS 3D FPS):** Native WebGL 3D port running 100% free and open-source LibreQuake assets with WASD movement, fluid mouselook, and dedicated mobile touch controls.
   - **DOOM & Wolfenstein 3D:** JS-DOS engine ports with responsive mobile overlays.
   - **Minesweeper, 2048, Mahjong:** Classic desktop mini-games.
 - **Productivity Apps:** Interactive Terminal, Notepad, Paint, System Monitor, and Winamp music player.
@@ -68,7 +68,7 @@ Each theme reimagines the portfolio through a distinct visual, historical, or te
 
 ## 🎮 Gaming & Emulation Engine
 
-- **Quake 1 (1996):** WebGL-accelerated WebQuake runtime with dynamic aspect-ratio containment, mouse-look aiming, and custom mobile control overlays.
+- **LibreQuake (FOSS 3D FPS):** WebGL-accelerated WebQuake runtime with 100% libre community assets, dynamic aspect-ratio containment, mouse-look aiming, and custom mobile control overlays.
 - **DOOM & Wolfenstein 3D:** JS-DOS WASM runtime with low-latency audio emulation.
 - **Mini-Games:** Canvas-based 2048, tile-matching Mahjong, and authentic Win95 Minesweeper.
 

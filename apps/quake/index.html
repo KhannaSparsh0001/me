@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Windows 95 - Quake (WebGL 60FPS)</title>
+    <title>LibreQuake v0.1 // Open Source 3D Engine</title>
     <style>
         * {
             box-sizing: border-box;
@@ -261,6 +261,7 @@
         <div class="menu-item" onclick="toggleFullscreen()"><u>F</u>ullscreen [Alt+Enter]</div>
         <div class="menu-item" onclick="location.reload()"><u>R</u>estart</div>
         <div class="menu-item" onclick="toggleHelp(true)"><u>H</u>elp</div>
+        <div class="menu-item" onclick="toggleCredits(true)"><u>A</u>bout LibreQuake</div>
     </div>
 
     <!-- Viewport Container -->
@@ -269,7 +270,7 @@
             CLICK TO LOCK MOUSE • [ESC] FOR MENU / UNLOCK
         </div>
 
-        <div id="progress">Loading WebGL Quake Engine...</div>
+        <div id="progress">Loading LibreQuake FOSS Engine...</div>
 
         <div id="end" style="color: white; font-family: monospace; text-align: center; position: absolute; z-index: 100; display: none;">
             <span id="end1" style="display: none;"></span>
@@ -282,15 +283,15 @@
 
     <!-- Win95 Sunken Status Bar -->
     <div class="status-bar">
-        <div class="status-panel status-main">QUAKE (1996) WebGL - id Software</div>
-        <div class="status-panel status-mid">Episode 1: Shareware</div>
+        <div class="status-panel status-main">LibreQuake (FOSS 3D FPS) - WebGL</div>
+        <div class="status-panel status-mid">Full Campaign (BSD-3 / GPL-2)</div>
         <div class="status-panel status-end">● WebGL 60FPS</div>
     </div>
 
     <!-- Controls Guide Dialog -->
     <div class="help-dialog" id="help-dialog">
         <div class="dialog-title">
-            <span>Quake Controls Guide</span>
+            <span>LibreQuake Controls Guide</span>
             <div class="dialog-close" onclick="toggleHelp(false)">×</div>
         </div>
         <div class="dialog-body">
@@ -302,9 +303,44 @@
                 <tr><td><strong>Space</strong></td><td>Jump</td></tr>
                 <tr><td><strong>1 - 8</strong></td><td>Select Weapons</td></tr>
                 <tr><td><strong>Esc</strong></td><td>Main Menu / Release Mouse</td></tr>
-                <tr><td><strong>~ (Tilde)</strong></td><td>Quake Console</td></tr>
+                <tr><td><strong>~ (Tilde)</strong></td><td>Console</td></tr>
             </table>
             <button class="dialog-btn" onclick="toggleHelp(false)">OK</button>
+        </div>
+    </div>
+
+    <!-- LibreQuake Credits & Licensing Dialog -->
+    <div class="help-dialog" id="credits-dialog" style="display: none; max-width: 380px; z-index: 105;">
+        <div class="dialog-title">
+            <span>About LibreQuake</span>
+            <div class="dialog-close" onclick="toggleCredits(false)">×</div>
+        </div>
+        <div class="dialog-body" style="font-size: 11px; line-height: 1.4;">
+            <div style="text-align: center; margin-bottom: 8px;">
+                <strong style="font-size: 13px;">LibreQuake (v0.09-beta)</strong><br>
+                <span style="color: #444;">100% Free & Open-Source Asset Suite</span>
+            </div>
+            <p style="margin-bottom: 6px;">
+                LibreQuake replaces all proprietary assets with original, freely licensed art, maps, sounds, and models created by the open-source community.
+            </p>
+            <div style="background: #fff; border: 1px inset #808080; padding: 6px; margin-bottom: 8px; max-height: 110px; overflow-y: auto;">
+                <strong>Project Lead & Management:</strong><br>
+                • Silja Midsummer (MissLavender)<br>
+                • Calvin Martinez (ZungryWare)<br><br>
+                <strong>Community Contributors:</strong><br>
+                • Arthur Biver (aDaya) — Models, Textures, Audio<br>
+                • Greenwood — Textures & Maps<br>
+                • Emberlynn Bland — Sound Design<br>
+                • Rhoq, frwthr, & Freedoom contributors<br><br>
+                <strong>Licenses:</strong><br>
+                • Art, Models & Audio: BSD 3-Clause / CC0<br>
+                • Engine VM & QuakeC: GNU GPL v2.0
+            </div>
+            <div style="text-align: center; margin-bottom: 4px;">
+                <a href="https://github.com/lavenderdotpet/LibreQuake" target="_blank" style="color: #000080; text-decoration: underline;">GitHub Repository</a> •
+                <a href="id1/docs/README.md" target="_blank" style="color: #000080; text-decoration: underline;">Documentation</a>
+            </div>
+            <button class="dialog-btn" onclick="toggleCredits(false)">Close</button>
         </div>
     </div>
 
@@ -742,7 +778,7 @@ void main(void)
         // Register in Win95 Process Manager
         try {
             if (window.parent && window.parent.ProcessManager) {
-                window.parent.ProcessManager.register("Quake.exe", "Active", "WebGL Native 3D");
+                window.parent.ProcessManager.register("LibreQuake.exe", "Active", "FOSS 3D FPS");
             }
         } catch (e) {}
 
@@ -757,6 +793,11 @@ void main(void)
 
         function toggleHelp(show) {
             const dialog = document.getElementById('help-dialog');
+            if (dialog) dialog.style.display = show ? 'block' : 'none';
+        }
+
+        function toggleCredits(show) {
+            const dialog = document.getElementById('credits-dialog');
             if (dialog) dialog.style.display = show ? 'block' : 'none';
         }
 

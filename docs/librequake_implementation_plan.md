@@ -109,15 +109,17 @@ Vanilla `WebQuake` was hard-coded in 2012 to parse only the exact binary layouts
   - Successfully verified by parsing all 256 entity definitions from LibreQuake's `maps/start.bsp` entity lump with zero crashes.
   - Updated cache busters in `apps/quake/index.html` for `ED.js` and `PR.js` (`v=1.10.0-lq`).
 
-### Phase 4: UI, Branding & Win95 Integration
-
+### Phase 4: UI, Branding & Win95 Integration ✅ COMPLETED
 - **Action:**
-  - Update [index.html](file:///c:/users/khanna/projects/me/index.html):
-    - Rename Start Menu & Desktop Icon from `Quake (WASM)` to `LibreQuake (FOSS 3D FPS)`.
-    - Update window title bar: `LibreQuake v0.1 // Open Source 3D Engine`.
-    - Update icon metadata and credits dialog honoring LibreQuake contributors.
-  - Update [apps/quake/index.html](file:///c:/users/khanna/projects/me/apps/quake/index.html):
-    - Adjust loading splash screen and documentation links.
+  - Updated `index.html`:
+    - Renamed Start Menu and Quick Launch icons to `LibreQuake (FOSS 3D FPS)`.
+    - Integrated pixel-art `icons/librequake.png` icon asset.
+    - Updated window title bar and mobile handheld telemetry banner: `LibreQuake v0.1 // Open Source 3D Engine`.
+  - Updated `apps/quake/index.html`:
+    - Renamed document title and status bar: `LibreQuake (FOSS 3D FPS) - WebGL` and `Full Campaign (BSD-3 / GPL-2)`.
+    - Created About LibreQuake & Credits modal honoring project leads (Silja Midsummer / Calvin Martinez) and community artists/contributors with direct documentation and repository links.
+    - Updated Win95 process manager registration to `LibreQuake.exe`.
+  - Updated portfolio architecture overview in `README.md`.
 
 ---
 
