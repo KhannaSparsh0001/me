@@ -364,7 +364,7 @@
                 position: absolute;
                 top: calc(100% + 8px);
                 right: 0;
-                width: 720px;
+                width: 680px;
                 max-width: 96vw;
                 max-height: 520px;
                 border-radius: 6px;
@@ -389,13 +389,14 @@
                 overflow: hidden;
             }
 
+            /* Single row per theme name (clean horizontal bar, no text wrapping) */
             .chm-grid-col {
-                flex: 1.25;
+                flex: 1.15;
                 padding: 10px;
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 5px;
-                max-height: 420px;
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+                max-height: 430px;
                 overflow-y: auto;
             }
 
@@ -409,7 +410,8 @@
 
             .chm-preview-col {
                 flex: 1;
-                padding: 12px;
+                min-width: 280px;
+                padding: 14px 16px;
                 border-left: 1px solid rgba(255, 255, 255, 0.12);
                 display: flex;
                 flex-direction: column;
@@ -586,12 +588,13 @@
 
             return `
                 <a href="${it.file}" class="chm-item ${isCurrent ? 'active' : ''}" data-realm-id="${it.id}" role="menuitem">
-                    <div style="display:flex; align-items:center; gap:5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                        <span style="opacity:0.6; font-size:10px;">[${num}]</span>
-                        <span style="font-size:12px;">${icon}</span>
-                        <span style="font-weight:600;">${it.name}</span>
+                    <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                        <span style="opacity:0.6; font-size:10px; font-family:monospace;">[${num}]</span>
+                        <span style="font-size:13px; min-width:18px; text-align:center;">${icon}</span>
+                        <span style="font-weight:600; font-size:12px; white-space:nowrap;">${it.name}</span>
+                        ${isCurrent ? '<span style="font-size:9.5px; opacity:0.85; margin-left:4px;">(Current)</span>' : ''}
                     </div>
-                    <span style="font-size:9.5px; opacity:0.6; font-family:monospace; margin-left:4px;">${tag}</span>
+                    <span style="font-size:10px; opacity:0.65; font-family:monospace; margin-left:12px; white-space:nowrap;">${it.file}</span>
                 </a>
             `;
         }).join('');
