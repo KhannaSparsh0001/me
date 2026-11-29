@@ -164,23 +164,51 @@ Sys.InitEngine = function()
 	Sys.frame = requestAnimationFrame(loop);
 };
 
+Sys.IDB_NAME = 'WebQuake_FS';
+Sys.IDB_STORE = 'assets';
+
+Sys.PAK_MANIFEST = [
+	{
+		name: 'pak0.pak',
+		path: 'id1/pak0.pak',
+		cacheKey: 'librequake/id1/pak0_v09.pak',
+		expectedSize: 43948916,
+		required: true,
+		description: 'LibreQuake Core Assets'
+	},
+	{
+		name: 'pak1.pak',
+		path: 'id1/pak1.pak',
+		cacheKey: 'librequake/id1/pak1_v09.pak',
+		expectedSize: 5856792,
+		required: false,
+		description: 'LibreQuake Campaign Overrides'
+	}
+];
+
 Sys.GetCachedPak = function(key) {
 	return new Promise(function(resolve) {
 		try {
 			if (!window.indexedDB) return resolve(null);
-			var req = indexedDB.open('QuakeOfflineStore', 1);
+			var req = indexedDB.open(Sys.IDB_NAME, 1);
 			req.onupgradeneeded = function(e) {
-				e.target.result.createObjectStore('assets');
+				var db = e.target.result;
+				if (!db.objectStoreNames.contains(Sys.IDB_STORE))
+					db.createObjectStore(Sys.IDB_STORE);
 			};
 			req.onsuccess = function(e) {
 				var db = e.target.result;
-				var tx = db.transaction('assets', 'readonly');
-				var store = tx.objectStore('assets');
-				var getReq = store.get(key);
-				getReq.onsuccess = function() {
-					resolve(getReq.result || null);
-				};
-				getReq.onerror = function() { resolve(null); };
+				try {
+					var tx = db.transaction(Sys.IDB_STORE, 'readonly');
+					var store = tx.objectStore(Sys.IDB_STORE);
+					var getReq = store.get(key);
+					getReq.onsuccess = function() {
+						resolve(getReq.result || null);
+					};
+					getReq.onerror = function() { resolve(null); };
+				} catch (err) {
+					resolve(null);
+				}
 			};
 			req.onerror = function() { resolve(null); };
 		} catch (e) {
@@ -190,18 +218,32 @@ Sys.GetCachedPak = function(key) {
 };
 
 Sys.SaveCachedPak = function(key, buffer) {
-	try {
-		if (!window.indexedDB) return;
-		var req = indexedDB.open('QuakeOfflineStore', 1);
-		req.onupgradeneeded = function(e) {
-			e.target.result.createObjectStore('assets');
-		};
-		req.onsuccess = function(e) {
-			var db = e.target.result;
-			var tx = db.transaction('assets', 'readwrite');
-			tx.objectStore('assets').put(buffer, key);
-		};
-	} catch (e) {}
+	return new Promise(function(resolve) {
+		try {
+			if (!window.indexedDB) return resolve(false);
+			var req = indexedDB.open(Sys.IDB_NAME, 1);
+			req.onupgradeneeded = function(e) {
+				var db = e.target.result;
+				if (!db.objectStoreNames.contains(Sys.IDB_STORE))
+					db.createObjectStore(Sys.IDB_STORE);
+			};
+			req.onsuccess = function(e) {
+				var db = e.target.result;
+				try {
+					var tx = db.transaction(Sys.IDB_STORE, 'readwrite');
+					var store = tx.objectStore(Sys.IDB_STORE);
+					store.put(buffer, key);
+					tx.oncomplete = function() { resolve(true); };
+					tx.onerror = function() { resolve(false); };
+				} catch (err) {
+					resolve(false);
+				}
+			};
+			req.onerror = function() { resolve(false); };
+		} catch (e) {
+			resolve(false);
+		}
+	});
 };
 
 window.onload = function()
@@ -213,61 +255,139 @@ window.onload = function()
 		return;
 	}
 
-	progress.innerText = 'Checking local asset cache...';
+	function renderProgress(statusText, pct, curMb, totMb) {
+		var barHtml = '';
+		if (pct !== undefined && pct !== null) {
+			barHtml = '<div style="margin-top:8px; width:220px; height:12px; background:#111; border:1px solid #ffcc00; padding:1px; margin-left:auto; margin-right:auto;">' +
+				'<div style="width:' + pct + '%; height:100%; background:#ffcc00; transition:width 0.1s linear;"></div>' +
+				'</div>';
+		}
+		progress.innerHTML = '<div>' + statusText + '</div>' + barHtml;
+	}
 
-	var cacheKey = 'id1/pak0_v3.pak';
-	var expectedSize = 18689235;
+	renderProgress('Checking LibreQuake asset cache...', 0);
 
-	Sys.GetCachedPak(cacheKey).then(function(cached) {
-		if (cached != null && cached.byteLength === expectedSize)
-		{
-			progress.innerText = 'Loaded from local cache! Starting 3D World...';
-			COM.packBuffers = { 'id1/pak0.pak': cached };
+	var manifest = Sys.PAK_MANIFEST;
+	var cachedChecks = manifest.map(function(item) {
+		return Sys.GetCachedPak(item.cacheKey).then(function(buf) {
+			if (buf != null && (buf.byteLength === item.expectedSize || buf.byteLength > 0)) {
+				return { item: item, buffer: buf, cached: true };
+			}
+			return { item: item, buffer: null, cached: false };
+		});
+	});
+
+	Promise.all(cachedChecks).then(function(results) {
+		var allCached = true;
+		var packBuffers = {};
+		var missing = [];
+
+		for (var i = 0; i < results.length; ++i) {
+			var r = results[i];
+			if (r.cached) {
+				packBuffers[r.item.path] = r.buffer;
+			} else {
+				allCached = false;
+				missing.push(r.item);
+			}
+		}
+
+		if (allCached) {
+			renderProgress('Loaded LibreQuake from WebQuake_FS cache! Starting...', 100);
+			COM.packBuffers = packBuffers;
 			setTimeout(Sys.InitEngine, 30);
 			return;
 		}
 
-		progress.innerText = 'Connecting to Quake Assets...';
+		// Download missing PAKs
+		var totalBytesToDownload = 0;
+		for (var m = 0; m < missing.length; ++m) {
+			totalBytesToDownload += missing[m].expectedSize;
+		}
 
-		fetch('id1/pak0.pak')
-			.then(function(response) {
-				if (!response.ok)
-					throw new Error('HTTP ' + response.status + ' ' + response.statusText);
-				var total = parseInt(response.headers.get('content-length'), 10) || expectedSize;
-				var loaded = 0;
-				var reader = response.body.getReader();
-				var chunks = [];
+		var downloadedBytesMap = {};
 
-				function pump() {
-					return reader.read().then(function(result) {
-						if (result.done) {
-							var all = new Uint8Array(loaded);
-							var offset = 0;
-							for (var j = 0; j < chunks.length; ++j) {
-								all.set(chunks[j], offset);
-								offset += chunks[j].length;
-							}
-							chunks = null;
-							COM.packBuffers = { 'id1/pak0.pak': all.buffer };
-							Sys.SaveCachedPak(cacheKey, all.buffer);
-							progress.innerText = 'Starting 3D World...';
-							setTimeout(Sys.InitEngine, 30);
-							return;
+		function updateOverallProgress() {
+			var totalLoaded = 0;
+			for (var k in downloadedBytesMap) {
+				totalLoaded += downloadedBytesMap[k];
+			}
+			var pct = Math.min(100, Math.round((totalLoaded / totalBytesToDownload) * 100));
+			var curMb = (totalLoaded / (1024 * 1024)).toFixed(1);
+			var totMb = (totalBytesToDownload / (1024 * 1024)).toFixed(1);
+			renderProgress('Loading LibreQuake Assets: ' + pct + '% (' + curMb + ' / ' + totMb + ' MB)', pct, curMb, totMb);
+		}
+
+		function fetchPak(pakItem) {
+			return fetch(pakItem.path)
+				.then(function(response) {
+					if (!response.ok) {
+						if (!pakItem.required) {
+							console.warn('Optional ' + pakItem.name + ' not found (' + response.status + '), continuing in single-pak mode.');
+							return null;
 						}
-						chunks.push(result.value);
-						loaded += result.value.length;
-						var pct = Math.round((loaded / total) * 100);
-						var curMb = (loaded / (1024 * 1024)).toFixed(1);
-						var totMb = (total / (1024 * 1024)).toFixed(1);
-						progress.innerText = 'Loading Quake Assets: ' + pct + '% (' + curMb + ' / ' + totMb + ' MB)';
-						return pump();
-					});
+						throw new Error('HTTP ' + response.status + ' while fetching ' + pakItem.name);
+					}
+					var contentLength = parseInt(response.headers.get('content-length'), 10) || pakItem.expectedSize;
+					var loaded = 0;
+					var reader = response.body.getReader();
+					var chunks = [];
+
+					function pump() {
+						return reader.read().then(function(result) {
+							if (result.done) {
+								var all = new Uint8Array(loaded);
+								var offset = 0;
+								for (var j = 0; j < chunks.length; ++j) {
+									all.set(chunks[j], offset);
+									offset += chunks[j].length;
+								}
+								chunks = null;
+								Sys.SaveCachedPak(pakItem.cacheKey, all.buffer);
+								return all.buffer;
+							}
+							chunks.push(result.value);
+							loaded += result.value.length;
+							downloadedBytesMap[pakItem.name] = loaded;
+							updateOverallProgress();
+							return pump();
+						});
+					}
+					return pump();
+				})
+				.catch(function(err) {
+					if (!pakItem.required) {
+						console.warn('Optional ' + pakItem.name + ' failed to load, falling back: ' + err.message);
+						return null;
+					}
+					throw err;
+				});
+		}
+
+		// Sequential chained download of missing PAKs
+		var chain = Promise.resolve();
+		missing.forEach(function(item) {
+			chain = chain.then(function() {
+				return fetchPak(item).then(function(buf) {
+					if (buf != null) {
+						packBuffers[item.path] = buf;
+					}
+				});
+			});
+		});
+
+		chain
+			.then(function() {
+				if (!packBuffers['id1/pak0.pak']) {
+					throw new Error('Core pak0.pak could not be loaded.');
 				}
-				return pump();
+				COM.packBuffers = packBuffers;
+				renderProgress('LibreQuake Assets Ready! Starting 3D World...', 100);
+				setTimeout(Sys.InitEngine, 30);
 			})
 			.catch(function(err) {
 				console.error('Asset load error:', err);
-				progress.innerText = 'Failed to load assets: ' + err.message;
+				renderProgress('Failed to load LibreQuake assets: ' + err.message);
 			});
 	});
 };

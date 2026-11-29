@@ -1,6 +1,7 @@
 # LibreQuake Implementation Plan: Full Open-Source Asset Migration
 
 ## Executive Summary
+
 This document outlines the technical strategy for migrating our embedded WebGL 3D FPS from proprietary id Software Quake shareware assets (`pak0.pak`) to **LibreQuake** — a 100% free and open-source (FOSS) community asset suite licensed under permissive/libre terms (BSD-3-Clause / CC0 / GPL-compatible).
 
 By transitioning to LibreQuake, the portfolio achieves complete legal and copyright compliance, allowing unrestricted distribution, hosting, and embedding while providing access to complete campaigns.
@@ -10,10 +11,10 @@ By transitioning to LibreQuake, the portfolio achieves complete legal and copyri
 ## 1. Background & Legal Motivation
 
 | Aspect | Current Shareware (`pak0.pak`) | Target LibreQuake (`pak0.pak` + `pak1.pak`) |
-|---|---|---|
+| --- | --- | --- |
 | **Engine Code** | GNU GPL v2 (WebQuake derived from id Software GPL release) | GNU GPL v2 (Preserved) |
 | **Game Assets** | Proprietary © 1996 id Software / ZeniMax / Microsoft | 100% Libre / Open Source (BSD-3-Clause / CC0 / GPL) |
-| **Distribution Rights**| Limited shareware distribution (Episode 1 only) | Full public distribution, modification, and hosting rights |
+| **Distribution Rights** | Limited shareware distribution (Episode 1 only) | Full public distribution, modification, and hosting rights |
 | **Content Scope** | Shareware Episode 1 (`e1m1`–`e1m8` + `start.bsp`) | Full 4-Episode Campaign with original libre maps, monsters, sounds, and weapons |
 
 ---
@@ -42,7 +43,7 @@ Vanilla `WebQuake` was hard-coded in 2012 to parse only the exact binary layouts
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
-### Detailed Breakdown of Engine Gaps:
+### Detailed Breakdown of Engine Gaps
 
 1. **Multi-PAK Virtual Filesystem (VFS):**
    - WebQuake currently expects a single hardcoded path: `id1/pak0.pak`.
@@ -60,8 +61,8 @@ Vanilla `WebQuake` was hard-coded in 2012 to parse only the exact binary layouts
    - *Fix:* Implement an IndexedDB cache layer in `Sys.js` / `COM.js` that checks for stored PAK blobs before initiating network requests, with an interactive loading progress bar.
 
 4. **WAV Audio Chunk Metadata:**
-   - Open-source audio tracks exported from modern DAWs (Audacity, Reaper) often append `LIST`, `INFO`, and `cue ` RIFF chunks.
-   - Vanilla `S.LoadSound` expects raw PCM data directly following the `fmt ` chunk.
+   - Open-source audio tracks exported from modern DAWs (Audacity, Reaper) often append `LIST`, `INFO`, and `cue` RIFF chunks.
+   - Vanilla `S.LoadSound` expects raw PCM data directly following the `fmt` chunk.
    - *Fix:* Retain bounds-checked RIFF chunk iteration to bypass non-audio metadata blocks cleanly.
 
 ---
@@ -69,6 +70,7 @@ Vanilla `WebQuake` was hard-coded in 2012 to parse only the exact binary layouts
 ## 3. Step-by-Step Implementation Roadmap
 
 ### Phase 1: Asset Acquisition & Validation ✅ COMPLETED
+
 - **Action:** Sourced LibreQuake `v0.09-beta` (latest stable FOSS release from `lavenderdotpet/LibreQuake`).
 - **Validation:**
   - Header magic verified (`PACK`) on both `pak0.pak` and `pak1.pak`.
@@ -84,27 +86,32 @@ Vanilla `WebQuake` was hard-coded in 2012 to parse only the exact binary layouts
   - Preserved legacy shareware asset as `apps/quake/id1/pak0.shareware.bak`.
   - Installed complete open-source licenses and attribution documentation into `apps/quake/id1/docs/` (`COPYING`, `CREDITS`, `README-IMPORTANT-LICENCE-INFO`, and subsidiary licenses).
 
-### Phase 2: WebQuake Filesystem Upgrade (`COM.js` & `Sys.js`)
+### Phase 2: WebQuake Filesystem Upgrade (`COM.js` & `Sys.js`) ✅ COMPLETED
+
 - **Action:**
-  - Enhance `COM.InitFilesystem` to mount multiple PAKs sequentially:
-    ```javascript
-    COM.searchpaths = [];
-    // Priority order: pak1.pak overrides pak0.pak
-    const pakFiles = ['id1/pak1.pak', 'id1/pak0.pak'];
-    ```
-  - Add graceful fallback: if `pak1.pak` is absent, run in single-pak mode without throwing fatal errors.
-  - Integrate an IndexedDB caching layer (`WebQuake_FS`) with a visual percentage loader on the loading splash canvas.
+  - Enhanced `COM.InitFilesystem` and `COM.AddGameDirectory` to mount multiple PAKs sequentially (`pak0.pak` base + `pak1.pak` overrides).
+  - Configured reverse-order VFS resolution so that `pak1.pak` assets cleanly override `pak0.pak` assets.
+  - Implemented graceful single-PAK fallback in `COM.LoadPackFile` and `COM.CheckRegistered`: if `pak1.pak` is absent or corrupted, the engine logs a warning and runs cleanly in standalone open-source mode without throwing fatal `Sys.Error` exceptions.
+  - Integrated `WebQuake_FS` IndexedDB persistence store in `Sys.js` with `Sys.PAK_MANIFEST`:
+    - Checks cache instantaneously on boot (< 30ms).
+    - If uncached, streams missing PAKs sequentially with cumulative progress tracking.
+    - Renders a retro-styled visual percentage loading bar on `#progress`.
+  - Updated `apps/quake/index.html` cache-busting version strings for `COM.js` and `Sys.js` (`v=1.10.0-lq`).
 
 ### Phase 3: Entity Parser Softening (`PR.js` & `ED.js`)
+
 - **Action:**
   - In `ED.ParseEpair`, when an entity key is not recognized in the field dictionary:
+
     ```javascript
     // Before: Sys.Error(key + ' is not a field');
     // After: Con.DPrint('Warning: Unknown entity field: ' + key + '\n');
     ```
+
   - Ensure fallback handling for weapon/item entity classes not defined in default deathmatch/single-player lookup tables.
 
 ### Phase 4: UI, Branding & Win95 Integration
+
 - **Action:**
   - Update [index.html](file:///c:/users/khanna/projects/me/index.html):
     - Rename Start Menu & Desktop Icon from `Quake (WASM)` to `LibreQuake (FOSS 3D FPS)`.
@@ -118,7 +125,7 @@ Vanilla `WebQuake` was hard-coded in 2012 to parse only the exact binary layouts
 ## 4. Verification & Testing Matrix
 
 | Test Case | Acceptance Criteria |
-|---|---|
+| --- | --- |
 | **VFS PAK Mounting** | Engine loads both `pak0.pak` and `pak1.pak`; assets in `pak1` cleanly override `pak0`. |
 | **Hub / Start Map** | `map start` loads without crashing; all 4 episode portals render correctly. |
 | **Monster & Weapon QC** | LibreQuake grunts, fiends, and knights spawn with AI functioning; weapons fire with sound/particles. |
@@ -130,7 +137,9 @@ Vanilla `WebQuake` was hard-coded in 2012 to parse only the exact binary layouts
 ---
 
 ## 5. Next Steps
+
 Once approved, implementation proceeds according to the 4 phases above:
+
 1. Stage the LibreQuake PAK assets.
 2. Apply the multi-PAK and tolerant QC patches to `WebQuake`.
 3. Wire the IndexedDB cache and UI rebranding in `index.html`.

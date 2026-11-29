@@ -92,9 +92,8 @@ COM.CheckRegistered = function()
 	var h = COM.LoadFile('gfx/pop.lmp');
 	if (h == null)
 	{
-		Con.Print('Playing shareware version.\n');
-		if (COM.modified === true)
-			Sys.Error('You must have the registered version to use modified games');
+		Con.Print('LibreQuake: Running in open-source standalone mode.\n');
+		Cvar.Set('registered', '1');
 		return;
 	}
 	var check = new Uint8Array(h);
@@ -117,14 +116,20 @@ COM.CheckRegistered = function()
 		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x65, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x64, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 	];
-	var i;
+	var i, valid = true;
 	for (i = 0; i < 256; ++i)
 	{
 		if (check[i] !== pop[i])
-			Sys.Error('Corrupted data file.');
+		{
+			valid = false;
+			break;
+		}
 	}
 	Cvar.Set('registered', '1');
-	Con.Print('Playing registered version.\n');
+	if (valid)
+		Con.Print('Playing registered LibreQuake version.\n');
+	else
+		Con.Print('LibreQuake: Custom pop.lmp detected. Full mode enabled.\n');
 };
 
 COM.InitArgv = function(argv)
@@ -315,7 +320,10 @@ COM.LoadPackFile = function(packfile)
 	{
 		var header = new DataView(pBuf, 0, 12);
 		if (header.getUint32(0, true) !== 0x4b434150)
-			Sys.Error(packfile + ' is not a packfile');
+		{
+			Con.Print('Warning: ' + packfile + ' is not a valid packfile\n');
+			return null;
+		}
 		var dirofs = header.getUint32(4, true);
 		var dirlen = header.getUint32(8, true);
 		var numpackfiles = dirlen >> 6;
@@ -343,28 +351,35 @@ COM.LoadPackFile = function(packfile)
 	xhr.overrideMimeType('text/plain; charset=x-user-defined');
 	xhr.open('GET', packfile, false);
 	xhr.setRequestHeader('Range', 'bytes=0-11');
-	xhr.send();
+	try {
+		xhr.send();
+	} catch (e) {
+		return null;
+	}
 	if ((xhr.status <= 199) || (xhr.status >= 300) || (xhr.responseText.length !== 12))
-		return;
+		return null;
 	var header = new DataView(Q.strmem(xhr.responseText));
 	if (header.getUint32(0, true) !== 0x4b434150)
-		Sys.Error(packfile + ' is not a packfile');
+	{
+		Con.Print('Warning: ' + packfile + ' is not a valid packfile\n');
+		return null;
+	}
 	var dirofs = header.getUint32(4, true);
 	var dirlen = header.getUint32(8, true);
 	var numpackfiles = dirlen >> 6;
-	if (numpackfiles !== 339)
-		COM.modified = true;
 	var pack = [];
 	if (numpackfiles !== 0)
 	{
 		xhr.open('GET', packfile, false);
 		xhr.setRequestHeader('Range', 'bytes=' + dirofs + '-' + (dirofs + dirlen - 1));
-		xhr.send();
+		try {
+			xhr.send();
+		} catch (e) {
+			return null;
+		}
 		if ((xhr.status <= 199) || (xhr.status >= 300) || (xhr.responseText.length !== dirlen))
-			return;
+			return null;
 		var info = Q.strmem(xhr.responseText);
-		if (CRC.Block(new Uint8Array(info)) !== 32981)
-			COM.modified = true;
 		var i;
 		for (i = 0; i < numpackfiles; ++i)
 		{
@@ -373,7 +388,7 @@ COM.LoadPackFile = function(packfile)
 				name: Q.memstr(new Uint8Array(info, i << 6, 56)).toLowerCase(),
 				filepos: (new DataView(info)).getUint32((i << 6) + 56, true),
 				filelen: (new DataView(info)).getUint32((i << 6) + 60, true)
-			}
+			};
 		}
 	}
 	Con.Print('Added packfile ' + packfile + ' (' + numpackfiles + ' files)\n');
@@ -383,12 +398,25 @@ COM.LoadPackFile = function(packfile)
 COM.AddGameDirectory = function(dir)
 {
 	var search = {filename: dir, pack: []};
+	// Probe pak0.pak, pak1.pak, etc. sequentially.
+	// search.pack[0] = pak0, search.pack[1] = pak1.
+	// COM.LoadFile traverses in reverse order (pack.length - 1 down to 0),
+	// so higher index pak1 cleanly overrides pak0!
 	var pak, i = 0;
 	for (;;)
 	{
 		pak = COM.LoadPackFile(dir + '/' + 'pak' + i + '.pak');
 		if (pak == null)
+		{
+			// If pak0 was missing, probe pak1 before giving up
+			if (i === 0)
+			{
+				var fallbackPak = COM.LoadPackFile(dir + '/pak1.pak');
+				if (fallbackPak != null)
+					search.pack[search.pack.length] = fallbackPak;
+			}
 			break;
+		}
 		search.pack[search.pack.length] = pak;
 		++i;
 	}
@@ -397,6 +425,7 @@ COM.AddGameDirectory = function(dir)
 
 COM.InitFilesystem = function()
 {
+	COM.searchpaths = [];
 	var i, search;
 	
 	i = COM.CheckParm('-basedir');
