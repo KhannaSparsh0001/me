@@ -2729,12 +2729,12 @@
 
         const CHAMELEON_STUDIO_SKINS = {
             fintech: { label: '▲ EXCHANGE: MULTIVERSE', accent: '#f59e0b', bg: '#0a0d14', border: '#d97706', text: '#f8fafc', font: 'monospace' },
-            space: { label: '✦ SECTOR WARP', accent: '#00f0ff', bg: 'rgba(5, 16, 32, 0.95)', border: '#00f0ff', text: '#e0f2fe', font: 'sans-serif' },
+            space: { label: '✦ SECTOR WARP', accent: '#00f0ff', bg: '#030b18', border: '#00f0ff', text: '#e0f2fe', font: 'sans-serif' },
             terminal: { label: 'sparsh@multiverse:~$ switch --theme', accent: '#22c55e', bg: '#000000', border: '#15803d', text: '#4ade80', font: 'monospace' },
             newspaper: { label: '📰 EDITIONS: THE DAILY KHANNA', accent: '#78350f', bg: '#fcf8f2', border: '#44403c', text: '#1c1917', font: 'serif' },
             arcade: { label: '🕹 [INSERT COIN · SELECT WORLD]', accent: '#00ffff', bg: '#11052c', border: '#ff007f', text: '#ffffff', font: 'monospace' },
             hn: { label: 'Y realms', accent: '#ff6600', bg: '#f6f6ef', border: '#ff6600', text: '#222222', font: 'sans-serif' },
-            glass: { label: '🌐 Multiverse Portal', accent: '#38bdf8', bg: 'rgba(15, 23, 42, 0.92)', border: 'rgba(255, 255, 255, 0.22)', text: '#f8fafc', font: 'sans-serif' }
+            glass: { label: '🌐 Multiverse Portal', accent: '#38bdf8', bg: '#090d16', border: 'rgba(255, 255, 255, 0.22)', text: '#f8fafc', font: 'sans-serif' }
         };
 
         function setStudioChameleonSkin(skin) {
@@ -2766,7 +2766,9 @@
 
         function toggleStudioPreviewDropdown() {
             const menu = document.getElementById('studio-preview-dropdown-menu');
-            if (menu) menu.classList.toggle('open');
+            if (menu) {
+                menu.style.display = (menu.style.display === 'none' || !menu.style.display) ? 'block' : 'none';
+            }
         }
         const DEFAULT_REALM_SWITCHER = {
             enabled: true,
