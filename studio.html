@@ -1146,18 +1146,33 @@
                     </div>
                 </div>
 
-                <!-- Live Switcher Preview Widget -->
-                <div style="background:#0f172a; border-radius:12px; padding:16px 20px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center; color:#f8fafc;">
-                    <div>
-                        <span style="font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:#94a3b8; font-weight:700;">Live Interactive Preview</span>
-                        <div style="font-size:13px; color:#cbd5e1; margin-top:2px;">Floating pill dock as seen by visitors across themes:</div>
+                <!-- Live Chameleon Switcher Preview Widget (Option 3) -->
+                <div style="background:#0f172a; border-radius:12px; padding:18px 22px; margin-bottom:20px; color:#f8fafc; position:relative;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+                        <div>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <span style="font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:#38bdf8; font-weight:700;">Option 3: Chameleon HUD Live Preview</span>
+                                <span style="font-size:10px; background:#0284c7; color:#fff; padding:1px 6px; border-radius:9999px; font-weight:700;">ACTIVE IN TEMPLATES</span>
+                            </div>
+                            <div style="font-size:13px; color:#cbd5e1; margin-top:2px;">Auto-skins itself to match each theme's dialect. Test theme skins below:</div>
+                        </div>
+
+                        <!-- Live Interactive Chameleon Dock Preview -->
+                        <div id="studio-chameleon-preview-dock" style="position:relative; z-index:10;">
+                            <!-- Injected by renderSwitcherDeck() -->
+                        </div>
                     </div>
-                    <div style="background:rgba(255,255,255,0.08); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,0.2); border-radius:9999px; padding:6px 14px; display:flex; align-items:center; gap:8px;">
-                        <span>🌐</span>
-                        <select id="preview-realm-select" style="background:transparent; border:none; outline:none; color:#f8fafc; font-size:12px; font-weight:600; cursor:pointer;">
-                            <!-- Populated dynamically -->
-                        </select>
-                        <span style="font-size:10px; opacity:0.7;">▾</span>
+
+                    <!-- Theme Skin Switcher Buttons for Studio Preview -->
+                    <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; border-top:1px solid rgba(255,255,255,0.1); padding-top:10px;">
+                        <span style="font-size:11px; color:#94a3b8; font-weight:600; margin-right:4px;">Preview Skin:</span>
+                        <button type="button" class="m3-btn" style="padding:2px 8px; font-size:11px; background:#1e293b; color:#f59e0b; border:1px solid #d97706;" onclick="setStudioChameleonSkin('fintech')">▲ Fintech</button>
+                        <button type="button" class="m3-btn" style="padding:2px 8px; font-size:11px; background:#1e293b; color:#00f0ff; border:1px solid #00f0ff;" onclick="setStudioChameleonSkin('space')">✦ Space HUD</button>
+                        <button type="button" class="m3-btn" style="padding:2px 8px; font-size:11px; background:#1e293b; color:#22c55e; border:1px solid #15803d;" onclick="setStudioChameleonSkin('terminal')">$ Terminal</button>
+                        <button type="button" class="m3-btn" style="padding:2px 8px; font-size:11px; background:#fcf8f2; color:#1c1917; border:1px solid #44403c;" onclick="setStudioChameleonSkin('newspaper')">📰 Newspaper</button>
+                        <button type="button" class="m3-btn" style="padding:2px 8px; font-size:11px; background:#1e293b; color:#ff007f; border:1px solid #ff007f;" onclick="setStudioChameleonSkin('arcade')">🕹 Arcade</button>
+                        <button type="button" class="m3-btn" style="padding:2px 8px; font-size:11px; background:#1e293b; color:#ff6600; border:1px solid #ff6600;" onclick="setStudioChameleonSkin('hn')">Y Ask HN</button>
+                        <button type="button" class="m3-btn" style="padding:2px 8px; font-size:11px; background:#1e293b; color:#38bdf8; border:1px solid rgba(255,255,255,0.2);" onclick="setStudioChameleonSkin('glass')">🌐 Glass</button>
                     </div>
                 </div>
 
@@ -2708,7 +2723,51 @@
             `;
         }
 
-        /* ── UNIVERSAL REALM SWITCHER CONTROLLERS (PHASE 2) ── */
+        /* ── UNIVERSAL REALM SWITCHER CONTROLLERS (OPTION 3: CHAMELEON HUD) ── */
+        let studioChameleonCurrentSkin = 'fintech';
+        let draggedSwitcherIndex = null;
+
+        const CHAMELEON_STUDIO_SKINS = {
+            fintech: { label: '▲ EXCHANGE: MULTIVERSE', accent: '#f59e0b', bg: '#0a0d14', border: '#d97706', text: '#f8fafc', font: 'monospace' },
+            space: { label: '✦ SECTOR WARP', accent: '#00f0ff', bg: 'rgba(5, 16, 32, 0.95)', border: '#00f0ff', text: '#e0f2fe', font: 'sans-serif' },
+            terminal: { label: 'sparsh@multiverse:~$ switch --theme', accent: '#22c55e', bg: '#000000', border: '#15803d', text: '#4ade80', font: 'monospace' },
+            newspaper: { label: '📰 EDITIONS: THE DAILY KHANNA', accent: '#78350f', bg: '#fcf8f2', border: '#44403c', text: '#1c1917', font: 'serif' },
+            arcade: { label: '🕹 [INSERT COIN · SELECT WORLD]', accent: '#00ffff', bg: '#11052c', border: '#ff007f', text: '#ffffff', font: 'monospace' },
+            hn: { label: 'Y realms', accent: '#ff6600', bg: '#f6f6ef', border: '#ff6600', text: '#222222', font: 'sans-serif' },
+            glass: { label: '🌐 Multiverse Portal', accent: '#38bdf8', bg: 'rgba(15, 23, 42, 0.92)', border: 'rgba(255, 255, 255, 0.22)', text: '#f8fafc', font: 'sans-serif' }
+        };
+
+        function setStudioChameleonSkin(skin) {
+            studioChameleonCurrentSkin = skin;
+            renderSwitcherDeck();
+        }
+
+        function handleSwitcherDragStart(e, idx) {
+            draggedSwitcherIndex = idx;
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', idx);
+        }
+
+        function handleSwitcherDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+        }
+
+        function handleSwitcherDrop(e, targetIdx) {
+            e.preventDefault();
+            if (draggedSwitcherIndex === null || draggedSwitcherIndex === targetIdx) return;
+            const items = state.realmSwitcher.items;
+            const movedItem = items.splice(draggedSwitcherIndex, 1)[0];
+            items.splice(targetIdx, 0, movedItem);
+            draggedSwitcherIndex = null;
+            renderSwitcherDeck();
+            showSnackbar(`Pulled and moved "${movedItem.name}" to position #${targetIdx + 1}`);
+        }
+
+        function toggleStudioPreviewDropdown() {
+            const menu = document.getElementById('studio-preview-dropdown-menu');
+            if (menu) menu.classList.toggle('open');
+        }
         const DEFAULT_REALM_SWITCHER = {
             enabled: true,
             items: [
@@ -2749,21 +2808,37 @@
             const activeCount = items.filter(it => it.enabled !== false).length;
             if (countBadge) countBadge.innerText = `${activeCount}/${items.length}`;
 
-            // 1. Live Interactive Preview
-            const previewSelect = document.getElementById('preview-realm-select');
-            if (previewSelect) {
+            // 1. Live Interactive Chameleon HUD Preview
+            const previewDock = document.getElementById('studio-chameleon-preview-dock');
+            if (previewDock) {
+                const skinSpec = CHAMELEON_STUDIO_SKINS[studioChameleonCurrentSkin] || CHAMELEON_STUDIO_SKINS.glass;
                 if (!config.enabled) {
-                    previewSelect.innerHTML = '<option value="" disabled selected>Switcher Disabled Globally</option>';
+                    previewDock.innerHTML = '<span style="color:#94a3b8; font-size:12px; font-style:italic;">Switcher Disabled Globally</span>';
                 } else {
-                    previewSelect.innerHTML = `
-                        <option value="" disabled selected>Switch Realm (${activeCount} Active)</option>
-                        ${items.map(it => {
-                            if (it.enabled !== false) {
-                                return `<option value="${it.file}">${escapeHtml(it.name)}</option>`;
-                            } else {
-                                return `<option value="${it.file}" disabled style="color:#94a3b8; font-style:italic;">${escapeHtml(it.name)} (Disabled/Commented)</option>`;
-                            }
-                        }).join('')}
+                    const previewOptionsHtml = items.map(it => {
+                        const isEn = it.enabled !== false;
+                        return `
+                            <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 10px; border-radius:6px; font-size:12px; opacity:${isEn ? '1' : '0.4'}; background:${isEn ? 'rgba(255,255,255,0.06)' : 'transparent'}; margin-bottom:2px; color:${skinSpec.text}; font-family:${skinSpec.font};">
+                                <span>${escapeHtml(it.name)}</span>
+                                <code style="font-size:10px; opacity:0.6;">${it.file}</code>
+                            </div>
+                        `;
+                    }).join('');
+
+                    previewDock.innerHTML = `
+                        <div style="position:relative; display:inline-block;">
+                            <button type="button" onclick="toggleStudioPreviewDropdown()" style="display:inline-flex; align-items:center; gap:8px; background:${skinSpec.bg}; color:${skinSpec.text}; border:1px solid ${skinSpec.border}; border-radius:9999px; padding:6px 14px; font-size:12px; font-weight:600; cursor:pointer; font-family:${skinSpec.font}; box-shadow:0 4px 14px rgba(0,0,0,0.4); outline:none;">
+                                <span>${skinSpec.label}</span>
+                                <span style="background:${skinSpec.accent}; color:#000; font-size:10px; font-weight:800; padding:1px 6px; border-radius:9999px;">${activeCount}</span>
+                                <span style="font-size:10px; opacity:0.8;">▾</span>
+                            </button>
+                            <div id="studio-preview-dropdown-menu" style="display:none; position:absolute; top:calc(100% + 8px); right:0; width:280px; max-height:300px; overflow-y:auto; background:${skinSpec.bg}; border:1px solid ${skinSpec.border}; border-radius:10px; padding:6px; box-shadow:0 12px 32px rgba(0,0,0,0.6); z-index:100;">
+                                <div style="font-size:10.5px; font-weight:700; color:${skinSpec.accent}; text-transform:uppercase; padding:4px 8px 6px; border-bottom:1px solid rgba(255,255,255,0.1); margin-bottom:4px; font-family:${skinSpec.font};">
+                                    Multiverse Dimensions (${activeCount} Active)
+                                </div>
+                                ${previewOptionsHtml}
+                            </div>
+                        </div>
                     `;
                 }
             }
@@ -2777,8 +2852,15 @@
                 const isSpecialNative = it.file === 'index.html' || it.file === 'resume.html';
 
                 return `
-                    <div style="display:flex; justify-content:space-between; align-items:center; background:#ffffff; border:1px solid ${isEnabled ? '#cbd5e1' : '#e2e8f0'}; border-radius:10px; padding:10px 14px; opacity:${isEnabled ? '1' : '0.65'}; transition:all 0.15s ease;">
-                        <div style="display:flex; align-items:center; gap:12px; flex:1;">
+                    <div draggable="true" 
+                         ondragstart="handleSwitcherDragStart(event, ${idx})"
+                         ondragover="handleSwitcherDragOver(event)"
+                         ondrop="handleSwitcherDrop(event, ${idx})"
+                         ondragenter="this.style.borderColor='#0284c7'; this.style.background='#f0f9ff';"
+                         ondragleave="this.style.borderColor='${isEnabled ? '#cbd5e1' : '#e2e8f0'}'; this.style.background='#ffffff';"
+                         style="display:flex; justify-content:space-between; align-items:center; background:#ffffff; border:1px solid ${isEnabled ? '#cbd5e1' : '#e2e8f0'}; border-radius:10px; padding:10px 14px; opacity:${isEnabled ? '1' : '0.65'}; transition:all 0.15s ease; cursor:grab;" title="Drag & pull this row to reorder">
+                        <div style="display:flex; align-items:center; gap:10px; flex:1;">
+                            <span style="cursor:grab; color:#94a3b8; font-size:16px; user-select:none; padding:0 2px;" title="Pull to reorder">⠿</span>
                             <span style="font-weight:700; color:#64748b; font-size:12px; min-width:22px;">#${idx + 1}</span>
                             <input type="checkbox" ${isEnabled ? 'checked' : ''} onchange="toggleSwitcherItem(${idx}, this.checked)" style="accent-color:#0b57d0; width:16px; height:16px; cursor:pointer;" title="Toggle visibility in Realm Switcher">
                             <input type="text" value="${escapeHtml(it.name)}" oninput="updateSwitcherItemName(${idx}, this.value)" style="font-weight:600; font-size:13px; color:#0f172a; border:1px solid transparent; background:transparent; border-radius:6px; padding:4px 8px; flex:1; max-width:260px;" onfocus="this.style.borderColor='#93c5fd'; this.style.background='#f8fafc';" onblur="this.style.borderColor='transparent'; this.style.background='transparent';" title="Click to rename display title">
