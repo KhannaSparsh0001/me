@@ -381,6 +381,85 @@ const THEME_MAP = {
     false_test: { name: '🧪 False Test Realm', file: 'false-theme.html' }
 };
 
+function scanThemeSections() {
+    const results = {};
+    const ALL_KNOWN = ['identity', 'experience', 'projects', 'skills'];
+
+    Object.keys(THEME_MAP).forEach(themeId => {
+        const info = THEME_MAP[themeId];
+        const filePath = path.join(ROOT_DIR, info.file);
+        if (!fs.existsSync(filePath)) return;
+
+        const html = fs.readFileSync(filePath, 'utf8');
+        const detected = [];
+
+        if (html.includes('data-profile="name"') || html.includes('candidate-name') || html.includes('data-section="identity"')) {
+            detected.push('identity');
+        }
+        if (html.includes('data-profile-container="experience"') || html.includes('id="sec-experience"') || html.includes('experience-item') || html.includes('data-section="experience"')) {
+            detected.push('experience');
+        }
+        if (html.includes('data-profile-container="projects"') || html.includes('id="sec-projects"') || html.includes('project-item') || html.includes('data-section="projects"')) {
+            detected.push('projects');
+        }
+        if (html.includes('data-profile-container="skills"') || html.includes('id="sec-skills"') || html.includes('skill-items') || html.includes('skill-category') || html.includes('data-section="skills"')) {
+            detected.push('skills');
+        }
+
+        const missing = ALL_KNOWN.filter(s => !detected.includes(s));
+        results[themeId] = {
+            id: themeId,
+            name: info.name,
+            file: info.file,
+            sections: detected,
+            missing: missing
+        };
+    });
+
+    return results;
+}
+
+function injectThemeSection(themeId, section) {
+    const info = THEME_MAP[themeId];
+    if (!info) throw new Error(`Unknown theme: ${themeId}`);
+    const filePath = path.join(ROOT_DIR, info.file);
+    if (!fs.existsSync(filePath)) throw new Error(`Theme file not found: ${info.file}`);
+
+    let html = fs.readFileSync(filePath, 'utf8');
+    const containerTag = `data-profile-container="${section}"`;
+    if (html.includes(containerTag) || html.includes(`data-section="${section}"`)) {
+        return { status: 'already_exists', file: info.file, section };
+    }
+
+    let sectionMarkup = '';
+    if (info.file === 'false-theme.html') {
+        const titleMap = {
+            experience: 'WORK EXPERIENCE &amp; LEADERSHIP',
+            projects: 'PROJECTS &amp; CASE STUDIES',
+            skills: 'TECHNICAL SKILLS',
+            identity: 'IDENTITY &amp; SUMMARY'
+        };
+        const title = titleMap[section] || section.toUpperCase();
+        sectionMarkup = `\n        <!-- Section: ${title} -->\n        <div class="card" data-section="${section}" id="sec-${section}">\n            <h3 style="color:var(--accent); font-size:14px; margin-bottom:12px;">${title}</h3>\n            <div data-profile-container="${section}">\n                <div style="padding:10px; border:1px solid #374151; border-radius:6px; opacity:0.75;">\n                    <span style="font-size:11px; color:#9ca3af;">[Status: Ready for Dynamic Sync]</span>\n                </div>\n            </div>\n        </div>\n`;
+    } else {
+        sectionMarkup = `\n        <section class="theme-section-block" data-section="${section}" id="sec-${section}">\n            <h3 class="section-title">${section.toUpperCase()}</h3>\n            <div data-profile-container="${section}"></div>\n        </section>\n`;
+    }
+
+    if (html.includes('<div class="nav-links">')) {
+        html = html.replace('<div class="nav-links">', `${sectionMarkup}        <div class="nav-links">`);
+    } else if (html.includes('</main>')) {
+        html = html.replace('</main>', `${sectionMarkup}    </main>`);
+    } else if (html.includes('<script')) {
+        const idx = html.indexOf('<script');
+        html = html.slice(0, idx) + sectionMarkup + html.slice(idx);
+    } else {
+        html = html.replace('</body>', `${sectionMarkup}</body>`);
+    }
+
+    fs.writeFileSync(filePath, html, 'utf8');
+    return { status: 'injected', file: info.file, section };
+}
+
 function bakeThemeHtmlFiles(profileData, targetThemes = []) {
     const altered = [];
     if (!profileData) return altered;
@@ -463,7 +542,7 @@ function bakeThemeHtmlFiles(profileData, targetThemes = []) {
                 modified = true;
             }
         } else if (info.file === 'false-theme.html') {
-            // False theme testing realm
+            // False theme testing realm (Card Dialect)
             if (p.name) {
                 html = html.replace(/<h2 data-profile="name"[^>]*>[\s\S]*?<\/h2>/i, `<h2 data-profile="name" style="font-size:24px; color:#fff;">${escapeHtml(p.name)}</h2>`);
                 modified = true;
@@ -483,6 +562,95 @@ function bakeThemeHtmlFiles(profileData, targetThemes = []) {
             if (p.location) {
                 html = html.replace(/<span data-profile="location">[\s\S]*?<\/span>/i, `<span data-profile="location">${escapeHtml(p.location)}</span>`);
                 modified = true;
+            }
+
+            // Bake Experience Roles into false-theme.html
+            if (p.experience && p.experience.length) {
+                const matchingExp = p.experience.filter(exp => {
+                    if (!exp.targetThemes || !exp.targetThemes.length || exp.targetThemes.includes('all')) return true;
+                    return exp.targetThemes.includes('false_test');
+                });
+                const expCards = matchingExp.map(exp => `
+                <div style="padding:12px; border:1px solid #374151; border-radius:6px; margin-bottom:10px; background:#1f2937;">
+                    <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px;">
+                        <h4 style="color:#f59e0b; margin:0; font-size:15px;">${escapeHtml(exp.role)} &bull; ${escapeHtml(exp.org)}</h4>
+                        <span style="font-size:11px; color:#9ca3af;">${escapeHtml(exp.period || '')}</span>
+                    </div>
+                    <ul style="margin:6px 0 0 16px; padding:0; font-size:12px; color:#d1d5db; line-height:1.4;">
+                        ${(exp.bullets || []).map(b => `<li>${escapeHtml(b)}</li>`).join('\n                        ')}
+                    </ul>
+                </div>`).join('\n');
+
+                if (html.includes('data-profile-container="experience"')) {
+                    html = html.replace(
+                        /(<div[^>]*data-profile-container="experience"[^>]*>)([\s\S]*?)(<\/div>)/i,
+                        `$1\n${expCards}\n            $3`
+                    );
+                    modified = true;
+                }
+            }
+
+            // Bake Projects into false-theme.html
+            if (p.projects && p.projects.length) {
+                const matchingProjects = p.projects.filter(proj => {
+                    if (!proj.targetThemes || !proj.targetThemes.length || proj.targetThemes.includes('all')) return true;
+                    return proj.targetThemes.includes('false_test');
+                });
+                const projCards = matchingProjects.map(proj => `
+                <div style="padding:12px; border:1px solid #374151; border-radius:6px; margin-bottom:10px; background:#1f2937;">
+                    <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px;">
+                        <h4 style="color:#f59e0b; margin:0; font-size:15px;">${escapeHtml(proj.title)}</h4>
+                        <span style="font-size:11px; color:#9ca3af;">${escapeHtml(proj.year || '')}</span>
+                    </div>
+                    <div style="font-size:12px; color:#38bdf8; margin-bottom:6px;">${escapeHtml(proj.tech || '')}</div>
+                    <p style="font-size:12px; margin:0 0 6px 0; color:#d1d5db; line-height:1.4;">${escapeHtml(proj.description || '')}</p>
+                    ${proj.metrics ? `<div style="font-size:11px; color:#34d399; margin-bottom:6px;">⚡ ${escapeHtml(proj.metrics)}</div>` : ''}
+                    <div style="font-size:11px; display:flex; gap:10px;">
+                        ${proj.github ? `<a href="${escapeHtml(proj.github)}" target="_blank" style="color:#60a5fa;">GitHub &rarr;</a>` : ''}
+                        ${(proj.links || []).filter(l => l.label !== 'GitHub').map(l => `<a href="${escapeHtml(l.url)}" target="_blank" style="color:#34d399;">${escapeHtml(l.label)} &rarr;</a>`).join('')}
+                    </div>
+                </div>`).join('\n');
+
+                if (html.includes('data-profile-container="projects"')) {
+                    html = html.replace(
+                        /(<div[^>]*data-profile-container="projects"[^>]*>)([\s\S]*?)(<\/div>)/i,
+                        `$1\n${projCards}\n            $3`
+                    );
+                    modified = true;
+                }
+            }
+
+            // Bake Skills into false-theme.html
+            if (p.skillsList && p.skillsList.length) {
+                const skillPills = p.skillsList.map(s => `<span class="info-pill">${escapeHtml(s)} ✓</span>`).join(' ');
+                if (html.includes('data-profile-container="skills"')) {
+                    html = html.replace(
+                        /(<div[^>]*data-profile-container="skills"[^>]*>)([\s\S]*?)(<\/div>)/i,
+                        `$1\n                ${skillPills}\n            $3`
+                    );
+                    modified = true;
+                }
+            }
+
+            // Apply Section Order if configured
+            const themeConfigs = p.themeConfigs || {};
+            if (themeConfigs['false_test'] && Array.isArray(themeConfigs['false_test'].sectionOrder)) {
+                const order = themeConfigs['false_test'].sectionOrder;
+                const cards = {};
+                const regex = /<!-- Section: ([^\n]+) -->\s*<div class="card" data-section="([^"]+)"[\s\S]*?(?=(?:<!-- Section:|<div class="nav-links">))/g;
+                let m;
+                let firstIndex = -1;
+                let lastIndex = -1;
+                while ((m = regex.exec(html)) !== null) {
+                    cards[m[2]] = m[0].trim();
+                    if (firstIndex === -1) firstIndex = m.index;
+                    lastIndex = regex.lastIndex;
+                }
+                if (firstIndex !== -1 && lastIndex !== -1) {
+                    const reordered = order.filter(s => cards[s]).map(s => cards[s]).join('\n\n        ');
+                    html = html.slice(0, firstIndex) + reordered + '\n\n        ' + html.slice(lastIndex);
+                    modified = true;
+                }
             }
         } else {
             // General theme files with data-profile tags
@@ -536,6 +704,39 @@ const server = http.createServer((req, res) => {
             res.writeHead(500, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ error: err.message }));
         }
+        return;
+    }
+
+    // API: GET /api/scan-theme-sections (Inspects section presence across all themes)
+    if (pathname === '/api/scan-theme-sections' && req.method === 'GET') {
+        try {
+            const sections = scanThemeSections();
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify(sections, null, 2));
+        } catch (err) {
+            console.error('[Section Scanner Error]', err);
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: err.message }));
+        }
+        return;
+    }
+
+    // API: POST /api/inject-theme-section (Safely injects missing container into theme)
+    if (pathname === '/api/inject-theme-section' && req.method === 'POST') {
+        let body = '';
+        req.on('data', chunk => { body += chunk; });
+        req.on('end', () => {
+            try {
+                const { themeId, section } = JSON.parse(body);
+                const result = injectThemeSection(themeId, section);
+                res.writeHead(200, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify(result));
+            } catch (err) {
+                console.error('[Section Inject Error]', err);
+                res.writeHead(500, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ error: err.message }));
+            }
+        });
         return;
     }
 
@@ -748,4 +949,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { scanThemePages, bakeThemeHtmlFiles, server };
+module.exports = { scanThemePages, bakeThemeHtmlFiles, scanThemeSections, injectThemeSection, server };

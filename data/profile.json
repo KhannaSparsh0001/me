@@ -88,7 +88,19 @@
         ],
         "locked": false,
         "targetThemes": [
-          "all"
+          "win95",
+          "terminal",
+          "fintech",
+          "space",
+          "newspaper",
+          "neural",
+          "arcade",
+          "hn",
+          "studio",
+          "codex",
+          "resume",
+          "secret",
+          "jyotish"
         ],
         "links": [
           {
@@ -116,7 +128,19 @@
         ],
         "locked": false,
         "targetThemes": [
-          "all"
+          "win95",
+          "terminal",
+          "fintech",
+          "space",
+          "newspaper",
+          "neural",
+          "arcade",
+          "hn",
+          "studio",
+          "codex",
+          "resume",
+          "secret",
+          "jyotish"
         ],
         "links": [
           {
@@ -339,6 +363,19 @@
     ],
     "experience": [
       {
+        "id": "exp_1795952710401",
+        "role": "tst",
+        "org": "Organization / Company Name",
+        "period": "2026 – Present",
+        "bullets": [
+          "Architected core system features and accelerated delivery throughput.",
+          "Engineered cross-platform utilities and high-performance workflows."
+        ],
+        "targetThemes": [
+          "false_test"
+        ]
+      },
+      {
         "role": "Generative AI Intern",
         "org": "PG Tech Solutions",
         "period": "Nov 2025 – Present",
@@ -411,5 +448,26 @@
       "Vite",
       "Tailwind CSS"
     ]
+  },
+  "themeConfigs": {
+    "false_test": {
+      "sectionOrder": [
+        "identity",
+        "experience",
+        "projects",
+        "skills"
+      ],
+      "hiddenSections": []
+    },
+    "resume": {
+      "sectionOrder": [
+        "identity",
+        "summary",
+        "skills",
+        "experience",
+        "projects"
+      ],
+      "hiddenSections": []
+    }
   }
 }

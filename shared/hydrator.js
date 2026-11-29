@@ -194,6 +194,24 @@
             `).join('');
         }
 
+        // 7. Dynamic Section Reordering (Phase 1)
+        if (data.themeConfigs && data.themeConfigs[theme] && Array.isArray(data.themeConfigs[theme].sectionOrder)) {
+            const desiredOrder = data.themeConfigs[theme].sectionOrder;
+            const hiddenSections = data.themeConfigs[theme].hiddenSections || [];
+
+            desiredOrder.forEach(secId => {
+                const el = document.querySelector(`[data-section="${secId}"]`);
+                if (el && el.parentNode) {
+                    if (hiddenSections.includes(secId)) {
+                        el.style.display = 'none';
+                    } else {
+                        el.style.display = '';
+                        el.parentNode.appendChild(el);
+                    }
+                }
+            });
+        }
+
         window.dispatchEvent(new CustomEvent('profile:hydrated', { detail: { profile: p, theme: theme } }));
         console.log(`[Hydrator] Theme '${theme}' hydrated successfully.`);
     }
