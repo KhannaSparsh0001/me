@@ -175,6 +175,25 @@ ED.Count = function()
 	Con.Print('step      :' + (step <= 9 ? '  ' : (step <= 99 ? ' ' : '')) + step + '\n');
 };
 
+ED.ClassnameAliases = {
+	'light_environment': 'light',
+	'light_shadow': 'light',
+	'light_fluorospark': 'light_fluoro',
+	'misc_teleporter_dest': 'info_teleport_destination',
+	'func_group': null,
+	'func_detail': null,
+	'func_detail_wall': null,
+	'func_detail_illusionary': null,
+	'_skybox': null,
+	'info_null': 'info_null',
+	'info_notnull': 'info_notnull',
+	'weapon_super_shotgun': 'weapon_supershotgun',
+	'weapon_super_nailgun': 'weapon_supernailgun',
+	'item_armor_green': 'item_armor1',
+	'item_armor_yellow': 'item_armor2',
+	'item_armor_red': 'item_armorInv'
+};
+
 ED.ParseGlobals = function(data)
 {
 	var keyname, key;
@@ -194,11 +213,11 @@ ED.ParseGlobals = function(data)
 		key = ED.FindGlobal(keyname);
 		if (key == null)
 		{
-			Con.Print('\'' + keyname + '\' is not a global\n');
+			Con.DPrint('\'' + keyname + '\' is not a global\n');
 			continue;
 		}
 		if (ED.ParseEpair(PR.globals, key, COM.token) !== true)
-			Host.Error('ED.ParseGlobals: parse error');
+			Con.DPrint('Warning: ED.ParseGlobals parse error on: ' + keyname + '\n');
 	}
 };
 
@@ -235,8 +254,8 @@ ED.ParseEpair = function(base, key, s)
 	case PR.etype.ev_vector:
 		v = s.split(' ');
 		d_float[key.ofs] = Q.atof(v[0]);
-		d_float[key.ofs + 1] = Q.atof(v[1]);
-		d_float[key.ofs + 2] = Q.atof(v[2]);
+		d_float[key.ofs + 1] = (v.length > 1) ? Q.atof(v[1]) : 0.0;
+		d_float[key.ofs + 2] = (v.length > 2) ? Q.atof(v[2]) : 0.0;
 		return true;
 	case PR.etype.ev_entity:
 		d_int[key.ofs] = Q.atoi(s);
@@ -245,8 +264,8 @@ ED.ParseEpair = function(base, key, s)
 		d = ED.FindField(s);
 		if (d == null)
 		{
-			Con.Print('Can\'t find field ' + s + '\n');
-			return;
+			Con.DPrint('Warning: Unknown entity field reference: ' + s + '\n');
+			return true;
 		}
 		d_int[key.ofs] = d.ofs;
 		return true;
@@ -254,10 +273,14 @@ ED.ParseEpair = function(base, key, s)
 		d = ED.FindFunction(s);
 		if (d == null)
 		{
-			Con.Print('Can\'t find function ' + s + '\n');
-			return;
+			Con.DPrint('Warning: Unknown function reference: ' + s + '\n');
+			return true;
 		}
 		d_int[key.ofs] = d;
+		return true;
+	default:
+		Con.DPrint('Warning: Unknown epair field type: ' + key.type + '\n');
+		return true;
 	}
 	return true;
 };
@@ -305,13 +328,13 @@ ED.ParseEdict = function(data, ent)
 		key = ED.FindField(keyname);
 		if (key == null)
 		{
-			Con.Print('\'' + keyname + '\' is not a field\n');
+			Con.DPrint('Warning: Unknown entity field: ' + keyname + '\n');
 			continue;
 		}
 		if (anglehack == true)
 			COM.token = '0 ' + COM.token + ' 0';
 		if (ED.ParseEpair(ent.v, key, COM.token) !== true)
-			Host.Error('ED.ParseEdict: parse error');
+			Con.DPrint('Warning: ED.ParseEdict parse error on field: ' + keyname + '\n');
 	}
 	if (init !== true)
 		ent.free = true;
@@ -358,17 +381,31 @@ ED.LoadFromFile = function(data)
 
 		if (ent.v_int[PR.entvars.classname] === 0)
 		{
-			Con.Print('No classname for:\n');
-			ED.Print(ent);
+			Con.DPrint('No classname for entity ' + ent.num + '\n');
 			ED.Free(ent);
 			continue;
 		}
 
-		func = ED.FindFunction(PR.GetString(ent.v_int[PR.entvars.classname]));
+		var classname = PR.GetString(ent.v_int[PR.entvars.classname]);
+		func = ED.FindFunction(classname);
 		if (func == null)
 		{
-			Con.Print('No spawn function for:\n');
-			ED.Print(ent);
+			var alias = ED.ClassnameAliases[classname];
+			if (alias !== undefined)
+			{
+				if (alias != null)
+					func = ED.FindFunction(alias);
+				else
+				{
+					ED.Free(ent);
+					continue;
+				}
+			}
+		}
+
+		if (func == null)
+		{
+			Con.DPrint('Warning: No spawn function for entity class: ' + classname + '\n');
 			ED.Free(ent);
 			continue;
 		}

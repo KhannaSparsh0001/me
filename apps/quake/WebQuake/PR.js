@@ -306,8 +306,9 @@ PR.LoadProgs = function()
 	var i = view.getUint32(0, true);
 	if (i !== PR.version)
 		Sys.Error('progs.dat has wrong version number (' + i + ' should be ' + PR.version + ')');
-	if (view.getUint32(4, true) !== PR.progheader_crc)
-		Sys.Error('progs.dat system vars have been modified, PR.js is out of date');
+	var crc = view.getUint32(4, true);
+	if (crc !== PR.progheader_crc)
+		Con.DPrint('Warning: progs.dat header CRC mismatch (' + crc + ' vs ' + PR.progheader_crc + '), proceeding with tolerant VM\n');
 
 	PR.crc = CRC.Block(new Uint8Array(progs));
 
@@ -598,16 +599,21 @@ PR.LeaveFunction = function()
 
 PR.ExecuteProgram = function(fnum)
 {
-	if ((fnum === 0) || (fnum >= PR.functions.length))
+	if ((fnum == null) || (fnum <= 0) || (fnum >= PR.functions.length))
 	{
-		if (PR.globals_int[PR.globalvars.self] !== 0)
-			ED.Print(SV.server.edicts[PR.globals_int[PR.globalvars.self]]);
-		Host.Error('PR.ExecuteProgram: NULL function');
+		Con.DPrint('Warning: PR.ExecuteProgram: invalid function index ' + fnum + '\n');
+		return;
+	}
+	var fn = PR.functions[fnum];
+	if (fn == null)
+	{
+		Con.DPrint('Warning: PR.ExecuteProgram: NULL function descriptor for ' + fnum + '\n');
+		return;
 	}
 	var runaway = 100000;
 	PR.trace = false;
 	var exitdepth = PR.depth;
-	var s = PR.EnterFunction(PR.functions[fnum]);
+	var s = PR.EnterFunction(fn);
 	var st, ed, ptr, newf;
 
 	for (;;)
