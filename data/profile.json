@@ -1,0 +1,115 @@
+{
+  "activeThemes": [
+    "false_test"
+  ],
+  "profile": {
+    "name": "Sparsh Khannaajja",
+    "title": "Software Developer",
+    "tagline": "Systems & AI Engineer • Agentic Workflows • Edge Computing",
+    "location": "Amritsar, Punjab, India",
+    "summary": "Software & Systems Developer specializing in Agentic AI architectures (LangGraph, Stateful RAG) and physical edge computing (ESP32). Proven execution in architecting autonomous desktop agent loops, asynchronous data-pipeline engines, and high-performance full-stack web applications. State Winner at India Skill Competition 2024.",
+    "contact": {
+      "email": "khannasparsh0001@gmail.com",
+      "github": "https://github.com/KhannaSparsh0001",
+      "linkedin": "https://www.linkedin.com/in/khannasparsh/",
+      "phone": "+91-XXXXXXXXXX",
+      "lor": "https://drive.google.com/drive/folders/1dt9hjfUmlBzcIeVf16jTz26QtQQYuks-?usp=sharing"
+    },
+    "skills": [
+      {
+        "category": "Languages",
+        "items": [
+          "Rust",
+          "Python",
+          "C++",
+          "TypeScript",
+          "JavaScript",
+          "SQL",
+          "HTML5",
+          "CSS3"
+        ]
+      },
+      {
+        "category": "Frameworks & AI",
+        "items": [
+          "LangGraph",
+          "Stateful RAG",
+          "FastAPI",
+          "Next.js",
+          "React.js",
+          "Django REST",
+          "Supabase",
+          "pgvector",
+          "Node.js"
+        ]
+      },
+      {
+        "category": "Systems & Tools",
+        "items": [
+          "ESP32",
+          "MicroPython",
+          "PostgreSQL",
+          "Docker",
+          "Git",
+          "Linux",
+          "JWT",
+          "Postman",
+          "Vite",
+          "Tailwind CSS"
+        ]
+      }
+    ],
+    "projects": [
+      {
+        "id": "rev",
+        "title": "ReV – High-Throughput DAG Execution Engine",
+        "tech": "Rust, Next.js, TypeScript, Asynchronous Runtimes",
+        "description": "Engineered an asynchronous Directed Acyclic Graph (DAG) task-orchestration engine in Rust providing deterministic workflow execution with zero-cost abstractions.",
+        "metrics": "Deterministic thread pools, memory safe",
+        "year": "2026",
+        "github": "https://github.com/KhannaSparsh0001/rev",
+        "demo": ""
+      },
+      {
+        "id": "blinky",
+        "title": "Blinky – Autonomous Desktop Voice OS & AI Tutor",
+        "tech": "Agentic AI, Python, Screen Perception, Text-to-Speech",
+        "description": "Constructed a cross-platform autonomous AI desktop agent executing real-time GUI automation loops through bounded vision inference and screen reads.",
+        "metrics": "Safe-click routines, multimodal intent decoders",
+        "year": "2026",
+        "github": "https://github.com/KhannaSparsh0001/blinky",
+        "demo": ""
+      },
+      {
+        "id": "helmet",
+        "title": "IoT-Based Smart Emergency Helmet",
+        "tech": "ESP32, C++, Hardware Interrupts, MPU6050, GPS, GSM",
+        "description": "Constructed an edge telemetry shock detection module with autonomous SOS dispatch and real-time UART packet stream.",
+        "metrics": "94ms collision ISR interrupt latency",
+        "year": "2026",
+        "github": "https://github.com/KhannaSparsh0001/smart-helmet",
+        "demo": ""
+      }
+    ],
+    "experience": [
+      {
+        "role": "Generative AI Intern",
+        "org": "PG Tech Solutions",
+        "period": "Nov 2025 – Present",
+        "bullets": [
+          "Architecting production-grade Generative AI workflows with LangGraph and stateful RAG pipelines.",
+          "Integrating pgvector with Supabase and FastAPI for low-latency vector similarity search."
+        ]
+      },
+      {
+        "role": "Placement Head",
+        "org": "Electronics Forum, Guru Nanak Dev University",
+        "period": "Apr 2024 – Present",
+        "bullets": [
+          "Boosted overall placement drive productivity by 200% across 10+ recruitment drives.",
+          "Awarded official Letter of Recommendation (LOR) from the University Placement Office."
+        ]
+      }
+    ]
+  }
+}

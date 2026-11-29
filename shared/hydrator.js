@@ -1,0 +1,159 @@
+/**
+ * SPARSH PORTFOLIO // SHARED PROFILE HYDRATOR
+ * Automatically populates profile data across themes based on single source of truth data/profile.json.
+ * Respects activeThemes allowlist configured in SPARSH Studio.
+ */
+
+(function() {
+    function detectTheme() {
+        const explicit = document.documentElement.getAttribute('data-theme') || window.SPARSH_THEME;
+        if (explicit) return explicit;
+
+        const path = window.location.pathname.toLowerCase();
+        if (path.includes('terminal')) return 'terminal';
+        if (path.includes('fintech')) return 'fintech';
+        if (path.includes('space') || path.includes('interstellar')) return 'space';
+        if (path.includes('newspaper')) return 'newspaper';
+        if (path.includes('neural')) return 'neural';
+        if (path.includes('arcade')) return 'arcade';
+        if (path.includes('hacker-news')) return 'hn';
+        if (path.includes('isometric')) return 'studio';
+        if (path.includes('obsidian')) return 'codex';
+        if (path.includes('resume')) return 'resume';
+        if (path.includes('secret')) return 'secret';
+        if (path.includes('false')) return 'false_test';
+        if (path.includes('jyotish')) return 'jyotish';
+        return 'win95'; // default for index.html
+    }
+
+    async function loadProfile() {
+        try {
+            // First try relative path
+            const res = await fetch('data/profile.json', { cache: 'no-cache' });
+            if (res.ok) {
+                return await res.json();
+            }
+        } catch (e) {
+            // Check if window pre-assigned profile
+            if (window.__SPARSH_PROFILE__) {
+                return window.__SPARSH_PROFILE__;
+            }
+            console.warn('[Hydrator] Unable to fetch data/profile.json directly (file:// restriction or network).', e);
+        }
+        return null;
+    }
+
+    function hydrate(data) {
+        if (!data || !data.profile) return;
+
+        const theme = detectTheme();
+        const activeThemes = data.activeThemes || [];
+
+        // Check theme allowlist
+        if (!activeThemes.includes(theme)) {
+            console.log(`[Hydrator] Theme '${theme}' is excluded from dynamic sync in Studio. Preserving static snapshot.`);
+            document.documentElement.setAttribute('data-sync-status', 'excluded');
+            
+            const badge = document.getElementById('sync-indicator-badge');
+            if (badge) {
+                badge.style.display = 'inline-block';
+                badge.className = 'sync-badge sync-excluded';
+                badge.innerText = '● STATIC (SYNC EXCLUDED)';
+                badge.title = `Theme '${theme}' is currently unchecked in SPARSH Studio. Native static snapshot preserved.`;
+            }
+            return;
+        }
+
+        document.documentElement.setAttribute('data-sync-status', 'synced');
+        const badge = document.getElementById('sync-indicator-badge');
+        if (badge) {
+            badge.style.display = 'inline-block';
+            badge.className = 'sync-badge sync-active';
+            badge.innerText = '● LIVE SYNCED (STUDIO)';
+            badge.title = `Theme '${theme}' dynamically synchronized with data/profile.json`;
+        }
+
+        const p = data.profile;
+
+        // 1. Text Fields
+        document.querySelectorAll('[data-profile="name"]').forEach(el => el.textContent = p.name);
+        document.querySelectorAll('[data-profile="title"]').forEach(el => el.textContent = p.title);
+        document.querySelectorAll('[data-profile="tagline"]').forEach(el => el.textContent = p.tagline);
+        document.querySelectorAll('[data-profile="summary"]').forEach(el => el.textContent = p.summary);
+        document.querySelectorAll('[data-profile="location"]').forEach(el => el.textContent = p.location);
+
+        // 2. Contact Links
+        if (p.contact) {
+            document.querySelectorAll('[data-profile="email"]').forEach(el => {
+                el.textContent = p.contact.email;
+                if (el.tagName === 'A') el.href = `mailto:${p.contact.email}`;
+            });
+            document.querySelectorAll('[data-profile="github"]').forEach(el => {
+                if (el.tagName === 'A') el.href = p.contact.github;
+                else el.textContent = p.contact.github;
+            });
+            document.querySelectorAll('[data-profile="linkedin"]').forEach(el => {
+                if (el.tagName === 'A') el.href = p.contact.linkedin;
+                else el.textContent = p.contact.linkedin;
+            });
+            document.querySelectorAll('[data-profile="lor"]').forEach(el => {
+                if (el.tagName === 'A') el.href = p.contact.lor;
+            });
+        }
+
+        // 3. Custom theme hook or default container injection
+        if (typeof window.onProfileHydrated === 'function') {
+            window.onProfileHydrated(p, theme);
+        }
+
+        // 4. Default Project Container
+        const projectContainer = document.querySelector('[data-profile-container="projects"]');
+        if (projectContainer && p.projects) {
+            projectContainer.innerHTML = p.projects.map(proj => `
+                <div class="hydrated-project-card" style="margin-bottom:14px; padding:10px; border:1px solid rgba(255,255,255,0.15); border-radius:6px;">
+                    <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px;">
+                        <h4 style="margin:0; font-size:15px; color:#58a6ff;">${proj.title}</h4>
+                        <span style="font-size:11px; opacity:0.7;">${proj.year || ''}</span>
+                    </div>
+                    <div style="font-size:12px; color:#f0883e; margin-bottom:6px;">${proj.tech}</div>
+                    <p style="font-size:13px; margin:0 0 6px 0; line-height:1.4;">${proj.description}</p>
+                    ${proj.metrics ? `<div style="font-size:11px; color:#39d353; margin-bottom:6px;">⚡ ${proj.metrics}</div>` : ''}
+                    <div style="font-size:11px; display:flex; gap:10px;">
+                        ${proj.github ? `<a href="${proj.github}" target="_blank" style="color:#58a6ff;">GitHub →</a>` : ''}
+                        ${proj.demo ? `<a href="${proj.demo}" target="_blank" style="color:#39d353;">Live Demo →</a>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 5. Default Skills Container
+        const skillsContainer = document.querySelector('[data-profile-container="skills"]');
+        if (skillsContainer && p.skills) {
+            skillsContainer.innerHTML = p.skills.map(cat => `
+                <div style="margin-bottom:10px;">
+                    <div style="font-size:12px; font-weight:700; color:#58a6ff; margin-bottom:4px;">${cat.category}</div>
+                    <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                        ${cat.items.map(item => `
+                            <span style="background:rgba(88,166,255,0.15); border:1px solid rgba(88,166,255,0.3); padding:2px 8px; border-radius:4px; font-size:11px;">${item}</span>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.dispatchEvent(new CustomEvent('profile:hydrated', { detail: { profile: p, theme: theme } }));
+        console.log(`[Hydrator] Theme '${theme}' hydrated successfully.`);
+    }
+
+    // Auto-run when DOM is ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => loadProfile().then(hydrate));
+    } else {
+        loadProfile().then(hydrate);
+    }
+
+    window.SparshHydrator = {
+        reload: () => loadProfile().then(hydrate),
+        detectTheme: detectTheme
+    };
+})();

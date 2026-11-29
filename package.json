@@ -1,0 +1,12 @@
+{
+  "name": "sparsh-portfolio",
+  "version": "2.0.0",
+  "description": "Sparsh Khanna - Multiverse Engineering Portfolio & SPARSH OS",
+  "main": "studio-server.js",
+  "scripts": {
+    "start": "node studio-server.js",
+    "studio": "node studio-server.js"
+  },
+  "author": "Sparsh Khanna",
+  "license": "MIT"
+}

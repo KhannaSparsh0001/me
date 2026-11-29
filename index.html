@@ -2078,6 +2078,8 @@
                 <div class="dropdown-menu" id="window-dropdown">
                     <div onclick="openApp('Terminal (Linux Bash Shell)', 'terminal.html', '820px', '560px')">
                         Linux Bash Shell (Terminal)</div>
+                    <div onclick="openApp('SPARSH Studio (Resume CMS)', 'studio.html', '920px', '620px')">
+                        SPARSH Studio (Local CMS)</div>
                     <div onclick="window.location.href='secret.html'">
                         *** Crash to BSOD (0x000000DE) ***</div>
                     <div class="dropdown-separator"></div>
@@ -2116,6 +2118,8 @@
                 title="Notepad">
             <img src="icons/paint.png" onclick="openApp('Paint','apps/paint/index.html', '700px', '500px')"
                 title="Paint">
+            <img src="icons/studio.svg" onclick="openApp('SPARSH Studio (Resume CMS)','studio.html', '920px', '620px')"
+                title="SPARSH Studio (Local CMS)" style="cursor:pointer;">
             <img src="icons/terminal.svg" onclick="openApp('Terminal (Linux Bash Shell)','terminal.html', '820px', '560px')"
                 title="Linux Terminal (Bash Shell)" style="cursor:pointer;">
             <img src="icons/bsod.svg" onclick="window.location.href='secret.html'"
@@ -2142,9 +2146,9 @@
                     <img src="pfp.png" class="pfp" alt="Profile Picture">
                     <div class="identity-block">
                         <div class="identity-kicker">Personal Resume File</div>
-                        <h2>Sparsh Khanna</h2>
-                        <h1>Software Developer</h1>
-                        <p class="header-note">React / Django / Agentic AI / IoT / Placement Leadership</p>
+                        <h2 data-profile="name">Sparsh Khanna</h2>
+                        <h1 data-profile="title">Software Developer</h1>
+                        <p class="header-note" data-profile="tagline">React / Django / Agentic AI / IoT / Placement Leadership</p>
                     </div>
                 </div>
 
@@ -3701,6 +3705,7 @@
     <script src="shared/windowManager.js"></script>
     <script src="shared/dimensionalAudio.js"></script>
     <script src="shared/system.js?v=2"></script>
+    <script src="shared/hydrator.js"></script>
 </body>
 
 </html>

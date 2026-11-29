@@ -628,6 +628,12 @@
                     printLine(`<span class="c-green c-bold">sparsh</span> — Systems & Software Engineer (Agentic AI, ESP32, Full-Stack)`);
                     break;
 
+                case 'studio':
+                case 'cms':
+                    printLine(`<span class="c-green">Launching SPARSH Studio (Local CMS & Resume Manager)...</span>`);
+                    setTimeout(() => window.location.href = 'studio.html', 400);
+                    break;
+
                 case 'id':
                     printLine(`uid=1000(sparsh) gid=1000(sparsh) groups=1000(sparsh),4(adm),24(cdrom),27(sudo),110(lxd),998(docker)`);
                     break;
@@ -1133,6 +1139,8 @@ sparsh     101  0.0  0.1   5201  1840 pts/0    Ss   09:50   0:01 bash
                 'space': 'space-theme.html',
                 'fintech': 'modern-fintech.html',
                 'studio': 'isometric-studio.html',
+                'cms': 'studio.html',
+                'false': 'false-theme.html',
                 'codex': 'obsidian-codex.html',
                 'hud': 'interstellar-transit-hud.html',
                 'arcade': 'arcade.html',
@@ -1231,5 +1239,6 @@ sparsh     101  0.0  0.1   5201  1840 pts/0    Ss   09:50   0:01 bash
             focusInput();
         });
     </script>
+    <script src="shared/hydrator.js"></script>
 </body>
 </html>

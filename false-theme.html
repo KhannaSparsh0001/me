@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="false_test">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPARSH OS // FALSE TEST REALM (SELECTIVE SYNC EXPERIMENT)</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0b0f19;
+            --card-bg: #111827;
+            --border: #1f2937;
+            --accent: #f59e0b;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: 'JetBrains Mono', monospace;
+            padding: 24px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+        }
+        header {
+            border-bottom: 2px dashed var(--accent);
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+            text-transform: uppercase;
+        }
+        .sync-active { background: rgba(16, 185, 129, 0.2); color: #10b981; border: 1px solid #10b981; }
+        .sync-excluded { background: rgba(245, 158, 11, 0.2); color: #f59e0b; border: 1px solid #f59e0b; }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
+        .info-pill {
+            display: inline-block;
+            background: #1f2937;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-right: 8px;
+            margin-top: 6px;
+        }
+        .test-explanation {
+            background: rgba(245, 158, 11, 0.08);
+            border-left: 4px solid var(--accent);
+            padding: 12px 16px;
+            font-size: 13px;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+        .nav-links {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+        .btn {
+            background: #1f2937;
+            color: #fff;
+            border: 1px solid #374151;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 12px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .btn:hover { background: #374151; }
+        .btn-primary { background: var(--accent); color: #000; font-weight: 700; border-color: var(--accent); }
+        .btn-primary:hover { background: #d97706; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div>
+                <span style="font-size:11px; color:var(--accent);">EXPERIMENTAL TEST REALM // DATA-THEME="false_test"</span>
+                <h1 style="font-size:22px; margin-top:4px;">False Theme Verification Testbed</h1>
+            </div>
+            <div>
+                <span id="sync-indicator-badge" class="badge sync-excluded">● STATIC (SYNC EXCLUDED)</span>
+            </div>
+        </header>
+
+        <div class="test-explanation">
+            <strong>🧪 How to Test Selective Theme Syncing:</strong><br>
+            • By default, <code>false_test</code> is <strong>UNCHECKED</strong> in <code>data/profile.json</code>. You see the mock fallback values below.<br>
+            • Open <strong><a href="studio.html" style="color:var(--accent); font-weight:700;">SPARSH Studio</a></strong> (or start <code>node studio-server.js</code>), check the box for <strong>"🧪 False Dummy Testing Realm"</strong>, and click <strong>"Save & Sync"</strong>.<br>
+            • Refresh this page: the mock data will instantly be replaced with Sparsh Khanna's real live profile, and the badge above will turn green (LIVE SYNCED)!
+        </div>
+
+        <!-- Section: Identity Info -->
+        <div class="card">
+            <h3 style="color:var(--accent); font-size:14px; margin-bottom:10px;">[1] IDENTITY BLOCK</h3>
+            <h2 data-profile="name" style="font-size:24px; color:#fff;">Dummy Agent 000 (Mock Fallback)</h2>
+            <p data-profile="title" style="color:#9ca3af; font-size:14px; margin:4px 0 10px 0;">Placeholder Synthetic Architect</p>
+            <p data-profile="summary" style="font-size:13px; line-height:1.5; color:#d1d5db;">
+                This is local static fallback text. If you see this, dynamic sync is currently EXCLUDED for this theme in SPARSH Studio.
+            </p>
+            <div style="margin-top:12px;">
+                <span class="info-pill">Email: <span data-profile="email">placeholder@dummy.invalid</span></span>
+                <span class="info-pill">Location: <span data-profile="location">Synthetic Sandbox</span></span>
+            </div>
+        </div>
+
+        <!-- Section: Projects -->
+        <div class="card">
+            <h3 style="color:var(--accent); font-size:14px; margin-bottom:12px;">[2] PROJECTS</h3>
+            <div data-profile-container="projects">
+                <div style="padding:10px; border:1px solid #374151; border-radius:6px; opacity:0.75;">
+                    <h4 style="color:#f59e0b;">Fake Project 999: Quantum Donut Generator</h4>
+                    <p style="font-size:12px; margin:4px 0;">Simulates pastry topology using hyperbolic tensor manifolds.</p>
+                    <span style="font-size:11px; color:#9ca3af;">[Status: Static Fallback Snapshot]</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section: Skills -->
+        <div class="card">
+            <h3 style="color:var(--accent); font-size:14px; margin-bottom:12px;">[3] TECHNICAL SKILLS</h3>
+            <div data-profile-container="skills">
+                <span class="info-pill">DummySkill-A</span>
+                <span class="info-pill">DummySkill-B</span>
+                <span class="info-pill">MockLanguage-9</span>
+            </div>
+        </div>
+
+        <div class="nav-links">
+            <a href="studio.html" class="btn btn-primary">🛠 OPEN SPARSH STUDIO</a>
+            <a href="index.html" class="btn">⊞ Win95 Desktop</a>
+            <a href="terminal.html" class="btn">$ Linux Shell</a>
+            <a href="modern-fintech.html" class="btn">▲ Fintech Terminal</a>
+        </div>
+    </div>
+
+    <!-- Universal Profile Hydrator Script -->
+    <script src="shared/hydrator.js"></script>
+</body>
+</html>
