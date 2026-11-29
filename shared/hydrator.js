@@ -190,6 +190,10 @@
                     <ul style="margin:6px 0 0 18px; padding:0; font-size:13px; line-height:1.4;">
                         ${(exp.bullets || []).map(b => `<li>${b}</li>`).join('')}
                     </ul>
+                    ${(exp.links && exp.links.length) ? `
+                    <div style="margin-top:6px; display:flex; gap:8px; flex-wrap:wrap;">
+                        ${exp.links.map(l => `<a href="${l.url}" target="_blank" style="color:#58a6ff; font-size:11px; text-decoration:underline;">🔗 ${l.label || 'Document'}</a>`).join('')}
+                    </div>` : ''}
                 </div>
             `).join('');
         }

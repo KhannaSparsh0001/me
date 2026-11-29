@@ -402,6 +402,12 @@
         "id": "exp_2",
         "targetThemes": [
           "all"
+        ],
+        "links": [
+          {
+            "label": "Official Placement Letter of Recommendation (LOR)",
+            "url": "https://drive.google.com/drive/folders/1dt9hjfUmlBzcIeVf16jTz26QtQQYuks-?usp=sharing"
+          }
         ]
       }
     ],
@@ -469,5 +475,83 @@
       ],
       "hiddenSections": []
     }
+  },
+  "realmSwitcher": {
+    "enabled": true,
+    "position": "top-right",
+    "items": [
+      {
+        "id": "win95",
+        "name": "⊞ Win95 OS",
+        "file": "index.html",
+        "enabled": true
+      },
+      {
+        "id": "fintech",
+        "name": "▲ HFT Fintech",
+        "file": "modern-fintech.html",
+        "enabled": true
+      },
+      {
+        "id": "space",
+        "name": "✦ Space HUD",
+        "file": "space-theme.html",
+        "enabled": true
+      },
+      {
+        "id": "terminal",
+        "name": "$ Linux Shell",
+        "file": "terminal.html",
+        "enabled": true
+      },
+      {
+        "id": "newspaper",
+        "name": "📰 The Daily Khanna",
+        "file": "newspaper.html",
+        "enabled": true
+      },
+      {
+        "id": "resume",
+        "name": "≡ Normal Resume",
+        "file": "resume.html",
+        "enabled": true
+      },
+      {
+        "id": "arcade",
+        "name": "🕹 Synthwave Arcade",
+        "file": "arcade.html",
+        "enabled": true
+      },
+      {
+        "id": "hn",
+        "name": "Y Ask HN",
+        "file": "hacker-news.html",
+        "enabled": true
+      },
+      {
+        "id": "studio",
+        "name": "⬡ Isometric Studio",
+        "file": "isometric-studio.html",
+        "enabled": true
+      },
+      {
+        "id": "codex",
+        "name": "⚔ 16-Bit Obsidian RPG",
+        "file": "obsidian-codex.html",
+        "enabled": true
+      },
+      {
+        "id": "false_test",
+        "name": "🧪 False Test Realm",
+        "file": "false-theme.html",
+        "enabled": true
+      },
+      {
+        "id": "jyotish",
+        "name": "♈ Jyotish / Astrology",
+        "file": "jyotish-ephemeris.html",
+        "enabled": false
+      }
+    ]
   }
 }

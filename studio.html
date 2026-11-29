@@ -787,6 +787,13 @@
                         <span>Themes Checklist</span>
                     </div>
                 </button>
+                <button class="m3-nav-item" onclick="switchTab('switcher', this)">
+                    <div class="nav-left">
+                        <span class="material-symbols-outlined">explore</span>
+                        <span>Realm Switcher</span>
+                    </div>
+                    <span class="m3-nav-badge" id="tab-switcher-count">0</span>
+                </button>
                 <button class="m3-nav-item" onclick="switchTab('identity', this)">
                     <div class="nav-left">
                         <span class="material-symbols-outlined">badge</span>
@@ -1117,6 +1124,62 @@
             </div>
         </section>
 
+        <!-- ── TAB: UNIVERSAL REALM SWITCHER DECK (PHASE 2) ── -->
+        <section id="tab-content-switcher" class="tab-page" style="display:none;">
+            <div class="m3-card">
+                <div class="m3-card-header">
+                    <div>
+                        <h2 class="m3-card-title">
+                            <span class="material-symbols-outlined">explore</span>
+                            <span>Universal Realm Switcher Deck</span>
+                        </h2>
+                        <p class="m3-card-subtitle">
+                            Configure which multiverse themes appear in the global floating navigation switcher.
+                            Unchecked themes are commented out in templates (never deleted).
+                        </p>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; font-weight:600; color:#0f172a;">
+                            <input type="checkbox" id="switcher-master-toggle" checked onchange="toggleMasterSwitcher(this.checked)" style="accent-color:#0b57d0; width:16px; height:16px;">
+                            <span>Master Switcher Enabled</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Live Switcher Preview Widget -->
+                <div style="background:#0f172a; border-radius:12px; padding:16px 20px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center; color:#f8fafc;">
+                    <div>
+                        <span style="font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:#94a3b8; font-weight:700;">Live Interactive Preview</span>
+                        <div style="font-size:13px; color:#cbd5e1; margin-top:2px;">Floating pill dock as seen by visitors across themes:</div>
+                    </div>
+                    <div style="background:rgba(255,255,255,0.08); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,0.2); border-radius:9999px; padding:6px 14px; display:flex; align-items:center; gap:8px;">
+                        <span>🌐</span>
+                        <select id="preview-realm-select" style="background:transparent; border:none; outline:none; color:#f8fafc; font-size:12px; font-weight:600; cursor:pointer;">
+                            <!-- Populated dynamically -->
+                        </select>
+                        <span style="font-size:10px; opacity:0.7;">▾</span>
+                    </div>
+                </div>
+
+                <!-- Realm Switcher Items Manager -->
+                <div style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:13px; font-weight:700; color:#0f172a;">Configured Realms &amp; Dropdown Sequence:</span>
+                    <div style="display:flex; gap:8px;">
+                        <button class="m3-btn m3-btn-outlined" style="padding:3px 10px; font-size:11px;" onclick="setAllSwitcherItems(true)">Enable All</button>
+                        <button class="m3-btn m3-btn-outlined" style="padding:3px 10px; font-size:11px;" onclick="setAllSwitcherItems(false)">Disable All</button>
+                    </div>
+                </div>
+
+                <div id="switcher-items-container" style="display:flex; flex-direction:column; gap:8px;">
+                    <!-- Injected by renderSwitcherDeck() -->
+                </div>
+
+                <div style="margin-top:16px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:12px 14px; font-size:12px; color:#1e40af; line-height:1.5;">
+                    💡 <strong>Smart Commenting Mechanism:</strong> <code>index.html</code> (Win95) and <code>resume.html</code> (Print Resume) keep their native navigation untouched. For all other themes, any theme disabled above will be baked as an HTML comment (e.g. <code>&lt;!-- &lt;option value="jyotish-ephemeris.html"&gt;... (Disabled in Studio)&lt;/option&gt; --&gt;</code>) instead of being deleted.
+                </div>
+            </div>
+        </section>
+
         <!-- ── TAB 5: IDENTITY & CONTACT ── -->
         <section id="tab-content-identity" class="tab-page" style="display:none;">
             <div class="m3-card">
@@ -1382,6 +1445,7 @@
             await fetchThemeSections();
             initThemeReorderSelect();
             renderThemeSectionReorder();
+            renderSwitcherDeck();
             initialSnapshot = JSON.parse(JSON.stringify(state));
         }
 
@@ -1443,6 +1507,8 @@
                 loadExistingResumePages();
             } else if (tabId === 'themes') {
                 renderThemeSectionReorder();
+            } else if (tabId === 'switcher') {
+                renderSwitcherDeck();
             }
         }
 
@@ -1927,10 +1993,72 @@
                             <label class="m3-field-label">Accomplishments & Key Responsibilities (One bullet point per line)</label>
                             <textarea class="m3-textarea" rows="4" placeholder="Type key bullet points, one on each line..." onchange="updateExperienceBullets(${idx}, this.value)">${escapeHtml(bulletsText)}</textarea>
                         </div>
+
+                        <!-- Supporting Links & Documents Repeater (LOR, Credentials, Reports) -->
+                        <div class="m3-field-box full" style="border-top:1px dashed #cbd5e1; padding-top:12px; margin-top:8px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+                                <span style="font-size:12px; font-weight:700; color:#0b57d0; text-transform:uppercase; letter-spacing:0.3px; display:flex; align-items:center; gap:4px;">
+                                    <span class="material-symbols-outlined" style="font-size:16px;">link</span>
+                                    <span>Attached Links &amp; Documents (LOR, Certificate, Paper, Project Link)</span>
+                                </span>
+                                <div style="display:flex; gap:6px;">
+                                    <button type="button" class="m3-btn m3-btn-outlined" style="padding:2px 8px; font-size:11px;" onclick="addExperienceLorLink(${idx})" title="Quick-attach Placement LOR Drive folder">
+                                        + Attach Placement LOR
+                                    </button>
+                                    <button type="button" class="m3-btn m3-btn-tonal" style="padding:2px 8px; font-size:11px;" onclick="addExperienceLink(${idx})">
+                                        + Add Link / Doc
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="experience-links-container-${idx}" style="display:flex; flex-direction:column; gap:6px;">
+                                ${(exp.links || []).map((l, lIdx) => `
+                                    <div style="display:flex; gap:8px; align-items:center; background:#ffffff; border:1px solid #e2e8f0; border-radius:6px; padding:6px 10px;">
+                                        <input type="text" class="m3-input" style="width:200px; padding:4px 8px; font-size:12px;" value="${escapeHtml(l.label || '')}" placeholder="e.g. Placement LOR" onchange="updateExperienceLink(${idx}, ${lIdx}, 'label', this.value)">
+                                        <input type="url" class="m3-input" style="flex:1; padding:4px 8px; font-size:12px;" value="${escapeHtml(l.url || '')}" placeholder="https://..." onchange="updateExperienceLink(${idx}, ${lIdx}, 'url', this.value)">
+                                        <button type="button" class="m3-btn m3-btn-danger" style="padding:4px 6px; font-size:11px;" onclick="removeExperienceLink(${idx}, ${lIdx})" title="Remove link">
+                                            <span class="material-symbols-outlined" style="font-size:14px;">delete</span>
+                                        </button>
+                                    </div>
+                                `).join('')}
+                                ${(!exp.links || exp.links.length === 0) ? `
+                                    <span style="font-size:11.5px; color:#94a3b8; font-style:italic;">No documents attached to this role yet. Click "+ Attach Placement LOR" or "+ Add Link / Doc" above.</span>
+                                ` : ''}
+                            </div>
+                        </div>
                     </div>
                 </div>
                 `;
             }).join('');
+        }
+
+        /* ── EXPERIENCE CUSTOM LINKS & LOR REPEATER ── */
+        function addExperienceLink(expIdx) {
+            const exp = state.profile.experience[expIdx];
+            if (!exp.links) exp.links = [];
+            exp.links.push({ label: 'Supporting Doc', url: '' });
+            renderExperience();
+        }
+
+        function addExperienceLorLink(expIdx) {
+            const exp = state.profile.experience[expIdx];
+            if (!exp.links) exp.links = [];
+            const lorUrl = state.profile.contact?.lor || 'https://drive.google.com/drive/folders/1dt9hjfUmlBzcleVf16jTz26QtQQYuks-?usp=sharing';
+            exp.links.push({ label: 'Official Placement LOR (Drive)', url: lorUrl });
+            renderExperience();
+            showSnackbar('Attached Official Placement LOR Link to this role!');
+        }
+
+        function updateExperienceLink(expIdx, linkIdx, field, val) {
+            if (state.profile.experience[expIdx]?.links?.[linkIdx]) {
+                state.profile.experience[expIdx].links[linkIdx][field] = val;
+            }
+        }
+
+        function removeExperienceLink(expIdx, linkIdx) {
+            if (state.profile.experience[expIdx]?.links) {
+                state.profile.experience[expIdx].links.splice(linkIdx, 1);
+                renderExperience();
+            }
         }
 
         function addExperience() {
@@ -2580,79 +2708,368 @@
             `;
         }
 
+        /* ── UNIVERSAL REALM SWITCHER CONTROLLERS (PHASE 2) ── */
+        const DEFAULT_REALM_SWITCHER = {
+            enabled: true,
+            items: [
+                { id: 'win95', name: '⊞ Win95 OS', file: 'index.html', enabled: true },
+                { id: 'fintech', name: '▲ HFT Fintech', file: 'modern-fintech.html', enabled: true },
+                { id: 'space', name: '✦ Space HUD', file: 'space-theme.html', enabled: true },
+                { id: 'terminal', name: '$ Linux Shell', file: 'terminal.html', enabled: true },
+                { id: 'newspaper', name: '📰 The Daily Khanna', file: 'newspaper.html', enabled: true },
+                { id: 'resume', name: '≡ Normal Resume', file: 'resume.html', enabled: true },
+                { id: 'arcade', name: '🕹 Synthwave Arcade', file: 'arcade.html', enabled: true },
+                { id: 'hn', name: 'Y Ask HN', file: 'hacker-news.html', enabled: true },
+                { id: 'studio', name: '⬡ Isometric Studio', file: 'isometric-studio.html', enabled: true },
+                { id: 'codex', name: '⚔ 16-Bit Obsidian RPG', file: 'obsidian-codex.html', enabled: true },
+                { id: 'false_test', name: '🧪 False Test Realm', file: 'false-theme.html', enabled: true },
+                { id: 'jyotish', name: '♈ Jyotish / Astrology', file: 'jyotish-ephemeris.html', enabled: false }
+            ]
+        };
+
+        function ensureRealmSwitcherState() {
+            if (!state.realmSwitcher) {
+                state.realmSwitcher = JSON.parse(JSON.stringify(DEFAULT_REALM_SWITCHER));
+            }
+            if (typeof state.realmSwitcher.enabled !== 'boolean') state.realmSwitcher.enabled = true;
+            if (!Array.isArray(state.realmSwitcher.items) || !state.realmSwitcher.items.length) {
+                state.realmSwitcher.items = JSON.parse(JSON.stringify(DEFAULT_REALM_SWITCHER.items));
+            }
+        }
+
+        function renderSwitcherDeck() {
+            ensureRealmSwitcherState();
+            const config = state.realmSwitcher;
+            const items = config.items || [];
+
+            const masterToggle = document.getElementById('switcher-master-toggle');
+            if (masterToggle) masterToggle.checked = config.enabled !== false;
+
+            const countBadge = document.getElementById('tab-switcher-count');
+            const activeCount = items.filter(it => it.enabled !== false).length;
+            if (countBadge) countBadge.innerText = `${activeCount}/${items.length}`;
+
+            // 1. Live Interactive Preview
+            const previewSelect = document.getElementById('preview-realm-select');
+            if (previewSelect) {
+                if (!config.enabled) {
+                    previewSelect.innerHTML = '<option value="" disabled selected>Switcher Disabled Globally</option>';
+                } else {
+                    previewSelect.innerHTML = `
+                        <option value="" disabled selected>Switch Realm (${activeCount} Active)</option>
+                        ${items.map(it => {
+                            if (it.enabled !== false) {
+                                return `<option value="${it.file}">${escapeHtml(it.name)}</option>`;
+                            } else {
+                                return `<option value="${it.file}" disabled style="color:#94a3b8; font-style:italic;">${escapeHtml(it.name)} (Disabled/Commented)</option>`;
+                            }
+                        }).join('')}
+                    `;
+                }
+            }
+
+            // 2. Switcher Items Manager Cards
+            const container = document.getElementById('switcher-items-container');
+            if (!container) return;
+
+            container.innerHTML = items.map((it, idx) => {
+                const isEnabled = it.enabled !== false;
+                const isSpecialNative = it.file === 'index.html' || it.file === 'resume.html';
+
+                return `
+                    <div style="display:flex; justify-content:space-between; align-items:center; background:#ffffff; border:1px solid ${isEnabled ? '#cbd5e1' : '#e2e8f0'}; border-radius:10px; padding:10px 14px; opacity:${isEnabled ? '1' : '0.65'}; transition:all 0.15s ease;">
+                        <div style="display:flex; align-items:center; gap:12px; flex:1;">
+                            <span style="font-weight:700; color:#64748b; font-size:12px; min-width:22px;">#${idx + 1}</span>
+                            <input type="checkbox" ${isEnabled ? 'checked' : ''} onchange="toggleSwitcherItem(${idx}, this.checked)" style="accent-color:#0b57d0; width:16px; height:16px; cursor:pointer;" title="Toggle visibility in Realm Switcher">
+                            <input type="text" value="${escapeHtml(it.name)}" oninput="updateSwitcherItemName(${idx}, this.value)" style="font-weight:600; font-size:13px; color:#0f172a; border:1px solid transparent; background:transparent; border-radius:6px; padding:4px 8px; flex:1; max-width:260px;" onfocus="this.style.borderColor='#93c5fd'; this.style.background='#f8fafc';" onblur="this.style.borderColor='transparent'; this.style.background='transparent';" title="Click to rename display title">
+                            <code style="font-size:11.5px; color:#475569; background:#f1f5f9; padding:2px 8px; border-radius:4px;">${it.file}</code>
+                        </div>
+
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            ${isSpecialNative ? `
+                                <span style="font-size:10.5px; color:#4338ca; background:#e0e7ff; border-radius:9999px; padding:2px 8px; font-weight:600;" title="index.html and resume.html retain custom native nav">
+                                    Preserved Native
+                                </span>
+                            ` : ''}
+
+                            <span style="font-size:11px; padding:2px 8px; border-radius:9999px; font-weight:600; background:${isEnabled ? '#f0fdf4' : '#fef2f2'}; color:${isEnabled ? '#15803d' : '#b91c1c'}; border:1px solid ${isEnabled ? '#bbf7d0' : '#fecaca'}; ">
+                                ${isEnabled ? 'Active in Switcher' : 'Commented Out'}
+                            </span>
+
+                            <button type="button" class="m3-btn m3-btn-outlined" style="padding:4px 8px; font-size:12px;" onclick="moveSwitcherItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Move item up">
+                                <span class="material-symbols-outlined" style="font-size:16px;">arrow_upward</span>
+                            </button>
+                            <button type="button" class="m3-btn m3-btn-outlined" style="padding:4px 8px; font-size:12px;" onclick="moveSwitcherItem(${idx}, 1)" ${idx === items.length - 1 ? 'disabled' : ''} title="Move item down">
+                                <span class="material-symbols-outlined" style="font-size:16px;">arrow_downward</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleMasterSwitcher(enabled) {
+            ensureRealmSwitcherState();
+            state.realmSwitcher.enabled = enabled;
+            renderSwitcherDeck();
+            showSnackbar(enabled ? 'Global Realm Switcher enabled!' : 'Global Realm Switcher disabled across all themes.');
+        }
+
+        function toggleSwitcherItem(idx, enabled) {
+            ensureRealmSwitcherState();
+            if (!state.realmSwitcher.items[idx]) return;
+            state.realmSwitcher.items[idx].enabled = enabled;
+            renderSwitcherDeck();
+            const item = state.realmSwitcher.items[idx];
+            showSnackbar(`${enabled ? '✔ Activated' : '⊘ Commented out'} "${item.name}" in realm switcher.`);
+        }
+
+        function moveSwitcherItem(idx, dir) {
+            ensureRealmSwitcherState();
+            const items = state.realmSwitcher.items;
+            const targetIdx = idx + dir;
+            if (targetIdx < 0 || targetIdx >= items.length) return;
+            const temp = items[idx];
+            items[idx] = items[targetIdx];
+            items[targetIdx] = temp;
+            renderSwitcherDeck();
+        }
+
+        function updateSwitcherItemName(idx, name) {
+            ensureRealmSwitcherState();
+            if (!state.realmSwitcher.items[idx]) return;
+            state.realmSwitcher.items[idx].name = name;
+            const previewSelect = document.getElementById('preview-realm-select');
+            if (previewSelect) {
+                const activeCount = state.realmSwitcher.items.filter(it => it.enabled !== false).length;
+                previewSelect.innerHTML = `
+                    <option value="" disabled selected>Switch Realm (${activeCount} Active)</option>
+                    ${state.realmSwitcher.items.map(it => {
+                        if (it.enabled !== false) return `<option value="${it.file}">${escapeHtml(it.name)}</option>`;
+                        return `<option value="${it.file}" disabled style="color:#94a3b8; font-style:italic;">${escapeHtml(it.name)} (Disabled/Commented)</option>`;
+                    }).join('')}
+                `;
+            }
+        }
+
+        function setAllSwitcherItems(enableAll) {
+            ensureRealmSwitcherState();
+            state.realmSwitcher.items.forEach(it => { it.enabled = enableAll; });
+            renderSwitcherDeck();
+            showSnackbar(enableAll ? 'All themes enabled in switcher!' : 'All themes disabled/commented in switcher.');
+        }
+
+        /* ── GRANULAR ACTIONABLE DELTA DIFF CALCULATOR ── */
         function generateDiffSummary() {
             const curr = state;
             const base = initialSnapshot || { activeThemes: [], profile: {} };
             const p = curr.profile || {};
             const bp = base.profile || {};
 
-            const diffItems = [];
+            const diffSections = [];
 
-            // 1. Candidate Info
-            const fieldChanges = [];
-            if (p.name !== bp.name) fieldChanges.push(`Name: "${bp.name || ''}" → "${p.name || ''}"`);
-            if (p.title !== bp.title) fieldChanges.push(`Title: "${bp.title || ''}" → "${p.title || ''}"`);
-            if (p.tagline !== bp.tagline) fieldChanges.push(`Tagline: updated`);
-            if (p.location !== bp.location) fieldChanges.push(`Location: "${p.location || ''}"`);
-            if (p.summary !== bp.summary) fieldChanges.push(`Professional Summary modified`);
-            if (p.contact?.email !== bp.contact?.email) fieldChanges.push(`Email: "${p.contact?.email || ''}"`);
-            if (p.contact?.lor !== bp.contact?.lor) fieldChanges.push(`Placement LOR Link modified`);
+            const chipAdd = (text) => `<span style="display:inline-flex; align-items:center; gap:4px; background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; border-radius:6px; padding:2px 8px; font-weight:600; font-size:11.5px; margin:2px 0;">+ ${escapeHtml(text)}</span>`;
+            const chipMod = (text) => `<span style="display:inline-flex; align-items:center; gap:4px; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; border-radius:6px; padding:2px 8px; font-weight:600; font-size:11.5px; margin:2px 0;">~ ${escapeHtml(text)}</span>`;
+            const chipDel = (text) => `<span style="display:inline-flex; align-items:center; gap:4px; background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; border-radius:6px; padding:2px 8px; font-weight:600; font-size:11.5px; margin:2px 0;">- ${escapeHtml(text)}</span>`;
+            const chipComment = (text) => `<span style="display:inline-flex; align-items:center; gap:4px; background:#f8fafc; color:#475569; border:1px solid #cbd5e1; border-radius:6px; padding:2px 8px; font-weight:600; font-size:11px; font-family:monospace; margin:2px 0;">&lt;!-- ${escapeHtml(text)} --&gt;</span>`;
 
-            if (fieldChanges.length) {
-                diffItems.push(`
-                    <div style="margin-bottom:8px;">
-                        <span style="font-weight:700; color:#0b57d0;">👤 Candidate Profile:</span>
-                        <ul style="margin:4px 0 0 18px; padding:0;">
-                            ${fieldChanges.map(c => `<li>${escapeHtml(c)}</li>`).join('')}
-                        </ul>
-                    </div>
-                `);
-            } else {
-                diffItems.push(`
-                    <div style="margin-bottom:6px; color:#475569;">
-                        👤 Candidate: <strong>${escapeHtml(p.name || 'Sparsh Khanna')}</strong> (${escapeHtml(p.title || 'Software Developer')}) — Baseline intact.
+            // 1. Candidate Identity & Direct Fields
+            const identityChanges = [];
+            if (p.name !== bp.name) identityChanges.push(chipMod(`Name: "${bp.name || ''}" → "${p.name || ''}"`));
+            if (p.title !== bp.title) identityChanges.push(chipMod(`Title: "${bp.title || ''}" → "${p.title || ''}"`));
+            if (p.tagline !== bp.tagline) identityChanges.push(chipMod('Tagline updated'));
+            if (p.location !== bp.location) identityChanges.push(chipMod(`Location: "${p.location || ''}"`));
+            if (p.summary !== bp.summary) identityChanges.push(chipMod('Summary refined'));
+            if (p.contact?.email !== bp.contact?.email) identityChanges.push(chipMod(`Email: "${p.contact?.email || ''}"`));
+            if (p.contact?.lor !== bp.contact?.lor) identityChanges.push(chipMod('Placement LOR Link modified'));
+
+            if (identityChanges.length) {
+                diffSections.push(`
+                    <div style="margin-bottom:10px;">
+                        <div style="font-weight:700; color:#0b57d0; font-size:12.5px; margin-bottom:4px;">👤 Identity &amp; Contact:</div>
+                        <div style="display:flex; flex-direction:column; gap:4px; padding-left:8px;">${identityChanges.join('')}</div>
                     </div>
                 `);
             }
 
-            // 2. Extra Links
-            const extraLinks = p.contact?.extraLinks || [];
-            diffItems.push(`
-                <div style="margin-bottom:6px;">
-                    <span style="font-weight:700; color:#0b57d0;">🔗 Supporting Links &amp; Docs:</span>
-                    ${extraLinks.length} configured (${extraLinks.map(l => escapeHtml(l.label)).join(', ') || 'None'})
-                </div>
-            `);
+            // 2. Work Experience (Roles)
+            const currExps = p.experience || [];
+            const baseExps = bp.experience || [];
+            const expActions = [];
 
-            // 3. Projects
-            const projects = p.projects || [];
-            diffItems.push(`
-                <div style="margin-bottom:6px;">
-                    <span style="font-weight:700; color:#0b57d0;">🚀 Portfolio Projects:</span>
-                    ${projects.length} technical projects ready to deploy with per-project theme filters.
-                </div>
-            `);
+            currExps.forEach((cExp) => {
+                const bExp = baseExps.find(b => (b.id && b.id === cExp.id) || (b.role === cExp.role && b.org === cExp.org));
+                if (!bExp) {
+                    const targets = (cExp.targetThemes || ['all']).join(', ');
+                    expActions.push(chipAdd(`Added Role: "${cExp.role || 'New Role'}" at ${cExp.org || 'Company'} [Target Themes: ${targets}]`));
+                } else {
+                    const changedFields = [];
+                    if (cExp.role !== bExp.role) changedFields.push('title');
+                    if (cExp.org !== bExp.org) changedFields.push('org');
+                    if (cExp.period !== bExp.period) changedFields.push('dates');
+                    if (JSON.stringify(cExp.bullets) !== JSON.stringify(bExp.bullets)) changedFields.push('bullets');
+                    if (JSON.stringify(cExp.targetThemes) !== JSON.stringify(bExp.targetThemes)) changedFields.push('theme targets');
+                    if (JSON.stringify(cExp.links) !== JSON.stringify(bExp.links)) changedFields.push('attached LOR/links');
+                    if (changedFields.length) {
+                        expActions.push(chipMod(`Modified Role: "${cExp.role}" (${changedFields.join(', ')})`));
+                    }
+                }
+            });
 
-            // 4. Skills
-            const activeSkills = p.skillsList || [];
-            const stashedSkills = p.stashedSkills || [];
-            diffItems.push(`
-                <div style="margin-bottom:6px;">
-                    <span style="font-weight:700; color:#0b57d0;">💡 Skills Stash:</span>
-                    <strong>${activeSkills.length}</strong> active skills deployed to live profile, <strong>${stashedSkills.length}</strong> in available bank.
-                </div>
-            `);
+            baseExps.forEach(bExp => {
+                const stillExists = currExps.some(c => (c.id && c.id === bExp.id) || (c.role === bExp.role && c.org === bExp.org));
+                if (!stillExists) {
+                    expActions.push(chipDel(`Removed Role: "${bExp.role}" at ${bExp.org}`));
+                }
+            });
 
-            // 5. Experience
-            const exp = p.experience || [];
-            diffItems.push(`
-                <div style="margin-bottom:4px;">
-                    <span style="font-weight:700; color:#0b57d0;">💼 Experience Roles:</span>
-                    ${exp.length} leadership/internship records configured.
-                </div>
-            `);
+            if (expActions.length) {
+                diffSections.push(`
+                    <div style="margin-bottom:10px;">
+                        <div style="font-weight:700; color:#0b57d0; font-size:12.5px; margin-bottom:4px;">💼 Work Experience &amp; Roles (${expActions.length} Delta${expActions.length > 1 ? 's' : ''}):</div>
+                        <div style="display:flex; flex-direction:column; gap:4px; padding-left:8px;">${expActions.join('')}</div>
+                    </div>
+                `);
+            } else {
+                diffSections.push(`
+                    <div style="margin-bottom:8px; font-size:12px; color:#475569;">
+                        💼 Work Experience: <strong>${currExps.length}</strong> roles intact (no pending changes).
+                    </div>
+                `);
+            }
 
-            return diffItems.join('');
+            // 3. Portfolio Projects
+            const currProjs = p.projects || [];
+            const baseProjs = bp.projects || [];
+            const projActions = [];
+
+            currProjs.forEach(cProj => {
+                const bProj = baseProjs.find(b => (b.id && b.id === cProj.id) || b.title === cProj.title);
+                if (!bProj) {
+                    projActions.push(chipAdd(`Added Project: "${cProj.title || 'New Project'}" (${cProj.tech || 'Tech'})`));
+                } else {
+                    const changes = [];
+                    if (cProj.title !== bProj.title) changes.push('title');
+                    if (cProj.description !== bProj.description) changes.push('desc');
+                    if (cProj.tech !== bProj.tech) changes.push('tech');
+                    if (JSON.stringify(cProj.targetThemes) !== JSON.stringify(bProj.targetThemes)) changes.push('theme targets');
+                    if (JSON.stringify(cProj.links) !== JSON.stringify(bProj.links)) changes.push('custom links');
+                    if (changes.length) {
+                        projActions.push(chipMod(`Modified Project: "${cProj.title}" (${changes.join(', ')})`));
+                    }
+                }
+            });
+
+            baseProjs.forEach(bProj => {
+                const stillExists = currProjs.some(c => (c.id && c.id === bProj.id) || c.title === bProj.title);
+                if (!stillExists) {
+                    projActions.push(chipDel(`Removed Project: "${bProj.title}"`));
+                }
+            });
+
+            if (projActions.length) {
+                diffSections.push(`
+                    <div style="margin-bottom:10px;">
+                        <div style="font-weight:700; color:#0b57d0; font-size:12.5px; margin-bottom:4px;">🚀 Portfolio Projects (${projActions.length} Delta${projActions.length > 1 ? 's' : ''}):</div>
+                        <div style="display:flex; flex-direction:column; gap:4px; padding-left:8px;">${projActions.join('')}</div>
+                    </div>
+                `);
+            }
+
+            // 4. Skills Stash vs Active
+            const currActiveSkills = p.skillsList || [];
+            const baseActiveSkills = bp.skillsList || [];
+            const activatedSkills = currActiveSkills.filter(s => !baseActiveSkills.includes(s));
+            const stashedSkills = baseActiveSkills.filter(s => !currActiveSkills.includes(s));
+            const skillActions = [];
+
+            if (activatedSkills.length) {
+                skillActions.push(chipAdd(`Activated Skill${activatedSkills.length > 1 ? 's' : ''}: ${activatedSkills.join(', ')}`));
+            }
+            if (stashedSkills.length) {
+                skillActions.push(chipMod(`↓ Stashed to Bank: ${stashedSkills.join(', ')}`));
+            }
+
+            if (skillActions.length) {
+                diffSections.push(`
+                    <div style="margin-bottom:10px;">
+                        <div style="font-weight:700; color:#0b57d0; font-size:12.5px; margin-bottom:4px;">💡 Technical Skills:</div>
+                        <div style="display:flex; flex-direction:column; gap:4px; padding-left:8px;">${skillActions.join('')}</div>
+                    </div>
+                `);
+            }
+
+            // 5. Realm Switcher Configuration
+            const currSwitcher = curr.realmSwitcher || { enabled: true, items: [] };
+            const baseSwitcher = base.realmSwitcher || { enabled: true, items: [] };
+            const switcherActions = [];
+
+            if (currSwitcher.enabled !== baseSwitcher.enabled) {
+                switcherActions.push(currSwitcher.enabled ? chipAdd('Global Switcher Activated') : chipDel('Global Switcher Disabled Globally'));
+            }
+
+            const currItems = currSwitcher.items || [];
+            const baseItems = baseSwitcher.items || [];
+
+            currItems.forEach(cIt => {
+                const bIt = baseItems.find(b => b.id === cIt.id || b.file === cIt.file);
+                if (bIt) {
+                    if (cIt.enabled === false && bIt.enabled !== false) {
+                        switcherActions.push(chipComment(`Commented Out: "${cIt.name}" (${cIt.file}) in templates`));
+                    } else if (cIt.enabled !== false && bIt.enabled === false) {
+                        switcherActions.push(chipAdd(`Uncommented / Restored: "${cIt.name}" in switcher`));
+                    }
+                    if (cIt.name !== bIt.name) {
+                        switcherActions.push(chipMod(`Renamed Realm: "${bIt.name}" → "${cIt.name}"`));
+                    }
+                }
+            });
+
+            const currOrderFiles = currItems.map(it => it.file).join(',');
+            const baseOrderFiles = baseItems.map(it => it.file).join(',');
+            if (currOrderFiles && baseOrderFiles && currOrderFiles !== baseOrderFiles) {
+                switcherActions.push(chipMod('Reordered Realm Switcher sequence'));
+            }
+
+            if (switcherActions.length) {
+                diffSections.push(`
+                    <div style="margin-bottom:10px;">
+                        <div style="font-weight:700; color:#0b57d0; font-size:12.5px; margin-bottom:4px;">🌐 Universal Realm Switcher (${switcherActions.length} Delta${switcherActions.length > 1 ? 's' : ''}):</div>
+                        <div style="display:flex; flex-direction:column; gap:4px; padding-left:8px;">${switcherActions.join('')}</div>
+                    </div>
+                `);
+            } else {
+                const activeCount = currItems.filter(it => it.enabled !== false).length;
+                diffSections.push(`
+                    <div style="margin-bottom:8px; font-size:12px; color:#475569;">
+                        🌐 Universal Realm Switcher: <strong>${activeCount} / ${currItems.length}</strong> realms active in switcher dock.
+                    </div>
+                `);
+            }
+
+            // 6. Section Ordering Configurations
+            const currThemeConfigs = curr.themeConfigs || {};
+            const baseThemeConfigs = base.themeConfigs || {};
+            const themeConfigChanges = [];
+
+            Object.keys(currThemeConfigs).forEach(tId => {
+                const cConf = currThemeConfigs[tId];
+                const bConf = baseThemeConfigs[tId] || {};
+                if (JSON.stringify(cConf.sectionOrder) !== JSON.stringify(bConf.sectionOrder)) {
+                    themeConfigChanges.push(chipMod(`Updated Section Order for ${tId}: [${(cConf.sectionOrder || []).join(' → ')}]`));
+                }
+            });
+
+            if (themeConfigChanges.length) {
+                diffSections.push(`
+                    <div style="margin-bottom:10px;">
+                        <div style="font-weight:700; color:#0b57d0; font-size:12.5px; margin-bottom:4px;">📑 Theme Section Layouts:</div>
+                        <div style="display:flex; flex-direction:column; gap:4px; padding-left:8px;">${themeConfigChanges.join('')}</div>
+                    </div>
+                `);
+            }
+
+            return diffSections.join('');
         }
 
         function renderImplementThemeCheckboxes() {

@@ -579,6 +579,10 @@ function bakeThemeHtmlFiles(profileData, targetThemes = []) {
                     <ul style="margin:6px 0 0 16px; padding:0; font-size:12px; color:#d1d5db; line-height:1.4;">
                         ${(exp.bullets || []).map(b => `<li>${escapeHtml(b)}</li>`).join('\n                        ')}
                     </ul>
+                    ${(exp.links && exp.links.length) ? `
+                    <div style="margin-top:8px; display:flex; gap:10px; flex-wrap:wrap;">
+                        ${exp.links.map(l => `<a href="${escapeHtml(l.url)}" target="_blank" style="color:#60a5fa; font-size:11px; text-decoration:underline;">🔗 ${escapeHtml(l.label || 'Document')}</a>`).join('')}
+                    </div>` : ''}
                 </div>`).join('\n');
 
                 if (html.includes('data-profile-container="experience"')) {
@@ -664,6 +668,27 @@ function bakeThemeHtmlFiles(profileData, targetThemes = []) {
             }
             if (p.tagline) {
                 html = html.replace(/(<[^>]+data-profile="tagline"[^>]*>)([\s\S]*?)(<\/[^>]+>)/gi, `$1${escapeHtml(p.tagline)}$3`);
+                modified = true;
+            }
+        }
+
+        // Realm Switcher Non-destructive Comment-Out Baking
+        if (p.realmSwitcher && Array.isArray(p.realmSwitcher.items) && info.file !== 'index.html' && info.file !== 'resume.html') {
+            const switcherItems = p.realmSwitcher.items;
+            const optionsHtml = switcherItems.map(it => {
+                const isCurrent = info.file.toLowerCase() === it.file.toLowerCase();
+                if (it.enabled !== false) {
+                    return `    <option value="${escapeHtml(it.file)}"${isCurrent ? ' selected' : ''}>${escapeHtml(it.name)}${isCurrent ? ' (Current)' : ''}</option>`;
+                } else {
+                    return `    <!-- <option value="${escapeHtml(it.file)}" disabled>(Disabled in Studio) ${escapeHtml(it.name)}</option> -->`;
+                }
+            }).join('\n');
+
+            if (html.includes('class="sparsh-realm-select"') || html.includes('id="sparsh-realm-select"')) {
+                html = html.replace(
+                    /(<select[^>]*(?:class="sparsh-realm-select"|id="sparsh-realm-select")[^>]*>)([\s\S]*?)(<\/select>)/i,
+                    `$1\n${optionsHtml}\n</select>`
+                );
                 modified = true;
             }
         }
