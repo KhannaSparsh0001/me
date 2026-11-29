@@ -128,17 +128,27 @@
 
         // 5. Default Skills Container
         const skillsContainer = document.querySelector('[data-profile-container="skills"]');
-        if (skillsContainer && p.skills) {
-            skillsContainer.innerHTML = p.skills.map(cat => `
-                <div style="margin-bottom:10px;">
-                    <div style="font-size:12px; font-weight:700; color:#58a6ff; margin-bottom:4px;">${cat.category}</div>
-                    <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                        ${cat.items.map(item => `
-                            <span style="background:rgba(88,166,255,0.15); border:1px solid rgba(88,166,255,0.3); padding:2px 8px; border-radius:4px; font-size:11px;">${item}</span>
+        if (skillsContainer) {
+            if (Array.isArray(p.skillsList) && p.skillsList.length) {
+                skillsContainer.innerHTML = `
+                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                        ${p.skillsList.map(item => `
+                            <span style="background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.4); color:#10b981; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:500;">${item} ✓</span>
                         `).join('')}
                     </div>
-                </div>
-            `).join('');
+                `;
+            } else if (p.skills) {
+                skillsContainer.innerHTML = p.skills.map(cat => `
+                    <div style="margin-bottom:10px;">
+                        <div style="font-size:12px; font-weight:700; color:#58a6ff; margin-bottom:4px;">${cat.category}</div>
+                        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                            ${cat.items.map(item => `
+                                <span style="background:rgba(88,166,255,0.15); border:1px solid rgba(88,166,255,0.3); padding:2px 8px; border-radius:4px; font-size:11px;">${item}</span>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('');
+            }
         }
 
         window.dispatchEvent(new CustomEvent('profile:hydrated', { detail: { profile: p, theme: theme } }));
