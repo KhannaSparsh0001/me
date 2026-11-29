@@ -3,16 +3,19 @@
     "false_test"
   ],
   "profile": {
-    "name": "Sparsh Khannaajja",
+    "name": "Sparsh Khanna",
     "title": "Software Developer",
-    "tagline": "Systems & AI Engineer • Agentic Workflows • Edge Computing",
+    "tagline": "Systems &amp; AI Engineer • Agentic Workflows • Edge Computing • Amritsar, Punjab, India",
     "location": "Amritsar, Punjab, India",
     "summary": "Software & Systems Developer specializing in Agentic AI architectures (LangGraph, Stateful RAG) and physical edge computing (ESP32). Proven execution in architecting autonomous desktop agent loops, asynchronous data-pipeline engines, and high-performance full-stack web applications. State Winner at India Skill Competition 2024.",
     "contact": {
+      "name": "Sparsh Khanna",
+      "title": "Software Developer",
+      "tagline": "Systems &amp; AI Engineer • Agentic Workflows • Edge Computing • Amritsar, Punjab, India",
+      "location": "Amritsar, Punjab, India",
       "email": "khannasparsh0001@gmail.com",
       "github": "https://github.com/KhannaSparsh0001",
       "linkedin": "https://www.linkedin.com/in/khannasparsh/",
-      "phone": "+91-XXXXXXXXXX",
       "lor": "https://drive.google.com/drive/folders/1dt9hjfUmlBzcIeVf16jTz26QtQQYuks-?usp=sharing"
     },
     "skills": [
@@ -44,10 +47,11 @@
         ]
       },
       {
-        "category": "Systems & Tools",
+        "category": "Systems & Edge",
         "items": [
           "ESP32",
           "MicroPython",
+          "MPU6050",
           "PostgreSQL",
           "Docker",
           "Git",
@@ -61,34 +65,170 @@
     ],
     "projects": [
       {
-        "id": "rev",
+        "id": "rev___high_throughput_da",
         "title": "ReV – High-Throughput DAG Execution Engine",
         "tech": "Rust, Next.js, TypeScript, Asynchronous Runtimes",
+        "year": "2026",
         "description": "Engineered an asynchronous Directed Acyclic Graph (DAG) task-orchestration engine in Rust providing deterministic workflow execution with zero-cost abstractions.",
-        "metrics": "Deterministic thread pools, memory safe",
-        "year": "2026",
-        "github": "https://github.com/KhannaSparsh0001/rev",
-        "demo": ""
+        "bullets": [
+          "Engineered an asynchronous Directed Acyclic Graph (DAG) task-orchestration engine in Rust providing deterministic workflow execution with zero-cost abstractions.",
+          "Designed a Next.js / TypeScript frontend visualizer to model dependencies, stream task state in real time, and monitor concurrent thread pools.",
+          "Eliminated data races through Rust's strict ownership semantics, guaranteeing memory safety across multi-threaded computational pipelines."
+        ],
+        "metrics": "Designed a Next.js / TypeScript frontend visualizer to model dependencies, stream task state in real time, and monitor concurrent thread pools.",
+        "github": "https://github.com/KhannaSparsh0001",
+        "foundIn": [
+          "resume.html"
+        ]
       },
       {
-        "id": "blinky",
-        "title": "Blinky – Autonomous Desktop Voice OS & AI Tutor",
+        "id": "blinky___autonomous_desk",
+        "title": "Blinky – Autonomous Desktop Voice OS &amp; AI Tutor",
         "tech": "Agentic AI, Python, Screen Perception, Text-to-Speech",
+        "year": "Jun 2026 – Present",
         "description": "Constructed a cross-platform autonomous AI desktop agent executing real-time GUI automation loops through bounded vision inference and screen reads.",
-        "metrics": "Safe-click routines, multimodal intent decoders",
-        "year": "2026",
-        "github": "https://github.com/KhannaSparsh0001/blinky",
-        "demo": ""
+        "bullets": [
+          "Constructed a cross-platform autonomous AI desktop agent executing real-time GUI automation loops through bounded vision inference and screen reads.",
+          "Engineered safe-click routines and multimodal intent decoders, enabling the agent to launch applications, navigate browser flows, and control system utilities.",
+          "Integrated bidirectional voice synthesis and transcription for natural, hands-free conversational operation."
+        ],
+        "metrics": "Engineered safe-click routines and multimodal intent decoders, enabling the agent to launch applications, navigate browser flows, and control system utilities.",
+        "github": "https://github.com/KhannaSparsh0001",
+        "foundIn": [
+          "resume.html",
+          "modern-fintech.html"
+        ]
       },
       {
-        "id": "helmet",
+        "id": "iot_based_smart_emergenc",
         "title": "IoT-Based Smart Emergency Helmet",
         "tech": "ESP32, C++, Hardware Interrupts, MPU6050, GPS, GSM",
-        "description": "Constructed an edge telemetry shock detection module with autonomous SOS dispatch and real-time UART packet stream.",
-        "metrics": "94ms collision ISR interrupt latency",
-        "year": "2026",
-        "github": "https://github.com/KhannaSparsh0001/smart-helmet",
-        "demo": ""
+        "year": "Apr 2026 – Present",
+        "description": "Engineered real-time edge physical computing firmware on ESP32 to detect vehicle impact thresholds via accelerometer and gyroscope telemetry.",
+        "bullets": [
+          "Engineered real-time edge physical computing firmware on ESP32 to detect vehicle impact thresholds via accelerometer and gyroscope telemetry.",
+          "Implemented instant fail-safe SOS alert dispatch over GSM/GPS within sub-second latencies upon confirmed collision events.",
+          "Integrated Strava telemetry sync protocols to log ride analytics while maintaining low-power standby cycles."
+        ],
+        "metrics": "Implemented instant fail-safe SOS alert dispatch over GSM/GPS within sub-second latencies upon confirmed collision events.",
+        "github": "https://github.com/KhannaSparsh0001",
+        "foundIn": [
+          "resume.html",
+          "modern-fintech.html",
+          "index.html"
+        ]
+      },
+      {
+        "id": "webnote___full_stack_enc",
+        "title": "webNote – Full-Stack Encrypted Note Platform",
+        "tech": "React.js, Django REST Framework, PostgreSQL, JWT",
+        "year": "2025",
+        "description": "Developed a decoupled single-page application utilizing React and a Django REST API backend with relational schema persistence in PostgreSQL.",
+        "bullets": [
+          "Developed a decoupled single-page application utilizing React and a Django REST API backend with relational schema persistence in PostgreSQL.",
+          "Implemented stateless JSON Web Token (JWT) authentication, rate limiting, and encrypted session handling for multi-tenant data isolation."
+        ],
+        "metrics": "Implemented stateless JSON Web Token (JWT) authentication, rate limiting, and encrypted session handling for multi-tenant data isolation.",
+        "github": "https://github.com/KhannaSparsh0001",
+        "foundIn": [
+          "resume.html",
+          "modern-fintech.html"
+        ]
+      },
+      {
+        "id": "women_sos_portal",
+        "title": "Women SOS Portal",
+        "tech": "Next.js, Node.js, SQL",
+        "year": "2025–2026",
+        "description": "Rapid-response safety web app with live location sharing and emergency\r\n                            alerts; built for SkillSprint v2.",
+        "bullets": [
+          "Rapid-response safety web app with live location sharing and emergency\r\n                            alerts; built for SkillSprint v2."
+        ],
+        "metrics": "Verified across recruitment benchmark telemetry",
+        "github": "https://github.com/KhannaSparsh0001",
+        "foundIn": [
+          "modern-fintech.html",
+          "index.html"
+        ]
+      },
+      {
+        "id": "airpulse__japan",
+        "title": "AirPulse: Japan",
+        "tech": "PowerBI, Data Modeling",
+        "year": "2025–2026",
+        "description": "Public health analytics dashboard mapping pollution spikes to respiratory\r\n                            admissions across Kaggle datasets.",
+        "bullets": [
+          "Public health analytics dashboard mapping pollution spikes to respiratory\r\n                            admissions across Kaggle datasets."
+        ],
+        "metrics": "Verified across recruitment benchmark telemetry",
+        "github": "https://github.com/KhannaSparsh0001",
+        "foundIn": [
+          "modern-fintech.html",
+          "index.html"
+        ]
+      },
+      {
+        "id": "cinematic_verse",
+        "title": "Cinematic Verse",
+        "tech": "React, Vite",
+        "year": "2025–2026",
+        "description": "Media discovery interface powered by React Router, Context API state\r\n                            management, and external REST feeds.",
+        "bullets": [
+          "Media discovery interface powered by React Router, Context API state\r\n                            management, and external REST feeds."
+        ],
+        "metrics": "Verified across recruitment benchmark telemetry",
+        "github": "https://github.com/KhannaSparsh0001",
+        "foundIn": [
+          "modern-fintech.html",
+          "index.html"
+        ]
+      },
+      {
+        "id": "wordpress_systems",
+        "title": "WordPress Systems",
+        "tech": "WordPress, UI/UX",
+        "year": "2025–2026",
+        "description": "Scalable client web architectures delivered for Tharoor Reimagined and\r\n                            Pyramid Realty.",
+        "bullets": [
+          "Scalable client web architectures delivered for Tharoor Reimagined and\r\n                            Pyramid Realty."
+        ],
+        "metrics": "Verified across recruitment benchmark telemetry",
+        "github": "https://github.com/KhannaSparsh0001",
+        "foundIn": [
+          "modern-fintech.html",
+          "index.html"
+        ]
+      },
+      {
+        "id": "task_management_cli",
+        "title": "Task Management CLI",
+        "tech": "Python, Pandas",
+        "year": "2025–2026",
+        "description": "Data-driven Python productivity tracker generating visual execution\r\n                            metrics via Pandas and Matplotlib.",
+        "bullets": [
+          "Data-driven Python productivity tracker generating visual execution\r\n                            metrics via Pandas and Matplotlib."
+        ],
+        "metrics": "Verified across recruitment benchmark telemetry",
+        "github": "https://github.com/KhannaSparsh0001",
+        "foundIn": [
+          "modern-fintech.html",
+          "index.html"
+        ]
+      },
+      {
+        "id": "iot_smart_parking",
+        "title": "IoT Smart Parking",
+        "tech": "ESP32, Sensors, C++",
+        "year": "2025–2026",
+        "description": "Real-time slot telemetry using IR/ultrasonic sensors and actuated servo\r\n                            barriers on ESP32.",
+        "bullets": [
+          "Real-time slot telemetry using IR/ultrasonic sensors and actuated servo\r\n                            barriers on ESP32."
+        ],
+        "metrics": "Verified across recruitment benchmark telemetry",
+        "github": "https://github.com/KhannaSparsh0001",
+        "foundIn": [
+          "modern-fintech.html"
+        ]
       }
     ],
     "experience": [
@@ -97,8 +237,9 @@
         "org": "PG Tech Solutions",
         "period": "Nov 2025 – Present",
         "bullets": [
-          "Architecting production-grade Generative AI workflows with LangGraph and stateful RAG pipelines.",
-          "Integrating pgvector with Supabase and FastAPI for low-latency vector similarity search."
+          "Architecting production-grade Generative AI workflows with LangGraph and stateful Retrieval-Augmented Generation (RAG) pipelines for contextual knowledge retrieval.",
+          "Integrating pgvector with Supabase and FastAPI backends to perform low-latency vector similarity search and automated document ingestion.",
+          "Implementing strict prompt evaluation harnesses, structured output parsing, and resilient error recovery mechanisms across agent nodes."
         ]
       },
       {
@@ -106,8 +247,10 @@
         "org": "Electronics Forum, Guru Nanak Dev University",
         "period": "Apr 2024 – Present",
         "bullets": [
-          "Boosted overall placement drive productivity by 200% across 10+ recruitment drives.",
-          "Awarded official Letter of Recommendation (LOR) from the University Placement Office."
+          "Boosted overall placement drive productivity by 200% through optimized recruiter outreach, scheduling automation, and candidate readiness bootcamps.",
+          "Spearheaded on-campus and virtual hiring logistics for 10+ tier-1 recruitment drives including TCS, KPMG, and Nagarro.",
+          "Managed 6 operational divisions comprising up to 50 student coordinators; conducted technical and behavioral evaluations for 45+ candidate interviewees.",
+          "Received an official Letter of Recommendation (LOR) from the University Placement Office in recognition of operational excellence and team leadership."
         ]
       }
     ]

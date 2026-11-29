@@ -1,0 +1,17 @@
+# .vercelignore
+# Specifies files and directories that Vercel CLI / GitHub integration should NOT upload or deploy to production.
+
+# Local tooling & backend scripts (runs locally on your machine, not needed on Vercel)
+studio-server.js
+scratch/
+
+# Planning, proposals, and development documentation
+PROPOSAL_NEW_OUTLOOK.md
+SPARSH_OS_PLAN.md
+
+# Git and OS metadata
+.git/
+.github/
+.DS_Store
+Thumbs.db
+*.log

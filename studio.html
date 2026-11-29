@@ -3,438 +3,675 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SPARSH STUDIO // Local Resume & Multiverse CMS</title>
+    <title>SPARSH STUDIO // Material Design 3 Portfolio CMS</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <!-- Google Fonts & Material Symbols for Material Design 3 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto+Flex:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+
     <style>
+        /* ── Material Design 3 (Material You) Design Tokens ── */
         :root {
-            --bg-dark: #0a0e17;
-            --bg-panel: #111827;
-            --bg-input: #1a2234;
-            --border: #243147;
-            --border-focus: #58a6ff;
-            --accent: #58a6ff;
-            --accent-green: #39d353;
-            --accent-orange: #f0883e;
-            --accent-red: #ff5555;
-            --text-main: #e6edf3;
-            --text-muted: #8b949e;
+            --md-sys-color-primary: #a8c7fa;
+            --md-sys-color-on-primary: #062e6f;
+            --md-sys-color-primary-container: #0842a0;
+            --md-sys-color-on-primary-container: #d3e3fd;
+
+            --md-sys-color-secondary: #bec6dc;
+            --md-sys-color-on-secondary: #283141;
+            --md-sys-color-secondary-container: #3e4758;
+            --md-sys-color-on-secondary-container: #dae2f9;
+
+            --md-sys-color-tertiary: #efb8c8;
+            --md-sys-color-on-tertiary: #492532;
+            --md-sys-color-tertiary-container: #633b48;
+            --md-sys-color-on-tertiary-container: #ffd8e4;
+
+            --md-sys-color-surface: #111318;
+            --md-sys-color-surface-dim: #111318;
+            --md-sys-color-surface-bright: #37393e;
+            --md-sys-color-surface-container-lowest: #0c0e13;
+            --md-sys-color-surface-container-low: #191c20;
+            --md-sys-color-surface-container: #1d2024;
+            --md-sys-color-surface-container-high: #282a2f;
+            --md-sys-color-surface-container-highest: #33353a;
+
+            --md-sys-color-on-surface: #e2e2e9;
+            --md-sys-color-on-surface-variant: #c4c6d0;
+            --md-sys-color-outline: #8e9099;
+            --md-sys-color-outline-variant: #44474f;
+
+            --md-sys-color-error: #f2b8b5;
+            --md-sys-color-on-error: #601410;
+            --md-sys-color-error-container: #8c1d18;
+
+            --md-sys-color-success: #6dd58c;
+            --md-sys-color-success-container: #0f5223;
+
+            /* M3 Shape Scale */
+            --md-shape-xs: 4px;
+            --md-shape-sm: 8px;
+            --md-shape-md: 12px;
+            --md-shape-lg: 16px;
+            --md-shape-xl: 28px;
+            --md-shape-full: 9999px;
+
+            /* M3 Elevation */
+            --md-elevation-1: 0 1px 3px 1px rgba(0,0,0,0.25), 0 1px 2px 0 rgba(0,0,0,0.3);
+            --md-elevation-2: 0 2px 6px 2px rgba(0,0,0,0.25), 0 1px 2px 0 rgba(0,0,0,0.3);
+            --md-elevation-3: 0 4px 8px 3px rgba(0,0,0,0.25), 0 1px 3px 0 rgba(0,0,0,0.3);
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 13px;
+            background-color: var(--md-sys-color-surface);
+            color: var(--md-sys-color-on-surface);
+            font-family: 'Roboto Flex', -apple-system, sans-serif;
+            font-size: 14px;
             line-height: 1.5;
-            padding-bottom: 60px;
+            min-height: 100vh;
+            padding-bottom: 90px;
         }
 
-        /* Top Sticky Action Bar */
-        .top-bar {
+        /* ── M3 Top App Bar ── */
+        .m3-top-app-bar {
             position: sticky;
             top: 0;
-            background: rgba(17, 24, 39, 0.94);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--border);
+            background: rgba(29, 32, 36, 0.88);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--md-sys-color-outline-variant);
             padding: 12px 24px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            z-index: 1000;
+            z-index: 100;
         }
 
-        .brand-title {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 18px;
+        .m3-app-title {
+            font-family: 'Google Sans', sans-serif;
+            font-size: 20px;
             font-weight: 700;
-            color: #fff;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .server-badge {
-            font-size: 11px;
-            padding: 3px 8px;
-            border-radius: 999px;
-            background: rgba(57, 211, 83, 0.15);
-            color: var(--accent-green);
-            border: 1px solid var(--accent-green);
-        }
-
-        .actions-cluster {
+            color: var(--md-sys-color-on-surface);
             display: flex;
             align-items: center;
             gap: 12px;
         }
 
-        .btn {
-            background: var(--bg-input);
-            color: var(--text-main);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 8px 16px;
-            font-family: inherit;
+        .m3-app-title .symbol-logo {
+            color: var(--md-sys-color-primary);
+            font-size: 26px;
+        }
+
+        .m3-status-chip {
             font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            text-decoration: none;
+            font-weight: 500;
+            padding: 4px 12px;
+            border-radius: var(--md-shape-full);
             display: inline-flex;
             align-items: center;
             gap: 6px;
+            background: var(--md-sys-color-surface-container-high);
+            border: 1px solid var(--md-sys-color-outline-variant);
+            color: var(--md-sys-color-on-surface-variant);
         }
-        .btn:hover { border-color: var(--border-focus); background: #222d42; }
-        .btn-primary { background: #1f6feb; border-color: #388bfd; color: #fff; }
-        .btn-primary:hover { background: #388bfd; }
-        .btn-success { background: #238636; border-color: #2ea043; color: #fff; }
-        .btn-success:hover { background: #2ea043; }
-        .btn-danger { background: rgba(255, 85, 85, 0.15); border-color: var(--accent-red); color: var(--accent-red); }
-        .btn-danger:hover { background: var(--accent-red); color: #fff; }
+        .m3-status-chip.online {
+            background: rgba(109, 213, 140, 0.15);
+            color: var(--md-sys-color-success);
+            border-color: rgba(109, 213, 140, 0.4);
+        }
 
-        .container {
-            max-width: 1080px;
-            margin: 24px auto;
+        .m3-action-cluster {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* ── M3 Buttons ── */
+        .m3-btn {
+            font-family: 'Google Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.1px;
+            border-radius: var(--md-shape-full);
+            padding: 9px 20px;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+            text-decoration: none;
+            user-select: none;
+        }
+        .m3-btn .material-symbols-outlined { font-size: 18px; }
+
+        .m3-btn-filled {
+            background: var(--md-sys-color-primary);
+            color: var(--md-sys-color-on-primary);
+            box-shadow: var(--md-elevation-1);
+        }
+        .m3-btn-filled:hover {
+            box-shadow: var(--md-elevation-2);
+            filter: brightness(1.08);
+        }
+
+        .m3-btn-tonal {
+            background: var(--md-sys-color-secondary-container);
+            color: var(--md-sys-color-on-secondary-container);
+        }
+        .m3-btn-tonal:hover { filter: brightness(1.12); }
+
+        .m3-btn-outlined {
+            background: transparent;
+            color: var(--md-sys-color-primary);
+            border: 1px solid var(--md-sys-color-outline-variant);
+        }
+        .m3-btn-outlined:hover {
+            background: rgba(168, 199, 250, 0.08);
+            border-color: var(--md-sys-color-primary);
+        }
+
+        .m3-btn-danger {
+            background: rgba(242, 184, 181, 0.12);
+            color: var(--md-sys-color-error);
+            border: 1px solid rgba(242, 184, 181, 0.3);
+        }
+        .m3-btn-danger:hover { background: var(--md-sys-color-error); color: var(--md-sys-color-on-error); }
+
+        /* ── M3 Tab Bar (Segmented / Navigation Pills) ── */
+        .m3-tabs-bar {
+            max-width: 1120px;
+            margin: 20px auto 0 auto;
+            padding: 0 20px;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+        }
+        .m3-tab-pill {
+            background: var(--md-sys-color-surface-container-low);
+            color: var(--md-sys-color-on-surface-variant);
+            border: 1px solid var(--md-sys-color-outline-variant);
+            border-radius: var(--md-shape-full);
+            padding: 8px 18px;
+            font-family: 'Google Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.18s ease;
+            white-space: nowrap;
+        }
+        .m3-tab-pill:hover {
+            background: var(--md-sys-color-surface-container-high);
+            color: var(--md-sys-color-on-surface);
+        }
+        .m3-tab-pill.active {
+            background: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-on-primary-container);
+            border-color: var(--md-sys-color-primary);
+        }
+
+        /* ── Main Layout Container ── */
+        .m3-container {
+            max-width: 1120px;
+            margin: 20px auto;
             padding: 0 20px;
         }
 
-        /* Section Layout */
-        .section-box {
-            background: var(--bg-panel);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 22px;
+        /* ── M3 Surface Container Cards ── */
+        .m3-card {
+            background: var(--md-sys-color-surface-container);
+            border: 1px solid var(--md-sys-color-outline-variant);
+            border-radius: var(--md-shape-xl);
+            padding: 24px;
             margin-bottom: 24px;
+            box-shadow: var(--md-elevation-1);
         }
 
-        .section-header {
+        .m3-card-header {
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 12px;
-            margin-bottom: 18px;
+            align-items: flex-start;
+            border-bottom: 1px solid var(--md-sys-color-outline-variant);
+            padding-bottom: 16px;
+            margin-bottom: 20px;
         }
 
-        .section-title {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--accent);
+        .m3-card-title {
+            font-family: 'Google Sans', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--md-sys-color-on-surface);
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
+        }
+        .m3-card-title .material-symbols-outlined { color: var(--md-sys-color-primary); }
+
+        .m3-card-subtitle {
+            font-size: 13px;
+            color: var(--md-sys-color-on-surface-variant);
+            margin-top: 4px;
         }
 
-        .section-desc {
-            font-size: 11px;
-            color: var(--text-muted);
-        }
-
-        /* Form Grid */
-        .form-grid {
+        /* ── M3 Outlined Text Fields ── */
+        .m3-form-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 16px;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 18px;
         }
 
-        .form-group {
+        .m3-field-box {
+            position: relative;
             display: flex;
             flex-direction: column;
             gap: 6px;
         }
+        .m3-field-box.full { grid-column: 1 / -1; }
 
-        .form-group.full {
-            grid-column: 1 / -1;
-        }
-
-        label {
-            font-size: 11px;
-            font-weight: 600;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        input[type="text"], input[type="email"], input[type="url"], textarea {
-            background: var(--bg-input);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            color: var(--text-main);
-            padding: 9px 12px;
-            font-family: inherit;
+        .m3-field-label {
             font-size: 12px;
+            font-weight: 600;
+            color: var(--md-sys-color-primary);
+            letter-spacing: 0.2px;
+        }
+
+        .m3-input, .m3-textarea {
+            background: var(--md-sys-color-surface-container-highest);
+            border: 1px solid var(--md-sys-color-outline-variant);
+            border-radius: var(--md-shape-sm);
+            color: var(--md-sys-color-on-surface);
+            padding: 12px 14px;
+            font-family: inherit;
+            font-size: 13px;
             outline: none;
+            transition: all 0.15s ease;
+        }
+        .m3-input:focus, .m3-textarea:focus {
+            border-color: var(--md-sys-color-primary);
+            box-shadow: 0 0 0 2px rgba(168, 199, 250, 0.25);
+            background: var(--md-sys-color-surface-container-high);
+        }
+        .m3-textarea { resize: vertical; min-height: 85px; }
+
+        /* ── M3 Theme Selection Grid ── */
+        .m3-theme-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .m3-theme-card {
+            background: var(--md-sys-color-surface-container-high);
+            border: 1px solid var(--md-sys-color-outline-variant);
+            border-radius: var(--md-shape-md);
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            user-select: none;
+        }
+        .m3-theme-card:hover {
+            border-color: var(--md-sys-color-primary);
+            background: rgba(168, 199, 250, 0.06);
+        }
+        .m3-theme-card.checked {
+            background: var(--md-sys-color-secondary-container);
+            border-color: var(--md-sys-color-primary);
+            color: var(--md-sys-color-on-secondary-container);
+        }
+
+        .m3-checkbox {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--md-sys-color-primary);
+            cursor: pointer;
+        }
+
+        /* ── M3 Project Cards ── */
+        .m3-project-card {
+            background: var(--md-sys-color-surface-container-high);
+            border: 1px solid var(--md-sys-color-outline-variant);
+            border-radius: var(--md-shape-lg);
+            padding: 20px;
+            margin-bottom: 16px;
+            position: relative;
             transition: border-color 0.15s ease;
         }
-        input:focus, textarea:focus {
-            border-color: var(--border-focus);
-            box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.2);
-        }
-        textarea { resize: vertical; min-height: 72px; }
+        .m3-project-card:hover { border-color: var(--md-sys-color-outline); }
 
-        /* Theme Selection Grid */
-        .themes-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 10px;
-            margin-top: 10px;
+        .m3-source-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: var(--md-shape-xs);
+            background: rgba(168, 199, 250, 0.15);
+            color: var(--md-sys-color-primary);
+            margin-right: 6px;
+            display: inline-block;
         }
 
-        .theme-card {
-            background: var(--bg-input);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 10px 12px;
+        /* ── Scanner Banner Notification ── */
+        .m3-scanner-banner {
+            background: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-on-primary-container);
+            border-radius: var(--md-shape-lg);
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        /* ── Toast SnackBar ── */
+        #m3-snackbar {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(30px);
+            background: var(--md-sys-color-on-surface);
+            color: var(--md-sys-color-surface);
+            border-radius: var(--md-shape-sm);
+            padding: 14px 24px;
+            font-family: 'Google Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: var(--md-elevation-3);
             display: flex;
             align-items: center;
             gap: 10px;
-            cursor: pointer;
-            user-select: none;
-            transition: all 0.12s ease;
-        }
-        .theme-card:hover {
-            border-color: rgba(88, 166, 255, 0.4);
-            background: #202b3d;
-        }
-        .theme-card.checked {
-            border-color: var(--accent-green);
-            background: rgba(57, 211, 83, 0.08);
-        }
-        .theme-card input[type="checkbox"] {
-            cursor: pointer;
-            width: 16px;
-            height: 16px;
-            accent-color: var(--accent-green);
-        }
-        .theme-title { font-weight: 600; font-size: 12px; }
-        .theme-sub { font-size: 10px; color: var(--text-muted); }
-
-        /* Project Cards */
-        .project-item-card {
-            background: var(--bg-input);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 16px;
-            margin-bottom: 14px;
-            position: relative;
-        }
-
-        .delete-btn {
-            position: absolute;
-            top: 14px;
-            right: 14px;
-        }
-
-        /* Toast notification */
-        #toast {
-            position: fixed;
-            bottom: 24px;
-            right: 24px;
-            background: #238636;
-            color: #fff;
-            padding: 12px 20px;
-            border-radius: 8px;
-            font-weight: 600;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
-            display: none;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s cubic-bezier(0.2, 0, 0, 1);
             z-index: 9999;
-            animation: slideIn 0.2s ease-out;
         }
-        @keyframes slideIn {
-            from { transform: translateY(20px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
+        #m3-snackbar.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+            pointer-events: auto;
         }
 
-        /* Modal for JSON View */
-        .modal-overlay {
+        /* ── JSON Modal ── */
+        .m3-dialog-scrim {
             position: fixed;
             top: 0; left: 0; width: 100vw; height: 100vh;
-            background: rgba(0, 0, 0, 0.8);
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(4px);
             display: none;
             justify-content: center;
             align-items: center;
             z-index: 2000;
         }
-        .modal-content {
-            background: var(--bg-panel);
-            border: 1px solid var(--border);
-            border-radius: 10px;
+        .m3-dialog {
+            background: var(--md-sys-color-surface-container);
+            border: 1px solid var(--md-sys-color-outline-variant);
+            border-radius: var(--md-shape-xl);
             width: 90vw;
-            max-width: 820px;
+            max-width: 860px;
             max-height: 85vh;
             display: flex;
             flex-direction: column;
-            padding: 20px;
+            padding: 24px;
+            box-shadow: var(--md-elevation-3);
         }
-        .json-pre {
-            background: #06090e;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 14px;
+        .m3-json-view {
+            background: var(--md-sys-color-surface-container-lowest);
+            border: 1px solid var(--md-sys-color-outline-variant);
+            border-radius: var(--md-shape-md);
+            padding: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--md-sys-color-success);
             overflow: auto;
             flex: 1;
-            font-size: 11px;
-            color: #39d353;
         }
     </style>
 </head>
 <body>
 
-    <!-- Sticky Top Navigation Bar -->
-    <header class="top-bar">
-        <div class="brand-title">
-            <span>⚡ SPARSH STUDIO</span>
-            <span class="server-badge" id="api-status">CHECKING API...</span>
+    <!-- M3 Top App Bar -->
+    <header class="m3-top-app-bar">
+        <div class="m3-app-title">
+            <span class="material-symbols-outlined symbol-logo">terminal</span>
+            <span>SPARSH STUDIO</span>
+            <span class="m3-status-chip" id="api-status">
+                <span class="material-symbols-outlined" style="font-size:14px;">sync</span> Checking API...
+            </span>
         </div>
-        <div class="actions-cluster">
-            <button class="btn" onclick="openJsonModal()">🔍 Inspect JSON</button>
-            <button class="btn btn-success" onclick="saveProfile()">💾 SAVE & SYNC TO THEMES</button>
+        <div class="m3-action-cluster">
+            <button class="m3-btn m3-btn-outlined" onclick="runThemeScan()" title="Scans real HTML theme files and populates ground-truth data">
+                <span class="material-symbols-outlined">radar</span>
+                <span>Scan Themes</span>
+            </button>
+            <button class="m3-btn m3-btn-tonal" onclick="openJsonModal()">
+                <span class="material-symbols-outlined">data_object</span>
+                <span>Inspect JSON</span>
+            </button>
+            <button class="m3-btn m3-btn-filled" onclick="saveProfile()">
+                <span class="material-symbols-outlined">cloud_sync</span>
+                <span>Save & Sync</span>
+            </button>
         </div>
     </header>
 
-    <div class="container">
+    <!-- M3 Segmented Tabs Bar -->
+    <nav class="m3-tabs-bar">
+        <button class="m3-tab-pill active" onclick="switchTab('projects', this)">
+            <span class="material-symbols-outlined">rocket_launch</span>
+            <span>Projects & Portfolio (<span id="tab-proj-count">0</span>)</span>
+        </button>
+        <button class="m3-tab-pill" onclick="switchTab('themes', this)">
+            <span class="material-symbols-outlined">devices</span>
+            <span>Theme Targets Checklist</span>
+        </button>
+        <button class="m3-tab-pill" onclick="switchTab('identity', this)">
+            <span class="material-symbols-outlined">badge</span>
+            <span>Identity & Contact</span>
+        </button>
+        <button class="m3-tab-pill" onclick="switchTab('skills', this)">
+            <span class="material-symbols-outlined">psychology</span>
+            <span>Skills & Experience</span>
+        </button>
+    </nav>
 
-        <!-- ── SECTION 0: TARGET THEME SELECTION CHECKLIST ── -->
-        <section class="section-box">
-            <div class="section-header">
+    <main class="m3-container">
+
+        <!-- Live Ingestion Status Banner -->
+        <div class="m3-scanner-banner" id="scanner-banner" style="display:none;">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <span class="material-symbols-outlined" style="font-size:28px;">verified</span>
                 <div>
-                    <h2 class="section-title">🎯 TARGET THEMES TO SYNC</h2>
-                    <p class="section-desc">Select which themes will inherit dynamic updates. Unchecked themes (e.g. Jyotish or False Test) preserve their own static content.</p>
-                </div>
-                <div style="display:flex; gap:8px;">
-                    <button class="btn" onclick="toggleAllThemes(true)">Select All</button>
-                    <button class="btn" onclick="toggleAllThemes(false)">Clear All</button>
+                    <strong id="banner-title">Live Themes Scanned</strong>
+                    <p style="font-size:12px; opacity:0.85;" id="banner-desc">Real-time content ingested from live portfolio pages.</p>
                 </div>
             </div>
+            <button class="m3-btn m3-btn-tonal" onclick="document.getElementById('scanner-banner').style.display='none'">Dismiss</button>
+        </div>
 
-            <div class="themes-grid" id="themes-container">
-                <!-- Injected via JS -->
-            </div>
-        </section>
+        <!-- ── TAB 1: PROJECTS & PORTFOLIO ── -->
+        <section id="tab-content-projects" class="tab-page">
+            <div class="m3-card">
+                <div class="m3-card-header">
+                    <div>
+                        <h2 class="m3-card-title">
+                            <span class="material-symbols-outlined">rocket_launch</span>
+                            <span>Portfolio Technical Projects</span>
+                        </h2>
+                        <p class="m3-card-subtitle">These projects feed into the Windows 95 resume window, the HFT Fintech order book, and the Space HUD.</p>
+                    </div>
+                    <button class="m3-btn m3-btn-tonal" onclick="addProject()">
+                        <span class="material-symbols-outlined">add</span>
+                        <span>Add Project</span>
+                    </button>
+                </div>
 
-        <!-- ── SECTION 1: IDENTITY & CONTACT ── -->
-        <section class="section-box">
-            <div class="section-header">
-                <div>
-                    <h2 class="section-title">👤 PROFILE IDENTITY & CONTACT</h2>
-                    <p class="section-desc">Global candidate information synced into navigation, headers, and footers.</p>
-                </div>
-            </div>
-
-            <div class="form-grid">
-                <div class="form-group">
-                    <label>Full Name</label>
-                    <input type="text" id="prof-name">
-                </div>
-                <div class="form-group">
-                    <label>Professional Title</label>
-                    <input type="text" id="prof-title">
-                </div>
-                <div class="form-group full">
-                    <label>Tagline / Kicker</label>
-                    <input type="text" id="prof-tagline">
-                </div>
-                <div class="form-group">
-                    <label>Email Address</label>
-                    <input type="email" id="prof-email">
-                </div>
-                <div class="form-group">
-                    <label>Location</label>
-                    <input type="text" id="prof-location">
-                </div>
-                <div class="form-group">
-                    <label>GitHub Profile URL</label>
-                    <input type="url" id="prof-github">
-                </div>
-                <div class="form-group">
-                    <label>LinkedIn Profile URL</label>
-                    <input type="url" id="prof-linkedin">
-                </div>
-                <div class="form-group full">
-                    <label>Official Placement LOR URL</label>
-                    <input type="url" id="prof-lor">
-                </div>
-                <div class="form-group full">
-                    <label>Professional Summary</label>
-                    <textarea id="prof-summary" rows="3"></textarea>
+                <div id="projects-container">
+                    <!-- Project Cards Injected Here -->
                 </div>
             </div>
         </section>
 
-        <!-- ── SECTION 2: PROJECTS ── -->
-        <section class="section-box">
-            <div class="section-header">
-                <div>
-                    <h2 class="section-title">🚀 PROJECTS & CASE STUDIES</h2>
-                    <p class="section-desc">Projects render inside Windows 95, Terminal, Space HUD, and Fintech Order Book.</p>
+        <!-- ── TAB 2: THEME TARGETS CHECKLIST ── -->
+        <section id="tab-content-themes" class="tab-page" style="display:none;">
+            <div class="m3-card">
+                <div class="m3-card-header">
+                    <div>
+                        <h2 class="m3-card-title">
+                            <span class="material-symbols-outlined">checklist</span>
+                            <span>Selective Theme Sync Allowlist</span>
+                        </h2>
+                        <p class="m3-card-subtitle">Check the themes where updates will apply. Unchecked themes (e.g. Jyotish or False Test) preserve their own static content without being overwritten.</p>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button class="m3-btn m3-btn-outlined" onclick="toggleAllThemes(true)">Select All</button>
+                        <button class="m3-btn m3-btn-outlined" onclick="toggleAllThemes(false)">Clear All</button>
+                    </div>
                 </div>
-                <button class="btn btn-primary" onclick="addProject()">➕ Add Project</button>
-            </div>
 
-            <div id="projects-container">
-                <!-- Project cards injected here -->
-            </div>
-        </section>
-
-        <!-- ── SECTION 3: TECHNICAL SKILLS ── -->
-        <section class="section-box">
-            <div class="section-header">
-                <div>
-                    <h2 class="section-title">⚡ TECHNICAL SKILLS</h2>
-                    <p class="section-desc">Comma-separated skill lists grouped by category.</p>
+                <div class="m3-theme-grid" id="themes-container">
+                    <!-- Theme Checkbox Cards Injected Here -->
                 </div>
             </div>
 
-            <div id="skills-container" class="form-grid">
-                <!-- Skills injected here -->
-            </div>
-        </section>
-
-        <!-- ── SECTION 4: QUICK MULTIVERSE PREVIEWS ── -->
-        <section class="section-box">
-            <div class="section-header">
-                <div>
-                    <h2 class="section-title">🌐 REALM PREVIEW LAUNCHER</h2>
-                    <p class="section-desc">Jump into any theme to verify your updates live.</p>
+            <!-- Direct Quick Previews -->
+            <div class="m3-card">
+                <div class="m3-card-header">
+                    <h3 class="m3-card-title">
+                        <span class="material-symbols-outlined">open_in_new</span>
+                        <span>Quick Multiverse Preview</span>
+                    </h3>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                    <a href="index.html" target="_blank" class="m3-btn m3-btn-outlined">⊞ Win95 OS</a>
+                    <a href="terminal.html" target="_blank" class="m3-btn m3-btn-outlined">$ Linux Shell</a>
+                    <a href="modern-fintech.html" target="_blank" class="m3-btn m3-btn-outlined">▲ HFT Fintech</a>
+                    <a href="space-theme.html" target="_blank" class="m3-btn m3-btn-outlined">✦ Space HUD</a>
+                    <a href="newspaper.html" target="_blank" class="m3-btn m3-btn-outlined">📰 The Daily Khanna</a>
+                    <a href="neural.html" target="_blank" class="m3-btn m3-btn-outlined">🧠 Neural Brain</a>
+                    <a href="arcade.html" target="_blank" class="m3-btn m3-btn-outlined">🕹 Synthwave Arcade</a>
+                    <a href="resume.html" target="_blank" class="m3-btn m3-btn-outlined">≡ Normal Resume</a>
+                    <a href="false-theme.html" target="_blank" class="m3-btn m3-btn-danger">🧪 False Test Realm</a>
                 </div>
             </div>
-            <div style="display:flex; flex-wrap:wrap; gap:10px;">
-                <a href="index.html" target="_blank" class="btn">⊞ Windows 95</a>
-                <a href="terminal.html" target="_blank" class="btn">$ Linux Shell</a>
-                <a href="modern-fintech.html" target="_blank" class="btn">▲ HFT Fintech</a>
-                <a href="space-theme.html" target="_blank" class="btn">✦ Space HUD</a>
-                <a href="newspaper.html" target="_blank" class="btn">📰 The Daily Khanna</a>
-                <a href="neural.html" target="_blank" class="btn">🧠 Neural Brain</a>
-                <a href="arcade.html" target="_blank" class="btn">🕹 1986 Arcade</a>
-                <a href="resume.html" target="_blank" class="btn">≡ Executive Resume</a>
-                <a href="false-theme.html" target="_blank" class="btn" style="border-color:#f59e0b; color:#f59e0b;">🧪 False Theme Testbed</a>
+        </section>
+
+        <!-- ── TAB 3: IDENTITY & CONTACT ── -->
+        <section id="tab-content-identity" class="tab-page" style="display:none;">
+            <div class="m3-card">
+                <div class="m3-card-header">
+                    <div>
+                        <h2 class="m3-card-title">
+                            <span class="material-symbols-outlined">badge</span>
+                            <span>Candidate Identity & Contact Channels</span>
+                        </h2>
+                        <p class="m3-card-subtitle">Global developer metadata synced across header bars and profile footers.</p>
+                    </div>
+                </div>
+
+                <div class="m3-form-grid">
+                    <div class="m3-field-box">
+                        <label class="m3-field-label">Full Name</label>
+                        <input type="text" class="m3-input" id="prof-name">
+                    </div>
+                    <div class="m3-field-box">
+                        <label class="m3-field-label">Professional Title</label>
+                        <input type="text" class="m3-input" id="prof-title">
+                    </div>
+                    <div class="m3-field-box full">
+                        <label class="m3-field-label">Tagline / Identity Kicker</label>
+                        <input type="text" class="m3-input" id="prof-tagline">
+                    </div>
+                    <div class="m3-field-box">
+                        <label class="m3-field-label">Email Address</label>
+                        <input type="email" class="m3-input" id="prof-email">
+                    </div>
+                    <div class="m3-field-box">
+                        <label class="m3-field-label">Location</label>
+                        <input type="text" class="m3-input" id="prof-location">
+                    </div>
+                    <div class="m3-field-box">
+                        <label class="m3-field-label">GitHub URL</label>
+                        <input type="url" class="m3-input" id="prof-github">
+                    </div>
+                    <div class="m3-field-box">
+                        <label class="m3-field-label">LinkedIn URL</label>
+                        <input type="url" class="m3-input" id="prof-linkedin">
+                    </div>
+                    <div class="m3-field-box full">
+                        <label class="m3-field-label">Official Placement Letter of Recommendation (LOR) Drive Link</label>
+                        <input type="url" class="m3-input" id="prof-lor">
+                    </div>
+                    <div class="m3-field-box full">
+                        <label class="m3-field-label">Professional Summary</label>
+                        <textarea class="m3-textarea" id="prof-summary" rows="3"></textarea>
+                    </div>
+                </div>
             </div>
         </section>
 
+        <!-- ── TAB 4: SKILLS & EXPERIENCE ── -->
+        <section id="tab-content-skills" class="tab-page" style="display:none;">
+            <div class="m3-card">
+                <div class="m3-card-header">
+                    <div>
+                        <h2 class="m3-card-title">
+                            <span class="material-symbols-outlined">psychology</span>
+                            <span>Categorized Technical Skills</span>
+                        </h2>
+                        <p class="m3-card-subtitle">Comma-separated skill lists grouped by engineering domain.</p>
+                    </div>
+                </div>
+
+                <div class="m3-form-grid" id="skills-container">
+                    <!-- Skills Injected Here -->
+                </div>
+            </div>
+
+            <div class="m3-card">
+                <div class="m3-card-header">
+                    <div>
+                        <h2 class="m3-card-title">
+                            <span class="material-symbols-outlined">work</span>
+                            <span>Work Experience & Leadership</span>
+                        </h2>
+                    </div>
+                </div>
+
+                <div id="experience-container">
+                    <!-- Experience Injected Here -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- M3 SnackBar Notification -->
+    <div id="m3-snackbar">
+        <span class="material-symbols-outlined" style="color:var(--md-sys-color-success);">check_circle</span>
+        <span id="snackbar-text">Profile synchronized successfully.</span>
     </div>
 
-    <!-- Toast Notification -->
-    <div id="toast">✔ Profile changes saved and synced!</div>
-
-    <!-- JSON Inspector Modal -->
-    <div class="modal-overlay" id="json-modal" onclick="closeJsonModal(event)">
-        <div class="modal-content" onclick="event.stopPropagation()">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                <h3 style="font-family:'Space Grotesk',sans-serif; color:var(--accent);">data/profile.json Inspector</h3>
-                <button class="btn" onclick="closeJsonModal()">✕ Close</button>
+    <!-- M3 Dialog for JSON View -->
+    <div class="m3-dialog-scrim" id="json-modal" onclick="closeJsonModal(event)">
+        <div class="m3-dialog" onclick="event.stopPropagation()">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <h3 style="font-family:'Google Sans',sans-serif; color:var(--md-sys-color-primary);">data/profile.json Inspector</h3>
+                <button class="m3-btn m3-btn-outlined" onclick="closeJsonModal()">✕ Close</button>
             </div>
-            <pre class="json-pre" id="json-preview"></pre>
+            <pre class="m3-json-view" id="json-preview"></pre>
         </div>
     </div>
 
     <script>
-        // Master list of all themes for selection
         const AVAILABLE_THEMES = [
             { id: 'win95', name: '⊞ Windows 95 Desktop', file: 'index.html' },
             { id: 'terminal', name: '$ Linux Bash Shell', file: 'terminal.html' },
@@ -454,7 +691,11 @@
 
         let state = {
             activeThemes: [],
-            profile: {}
+            profile: {
+                projects: [],
+                skills: [],
+                experience: []
+            }
         };
 
         let isServerOnline = false;
@@ -462,59 +703,91 @@
         async function init() {
             renderThemeCheckboxes();
 
-            // Try fetching from local API server
+            // Try fetching from local API
             try {
                 const res = await fetch('/api/profile');
                 if (res.ok) {
                     state = await res.json();
                     isServerOnline = true;
-                    document.getElementById('api-status').innerText = '● LIVE API CONNECTED';
-                    document.getElementById('api-status').style.borderColor = '#39d353';
-                    document.getElementById('api-status').style.color = '#39d353';
+                    const status = document.getElementById('api-status');
+                    status.className = 'm3-status-chip online';
+                    status.innerHTML = '<span class="material-symbols-outlined" style="font-size:14px;">cloud_done</span> Local API Online';
                 }
             } catch (e) {
-                // Try fallback relative fetch if opened as static file
+                // Fallback to static file read
                 try {
                     const res = await fetch('data/profile.json');
-                    if (res.ok) {
-                        state = await res.json();
-                    }
+                    if (res.ok) state = await res.json();
                 } catch (err) {}
-
-                document.getElementById('api-status').innerText = '○ STATIC FILE MODE';
-                document.getElementById('api-status').style.borderColor = '#f0883e';
-                document.getElementById('api-status').style.color = '#f0883e';
+                const status = document.getElementById('api-status');
+                status.innerHTML = '<span class="material-symbols-outlined" style="font-size:14px;">folder</span> Static File Mode';
             }
 
             populateForm();
         }
 
+        // Live Theme Scanning Engine Call
+        async function runThemeScan() {
+            showSnackbar("Scanning live theme HTML files...");
+            try {
+                const res = await fetch('/api/scan-themes');
+                if (res.ok) {
+                    const scanned = await res.json();
+                    
+                    // Merge scanned projects into profile
+                    if (scanned.projects && scanned.projects.length) {
+                        state.profile.projects = scanned.projects;
+                    }
+                    if (scanned.experience && scanned.experience.length) {
+                        state.profile.experience = scanned.experience;
+                    }
+
+                    populateForm();
+                    
+                    const banner = document.getElementById('scanner-banner');
+                    banner.style.display = 'flex';
+                    document.getElementById('banner-title').innerText = `Live Scan Succeeded (${scanned.projects.length} Projects Ingested)`;
+                    document.getElementById('banner-desc').innerText = `Scanned ${scanned.scannedFiles.join(', ')}. Ground truth extracted directly from live theme pages.`;
+                    showSnackbar(`✔ Ingested ${scanned.projects.length} projects across your theme pages!`);
+                }
+            } catch (err) {
+                console.warn('API scan failed, using local parser fallback', err);
+                showSnackbar('Note: Live scan API requires running node studio-server.js');
+            }
+        }
+
+        function switchTab(tabId, el) {
+            document.querySelectorAll('.tab-page').forEach(page => page.style.display = 'none');
+            document.querySelectorAll('.m3-tab-pill').forEach(btn => btn.classList.remove('active'));
+            
+            const target = document.getElementById(`tab-content-${tabId}`);
+            if (target) target.style.display = 'block';
+            if (el) el.classList.add('active');
+        }
+
         function renderThemeCheckboxes() {
             const container = document.getElementById('themes-container');
             container.innerHTML = AVAILABLE_THEMES.map(t => `
-                <label class="theme-card" id="theme-card-${t.id}">
-                    <input type="checkbox" id="theme-chk-${t.id}" value="${t.id}" onchange="handleThemeCheck('${t.id}')">
+                <label class="m3-theme-card" id="m3-theme-card-${t.id}">
+                    <input type="checkbox" class="m3-checkbox" id="m3-theme-chk-${t.id}" value="${t.id}" onchange="handleThemeCheck('${t.id}')">
                     <div>
-                        <div class="theme-title">${t.name}</div>
-                        <div class="theme-sub">${t.file}</div>
+                        <div style="font-weight:600; font-size:13px;">${t.name}</div>
+                        <div style="font-size:11px; opacity:0.7;">${t.file}</div>
                     </div>
                 </label>
             `).join('');
         }
 
         function handleThemeCheck(id) {
-            const chk = document.getElementById(`theme-chk-${id}`);
-            const card = document.getElementById(`theme-card-${id}`);
-            if (chk.checked) {
-                card.classList.add('checked');
-            } else {
-                card.classList.remove('checked');
-            }
+            const chk = document.getElementById(`m3-theme-chk-${id}`);
+            const card = document.getElementById(`m3-theme-card-${id}`);
+            if (chk.checked) card.classList.add('checked');
+            else card.classList.remove('checked');
         }
 
         function toggleAllThemes(check) {
             AVAILABLE_THEMES.forEach(t => {
-                const chk = document.getElementById(`theme-chk-${t.id}`);
+                const chk = document.getElementById(`m3-theme-chk-${t.id}`);
                 if (chk) {
                     chk.checked = check;
                     handleThemeCheck(t.id);
@@ -538,10 +811,9 @@
                 document.getElementById('prof-lor').value = p.contact.lor || '';
             }
 
-            // Sync theme checkboxes
             const active = state.activeThemes || [];
             AVAILABLE_THEMES.forEach(t => {
-                const chk = document.getElementById(`theme-chk-${t.id}`);
+                const chk = document.getElementById(`m3-theme-chk-${t.id}`);
                 if (chk) {
                     chk.checked = active.includes(t.id);
                     handleThemeCheck(t.id);
@@ -550,34 +822,48 @@
 
             renderProjects();
             renderSkills();
+            renderExperience();
         }
 
         function renderProjects() {
             const container = document.getElementById('projects-container');
             const projects = state.profile.projects || [];
+            document.getElementById('tab-proj-count').innerText = projects.length;
+
             container.innerHTML = projects.map((proj, idx) => `
-                <div class="project-item-card">
-                    <button class="btn btn-danger delete-btn" onclick="removeProject(${idx})">🗑 Delete</button>
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label>Project Title</label>
-                            <input type="text" value="${escapeHtml(proj.title)}" onchange="updateProjectField(${idx}, 'title', this.value)">
+                <div class="m3-project-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                        <div>
+                            <span style="font-weight:700; font-size:15px; color:var(--md-sys-color-primary);">${idx + 1}. ${escapeHtml(proj.title)}</span>
+                            <div style="margin-top:4px;">
+                                ${(proj.foundIn || ['custom']).map(f => `<span class="m3-source-badge">${f}</span>`).join('')}
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label>Tech Stack</label>
-                            <input type="text" value="${escapeHtml(proj.tech)}" onchange="updateProjectField(${idx}, 'tech', this.value)">
+                        <button class="m3-btn m3-btn-danger" onclick="removeProject(${idx})">
+                            <span class="material-symbols-outlined">delete</span> Delete
+                        </button>
+                    </div>
+
+                    <div class="m3-form-grid">
+                        <div class="m3-field-box">
+                            <label class="m3-field-label">Project Title</label>
+                            <input type="text" class="m3-input" value="${escapeHtml(proj.title)}" onchange="updateProjectField(${idx}, 'title', this.value)">
                         </div>
-                        <div class="form-group full">
-                            <label>Description</label>
-                            <textarea onchange="updateProjectField(${idx}, 'description', this.value)">${escapeHtml(proj.description)}</textarea>
+                        <div class="m3-field-box">
+                            <label class="m3-field-label">Tech Stack</label>
+                            <input type="text" class="m3-input" value="${escapeHtml(proj.tech)}" onchange="updateProjectField(${idx}, 'tech', this.value)">
                         </div>
-                        <div class="form-group">
-                            <label>Key Metric / Latency / Impact</label>
-                            <input type="text" value="${escapeHtml(proj.metrics || '')}" onchange="updateProjectField(${idx}, 'metrics', this.value)">
+                        <div class="m3-field-box full">
+                            <label class="m3-field-label">Description</label>
+                            <textarea class="m3-textarea" onchange="updateProjectField(${idx}, 'description', this.value)">${escapeHtml(proj.description)}</textarea>
                         </div>
-                        <div class="form-group">
-                            <label>GitHub Repository URL</label>
-                            <input type="url" value="${escapeHtml(proj.github || '')}" onchange="updateProjectField(${idx}, 'github', this.value)">
+                        <div class="m3-field-box">
+                            <label class="m3-field-label">Metrics / Latency / Benchmark</label>
+                            <input type="text" class="m3-input" value="${escapeHtml(proj.metrics || '')}" onchange="updateProjectField(${idx}, 'metrics', this.value)">
+                        </div>
+                        <div class="m3-field-box">
+                            <label class="m3-field-label">GitHub Repository Link</label>
+                            <input type="url" class="m3-input" value="${escapeHtml(proj.github || '')}" onchange="updateProjectField(${idx}, 'github', this.value)">
                         </div>
                     </div>
                 </div>
@@ -589,11 +875,12 @@
             state.profile.projects.unshift({
                 id: 'proj_' + Date.now(),
                 title: 'New Technical Project',
-                tech: 'Language, Framework, Tooling',
-                description: 'Detailed description of the architectural decisions and system capabilities.',
-                metrics: 'High throughput / low latency benchmark',
+                tech: 'Rust, FastAPI, ESP32',
+                description: 'Detailed architectural overview and benchmark outcomes.',
+                metrics: 'High throughput pipeline',
                 year: '2026',
-                github: 'https://github.com/KhannaSparsh0001'
+                github: 'https://github.com/KhannaSparsh0001',
+                foundIn: ['studio-input']
             });
             renderProjects();
         }
@@ -611,9 +898,9 @@
             const container = document.getElementById('skills-container');
             const skills = state.profile.skills || [];
             container.innerHTML = skills.map((cat, idx) => `
-                <div class="form-group">
-                    <label>${cat.category} (Comma Separated)</label>
-                    <input type="text" value="${escapeHtml(cat.items.join(', '))}" onchange="updateSkillsCategory(${idx}, this.value)">
+                <div class="m3-field-box">
+                    <label class="m3-field-label">${cat.category} (Comma Separated)</label>
+                    <input type="text" class="m3-input" value="${escapeHtml(cat.items.join(', '))}" onchange="updateSkillsCategory(${idx}, this.value)">
                 </div>
             `).join('');
         }
@@ -622,10 +909,24 @@
             state.profile.skills[idx].items = val.split(',').map(s => s.trim()).filter(Boolean);
         }
 
+        function renderExperience() {
+            const container = document.getElementById('experience-container');
+            const exps = state.profile.experience || [];
+            container.innerHTML = exps.map(exp => `
+                <div style="background:var(--md-sys-color-surface-container-high); border-radius:var(--md-shape-md); padding:16px; margin-bottom:12px;">
+                    <div style="font-weight:700; color:var(--md-sys-color-primary); font-size:14px;">${exp.role} · ${exp.org}</div>
+                    <div style="font-size:12px; color:var(--md-sys-color-on-surface-variant); margin-bottom:8px;">${exp.period}</div>
+                    <ul style="padding-left:18px; font-size:13px;">
+                        ${(exp.bullets || []).map(b => `<li style="margin-bottom:4px;">${b}</li>`).join('')}
+                    </ul>
+                </div>
+            `).join('');
+        }
+
         function collectFormData() {
             const activeThemes = [];
             AVAILABLE_THEMES.forEach(t => {
-                const chk = document.getElementById(`theme-chk-${t.id}`);
+                const chk = document.getElementById(`m3-theme-chk-${t.id}`);
                 if (chk && chk.checked) activeThemes.push(t.id);
             });
 
@@ -654,7 +955,7 @@
                         body: JSON.stringify(state, null, 2)
                     });
                     if (res.ok) {
-                        showToast('✔ Saved directly to data/profile.json! All selected themes are synced.');
+                        showSnackbar('✔ Profile saved to data/profile.json & synced to themes!');
                         return;
                     }
                 } catch (e) {
@@ -662,7 +963,7 @@
                 }
             }
 
-            // Fallback for file:// without server
+            // Fallback for static file usage
             const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -670,14 +971,14 @@
             a.download = 'profile.json';
             a.click();
             URL.revokeObjectURL(url);
-            showToast('✔ Downloaded profile.json! (Save it inside data/profile.json)');
+            showSnackbar('✔ Downloaded profile.json (Save into data/profile.json)');
         }
 
-        function showToast(msg) {
-            const t = document.getElementById('toast');
-            t.innerText = msg;
-            t.style.display = 'block';
-            setTimeout(() => { t.style.display = 'none'; }, 4000);
+        function showSnackbar(msg) {
+            const el = document.getElementById('m3-snackbar');
+            document.getElementById('snackbar-text').innerText = msg;
+            el.classList.add('show');
+            setTimeout(() => { el.classList.remove('show'); }, 3800);
         }
 
         function openJsonModal() {
