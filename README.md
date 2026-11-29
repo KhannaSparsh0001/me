@@ -1,16 +1,28 @@
-# Sparsh Khanna — Interactive Developer Portfolio
+# Sparsh Khanna — Interactive Multiverse Developer Portfolio
 
-A tactile, multi-paradigm developer portfolio that reimagines the personal website as an explorable operating system and interactive hardware/retro software playground.
+A tactile, multi-paradigm developer portfolio that reimagines the personal website as an explorable operating system, multi-dimensional multiverse, and interactive retro gaming playground.
 
-**Live Site:** [khannasparsh.cv](https://khannasparsh.cv) • **Primary OS:** [Windows 95 Web Desktop](https://khannasparsh.cv/index.html)
+**Live Site:** [khannasparsh.cv](https://khannasparsh.cv) • **Flagship OS:** [Windows 95 Web Desktop](https://khannasparsh.cv/index.html)
 
 ---
 
 ## Overview
 
-Most portfolio websites are passive scrolling landing pages. This repository explores a different philosophy: **visiting a portfolio should feel like booting an application.**
+Most portfolio websites are passive scrolling landing pages. This repository explores a different philosophy: **visiting a portfolio should feel like booting an application or stepping into an alternate computing reality.**
 
-The primary experience is a fully functional, browser-based Windows 95 desktop environment featuring draggable/resizable windows, process management, retro sound design, a command-line terminal, and authentic in-browser ports of classic games—all running as a zero-framework, static deployment.
+The primary experience is a fully functional, browser-based Windows 95 desktop environment featuring draggable/resizable windows, active process management, retro sound design, a command-line terminal, and authentic in-browser ports of classic games—all running as a zero-framework, static deployment.
+
+Across 12+ interconnected alternate themes, the portfolio translates developer background, AI engineering projects, and systems experience into distinct design dialects linked by a universal magnetic realm switcher.
+
+---
+
+## 🌌 The Multiverse Navigation System
+
+All alternate themes are interconnected via the **Universal Magnetic Realm Switcher** (`shared/realm-switcher.js`):
+
+- **Floating Magnetic Draggable Orb:** An AssistiveTouch-style orb that can be dragged freely across the screen on desktop and mobile, spring-snapping to the nearest wall with persistent positioning via `localStorage`.
+- **100% Solid Opaque Preview Modal:** Zero background bleed-through, featuring single-row theme lists and real-time interactive canvas mockups with category badges, vibe descriptions, and instant dimensional warping.
+- **Strict Native Preservation:** Preserves the authentic native layouts of `index.html` (Win95 Desktop & Start Menu) and `resume.html` (Executive action bar) without intrusive floating overlays.
 
 ---
 
@@ -18,7 +30,7 @@ The primary experience is a fully functional, browser-based Windows 95 desktop e
 
 ### 1. Windows 95 Desktop OS (`index.html`)
 The main entry point to the portfolio:
-- **Window Manager:** Draggable, resizable retro windows with z-index stacking and focus management.
+- **Window Manager:** Draggable, resizable retro windows with z-index stacking, taskbar management, and Start Menu navigation.
 - **Classic Games:** Native in-browser WebGL & WASM execution of:
   - **Quake (1996):** Native WebGL 3D port with WASD movement, fluid mouselook, and dedicated mobile touch controls.
   - **DOOM & Wolfenstein 3D:** JS-DOS engine ports with responsive mobile overlays.
@@ -31,81 +43,86 @@ The main entry point to the portfolio:
 
 ---
 
-## 🧪 Experimental Alternative Themes
+## 🧪 Multiverse Themes & Dimensions
 
-> [!WARNING]
-> **Work In Progress / Experimental Disclaimer**
-> The themes listed below are creative engineering experiments and visual UI explorations. **They are experimental, largely untested across diverse viewports/devices, and will contain bugs, visual glitches, or audio quirks.** They are shared publicly for design experimentation and feedback.
+Each theme reimagines the portfolio through a distinct visual, historical, or technical paradigm:
 
-| Theme File | Concept & Architecture | Status |
-|---|---|---|
-| [`blueprint-pcb.html`](blueprint-pcb.html) | **Hardware EDA Schematic:** Deep PCB green solder-mask (`#072418`), millimeter rulers, QFP-64 MCU heatspreader, orthogonal 45° copper traces, and live oscilloscope waveforms. | ⚠️ Experimental |
-| [`obsidian-codex.html`](obsidian-codex.html) | **16-Bit Dark-Medieval RPG:** Retro character sheet & inventory dashboard, Web Audio chiptune synthesizer, dynamic stat modifiers, and interactive "Bug Slayer" combat mini-game. | ⚠️ Experimental |
-| [`interstellar-transit-hud.html`](interstellar-transit-hud.html) | **3D Interstellar Avionics HUD:** Radial warp starfield canvas, cockpit avionics audio drone, flight throttle, CRT scanlines, and traveling ship telemetry. | ⚠️ Experimental |
-| [`isometric-studio.html`](isometric-studio.html) | **Isometric Pixel Diorama:** Coffee Talk-inspired pixel art developer studio with procedural synth chord loop, synthesized rain audio, sleeping studio cat, and day/night lighting. | ⚠️ Experimental |
-| [`shokkenki.html`](shokkenki.html) | **Japanese Ticket Vending Machine:** Mechanical push-button simulation with physics coin slot and 1-bit dithered thermal receipt dispenser. | ⚠️ Experimental |
-| [`jyotish-ephemeris.html`](jyotish-ephemeris.html) | **Vedic Ephemeris & Jyotish Engine:** Mathematical planetary positions, 12-house Kundali chart SVG, and Dasha timeline calculations. | ⚠️ Experimental |
+| Realm | File | Dialect & Technical Concept | Status |
+|---|---|---|---|
+| **Win95 Desktop OS** | [`index.html`](index.html) | Authentic 1995 desktop OS with draggable windows, Start menu, and retro audio. | 🟢 Stable |
+| **Normal Resume** | [`resume.html`](resume.html) | Distraction-free, ATS-optimized executive resume for rapid scanning. | 🟢 Stable |
+| **HFT Fintech Terminal** | [`modern-fintech.html`](modern-fintech.html) | High-frequency trading desk with live order books, candlestick charts, and telemetry feeds. | 🟢 Active |
+| **Space HUD & Flight Deck** | [`space-theme.html`](space-theme.html) | Heads-up flight telemetry with orbital vector navigation, telemetry coordinate grids, and targeting systems. | 🟢 Active |
+| **Linux Shell & TTY** | [`terminal.html`](terminal.html) | Interactive VT100 Bourne-Again (bash) shell with live executable commands and CRT scanlines. | 🟢 Active |
+| **The Daily Khanna** | [`newspaper.html`](newspaper.html) | Late 19th-century vintage broadsheet newspaper with multi-column typography and editorial dispatches. | 🟢 Active |
+| **Synthwave 1986 Arcade** | [`arcade.html`](arcade.html) | 1980s coin-op cabinet with neon vector marquees, CRT scanlines, and 8-bit chip tunes. | 🟢 Active |
+| **Ask HN Thread** | [`hacker-news.html`](hacker-news.html) | Minimalist Hacker News discussion board with clean nested threads and karma scoring. | 🟢 Active |
+| **Isometric Studio** | [`isometric-studio.html`](isometric-studio.html) | 2.5D pixel art developer studio with interactive workstation monitors, clickable nodes, and cat. | 🟢 Active |
+| **16-Bit Obsidian RPG** | [`obsidian-codex.html`](obsidian-codex.html) | Dark fantasy RPG interface with quest maps, spellbooks, inventory stats, and retro HP bars. | 🟢 Active |
+| **Hardware EDA Blueprint** | [`blueprint-pcb.html`](blueprint-pcb.html) | Circuit schematic with millimeter grids, QFP-64 MCU pinouts, and live oscilloscope waveforms. | ⚠️ Experimental |
+| **Ticket Vending Machine** | [`shokkenki.html`](shokkenki.html) | Japanese mechanical meal ticket dispenser with physics-enabled coin slot and thermal receipt output. | ⚠️ Experimental |
+| **Vedic Ephemeris** | [`jyotish-ephemeris.html`](jyotish-ephemeris.html) | Vedic astronomical ephemeris charting planetary longitudes, nakshatras, and celestial houses. | ⚠️ Experimental |
+| **Multiverse Studio** | [`studio.html`](studio.html) | Real-time configurator for reordering, customizing, and previewing multiverse themes. | 🛠️ Tools |
+
+---
+
+## 🎮 Gaming & Emulation Engine
+
+- **Quake 1 (1996):** WebGL-accelerated WebQuake runtime with dynamic aspect-ratio containment, mouse-look aiming, and custom mobile control overlays.
+- **DOOM & Wolfenstein 3D:** JS-DOS WASM runtime with low-latency audio emulation.
+- **Mini-Games:** Canvas-based 2048, tile-matching Mahjong, and authentic Win95 Minesweeper.
 
 ---
 
 ## 🛠️ Technology Stack
 
-- **Frontend Core:** Pure Semantic HTML5, CSS3 (CSS Grid, Flexbox, CRT scanline shaders, SVG filters), Vanilla JavaScript (ES6+).
+- **Frontend Core:** Pure Semantic HTML5, Modern CSS3 (Grid, Flexbox, Scanline Shaders, CSS Variables), Vanilla JavaScript (ES6+).
 - **Graphics & 3D:** WebGL 1.0 (WebQuake), HTML5 Canvas 2D, SVG Isometric geometry.
 - **Audio Engineering:** Native **Web Audio API** (polyphonic procedural chiptune synthesizers, noise generators, lo-fi chord progressions, ambient rain generators).
 - **Emulation & Runtime:** JS-DOS (v6.22 WASM), WebQuake WASM/WebGL engine.
-- **Backend / Persistence:** GitHub Issues REST API (serverless guestbook), IndexedDB asset caching, LocalStorage/SessionStorage.
-
----
-<!--
-## 🚀 Run Locally
-
-The site requires no compilation, build pipelines, or heavy dependencies:
-
-```bash
-# 1. Clone the repository
-git clone https://github.com/KhannaSparsh0001/me.git
-cd me
-
-# 2. Start any local static HTTP server
-python3 -m http.server 4173
-# or: npx serve .
-```
--->
-Navigate to `http://localhost:4173` in your browser.
+- **Persistence & API:** GitHub Issues REST API (serverless guestbook), LocalStorage/SessionStorage for UI state and orb dock coordinates.
+- **Zero Heavy Frameworks:** 100% static, fast-loading, zero npm build dependencies.
 
 ---
 
 ## 📁 Project Structure
 
 ```text
-├── index.html                  # Windows 95 Desktop OS (Main Flagship)
-├── resume.html                 # Executive Minimal Resume
-├── style.css                   # Primary Win95 OS Stylesheet
+├── index.html                      # Windows 95 Desktop OS (Main Flagship)
+├── resume.html                     # Executive Minimal Resume (ATS-friendly)
+├── style.css                       # Primary Win95 OS Stylesheet
 │
-├── apps/                       # Desktop Applications
-│   ├── quake/                  # WebGL Quake 1 Engine & Assets
-│   ├── doom/                   # JS-DOS DOOM Runner
-│   ├── wolf3d/                 # JS-DOS Wolfenstein 3D Runner
-│   ├── notepad/                # Retro Text Editor
-│   ├── paint/                  # In-Browser Canvas Paint App
-│   ├── winamp/                 # Nostalgic Music Player
-│   └── guestbook/              # GitHub Issues-Powered Guestbook
+├── [Multiverse Themes]
+│   ├── modern-fintech.html         # HFT Bloomberg Terminal
+│   ├── space-theme.html            # Deep Space HUD & Flight Deck
+│   ├── terminal.html               # VT100 Linux Shell
+│   ├── newspaper.html              # The Daily Khanna Broadsheet
+│   ├── arcade.html                 # Synthwave 1986 Arcade Cabinet
+│   ├── hacker-news.html            # Minimalist Ask HN Discussion Board
+│   ├── isometric-studio.html       # 2.5D Isometric Pixel Studio
+│   ├── obsidian-codex.html         # 16-Bit Obsidian RPG Codex
+│   ├── blueprint-pcb.html          # Hardware Circuit Schematic
+│   ├── shokkenki.html              # Japanese Ticket Vending Machine
+│   ├── jyotish-ephemeris.html      # Vedic Planetary Ephemeris
+│   └── studio.html                 # Multiverse Studio & Theme Configurator
 │
-├── shared/                     # OS Window Manager & Audio Systems
-│   ├── windowManager.js        # Window Lifecycle & Z-Index Stacking
-│   ├── processManager.js       # Background Process Simulation
-│   └── dimensionalAudio.js     # Sound Effects & Audio Driver
+├── apps/                           # Desktop & Retro Applications
+│   ├── quake/                      # WebGL Quake 1 Engine & Assets
+│   ├── doom/                       # JS-DOS DOOM Runner
+│   ├── wolf3d/                     # JS-DOS Wolfenstein 3D Runner
+│   ├── notepad/                    # Retro Text Editor
+│   ├── paint/                      # In-Browser Canvas Paint App
+│   ├── winamp/                     # Nostalgic Music Player
+│   └── guestbook/                  # GitHub Issues-Powered Guestbook
 │
-├── [Experimental Themes]
-│   ├── blueprint-pcb.html      # Hardware EDA Circuit Blueprint
-│   ├── obsidian-codex.html     # 16-Bit RPG Character Sheet & Codex
-│   ├── interstellar-transit-hud.html # Space Cockpit Transit HUD
-│   ├── isometric-studio.html   # Lo-Fi Isometric Pixel Studio
-│   ├── shokkenki.html          # Japanese Ticket Vending Machine
-│   └── jyotish-ephemeris.html  # Vedic Planetary Ephemeris
+├── shared/                         # Cross-Theme Infrastructure
+│   ├── realm-switcher.js           # Universal Magnetic Draggable Switcher Orb & Modal
+│   ├── windowManager.js            # Win95 Window Lifecycle & Z-Stacking
+│   ├── processManager.js           # Simulated Process Lifecycle
+│   └── dimensionalAudio.js         # Procedural Web Audio Sound Engine
 │
-└── docs/                       # Implementation Plans & Documentation
+└── data/
+    └── profile.json                # Single Source of Truth Profile & Realm Config
 ```
 
 ---
