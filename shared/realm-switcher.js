@@ -1,11 +1,14 @@
 /**
- * SPARSH MULTIVERSE // CHAMELEON REALM SWITCHER HUD (OPTION 3)
- * Adaptive, theme-aware dimension navigator that auto-skins itself to match
- * the visual dialect of whichever multiverse theme is active.
+ * SPARSH MULTIVERSE // AUTHENTIC CHAMELEON REALM SWITCHER HUD
+ * Physicalized, theme-aware dimension navigators tailored specifically to each world:
+ * - Terminal: Authentic Unix NCurses / Midnight Commander TUI with box-drawing chars
+ * - Fintech: Bloomberg Trade Bar & L2 Order Book with amber/green tickers
+ * - Arcade: 1980s Cabinet Coin-Door Bezel with glowing INSERT COIN marquee
+ * - Newspaper: Vintage 1990s Broadsheet Masthead with aged parchment ribbon
+ * - Space HUD: Aerospace Nav-Computer with Holographic Jump Vectors
  *
  * PRESERVATION GUARANTEE:
- * Explicitly skips mounting on index.html (Win95 Desktop & Start Menu)
- * and resume.html (Executive action bar & native controls).
+ * Explicitly skips mounting on index.html (Win95 Desktop) and resume.html (Executive bar).
  */
 
 (function () {
@@ -18,27 +21,27 @@
     }
 
     const DEFAULT_REALMS = [
-        { id: 'win95', name: '⊞ Win95 OS', file: 'index.html', enabled: true },
-        { id: 'fintech', name: '▲ HFT Fintech', file: 'modern-fintech.html', enabled: true },
-        { id: 'space', name: '✦ Space HUD', file: 'space-theme.html', enabled: true },
-        { id: 'terminal', name: '$ Linux Shell', file: 'terminal.html', enabled: true },
-        { id: 'newspaper', name: '📰 The Daily Khanna', file: 'newspaper.html', enabled: true },
-        { id: 'resume', name: '≡ Normal Resume', file: 'resume.html', enabled: true },
-        { id: 'arcade', name: '🕹 Synthwave Arcade', file: 'arcade.html', enabled: true },
-        { id: 'hn', name: 'Y Ask HN', file: 'hacker-news.html', enabled: true },
-        { id: 'studio', name: '⬡ Isometric Studio', file: 'isometric-studio.html', enabled: true },
-        { id: 'codex', name: '⚔ 16-Bit Obsidian RPG', file: 'obsidian-codex.html', enabled: true },
-        { id: 'false_test', name: '🧪 False Test Realm', file: 'false-theme.html', enabled: true },
-        { id: 'jyotish', name: '♈ Jyotish / Astrology', file: 'jyotish-ephemeris.html', enabled: false }
+        { id: 'win95', name: 'Win95 OS', file: 'index.html', icon: '⊞', tag: 'CLASSIC OS', enabled: true },
+        { id: 'fintech', name: 'HFT Fintech', file: 'modern-fintech.html', icon: '▲', tag: 'NASDAQ: KHN', enabled: true },
+        { id: 'space', name: 'Space HUD', file: 'space-theme.html', icon: '✦', tag: 'SECTOR-04', enabled: true },
+        { id: 'terminal', name: 'Linux Shell', file: 'terminal.html', icon: '$', tag: 'TTY / BASH', enabled: true },
+        { id: 'newspaper', name: 'The Daily Khanna', file: 'newspaper.html', icon: '📰', tag: 'EVENING ED.', enabled: true },
+        { id: 'resume', name: 'Normal Resume', file: 'resume.html', icon: '≡', tag: 'EXECUTIVE', enabled: true },
+        { id: 'arcade', name: 'Synthwave Arcade', file: 'arcade.html', icon: '🕹', tag: 'STAGE 1-1', enabled: true },
+        { id: 'hn', name: 'Ask HN', file: 'hacker-news.html', icon: 'Y', tag: 'YC THREAD', enabled: true },
+        { id: 'studio', name: 'Isometric Studio', file: 'isometric-studio.html', icon: '⬡', tag: 'CAD VIEWPORT', enabled: true },
+        { id: 'codex', name: '16-Bit Obsidian RPG', file: 'obsidian-codex.html', icon: '⚔', tag: 'QUEST MAP', enabled: true },
+        { id: 'false_test', name: 'False Test Realm', file: 'false-theme.html', icon: '🧪', tag: 'DEV LAB', enabled: true },
+        { id: 'jyotish', name: 'Jyotish / Astrology', file: 'jyotish-ephemeris.html', icon: '♈', tag: 'EPHEMERIS', enabled: false }
     ];
 
-    // 2. Identify Theme Skin
+    // 2. Identify Theme Dialect
     function detectThemeSkin(fn) {
-        if (fn.includes('fintech')) return 'fintech';
-        if (fn.includes('space') || fn.includes('interstellar') || fn.includes('hud') || fn.includes('flight-deck')) return 'space';
         if (fn.includes('terminal')) return 'terminal';
-        if (fn.includes('newspaper')) return 'newspaper';
+        if (fn.includes('fintech')) return 'fintech';
         if (fn.includes('arcade')) return 'arcade';
+        if (fn.includes('newspaper')) return 'newspaper';
+        if (fn.includes('space') || fn.includes('interstellar') || fn.includes('hud') || fn.includes('flight-deck')) return 'space';
         if (fn.includes('hacker-news')) return 'hn';
         if (fn.includes('obsidian-codex') || fn.includes('codex')) return 'codex';
         if (fn.includes('isometric-studio')) return 'isometric';
@@ -48,111 +51,6 @@
     }
 
     const skin = detectThemeSkin(filename);
-
-    // Theme metadata for Chameleon Trigger
-    const THEME_SPECS = {
-        fintech: {
-            label: '▲ EXCHANGE: MULTIVERSE',
-            font: 'ui-monospace, "JetBrains Mono", monospace',
-            badgeBg: '#f59e0b',
-            accent: '#f59e0b',
-            bg: '#0a0d14',
-            border: '#d97706',
-            textColor: '#f8fafc'
-        },
-        space: {
-            label: '✦ SECTOR WARP',
-            font: '"Rajdhani", "Orbitron", -apple-system, sans-serif',
-            badgeBg: '#00f0ff',
-            accent: '#00f0ff',
-            bg: 'rgba(5, 16, 32, 0.92)',
-            border: '#00f0ff',
-            textColor: '#e0f2fe'
-        },
-        terminal: {
-            label: 'sparsh@multiverse:~$ switch --theme',
-            font: '"Courier New", Courier, monospace',
-            badgeBg: '#22c55e',
-            accent: '#22c55e',
-            bg: '#000000',
-            border: '#15803d',
-            textColor: '#4ade80'
-        },
-        newspaper: {
-            label: '📰 EDITIONS: THE DAILY KHANNA',
-            font: '"Playfair Display", Georgia, "Times New Roman", serif',
-            badgeBg: '#292524',
-            accent: '#78350f',
-            bg: '#fcf8f2',
-            border: '#44403c',
-            textColor: '#1c1917'
-        },
-        arcade: {
-            label: '🕹 [INSERT COIN · SELECT WORLD]',
-            font: '"Press Start 2P", monospace, system-ui',
-            badgeBg: '#ff007f',
-            accent: '#00ffff',
-            bg: '#11052c',
-            border: '#ff007f',
-            textColor: '#ffffff'
-        },
-        hn: {
-            label: 'Y realms',
-            font: 'Verdana, Geneva, sans-serif',
-            badgeBg: '#ff6600',
-            accent: '#ff6600',
-            bg: '#f6f6ef',
-            border: '#ff6600',
-            textColor: '#222222'
-        },
-        codex: {
-            label: '⚔ WARP REALM · FAST TRAVEL',
-            font: '"Cinzel", Georgia, serif',
-            badgeBg: '#d4af37',
-            accent: '#d4af37',
-            bg: '#141218',
-            border: '#854d0e',
-            textColor: '#fef08a'
-        },
-        isometric: {
-            label: '⬡ VIEWPORT: MULTIVERSE',
-            font: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-            badgeBg: '#6366f1',
-            accent: '#818cf8',
-            bg: '#18181b',
-            border: '#3f3f46',
-            textColor: '#f4f4f5'
-        },
-        blueprint: {
-            label: '⚡ BUS-ROUTE: IC-MULTIVERSE',
-            font: 'ui-monospace, monospace',
-            badgeBg: '#38bdf8',
-            accent: '#38bdf8',
-            bg: '#031738',
-            border: '#0284c7',
-            textColor: '#bae6fd'
-        },
-        shokkenki: {
-            label: '🎫 食券 · REALM SELECT',
-            font: 'sans-serif',
-            badgeBg: '#dc2626',
-            accent: '#ef4444',
-            bg: '#fbf7ee',
-            border: '#b91c1c',
-            textColor: '#1f2937'
-        },
-        glass: {
-            label: '🌐 Multiverse Portal',
-            font: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-            badgeBg: '#38bdf8',
-            accent: '#38bdf8',
-            bg: 'rgba(15, 23, 42, 0.90)',
-            border: 'rgba(255, 255, 255, 0.22)',
-            textColor: '#f8fafc'
-        }
-    };
-
-    const spec = THEME_SPECS[skin] || THEME_SPECS.glass;
 
     async function loadSwitcherConfig() {
         try {
@@ -169,182 +67,475 @@
         return { enabled: true, items: DEFAULT_REALMS };
     }
 
+    // 3. Inject CSS for All Thematic Skins
     function injectStyles() {
-        if (document.getElementById('sparsh-chameleon-styles')) return;
+        if (document.getElementById('sparsh-chameleon-pro-styles')) return;
 
         const css = `
-            /* ── CHAMELEON REALM SWITCHER HUD (CONTAINER) ── */
+            /* ── CHAMELEON REALM SWITCHER HUD ROOT ── */
             #sparsh-chameleon-dock {
                 position: fixed;
                 top: 14px;
                 right: 18px;
-                z-index: 999999;
-                font-family: ${spec.font};
+                z-index: 9999999;
                 user-select: none;
                 -webkit-font-smoothing: antialiased;
             }
 
-            /* ── CHAMELEON TRIGGER BUTTON ── */
-            .chameleon-btn {
-                display: inline-flex;
-                align-items: center;
-                gap: 8px;
-                background: ${spec.bg};
-                color: ${spec.textColor};
-                border: 1px solid ${spec.border};
-                border-radius: ${skin === 'newspaper' ? '2px' : skin === 'terminal' ? '0px' : skin === 'arcade' ? '4px' : '9999px'};
-                padding: ${skin === 'arcade' ? '6px 12px' : skin === 'newspaper' ? '5px 12px' : '5px 14px'};
-                font-size: ${skin === 'arcade' ? '10px' : '12px'};
-                font-weight: 600;
-                letter-spacing: ${skin === 'terminal' || skin === 'fintech' ? '0.5px' : '0.2px'};
-                cursor: pointer;
-                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
-                backdrop-filter: blur(12px);
-                -webkit-backdrop-filter: blur(12px);
-                transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-                outline: none;
-            }
-
-            .chameleon-btn:hover {
-                transform: translateY(-1px);
-                box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45), 0 0 12px ${spec.accent}44;
-                border-color: ${spec.accent};
-            }
-
-            .chameleon-btn:active {
-                transform: translateY(0);
-            }
-
-            .chameleon-badge {
-                display: inline-block;
-                background: ${spec.accent};
-                color: ${skin === 'newspaper' || skin === 'hn' || skin === 'shokkenki' ? '#ffffff' : '#000000'};
-                font-size: 10px;
-                font-weight: 800;
-                padding: 1px 6px;
-                border-radius: 9999px;
-            }
-
-            .chameleon-arrow {
-                font-size: 10px;
-                opacity: 0.8;
-                transition: transform 0.2s ease;
-            }
-
-            .chameleon-btn[aria-expanded="true"] .chameleon-arrow {
-                transform: rotate(180deg);
-            }
-
-            /* ── CUSTOM DROPDOWN FLYOUT (NO NATIVE SELECT) ── */
-            .chameleon-menu {
+            .chm-menu {
+                display: none;
                 position: absolute;
                 top: calc(100% + 8px);
                 right: 0;
-                width: 270px;
-                max-height: 420px;
+                width: 520px;
+                max-width: 95vw;
+                max-height: 480px;
                 overflow-y: auto;
-                background: ${skin === 'newspaper' ? '#fcf8f2' : skin === 'hn' ? '#ffffff' : '#0b1120'};
-                color: ${skin === 'newspaper' || skin === 'hn' ? '#1c1917' : '#f8fafc'};
-                border: 1px solid ${spec.border};
-                border-radius: ${skin === 'newspaper' ? '3px' : skin === 'terminal' ? '0px' : '12px'};
-                box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5), 0 0 16px ${spec.accent}33;
-                padding: 6px;
-                display: none;
-                flex-direction: column;
-                gap: 3px;
-                backdrop-filter: blur(16px);
-                -webkit-backdrop-filter: blur(16px);
-                z-index: 1000000;
+                border-radius: 6px;
+                box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+                z-index: 10000000;
+                animation: chmFade 0.15s ease-out;
             }
 
-            .chameleon-menu.open {
-                display: flex;
-                animation: chameleonFadeIn 0.16s ease-out;
+            .chm-menu.open {
+                display: block;
             }
 
-            @keyframes chameleonFadeIn {
+            @keyframes chmFade {
                 from { opacity: 0; transform: translateY(-6px); }
                 to { opacity: 1; transform: translateY(0); }
             }
 
-            .chameleon-menu::-webkit-scrollbar {
-                width: 5px;
-            }
-            .chameleon-menu::-webkit-scrollbar-track {
-                background: transparent;
-            }
-            .chameleon-menu::-webkit-scrollbar-thumb {
-                background: ${spec.accent}66;
-                border-radius: 4px;
+            .chm-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+                padding: 10px;
             }
 
-            .chameleon-menu-header {
-                font-size: 10.5px;
-                font-weight: 700;
-                text-transform: uppercase;
-                letter-spacing: 0.6px;
-                padding: 6px 10px 4px 10px;
-                opacity: 0.6;
-                border-bottom: 1px solid ${skin === 'newspaper' ? '#e7e5e4' : 'rgba(255, 255, 255, 0.1)'};
-                margin-bottom: 4px;
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
+            /* ══════════════════════════════════════════════════════════
+               1. TERMINAL THEME (NCURSES / MIDNIGHT COMMANDER TUI)
+            ══════════════════════════════════════════════════════════ */
+            .chm-skin-terminal {
+                font-family: "Courier New", Courier, monospace;
             }
-
-            .chameleon-item {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                padding: 8px 10px;
-                border-radius: ${skin === 'newspaper' ? '2px' : skin === 'terminal' ? '0px' : '8px'};
+            .chm-skin-terminal .chm-btn {
+                background: #000000;
+                color: #22c55e;
+                border: 1px solid #16a34a;
+                padding: 5px 12px;
                 font-size: 12px;
-                font-weight: 500;
-                color: inherit;
-                text-decoration: none;
+                font-family: inherit;
                 cursor: pointer;
-                transition: all 0.12s ease;
-                border: 1px solid transparent;
-            }
-
-            .chameleon-item:hover, .chameleon-item:focus {
-                background: ${skin === 'newspaper' ? '#f5ece1' : skin === 'hn' ? '#fff2e6' : 'rgba(255, 255, 255, 0.08)'};
-                border-color: ${spec.accent}88;
-                color: ${spec.accent};
-                transform: translateX(-2px);
-                outline: none;
-            }
-
-            .chameleon-item.active {
-                background: ${skin === 'newspaper' ? '#ede4d8' : skin === 'hn' ? '#ffe6cc' : 'rgba(255, 255, 255, 0.14)'};
-                border-color: ${spec.accent};
-                font-weight: 700;
-                color: ${spec.accent};
-            }
-
-            .chameleon-item-name {
                 display: flex;
                 align-items: center;
                 gap: 8px;
+                box-shadow: 0 0 10px rgba(34, 197, 94, 0.25);
+            }
+            .chm-skin-terminal .chm-btn:hover {
+                background: #052e16;
+                box-shadow: 0 0 16px rgba(34, 197, 94, 0.45);
+            }
+            .chm-skin-terminal .chm-cursor {
+                display: inline-block;
+                width: 7px;
+                height: 12px;
+                background: #22c55e;
+                animation: chmBlink 1s infinite steps(1);
+            }
+            @keyframes chmBlink { 50% { opacity: 0; } }
+            .chm-skin-terminal .chm-menu {
+                background: #000000;
+                color: #22c55e;
+                border: 2px solid #22c55e;
+                box-shadow: 0 0 20px rgba(34, 197, 94, 0.35);
+            }
+            .chm-skin-terminal .chm-tui-header {
+                background: #14532d;
+                color: #ffffff;
+                padding: 6px 10px;
+                font-size: 11px;
+                font-weight: bold;
+                letter-spacing: 0.5px;
+                display: flex;
+                justify-content: space-between;
+                border-bottom: 1px solid #22c55e;
+            }
+            .chm-skin-terminal .chm-item {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 6px 8px;
+                color: #4ade80;
+                text-decoration: none;
+                font-size: 12px;
+                border: 1px solid transparent;
+            }
+            .chm-skin-terminal .chm-item:hover {
+                background: #22c55e;
+                color: #000000;
+                font-weight: bold;
+            }
+            .chm-skin-terminal .chm-item.active {
+                background: #14532d;
+                color: #ffffff;
+                border-color: #22c55e;
+            }
+            .chm-skin-terminal .chm-tui-footer {
+                padding: 6px 10px;
+                border-top: 1px solid #16a34a;
+                font-size: 10px;
+                color: #86efac;
+                display: flex;
+                justify-content: space-between;
+                background: #052e16;
             }
 
-            .chameleon-item-file {
+            /* ══════════════════════════════════════════════════════════
+               2. FINTECH THEME (BLOOMBERG TRADE BAR & ORDER BOOK)
+            ══════════════════════════════════════════════════════════ */
+            .chm-skin-fintech {
+                font-family: ui-monospace, "JetBrains Mono", monospace;
+            }
+            .chm-skin-fintech .chm-btn {
+                background: #07090e;
+                color: #fbbf24;
+                border: 1px solid #d97706;
+                padding: 5px 12px;
+                font-size: 11.5px;
+                font-family: inherit;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+                border-radius: 4px;
+            }
+            .chm-skin-fintech .chm-btn:hover {
+                border-color: #f59e0b;
+                box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
+            }
+            .chm-skin-fintech .chm-menu {
+                background: #07090e;
+                color: #f8fafc;
+                border: 1px solid #d97706;
+                box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7);
+            }
+            .chm-skin-fintech .chm-bloomberg-bar {
+                background: #111827;
+                border-bottom: 1px solid #374151;
+                padding: 6px 10px;
                 font-size: 10.5px;
-                opacity: 0.55;
-                font-family: ui-monospace, monospace;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                color: #9ca3af;
+            }
+            .chm-skin-fintech .chm-bloomberg-bar strong {
+                color: #f59e0b;
+            }
+            .chm-skin-fintech .chm-item {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 6px 10px;
+                background: #0d121d;
+                border: 1px solid #1f2937;
+                border-radius: 3px;
+                color: #e2e8f0;
+                text-decoration: none;
+                font-size: 11.5px;
+                transition: all 0.1s;
+            }
+            .chm-skin-fintech .chm-item:hover {
+                background: #1e293b;
+                border-color: #f59e0b;
+                color: #f59e0b;
+            }
+            .chm-skin-fintech .chm-item.active {
+                background: #3b2806;
+                border-color: #f59e0b;
+                color: #fbbf24;
             }
 
-            .chameleon-item.active .chameleon-item-file {
-                opacity: 0.85;
+            /* ══════════════════════════════════════════════════════════
+               3. ARCADE THEME (CABINET COIN-DOOR & 1980s MARQUEE)
+            ══════════════════════════════════════════════════════════ */
+            .chm-skin-arcade {
+                font-family: "Press Start 2P", monospace, system-ui;
+            }
+            .chm-skin-arcade .chm-btn {
+                background: #13092c;
+                color: #ffffff;
+                border: 2px solid #ff007f;
+                padding: 6px 14px;
+                font-size: 9.5px;
+                font-family: inherit;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                border-radius: 4px;
+                box-shadow: 0 0 10px #ff007f88, inset 0 0 8px #ff007f44;
+                text-shadow: 0 0 4px #00ffff;
+            }
+            .chm-skin-arcade .chm-btn:hover {
+                border-color: #00ffff;
+                box-shadow: 0 0 16px #00ffffaa, inset 0 0 10px #00ffff66;
+            }
+            .chm-skin-arcade .chm-menu {
+                background: #0e0520;
+                border: 2px solid #00ffff;
+                box-shadow: 0 0 24px rgba(0, 255, 255, 0.4);
+            }
+            .chm-skin-arcade .chm-arcade-marquee {
+                background: linear-gradient(90deg, #ff007f, #7928ca);
+                color: #ffffff;
+                padding: 8px 10px;
+                font-size: 9.5px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                text-shadow: 1px 1px #000;
+            }
+            .chm-skin-arcade .chm-item {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 8px 8px;
+                background: #180936;
+                border: 1px solid #ff007f55;
+                color: #ffffff;
+                text-decoration: none;
+                font-size: 9px;
+            }
+            .chm-skin-arcade .chm-item:hover {
+                background: #ff007f;
+                color: #ffffff;
+                border-color: #00ffff;
+                box-shadow: 0 0 8px #ff007f;
+            }
+            .chm-skin-arcade .chm-item.active {
+                background: #00ffff;
+                color: #000000;
+                font-weight: bold;
+                border-color: #ffffff;
+            }
+
+            /* ══════════════════════════════════════════════════════════
+               4. NEWSPAPER THEME (VINTAGE MASTHEAD & PARCHMENT RIBBON)
+            ══════════════════════════════════════════════════════════ */
+            .chm-skin-newspaper {
+                font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+            }
+            .chm-skin-newspaper .chm-btn {
+                background: #fbf7ee;
+                color: #1c1917;
+                border: 1px solid #78716c;
+                padding: 5px 14px;
+                font-size: 12.5px;
+                font-family: inherit;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                border-radius: 2px;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+                font-style: italic;
+            }
+            .chm-skin-newspaper .chm-btn:hover {
+                background: #f5ece1;
+                border-color: #292524;
+            }
+            .chm-skin-newspaper .chm-menu {
+                background: #fcf8f2;
+                color: #1c1917;
+                border: 2px solid #292524;
+                box-shadow: 0 8px 24px rgba(41, 37, 36, 0.25);
+            }
+            .chm-skin-newspaper .chm-masthead-ribbon {
+                background: #f5ece1;
+                border-bottom: 2px double #292524;
+                padding: 8px 12px;
+                text-align: center;
+            }
+            .chm-skin-newspaper .chm-masthead-ribbon h4 {
+                margin: 0;
+                font-size: 14px;
+                font-family: inherit;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                font-weight: 800;
+            }
+            .chm-skin-newspaper .chm-masthead-ribbon span {
+                font-size: 10px;
+                color: #78716c;
+                font-style: italic;
+            }
+            .chm-skin-newspaper .chm-item {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 6px 10px;
+                border-bottom: 1px solid #e7e5e4;
+                color: #292524;
+                text-decoration: none;
+                font-size: 12px;
+            }
+            .chm-skin-newspaper .chm-item:hover {
+                background: #f0e6d6;
+                color: #854d0e;
+                font-weight: bold;
+            }
+            .chm-skin-newspaper .chm-item.active {
+                background: #e7dac7;
+                font-weight: bold;
+            }
+
+            /* ══════════════════════════════════════════════════════════
+               5. SPACE HUD & FLIGHT DECK (NAV-COMPUTER VECTOR)
+            ══════════════════════════════════════════════════════════ */
+            .chm-skin-space {
+                font-family: "Rajdhani", "Orbitron", -apple-system, sans-serif;
+            }
+            .chm-skin-space .chm-btn {
+                background: rgba(4, 16, 32, 0.9);
+                color: #e0f2fe;
+                border: 1px solid #00f0ff;
+                padding: 5px 14px;
+                font-size: 12px;
+                font-family: inherit;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                border-radius: 20px;
+                box-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
+                backdrop-filter: blur(8px);
+            }
+            .chm-skin-space .chm-btn:hover {
+                box-shadow: 0 0 20px rgba(0, 240, 255, 0.6);
+            }
+            .chm-skin-space .chm-menu {
+                background: rgba(3, 11, 24, 0.95);
+                color: #f0fdf4;
+                border: 1px solid #00f0ff;
+                box-shadow: 0 0 30px rgba(0, 240, 255, 0.3);
+                backdrop-filter: blur(16px);
+            }
+            .chm-skin-space .chm-space-hud-bar {
+                background: rgba(0, 240, 255, 0.12);
+                border-bottom: 1px solid #00f0ff;
+                padding: 6px 12px;
+                font-size: 11px;
+                color: #38bdf8;
+                display: flex;
+                justify-content: space-between;
+                font-weight: bold;
+                letter-spacing: 0.5px;
+            }
+            .chm-skin-space .chm-item {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 7px 10px;
+                background: rgba(255, 255, 255, 0.04);
+                border: 1px solid rgba(0, 240, 255, 0.2);
+                border-radius: 4px;
+                color: #e0f2fe;
+                text-decoration: none;
+                font-size: 12px;
+            }
+            .chm-skin-space .chm-item:hover {
+                background: rgba(0, 240, 255, 0.2);
+                border-color: #00f0ff;
+                box-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
+            }
+            .chm-skin-space .chm-item.active {
+                background: rgba(0, 240, 255, 0.3);
+                border-color: #00f0ff;
+                font-weight: bold;
+            }
+
+            /* ══════════════════════════════════════════════════════════
+               6. DEFAULT GLASS / HN / OBSIDIAN / OTHER REALMS
+            ══════════════════════════════════════════════════════════ */
+            .chm-skin-glass, .chm-skin-hn, .chm-skin-codex, .chm-skin-isometric, .chm-skin-blueprint, .chm-skin-shokkenki {
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            }
+            .chm-skin-glass .chm-btn, .chm-skin-hn .chm-btn, .chm-skin-codex .chm-btn, .chm-skin-isometric .chm-btn, .chm-skin-blueprint .chm-btn, .chm-skin-shokkenki .chm-btn {
+                background: rgba(15, 23, 42, 0.88);
+                color: #f8fafc;
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                padding: 5px 14px;
+                font-size: 12px;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                border-radius: 9999px;
+                box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+                backdrop-filter: blur(12px);
+            }
+            .chm-skin-glass .chm-btn:hover, .chm-skin-hn .chm-btn:hover, .chm-skin-codex .chm-btn:hover, .chm-skin-isometric .chm-btn:hover, .chm-skin-blueprint .chm-btn:hover, .chm-skin-shokkenki .chm-btn:hover {
+                background: rgba(15, 23, 42, 0.98);
+                border-color: #38bdf8;
+                box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), 0 0 10px rgba(56, 189, 248, 0.4);
+            }
+            .chm-skin-glass .chm-menu, .chm-skin-hn .chm-menu, .chm-skin-codex .chm-menu, .chm-skin-isometric .chm-menu, .chm-skin-blueprint .chm-menu, .chm-skin-shokkenki .chm-menu {
+                background: rgba(15, 23, 42, 0.96);
+                color: #f8fafc;
+                border: 1px solid rgba(255, 255, 255, 0.18);
+                box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+                backdrop-filter: blur(20px);
+                border-radius: 12px;
+            }
+            .chm-skin-glass .chm-glass-header {
+                padding: 8px 12px;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                font-size: 11px;
+                color: #94a3b8;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+            .chm-skin-glass .chm-item, .chm-skin-hn .chm-item, .chm-skin-codex .chm-item, .chm-skin-isometric .chm-item, .chm-skin-blueprint .chm-item, .chm-skin-shokkenki .chm-item {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 7px 10px;
+                background: rgba(255, 255, 255, 0.05);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                border-radius: 8px;
+                color: #f8fafc;
+                text-decoration: none;
+                font-size: 12px;
+                transition: all 0.12s;
+            }
+            .chm-skin-glass .chm-item:hover, .chm-skin-hn .chm-item:hover, .chm-skin-codex .chm-item:hover, .chm-skin-isometric .chm-item:hover, .chm-skin-blueprint .chm-item:hover, .chm-skin-shokkenki .chm-item:hover {
+                background: rgba(56, 189, 248, 0.15);
+                border-color: #38bdf8;
+                color: #38bdf8;
+                transform: translateX(-1px);
+            }
+            .chm-skin-glass .chm-item.active, .chm-skin-hn .chm-item.active, .chm-skin-codex .chm-item.active, .chm-skin-isometric .chm-item.active, .chm-skin-blueprint .chm-item.active, .chm-skin-shokkenki .chm-item.active {
+                background: rgba(56, 189, 248, 0.22);
+                border-color: #38bdf8;
+                font-weight: 700;
+                color: #38bdf8;
             }
         `;
 
         const style = document.createElement('style');
-        style.id = 'sparsh-chameleon-styles';
+        style.id = 'sparsh-chameleon-pro-styles';
         style.textContent = css;
         document.head.appendChild(style);
     }
 
+    // 4. Render the Full Thematic Chameleon Widget
     function renderChameleonHUD(config) {
         if (!config || config.enabled === false) return;
 
@@ -361,71 +552,200 @@
             document.body.appendChild(dock);
         }
 
-        const activeCount = activeItems.length;
+        dock.className = `chm-skin-${skin}`;
+        const count = activeItems.length;
 
-        // Custom Trigger Button (Theme Skinned)
-        const btnHtml = `
-            <button class="chameleon-btn" id="chameleon-toggle" aria-haspopup="true" aria-expanded="false" title="Switch Multiverse Realm (${activeCount} Active)">
-                <span>${spec.label}</span>
-                <span class="chameleon-badge">${activeCount}</span>
-                <span class="chameleon-arrow">▾</span>
-            </button>
-        `;
+        // A. BUILD TRIGGER BUTTON HTML PER SKIN
+        let btnHtml = '';
+        if (skin === 'terminal') {
+            btnHtml = `
+                <button class="chm-btn" id="chm-trigger" aria-haspopup="true" aria-expanded="false" title="Switch Multiverse Shell (${count} active)">
+                    <span>┌[ sparsh@multiverse:~$ switch --realm ]</span>
+                    <span style="background:#15803d; color:#fff; padding:1px 5px; font-size:10px; font-weight:bold;">${count}</span>
+                    <span class="chm-cursor"></span>
+                    <span>▾</span>
+                </button>
+            `;
+        } else if (skin === 'fintech') {
+            btnHtml = `
+                <button class="chm-btn" id="chm-trigger" aria-haspopup="true" aria-expanded="false" title="Bloomberg Trade Bar (${count} active)">
+                    <span style="color:#d97706; font-weight:bold;">Bloomberg Trade Bar</span>
+                    <span style="opacity:0.6;">|</span>
+                    <span style="color:#22c55e;">152.08 ▲ 0.3%</span>
+                    <span style="opacity:0.6;">|</span>
+                    <span>EXCHANGE: MULTIVERSE</span>
+                    <span style="background:#d97706; color:#000; font-weight:800; padding:1px 5px; border-radius:3px; font-size:10px;">${count}</span>
+                    <span>▾</span>
+                </button>
+            `;
+        } else if (skin === 'arcade') {
+            btnHtml = `
+                <button class="chm-btn" id="chm-trigger" aria-haspopup="true" aria-expanded="false" title="Insert Coin · Select World (${count} active)">
+                    <span>🪙 INSERT COIN · SELECT WORLD</span>
+                    <span style="background:#ff007f; color:#fff; padding:2px 6px; font-size:8px;">25¢ [${count}]</span>
+                    <span>▾</span>
+                </button>
+            `;
+        } else if (skin === 'newspaper') {
+            btnHtml = `
+                <button class="chm-btn" id="chm-trigger" aria-haspopup="true" aria-expanded="false" title="The Daily Khanna Editions (${count} active)">
+                    <span>~ The Daily Khanna · Dispatch Editions ~</span>
+                    <span style="background:#292524; color:#fbf7ee; padding:1px 6px; font-size:10px; border-radius:2px;">${count}</span>
+                    <span>▾</span>
+                </button>
+            `;
+        } else if (skin === 'space') {
+            btnHtml = `
+                <button class="chm-btn" id="chm-trigger" aria-haspopup="true" aria-expanded="false" title="Orbital Sector Warp (${count} active)">
+                    <span style="color:#00f0ff;">✦ SECTOR JUMP VECTOR</span>
+                    <span style="background:#0284c7; color:#fff; padding:1px 6px; font-size:10px; border-radius:9999px;">${count}</span>
+                    <span>▾</span>
+                </button>
+            `;
+        } else {
+            btnHtml = `
+                <button class="chm-btn" id="chm-trigger" aria-haspopup="true" aria-expanded="false" title="Multiverse Dimension Portal (${count} active)">
+                    <span>🌐 Multiverse Dimension Portal</span>
+                    <span style="background:#0284c7; color:#fff; padding:1px 6px; font-size:10px; border-radius:9999px; font-weight:700;">${count}</span>
+                    <span>▾</span>
+                </button>
+            `;
+        }
 
-        // Custom Dropdown Flyout
-        const menuItemsHtml = activeItems.map(it => {
+        // B. BUILD 2-COLUMN ITEM GRID
+        const itemsGridHtml = activeItems.map((it, idx) => {
             const isCurrent = filename === it.file.toLowerCase();
+            const num = String(idx + 1).padStart(2, '0');
+            const icon = it.icon || '⬡';
+            const tag = it.tag || it.file;
+
             return `
-                <a href="${it.file}" class="chameleon-item ${isCurrent ? 'active' : ''}" role="menuitem">
-                    <span class="chameleon-item-name">
-                        <span>${it.name}</span>
-                        ${isCurrent ? '<span style="font-size:10px; opacity:0.8;">(Current)</span>' : ''}
-                    </span>
-                    <span class="chameleon-item-file">${it.file}</span>
+                <a href="${it.file}" class="chm-item ${isCurrent ? 'active' : ''}" role="menuitem" title="Warp to ${it.name}">
+                    <div style="display:flex; align-items:center; gap:6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                        <span style="opacity:0.65; font-size:10px;">[${num}]</span>
+                        <span style="font-size:13px;">${icon}</span>
+                        <span style="font-weight:600;">${it.name}</span>
+                        ${isCurrent ? '<span style="font-size:9.5px; opacity:0.85; margin-left:2px;">(Active)</span>' : ''}
+                    </div>
+                    <span style="font-size:10px; opacity:0.6; font-family:monospace; margin-left:6px;">${tag}</span>
                 </a>
             `;
         }).join('');
 
-        const menuHtml = `
-            <div class="chameleon-menu" id="chameleon-dropdown" role="menu">
-                <div class="chameleon-menu-header">
-                    <span>Multiverse Dimensions</span>
-                    <span style="opacity:0.7;">ESC to close</span>
+        // C. BUILD HEADER / FOOTER PER SKIN
+        let menuHeaderHtml = '';
+        let menuFooterHtml = '';
+
+        if (skin === 'terminal') {
+            menuHeaderHtml = `
+                <div class="chm-tui-header">
+                    <span>┌── [ MULTIVERSE WARP GATE // SELECT DIMENSION ] ──┐</span>
+                    <span>ESC: ABORT</span>
                 </div>
-                ${menuItemsHtml}
+            `;
+            menuFooterHtml = `
+                <div class="chm-tui-footer">
+                    <span>[ENTER: WARP]</span>
+                    <span>[${count} REALMS ONLINE]</span>
+                    <span>SPARSH OS v2.0</span>
+                </div>
+            `;
+        } else if (skin === 'fintech') {
+            menuHeaderHtml = `
+                <div class="chm-bloomberg-bar">
+                    <span><strong>ORDER BOOK: MULTIVERSE REALMS</strong> (L2 DEPTH)</span>
+                    <span style="color:#22c55e;">FEED: REAL-TIME</span>
+                </div>
+            `;
+            menuFooterHtml = `
+                <div style="padding:6px 10px; background:#07090e; border-top:1px solid #1f2937; font-size:10px; color:#6b7280; display:flex; justify-content:space-between;">
+                    <span>INSTRUMENT: 12 MULTIVERSE ASSETS</span>
+                    <span style="color:#f59e0b;">PRESS ESC TO CANCEL</span>
+                </div>
+            `;
+        } else if (skin === 'arcade') {
+            menuHeaderHtml = `
+                <div class="chm-arcade-marquee">
+                    <span>★ SELECT WORLD / STAGE ★</span>
+                    <span>CREDITS: 04</span>
+                </div>
+            `;
+            menuFooterHtml = `
+                <div style="padding:6px 10px; background:#13092c; border-top:1px solid #ff007f55; font-size:8.5px; color:#00ffff; display:flex; justify-content:space-between;">
+                    <span>PUSH ANY BUTTON TO PLAY</span>
+                    <span>HIGH SCORE: 999,990</span>
+                </div>
+            `;
+        } else if (skin === 'newspaper') {
+            menuHeaderHtml = `
+                <div class="chm-masthead-ribbon">
+                    <h4>The Daily Khanna · Special Editions</h4>
+                    <span>Select an edition below for immediate delivery across the realm</span>
+                </div>
+            `;
+            menuFooterHtml = `
+                <div style="padding:6px 10px; background:#f5ece1; border-top:1px solid #d6d3d1; font-size:10.5px; color:#78716c; font-style:italic; text-align:right;">
+                    Published daily · Sparsh Multiverse Press
+                </div>
+            `;
+        } else if (skin === 'space') {
+            menuHeaderHtml = `
+                <div class="chm-space-hud-bar">
+                    <span>NAV-COMPUTER // SECTOR JUMP COORDINATES</span>
+                    <span style="color:#22c55e;">WARP DRIVE READY</span>
+                </div>
+            `;
+            menuFooterHtml = `
+                <div style="padding:6px 10px; background:rgba(3,11,24,0.9); border-top:1px solid rgba(0,240,255,0.2); font-size:10.5px; color:#38bdf8; display:flex; justify-content:space-between;">
+                    <span>SUB-LIGHT VELOCITY: 0.92c</span>
+                    <span>ESC TO DISENGAGE</span>
+                </div>
+            `;
+        } else {
+            menuHeaderHtml = `
+                <div class="chm-glass-header">
+                    <span>Multiverse Dimensions</span>
+                    <span style="opacity:0.7;">Press ESC to close</span>
+                </div>
+            `;
+        }
+
+        const menuHtml = `
+            <div class="chm-menu" id="chm-dropdown" role="menu">
+                ${menuHeaderHtml}
+                <div class="chm-grid">
+                    ${itemsGridHtml}
+                </div>
+                ${menuFooterHtml}
             </div>
         `;
 
         dock.innerHTML = btnHtml + menuHtml;
 
-        // Interactive Event Wiring
-        const toggleBtn = dock.querySelector('#chameleon-toggle');
-        const dropdown = dock.querySelector('#chameleon-dropdown');
+        // D. EVENT WIRING
+        const trigger = dock.querySelector('#chm-trigger');
+        const menu = dock.querySelector('#chm-dropdown');
 
         function openMenu() {
-            dropdown.classList.add('open');
-            toggleBtn.setAttribute('aria-expanded', 'true');
+            menu.classList.add('open');
+            trigger.setAttribute('aria-expanded', 'true');
         }
 
         function closeMenu() {
-            dropdown.classList.remove('open');
-            toggleBtn.setAttribute('aria-expanded', 'false');
+            menu.classList.remove('open');
+            trigger.setAttribute('aria-expanded', 'false');
         }
 
-        toggleBtn.addEventListener('click', (e) => {
+        trigger.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (dropdown.classList.contains('open')) closeMenu();
+            if (menu.classList.contains('open')) closeMenu();
             else openMenu();
         });
 
-        // Click outside closes menu
         document.addEventListener('click', (e) => {
-            if (!dock.contains(e.target)) {
-                closeMenu();
-            }
+            if (!dock.contains(e.target)) closeMenu();
         });
 
-        // ESC key closes menu
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') closeMenu();
         });
