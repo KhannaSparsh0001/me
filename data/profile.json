@@ -79,6 +79,10 @@
         "github": "https://github.com/KhannaSparsh0001",
         "foundIn": [
           "resume.html"
+        ],
+        "locked": false,
+        "targetThemes": [
+          "all"
         ]
       },
       {
@@ -97,6 +101,10 @@
         "foundIn": [
           "resume.html",
           "modern-fintech.html"
+        ],
+        "locked": false,
+        "targetThemes": [
+          "all"
         ]
       },
       {
@@ -116,6 +124,10 @@
           "resume.html",
           "modern-fintech.html",
           "index.html"
+        ],
+        "locked": false,
+        "targetThemes": [
+          "all"
         ]
       },
       {
@@ -133,6 +145,10 @@
         "foundIn": [
           "resume.html",
           "modern-fintech.html"
+        ],
+        "locked": false,
+        "targetThemes": [
+          "all"
         ]
       },
       {
@@ -149,6 +165,10 @@
         "foundIn": [
           "modern-fintech.html",
           "index.html"
+        ],
+        "locked": false,
+        "targetThemes": [
+          "all"
         ]
       },
       {
@@ -165,6 +185,10 @@
         "foundIn": [
           "modern-fintech.html",
           "index.html"
+        ],
+        "locked": false,
+        "targetThemes": [
+          "all"
         ]
       },
       {
@@ -181,6 +205,10 @@
         "foundIn": [
           "modern-fintech.html",
           "index.html"
+        ],
+        "locked": false,
+        "targetThemes": [
+          "all"
         ]
       },
       {
@@ -197,6 +225,10 @@
         "foundIn": [
           "modern-fintech.html",
           "index.html"
+        ],
+        "locked": false,
+        "targetThemes": [
+          "all"
         ]
       },
       {
@@ -213,6 +245,10 @@
         "foundIn": [
           "modern-fintech.html",
           "index.html"
+        ],
+        "locked": false,
+        "targetThemes": [
+          "all"
         ]
       },
       {
@@ -228,6 +264,10 @@
         "github": "https://github.com/KhannaSparsh0001",
         "foundIn": [
           "modern-fintech.html"
+        ],
+        "locked": false,
+        "targetThemes": [
+          "all"
         ]
       }
     ],
@@ -253,6 +293,49 @@
           "Received an official Letter of Recommendation (LOR) from the University Placement Office in recognition of operational excellence and team leadership."
         ]
       }
+    ],
+    "skillsList": [
+      "LangGraph",
+      "Python",
+      "Rust",
+      "ESP32",
+      "Stateful RAG",
+      "FastAPI",
+      "Next.js",
+      "React.js",
+      "Docker",
+      "Project Management and Planning",
+      "Deployment",
+      "Version Control Tools",
+      "Front-End Development",
+      "GitHub",
+      "Git",
+      "Team Leadership",
+      "Placement Operations",
+      "Event Planning"
+    ],
+    "stashedSkills": [
+      "Sales",
+      "Web Design",
+      "Outreach Services",
+      "Team Coordination",
+      "Front-End Design",
+      "Data Crunching",
+      "Social Media Management",
+      "Team Management",
+      "Interviewing",
+      "Digital Certificates",
+      "Hosting Events",
+      "Project Management",
+      "C++",
+      "MicroPython",
+      "PostgreSQL",
+      "pgvector",
+      "Supabase",
+      "Linux",
+      "JWT",
+      "Vite",
+      "Tailwind CSS"
     ]
   }
 }

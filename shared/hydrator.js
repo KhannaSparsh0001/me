@@ -109,7 +109,13 @@
         // 4. Default Project Container
         const projectContainer = document.querySelector('[data-profile-container="projects"]');
         if (projectContainer && p.projects) {
-            projectContainer.innerHTML = p.projects.map(proj => `
+            // Filter by targetThemes if defined on project
+            const matchingProjects = p.projects.filter(proj => {
+                if (!proj.targetThemes || !proj.targetThemes.length || proj.targetThemes.includes('all')) return true;
+                return proj.targetThemes.includes(theme);
+            });
+
+            projectContainer.innerHTML = matchingProjects.map(proj => `
                 <div class="hydrated-project-card" style="margin-bottom:14px; padding:10px; border:1px solid rgba(255,255,255,0.15); border-radius:6px;">
                     <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px;">
                         <h4 style="margin:0; font-size:15px; color:#58a6ff;">${proj.title}</h4>

@@ -47,7 +47,7 @@
             /* Emerald Skill Chips matching screenshot */
             --skill-chip-bg: #10b981;
             --skill-chip-hover: #059669;
-            --skill-chip-text: #064e3b;
+            --skill-chip-text: #ffffff;
 
             /* M3 Shape Scale */
             --md-shape-xs: 4px;
@@ -306,97 +306,159 @@
         }
         .m3-textarea { resize: vertical; min-height: 85px; }
 
-        /* ── Interactive Skills Pill Cloud (Matching User's Screenshot) ── */
-        .skills-section-header {
-            margin-bottom: 16px;
-        }
-        .skills-section-header h3 {
+        /* ── TWO-BUCKET SKILLS SYSTEM (ACTIVE vs STASHED) ── */
+        .skills-bucket-title {
             font-family: 'Google Sans', sans-serif;
-            font-size: 18px;
+            font-size: 15px;
             font-weight: 600;
-            color: var(--md-sys-color-on-surface);
-            margin-bottom: 4px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
-        .skills-section-header p {
-            font-size: 13px;
+        .skills-bucket-desc {
+            font-size: 12px;
             color: var(--md-sys-color-on-surface-variant);
+            margin-bottom: 12px;
         }
 
-        .skills-cloud {
+        .skills-bucket-box {
+            background: var(--md-sys-color-surface-container-low);
+            border: 1px solid var(--md-sys-color-outline-variant);
+            border-radius: var(--md-shape-lg);
+            padding: 18px;
+            margin-bottom: 20px;
             display: flex;
             flex-wrap: wrap;
             gap: 10px;
             align-items: center;
-            margin-bottom: 20px;
-            padding: 16px;
-            background: var(--md-sys-color-surface-container-low);
-            border: 1px solid var(--md-sys-color-outline-variant);
-            border-radius: var(--md-shape-lg);
+            min-height: 60px;
         }
 
-        /* Pill shape with checkmark exactly like the screenshot */
-        .skill-pill {
-            background: #10b981;
+        /* ── TWO-BUCKET SKILLS SYSTEM (ACTIVE vs AVAILABLE) ── */
+        .skills-dark-card {
+            background: #1b1f23; /* Dark card matching uploaded screenshot */
             color: #ffffff;
-            font-family: 'Google Sans', sans-serif;
-            font-size: 13px;
+            border-radius: 16px;
+            padding: 24px 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+        .skills-dark-card-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #ffffff;
+            margin: 0 0 4px 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            letter-spacing: -0.2px;
+        }
+        .skills-dark-card-subtitle {
+            font-size: 14px;
+            color: #94a3b8;
+            margin: 0 0 20px 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        .skills-active-cluster {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 22px;
+            min-height: 50px;
+        }
+
+        /* Active Skill Pill (Green with checkmark - Exact replica from screenshot) */
+        .skill-pill-active {
+            background: #37c898; /* exact hex rgb(55, 200, 152) */
+            color: #06140f;      /* exact dark text rgb(6, 20, 15) */
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-size: 14px;
             font-weight: 500;
-            padding: 8px 16px;
-            border-radius: var(--md-shape-full);
+            padding: 8px 18px;
+            border-radius: 9999px;
             display: inline-flex;
             align-items: center;
             gap: 8px;
             cursor: pointer;
             transition: all 0.15s ease;
             user-select: none;
-            box-shadow: var(--md-elevation-1);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
         }
-        .skill-pill:hover {
-            background: #059669;
+        .skill-pill-active:hover {
+            background: #2ebb8c;
             transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(55, 200, 152, 0.35);
         }
-        .skill-pill .remove-icon {
-            font-size: 16px;
-            opacity: 0.8;
-            transition: opacity 0.15s ease;
-        }
-        .skill-pill:hover .remove-icon {
-            opacity: 1;
+        .skill-pill-active .check-icon {
+            font-size: 14px;
+            font-weight: 700;
         }
 
-        .add-skill-pill-btn {
-            background: #ffffff;
-            color: var(--md-sys-color-primary);
-            border: 1.5px solid var(--md-sys-color-primary);
-            border-radius: var(--md-shape-full);
-            padding: 7px 18px;
-            font-family: 'Google Sans', sans-serif;
-            font-size: 13px;
-            font-weight: 600;
+        /* "Add skill" Button (Screenshot replica) */
+        .btn-add-skill-pill {
+            background: transparent;
+            color: #58a6ff;
+            border: 1.5px solid #58a6ff;
+            border-radius: 9999px;
+            padding: 7px 20px;
+            font-size: 14px;
+            font-weight: 500;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             gap: 6px;
             transition: all 0.15s ease;
+            user-select: none;
         }
-        .add-skill-pill-btn:hover {
-            background: var(--md-sys-color-primary-container);
+        .btn-add-skill-pill:hover {
+            background: rgba(88, 166, 255, 0.12);
+            color: #79c0ff;
+            border-color: #79c0ff;
         }
 
-        .skill-input-row {
+        /* Stashed / Available Skill Pill */
+        .skill-pill-stashed {
+            background: #ffffff;
+            color: #0b57d0;
+            border: 1.5px dashed #0b57d0;
+            font-family: 'Google Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 7px 15px;
+            border-radius: var(--md-shape-full);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            user-select: none;
+        }
+        .skill-pill-stashed:hover {
+            background: #d3e3fd;
+            border-style: solid;
+            transform: translateY(-1px);
+        }
+        .skill-pill-stashed .add-icon { font-size: 14px; font-weight: bold; }
+
+        .skills-bucket-box {
             display: flex;
+            flex-wrap: wrap;
             gap: 10px;
-            max-width: 480px;
-            margin-top: 12px;
+            padding: 16px;
+            border-radius: var(--md-shape-md);
+            background: var(--md-sys-color-surface-container-low);
+            border: 1px dashed var(--md-sys-color-outline-variant);
+            min-height: 70px;
+            align-items: center;
         }
 
-        /* ── Project Cards & Immutability / Lock ── */
+        /* ── Project Cards & Per-Project Theme Selector ── */
         .m3-project-card {
             background: #ffffff;
             border: 1px solid var(--md-sys-color-outline-variant);
             border-radius: var(--md-shape-lg);
             padding: 22px;
-            margin-bottom: 18px;
+            margin-bottom: 20px;
             position: relative;
             box-shadow: var(--md-elevation-1);
             transition: all 0.2s ease;
@@ -438,16 +500,42 @@
             border: 1px solid #a7f3d0;
         }
 
-        .m3-source-badge {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            padding: 3px 8px;
-            border-radius: var(--md-shape-xs);
-            background: #e0f2fe;
-            color: #0369a1;
-            border: 1px solid #bae6fd;
-            margin-right: 6px;
-            display: inline-block;
+        /* Project Theme Toggle Chips */
+        .project-theme-cluster {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .project-theme-toggle {
+            font-size: 12px;
+            font-weight: 500;
+            padding: 5px 12px;
+            border-radius: var(--md-shape-full);
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .project-theme-toggle:hover {
+            border-color: #0b57d0;
+            color: #0b57d0;
+            background: #f8fafc;
+        }
+        .project-theme-toggle.active {
+            background: #0b57d0;
+            color: #ffffff;
+            border-color: #0b57d0;
+            box-shadow: 0 1px 3px rgba(11, 87, 208, 0.25);
+        }
+        .project-theme-toggle.locked-chip {
+            opacity: 0.8;
+            cursor: not-allowed;
         }
 
         /* ── M3 Theme Selection Grid ── */
@@ -487,17 +575,36 @@
             cursor: pointer;
         }
 
+        /* ── Targeted Resume Generator UI ── */
+        .role-project-select-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .role-project-item {
+            background: var(--md-sys-color-surface-container-low);
+            border: 1px solid var(--md-sys-color-outline-variant);
+            border-radius: var(--md-shape-md);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+        .role-project-item:hover { border-color: var(--md-sys-color-primary); }
+
         /* ── Architecture Guide Card ── */
         .api-guide-card {
             background: #f0f7ff;
             border: 1px solid #c2e7ff;
             border-radius: var(--md-shape-lg);
-            padding: 18px 22px;
+            padding: 22px;
             margin-bottom: 24px;
         }
         .api-guide-card h4 {
             font-family: 'Google Sans', sans-serif;
-            font-size: 15px;
+            font-size: 16px;
             color: #004a77;
             display: flex;
             align-items: center;
@@ -508,14 +615,14 @@
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 14px;
-            margin-top: 12px;
-            font-size: 12px;
+            margin-top: 14px;
+            font-size: 13px;
         }
         .guide-step {
             background: #ffffff;
             border: 1px solid #d3e3fd;
             border-radius: var(--md-shape-sm);
-            padding: 12px;
+            padding: 14px;
         }
         .guide-step strong { color: #0b57d0; }
 
@@ -613,11 +720,15 @@
     <nav class="m3-tabs-bar">
         <button class="m3-tab-pill active" onclick="switchTab('projects', this)">
             <span class="material-symbols-outlined">rocket_launch</span>
-            <span>Projects & Portfolio (<span id="tab-proj-count">0</span>)</span>
+            <span>Projects & Themes (<span id="tab-proj-count">0</span>)</span>
         </button>
         <button class="m3-tab-pill" onclick="switchTab('skills', this)">
             <span class="material-symbols-outlined">psychology</span>
-            <span>Skills (<span id="tab-skills-count">0</span>)</span>
+            <span>Skills Stash (<span id="tab-skills-count">0</span>)</span>
+        </button>
+        <button class="m3-tab-pill" onclick="switchTab('generator', this)">
+            <span class="material-symbols-outlined">post_add</span>
+            <span>Target Role Resume Generator</span>
         </button>
         <button class="m3-tab-pill" onclick="switchTab('themes', this)">
             <span class="material-symbols-outlined">devices</span>
@@ -629,13 +740,13 @@
         </button>
         <button class="m3-tab-pill" onclick="switchTab('howitworks', this)">
             <span class="material-symbols-outlined">help</span>
-            <span>How This System Works</span>
+            <span>How This Works</span>
         </button>
     </nav>
 
     <main class="m3-container">
 
-        <!-- ── TAB 1: PROJECTS & PORTFOLIO (WITH IMMUTABILITY LOCK) ── -->
+        <!-- ── TAB 1: PROJECTS & PER-PROJECT THEME TAGGING (WITH LOCK) ── -->
         <section id="tab-content-projects" class="tab-page">
             <div class="m3-card">
                 <div class="m3-card-header">
@@ -644,7 +755,7 @@
                             <span class="material-symbols-outlined">rocket_launch</span>
                             <span>Portfolio Technical Projects</span>
                         </h2>
-                        <p class="m3-card-subtitle">Lock any project once finalized so its content and theme targets cannot be accidentally changed.</p>
+                        <p class="m3-card-subtitle">Select which themes each project is deployed to. Lock a project once finalized so its content and theme targets cannot be accidentally changed.</p>
                     </div>
                     <button class="m3-btn m3-btn-tonal" onclick="addProject()">
                         <span class="material-symbols-outlined">add</span>
@@ -658,25 +769,56 @@
             </div>
         </section>
 
-        <!-- ── TAB 2: SKILLS PILL CLOUD (MATCHING SCREENSHOT) ── -->
+        <!-- ── TAB 2: TWO-BUCKET SKILLS STASH (ACTIVE vs AVAILABLE) ── -->
         <section id="tab-content-skills" class="tab-page" style="display:none;">
-            <div class="m3-card">
-                <div class="skills-section-header">
-                    <h3>Skills</h3>
-                    <p>Add skills to show what you do best. Click any skill chip to toggle or remove it.</p>
+            <!-- 1. ACTIVE SKILLS (EXACT SCREENSHOT REPLICA) -->
+            <div class="skills-dark-card">
+                <h2 class="skills-dark-card-title">Skills</h2>
+                <p class="skills-dark-card-subtitle">Add skills to show what you do best.</p>
+
+                <!-- Active green pills with checkmarks injected here -->
+                <div class="skills-active-cluster" id="active-skills-box">
+                    <!-- Injected by renderTwoBucketSkills() -->
                 </div>
 
-                <!-- Green Pill Skill Cloud matching user image -->
-                <div class="skills-cloud" id="skills-cloud-container">
-                    <!-- Pills injected here -->
-                </div>
-
-                <div class="skill-input-row">
-                    <input type="text" class="m3-input" id="new-skill-input" placeholder="Type new skill (e.g. Next.js, LangGraph, Rust)..." onkeydown="if(event.key==='Enter') addSkillPill()">
-                    <button class="add-skill-pill-btn" onclick="addSkillPill()">
-                        <span class="material-symbols-outlined" style="font-size:18px;">add</span>
+                <!-- Add skill button matching uploaded screenshot -->
+                <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+                    <button class="btn-add-skill-pill" onclick="toggleInlineSkillInput()">
                         <span>Add skill</span>
                     </button>
+                    <span style="font-size:12px; color:#8b949e;">💡 Click any green pill above to remove it from your live resume and move it into the Available Bank below.</span>
+                </div>
+
+                <!-- Inline Adder Input (pops open on 'Add skill' click) -->
+                <div id="inline-skill-adder" style="display:none; margin-top:16px; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <input type="text" class="m3-input" id="new-skill-input" placeholder="Type new skill (e.g. PyTorch, MicroPython, Kafka)..." style="max-width:340px; background:#0d1117; color:#fff; border-color:#30363d;" onkeydown="if(event.key==='Enter') addCustomSkill()">
+                    <button class="m3-btn m3-btn-filled" onclick="addCustomSkill()" style="background:#37c898; color:#06140f; font-weight:700;">Add</button>
+                    <button class="m3-btn m3-btn-outlined" onclick="toggleInlineSkillInput(false)" style="color:#94a3b8; border-color:#30363d;">Cancel</button>
+                </div>
+            </div>
+
+            <!-- 2. STASHED / AVAILABLE SKILLS BANK -->
+            <div class="m3-card">
+                <div class="m3-card-header">
+                    <div>
+                        <h3 class="m3-card-title">
+                            <span class="material-symbols-outlined">inventory_2</span>
+                            <span>Available / Stashed Skills Bank (<span id="stashed-skills-count">0 Available</span>)</span>
+                        </h3>
+                        <p class="m3-card-subtitle">Any skill you remove from your active resume appears here. Click any skill below to instantly restore it back to your active profile with one click — no retyping!</p>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button class="m3-btn m3-btn-tonal" onclick="restoreAllSkills()">
+                            <span class="material-symbols-outlined">unarchive</span> Activate All
+                        </button>
+                        <button class="m3-btn m3-btn-outlined" onclick="stashAllSkills()">
+                            <span class="material-symbols-outlined">archive</span> Stash All
+                        </button>
+                    </div>
+                </div>
+
+                <div class="skills-bucket-box" id="stashed-skills-box">
+                    <!-- Stashed outline pills injected here -->
                 </div>
             </div>
 
@@ -694,14 +836,129 @@
             </div>
         </section>
 
-        <!-- ── TAB 3: TARGET THEMES CHECKLIST ── -->
+        <!-- ── TAB 3: TARGET ROLE RESUME GENERATOR (NEW FEATURE) ── -->
+        <section id="tab-content-generator" class="tab-page" style="display:none;">
+            <div class="m3-card">
+                <div class="m3-card-header">
+                    <div>
+                        <h2 class="m3-card-title">
+                            <span class="material-symbols-outlined">post_add</span>
+                            <span>Target Role Resume Generator</span>
+                        </h2>
+                        <p class="m3-card-subtitle">Generate dedicated, tailored HTML resumes customized for specific job roles (AI Engineer, Embedded IoT, Full-Stack Lead) without redesigning from scratch.</p>
+                    </div>
+                </div>
+
+                <div class="m3-form-grid">
+                    <div class="m3-field-box">
+                        <label class="m3-field-label">Target Page Filename</label>
+                        <input type="text" class="m3-input" id="gen-filename" value="resume-ai.html" placeholder="e.g. resume-ai.html or resume-embedded.html">
+                        <span style="font-size:11px; color:#64748b;">File will be generated in your project root with resume.css styling.</span>
+                    </div>
+
+                    <div class="m3-field-box">
+                        <label class="m3-field-label">Job Role Title</label>
+                        <input type="text" class="m3-input" id="gen-role-title" value="AI Systems & Agentic Workflows Engineer" placeholder="e.g. AI Systems & Agentic Workflows Engineer">
+                    </div>
+
+                    <div class="m3-field-box full">
+                        <label class="m3-field-label">Target Role Meta / Tagline</label>
+                        <input type="text" class="m3-input" id="gen-role-meta" value="LangGraph • Stateful RAG • Autonomous Desktop Loops • Amritsar, Punjab, India">
+                    </div>
+
+                    <div class="m3-field-box full">
+                        <label class="m3-field-label">Custom Role Professional Summary</label>
+                        <textarea class="m3-textarea" id="gen-summary" rows="3">Systems & Software Engineer specializing in production-grade Agentic AI architectures (LangGraph, Stateful RAG) and real-time physical edge computing (ESP32). Proven track record executing autonomous desktop loops and stateful vector similarity search.</textarea>
+                    </div>
+                </div>
+
+                <!-- Select Projects for this Role -->
+                <div style="margin-top:24px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <label class="m3-field-label" style="font-size:13px; font-weight:700;">
+                            Select Projects to Feature on this Role Resume (<span id="role-proj-count">0</span> Selected):
+                        </label>
+                        <div style="display:flex; gap:6px;">
+                            <button class="m3-btn m3-btn-outlined" style="padding:4px 10px; font-size:11px;" onclick="selectRoleProjectsPreset('all')">Select All</button>
+                            <button class="m3-btn m3-btn-outlined" style="padding:4px 10px; font-size:11px;" onclick="selectRoleProjectsPreset('top3')">Top 3 Projects</button>
+                            <button class="m3-btn m3-btn-outlined" style="padding:4px 10px; font-size:11px;" onclick="selectRoleProjectsPreset('none')">Clear</button>
+                            <button class="m3-btn m3-btn-tonal" style="padding:4px 10px; font-size:11px;" onclick="promptAddRoleCustomProject()">+ Add Role Project</button>
+                        </div>
+                    </div>
+                    <div class="role-project-select-list" id="role-project-selector">
+                        <!-- Populated with checkboxes -->
+                    </div>
+                </div>
+
+                <!-- Select Skills for this Role -->
+                <div style="margin-top:24px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <label class="m3-field-label" style="font-size:13px; font-weight:700;">
+                            Select Skills to Feature on this Role Resume (<span id="role-skills-count">0</span> Selected):
+                        </label>
+                        <div style="display:flex; gap:6px;">
+                            <button class="m3-btn m3-btn-outlined" style="padding:4px 10px; font-size:11px;" onclick="selectRoleSkillsPreset('all')">Select All</button>
+                            <button class="m3-btn m3-btn-outlined" style="padding:4px 10px; font-size:11px;" onclick="selectRoleSkillsPreset('core')">Top 10 Core Stack</button>
+                            <button class="m3-btn m3-btn-outlined" style="padding:4px 10px; font-size:11px;" onclick="selectRoleSkillsPreset('none')">Clear</button>
+                        </div>
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;" id="role-skills-selector">
+                        <!-- Clickable chips -->
+                    </div>
+                </div>
+
+                <div style="margin-top:30px; display:flex; justify-content:flex-end;">
+                    <button class="m3-btn m3-btn-filled" onclick="generateTargetedResumePage()" style="padding:12px 28px; font-size:14px;">
+                        <span class="material-symbols-outlined">auto_fix_high</span>
+                        <span>Generate Targeted Resume Page</span>
+                    </button>
+                </div>
+
+                <!-- Generated Result Card -->
+                <div id="gen-result-card" style="display:none; margin-top:20px; background:#e6f4ea; border:1px solid #ceead6; border-radius:12px; padding:18px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                        <div>
+                            <strong style="color:#137333; font-size:15px;">✔ Targeted Resume Page Generated Successfully!</strong>
+                            <p style="font-size:12px; color:#1e4620; margin-top:4px;" id="gen-result-msg"></p>
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <a id="gen-result-link" href="#" target="_blank" class="m3-btn m3-btn-filled" style="background:#137333;">
+                                <span class="material-symbols-outlined">open_in_new</span>
+                                <span>Preview Live Page</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Existing Generated Resumes Browser Card -->
+            <div class="m3-card" style="margin-top:24px;">
+                <div class="m3-card-header">
+                    <div>
+                        <h3 class="m3-card-title">
+                            <span class="material-symbols-outlined">library_books</span>
+                            <span>Existing Tailored Resumes in Workspace</span>
+                        </h3>
+                        <p class="m3-card-subtitle">All standalone resume HTML files available to send to recruiters or view in browser.</p>
+                    </div>
+                    <button class="m3-btn m3-btn-outlined" onclick="loadExistingResumePages()">
+                        <span class="material-symbols-outlined">refresh</span> Refresh List
+                    </button>
+                </div>
+                <div id="existing-resumes-container" style="display:flex; flex-direction:column; gap:8px;">
+                    <!-- Injected here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ── TAB 4: TARGET THEMES CHECKLIST ── -->
         <section id="tab-content-themes" class="tab-page" style="display:none;">
             <div class="m3-card">
                 <div class="m3-card-header">
                     <div>
                         <h2 class="m3-card-title">
                             <span class="material-symbols-outlined">checklist</span>
-                            <span>Selective Theme Sync Allowlist</span>
+                            <span>Global Theme Sync Allowlist</span>
                         </h2>
                         <p class="m3-card-subtitle">Select which themes will receive dynamic updates. Unchecked themes preserve their own static content.</p>
                     </div>
@@ -738,7 +995,7 @@
             </div>
         </section>
 
-        <!-- ── TAB 4: IDENTITY & CONTACT ── -->
+        <!-- ── TAB 5: IDENTITY & CONTACT ── -->
         <section id="tab-content-identity" class="tab-page" style="display:none;">
             <div class="m3-card">
                 <div class="m3-card-header">
@@ -792,7 +1049,7 @@
             </div>
         </section>
 
-        <!-- ── TAB 5: HOW THIS ARCHITECTURE WORKS ── -->
+        <!-- ── TAB 6: HOW THIS ARCHITECTURE WORKS ── -->
         <section id="tab-content-howitworks" class="tab-page" style="display:none;">
             <div class="api-guide-card">
                 <h4>
@@ -845,27 +1102,28 @@
 
     <script>
         const AVAILABLE_THEMES = [
-            { id: 'win95', name: '⊞ Windows 95 Desktop', file: 'index.html' },
-            { id: 'terminal', name: '$ Linux Bash Shell', file: 'terminal.html' },
-            { id: 'fintech', name: '▲ HFT Fintech Terminal', file: 'modern-fintech.html' },
-            { id: 'space', name: '✦ Orbital Observatory', file: 'space-theme.html' },
+            { id: 'win95', name: '⊞ Win95 OS', file: 'index.html' },
+            { id: 'terminal', name: '$ Linux Shell', file: 'terminal.html' },
+            { id: 'fintech', name: '▲ HFT Fintech', file: 'modern-fintech.html' },
+            { id: 'space', name: '✦ Space HUD', file: 'space-theme.html' },
             { id: 'newspaper', name: '📰 The Daily Khanna', file: 'newspaper.html' },
-            { id: 'neural', name: '🧠 Neural Latent Space', file: 'neural.html' },
-            { id: 'arcade', name: '🕹 1986 Synthwave Arcade', file: 'arcade.html' },
-            { id: 'hn', name: 'Y Ask HN Community', file: 'hacker-news.html' },
+            { id: 'neural', name: '🧠 Neural Brain', file: 'neural.html' },
+            { id: 'arcade', name: '🕹 1986 Arcade', file: 'arcade.html' },
+            { id: 'hn', name: 'Y Ask HN', file: 'hacker-news.html' },
             { id: 'studio', name: '⬡ Isometric Studio', file: 'isometric-studio.html' },
             { id: 'codex', name: '⚔ 16-Bit Obsidian RPG', file: 'obsidian-codex.html' },
-            { id: 'resume', name: '≡ Executive Resume', file: 'resume.html' },
-            { id: 'secret', name: '*** BSOD Recovery Console', file: 'secret.html' },
-            { id: 'jyotish', name: '♈ Jyotish / Astrology Theme', file: 'jyotish-theme.html' },
-            { id: 'false_test', name: '🧪 False Dummy Testing Realm', file: 'false-theme.html' }
+            { id: 'resume', name: '≡ Normal Resume', file: 'resume.html' },
+            { id: 'secret', name: '*** BSOD Recovery', file: 'secret.html' },
+            { id: 'jyotish', name: '♈ Jyotish / Astrology', file: 'jyotish-theme.html' },
+            { id: 'false_test', name: '🧪 False Test Realm', file: 'false-theme.html' }
         ];
 
         let state = {
             activeThemes: [],
             profile: {
                 projects: [],
-                skills: [],
+                skillsList: [],
+                stashedSkills: [],
                 experience: []
             }
         };
@@ -875,7 +1133,6 @@
         async function init() {
             renderThemeCheckboxes();
 
-            // Try fetching from local API
             try {
                 const res = await fetch('/api/profile');
                 if (res.ok) {
@@ -886,7 +1143,6 @@
                     status.innerHTML = '<span class="material-symbols-outlined" style="font-size:14px;">cloud_done</span> Local API Online';
                 }
             } catch (e) {
-                // Fallback to static file read
                 try {
                     const res = await fetch('data/profile.json');
                     if (res.ok) state = await res.json();
@@ -895,7 +1151,31 @@
                 status.innerHTML = '<span class="material-symbols-outlined" style="font-size:14px;">folder</span> Static File Mode';
             }
 
+            ensureSkillsBucketsSeeded();
             populateForm();
+            populateRoleGenerator();
+            loadExistingResumePages();
+        }
+
+        function ensureSkillsBucketsSeeded() {
+            const p = state.profile;
+            if (!p.skillsList) p.skillsList = [];
+            if (!p.stashedSkills) p.stashedSkills = [];
+
+            // If skillsList is empty, seed from p.skills
+            if (!p.skillsList.length) {
+                p.skillsList = [
+                    "LangGraph", "Python", "Rust", "ESP32", "Stateful RAG",
+                    "FastAPI", "React.js", "Next.js", "Django REST", "Docker"
+                ];
+            }
+            if (!p.stashedSkills.length) {
+                p.stashedSkills = [
+                    "Git", "GitHub", "PostgreSQL", "C++", "MicroPython",
+                    "pgvector", "Supabase", "Placement Operations", "Team Leadership",
+                    "Linux", "JWT", "Tailwind CSS", "Vite", "Postman", "Web Design"
+                ];
+            }
         }
 
         async function runThemeScan() {
@@ -911,6 +1191,7 @@
                         state.profile.experience = scanned.experience;
                     }
                     populateForm();
+                    populateRoleGenerator();
                     showSnackbar(`✔ Ingested ${scanned.projects.length} projects across your theme pages!`);
                 }
             } catch (err) {
@@ -926,6 +1207,11 @@
             const target = document.getElementById(`tab-content-${tabId}`);
             if (target) target.style.display = 'block';
             if (el) el.classList.add('active');
+
+            if (tabId === 'generator') {
+                populateRoleGenerator();
+                loadExistingResumePages();
+            }
         }
 
         function renderThemeCheckboxes() {
@@ -984,87 +1270,147 @@
             });
 
             renderProjects();
-            renderSkillsCloud();
+            renderTwoBucketSkills();
             renderExperience();
         }
 
-        /* ── Interactive Skills Pill Cloud (Screenshot replica) ── */
-        function getFlatSkillsList() {
-            const p = state.profile || {};
-            if (Array.isArray(p.skillsList) && p.skillsList.length) {
-                return p.skillsList;
+        /* ── TWO-BUCKET SKILLS SYSTEM ── */
+        function renderTwoBucketSkills() {
+            const p = state.profile;
+            const activeList = p.skillsList || [];
+            const stashedList = p.stashedSkills || [];
+
+            document.getElementById('tab-skills-count').innerText = activeList.length;
+            document.getElementById('stashed-skills-count').innerText = `${stashedList.length} Available`;
+
+            // 1. Render Active Pills (exact replica of screenshot: #37c898 with dark text and ✓)
+            const activeBox = document.getElementById('active-skills-box');
+            if (activeList.length === 0) {
+                activeBox.innerHTML = '<span style="color:#8b949e; font-size:13px;">No active skills. Click "Add skill" or pick from the Available Bank below!</span>';
+            } else {
+                activeBox.innerHTML = activeList.map((skill, idx) => `
+                    <div class="skill-pill-active" onclick="stashSkill(${idx})" title="Click to remove from active resume and move to stash">
+                        <span>${escapeHtml(skill)}</span>
+                        <span class="check-icon">✓</span>
+                    </div>
+                `).join('');
             }
-            // Flatten categories if skillsList doesn't exist yet
-            const list = [];
-            (p.skills || []).forEach(cat => {
-                (cat.items || []).forEach(item => {
-                    if (!list.includes(item)) list.push(item);
-                });
-            });
-            return list.length ? list : [
-                "LangGraph", "Python", "Rust", "ESP32", "Stateful RAG",
-                "FastAPI", "React.js", "Next.js", "Django REST", "Docker",
-                "Git", "GitHub", "PostgreSQL", "C++", "MicroPython",
-                "Placement Operations", "Team Leadership"
-            ];
+
+            // 2. Render Stashed Pills (outlined with +, clicking restores to active)
+            const stashedBox = document.getElementById('stashed-skills-box');
+            if (stashedList.length === 0) {
+                stashedBox.innerHTML = '<span style="color:#64748b; font-size:12px;">Stash is empty. Any skill you remove from active will be safely saved here.</span>';
+            } else {
+                stashedBox.innerHTML = stashedList.map((skill, idx) => `
+                    <div class="skill-pill-stashed" onclick="unstashSkill(${idx})" title="Click to immediately re-add to Active Skills">
+                        <span class="add-icon">+</span>
+                        <span>${escapeHtml(skill)}</span>
+                    </div>
+                `).join('');
+            }
         }
 
-        function renderSkillsCloud() {
-            const container = document.getElementById('skills-cloud-container');
-            const skills = getFlatSkillsList();
-            document.getElementById('tab-skills-count').innerText = skills.length;
-
-            container.innerHTML = skills.map((skill, idx) => `
-                <div class="skill-pill" onclick="removeSkillPill(${idx})" title="Click to remove skill">
-                    <span>${escapeHtml(skill)}</span>
-                    <span class="remove-icon">✓</span>
-                </div>
-            `).join('');
+        function stashSkill(idx) {
+            const p = state.profile;
+            const item = p.skillsList.splice(idx, 1)[0];
+            if (item && !p.stashedSkills.includes(item)) {
+                p.stashedSkills.unshift(item);
+            }
+            renderTwoBucketSkills();
+            populateRoleGenerator();
+            showSnackbar(`Moved '${item}' to Available Stash.`);
         }
 
-        function addSkillPill() {
+        function unstashSkill(idx) {
+            const p = state.profile;
+            const item = p.stashedSkills.splice(idx, 1)[0];
+            if (item && !p.skillsList.includes(item)) {
+                p.skillsList.push(item);
+            }
+            renderTwoBucketSkills();
+            populateRoleGenerator();
+            showSnackbar(`Activated '${item}' on your live resume!`);
+        }
+
+        function toggleInlineSkillInput(show) {
+            const adder = document.getElementById('inline-skill-adder');
+            const shouldShow = typeof show === 'boolean' ? show : (adder.style.display === 'none');
+            adder.style.display = shouldShow ? 'flex' : 'none';
+            if (shouldShow) {
+                const input = document.getElementById('new-skill-input');
+                input.focus();
+            }
+        }
+
+        function addCustomSkill() {
             const input = document.getElementById('new-skill-input');
             const val = input.value.trim();
             if (!val) return;
 
-            const skills = getFlatSkillsList();
-            if (!skills.includes(val)) {
-                skills.push(val);
-                state.profile.skillsList = skills;
-                renderSkillsCloud();
-                showSnackbar(`Added skill: ${val}`);
+            const p = state.profile;
+            if (!p.skillsList.includes(val)) {
+                p.skillsList.push(val);
+                renderTwoBucketSkills();
+                populateRoleGenerator();
+                showSnackbar(`Added '${val}' to Active Skills.`);
             }
             input.value = '';
-            input.focus();
+            toggleInlineSkillInput(false);
         }
 
-        function removeSkillPill(idx) {
-            const skills = getFlatSkillsList();
-            const removed = skills.splice(idx, 1);
-            state.profile.skillsList = skills;
-            renderSkillsCloud();
-            showSnackbar(`Removed: ${removed[0]}`);
+        function restoreAllSkills() {
+            const p = state.profile;
+            if (!p.stashedSkills || !p.stashedSkills.length) return;
+            p.skillsList = [...p.skillsList, ...p.stashedSkills];
+            p.stashedSkills = [];
+            renderTwoBucketSkills();
+            populateRoleGenerator();
+            showSnackbar("Restored all stashed skills to active!");
         }
 
-        /* ── Project Cards with Immutability Lock ── */
+        function stashAllSkills() {
+            const p = state.profile;
+            if (!p.skillsList || !p.skillsList.length) return;
+            p.stashedSkills = [...p.stashedSkills, ...p.skillsList];
+            p.skillsList = [];
+            renderTwoBucketSkills();
+            populateRoleGenerator();
+            showSnackbar("Moved all skills to Available Stash.");
+        }
+
+        /* ── PROJECT CARDS WITH IMMUTABILITY LOCK & PER-PROJECT THEME TAGGING ── */
         function renderProjects() {
             const container = document.getElementById('projects-container');
             const projects = state.profile.projects || [];
             document.getElementById('tab-proj-count').innerText = projects.length;
 
             container.innerHTML = projects.map((proj, idx) => {
-                const isLocked = proj.locked !== false; // Default locked once created to prevent accidental changes
+                const isLocked = Boolean(proj.locked);
+                let targetThemes = proj.targetThemes || ['all'];
+                const isAllSelected = targetThemes.includes('all') || targetThemes.length >= AVAILABLE_THEMES.length;
+
+                // Theme toggle chips HTML for ALL themes
+                const themeChipsHtml = AVAILABLE_THEMES.map(theme => {
+                    const isActive = targetThemes.includes('all') || targetThemes.includes(theme.id);
+                    return `
+                        <span class="project-theme-toggle ${isActive ? 'active' : ''} ${isLocked ? 'locked-chip' : ''}" 
+                              onclick="handleProjectThemeClick(${idx}, '${theme.id}')"
+                              title="${isLocked ? 'Unlock project above to change themes' : `Click to toggle ${theme.name}`}">
+                            ${isActive ? '✓ ' : '+ '}${theme.name}
+                        </span>
+                    `;
+                }).join('');
 
                 return `
                 <div class="m3-project-card ${isLocked ? 'is-locked' : ''}" id="project-card-${idx}">
                     <div class="project-card-header">
-                        <div style="display:flex; align-items:center; gap:10px;">
-                            <span style="font-weight:700; font-size:15px; color:var(--md-sys-color-on-surface);">
+                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                            <span style="font-weight:700; font-size:16px; color:var(--md-sys-color-on-surface);">
                                 ${idx + 1}. ${escapeHtml(proj.title)}
                             </span>
                             <span class="lock-indicator ${isLocked ? 'locked' : 'unlocked'}">
                                 <span class="material-symbols-outlined" style="font-size:14px;">${isLocked ? 'lock' : 'lock_open'}</span>
-                                <span>${isLocked ? 'LOCKED & FROZEN' : 'EDITABLE'}</span>
+                                <span>${isLocked ? 'LOCKED (READ ONLY)' : 'UNLOCKED (EDITABLE)'}</span>
                             </span>
                             <div>
                                 ${(proj.foundIn || ['portfolio']).map(f => `<span class="m3-source-badge">${f}</span>`).join('')}
@@ -1081,6 +1427,31 @@
                                     <span class="material-symbols-outlined">delete</span> Delete
                                 </button>
                             ` : ''}
+                        </div>
+                    </div>
+
+                    <!-- Per-Project Theme Deployment Selector -->
+                    <div style="margin-bottom:16px; background:var(--md-sys-color-surface-container-low); padding:12px 16px; border-radius:10px; border:1px solid #e2e8f0;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                            <span style="font-size:12px; font-weight:700; color:#0b57d0; text-transform:uppercase; letter-spacing:0.3px;">
+                                Deploy Project To Selected Themes:
+                            </span>
+                            <div style="display:flex; gap:6px;">
+                                <button class="m3-btn m3-btn-outlined" style="padding:3px 10px; font-size:11px;" onclick="setProjectAllThemes(${idx}, true)" ${isLocked ? 'disabled' : ''}>
+                                    Select All Themes
+                                </button>
+                                <button class="m3-btn m3-btn-outlined" style="padding:3px 10px; font-size:11px;" onclick="setProjectAllThemes(${idx}, false)" ${isLocked ? 'disabled' : ''}>
+                                    Clear Themes
+                                </button>
+                            </div>
+                        </div>
+                        <div class="project-theme-cluster">
+                            <span class="project-theme-toggle ${isAllSelected ? 'active' : ''} ${isLocked ? 'locked-chip' : ''}" 
+                                  onclick="handleProjectThemeClick(${idx}, 'all')"
+                                  style="font-weight:700; border-width:1.5px;">
+                                ${isAllSelected ? '★ ALL THEMES' : '☆ SELECT ALL'}
+                            </span>
+                            ${themeChipsHtml}
                         </div>
                     </div>
 
@@ -1111,9 +1482,65 @@
             }).join('');
         }
 
+        function handleProjectThemeClick(projectIdx, themeId) {
+            const proj = state.profile.projects[projectIdx];
+            if (proj.locked) {
+                showSnackbar(`🔒 "${proj.title}" is locked. Click 'Unlock to Edit' to change themes.`);
+                return;
+            }
+
+            if (!proj.targetThemes || !proj.targetThemes.length) {
+                proj.targetThemes = [];
+            }
+
+            if (themeId === 'all') {
+                const isAllSelected = proj.targetThemes.includes('all') || proj.targetThemes.length >= AVAILABLE_THEMES.length;
+                if (isAllSelected) {
+                    proj.targetThemes = [];
+                    showSnackbar(`Removed all themes from "${proj.title}".`);
+                } else {
+                    proj.targetThemes = ['all'];
+                    showSnackbar(`Deployed "${proj.title}" to all themes.`);
+                }
+                renderProjects();
+                return;
+            }
+
+            // If it was currently 'all', expand to all individual themes first
+            if (proj.targetThemes.includes('all')) {
+                proj.targetThemes = AVAILABLE_THEMES.map(t => t.id);
+            }
+
+            if (proj.targetThemes.includes(themeId)) {
+                proj.targetThemes = proj.targetThemes.filter(t => t !== themeId);
+                showSnackbar(`Removed theme '${themeId}' from "${proj.title}".`);
+            } else {
+                proj.targetThemes.push(themeId);
+                showSnackbar(`Added theme '${themeId}' to "${proj.title}".`);
+            }
+
+            // If all are selected, simplify to ['all']
+            if (proj.targetThemes.length >= AVAILABLE_THEMES.length) {
+                proj.targetThemes = ['all'];
+            }
+
+            renderProjects();
+        }
+
+        function setProjectAllThemes(projectIdx, selectAll) {
+            const proj = state.profile.projects[projectIdx];
+            if (proj.locked) {
+                showSnackbar(`🔒 "${proj.title}" is locked. Click 'Unlock to Edit' to change themes.`);
+                return;
+            }
+            proj.targetThemes = selectAll ? ['all'] : [];
+            renderProjects();
+            showSnackbar(selectAll ? `Selected all themes for "${proj.title}"` : `Cleared all themes for "${proj.title}"`);
+        }
+
         function toggleProjectLock(idx) {
             const proj = state.profile.projects[idx];
-            proj.locked = !(proj.locked !== false);
+            proj.locked = !proj.locked;
             renderProjects();
             showSnackbar(proj.locked ? `🔒 Locked project: ${proj.title}` : `🔓 Unlocked project: ${proj.title}`);
         }
@@ -1129,14 +1556,17 @@
                 year: '2026',
                 github: 'https://github.com/KhannaSparsh0001',
                 locked: false,
+                targetThemes: ['all'],
                 foundIn: ['studio-input']
             });
             renderProjects();
+            showSnackbar('Added new project! Ready to edit and assign themes.');
         }
 
         function removeProject(idx) {
-            state.profile.projects.splice(idx, 1);
+            const removed = state.profile.projects.splice(idx, 1)[0];
             renderProjects();
+            showSnackbar(`Deleted project: ${removed ? removed.title : ''}`);
         }
 
         function updateProjectField(idx, field, value) {
@@ -1157,6 +1587,230 @@
             `).join('');
         }
 
+        /* ── TARGET ROLE RESUME GENERATOR LOGIC ── */
+        let selectedRoleProjects = [];
+        let selectedRoleSkills = [];
+
+        function populateRoleGenerator() {
+            const projects = state.profile.projects || [];
+            const allSkills = [...(state.profile.skillsList || []), ...(state.profile.stashedSkills || [])];
+
+            // Default selected projects to top 3 if empty
+            if (!selectedRoleProjects.length && projects.length) {
+                selectedRoleProjects = projects.slice(0, 3).map(p => p.id || p.title);
+            }
+            if (!selectedRoleSkills.length && state.profile.skillsList) {
+                selectedRoleSkills = (state.profile.skillsList || []).slice(0, 8);
+            }
+
+            // Update counts in UI
+            const countProjEl = document.getElementById('role-proj-count');
+            if (countProjEl) countProjEl.innerText = selectedRoleProjects.length;
+
+            const countSkillsEl = document.getElementById('role-skills-count');
+            if (countSkillsEl) countSkillsEl.innerText = selectedRoleSkills.length;
+
+            // Render Projects checklist
+            const projContainer = document.getElementById('role-project-selector');
+            if (projContainer) {
+                projContainer.innerHTML = projects.map(proj => {
+                    const id = proj.id || proj.title;
+                    const isChecked = selectedRoleProjects.includes(id);
+                    return `
+                        <label class="role-project-item">
+                            <input type="checkbox" class="m3-checkbox" ${isChecked ? 'checked' : ''} onchange="toggleRoleProject('${id}')">
+                            <div style="flex:1;">
+                                <strong style="color:#0b57d0; font-size:14px;">${escapeHtml(proj.title)}</strong>
+                                <div style="font-size:12px; color:#64748b; margin-top:2px;">${escapeHtml(proj.tech)}</div>
+                                <div style="font-size:11px; color:#475569; margin-top:2px;">${escapeHtml(proj.description).slice(0, 110)}...</div>
+                            </div>
+                        </label>
+                    `;
+                }).join('');
+            }
+
+            // Render Skills selector chips
+            const skillsContainer = document.getElementById('role-skills-selector');
+            if (skillsContainer) {
+                skillsContainer.innerHTML = allSkills.map(skill => {
+                    const isSelected = selectedRoleSkills.includes(skill);
+                    return `
+                        <span class="skill-pill-active" style="${isSelected ? 'background:#0b57d0; color:#fff;' : 'background:#e2e8f0; color:#475569;'}" onclick="toggleRoleSkill('${escapeHtml(skill)}')">
+                            <span>${escapeHtml(skill)}</span>
+                            <span>${isSelected ? '✓' : '+'}</span>
+                        </span>
+                    `;
+                }).join('');
+            }
+        }
+
+        function toggleRoleProject(id) {
+            if (selectedRoleProjects.includes(id)) {
+                selectedRoleProjects = selectedRoleProjects.filter(p => p !== id);
+            } else {
+                selectedRoleProjects.push(id);
+            }
+            const countProjEl = document.getElementById('role-proj-count');
+            if (countProjEl) countProjEl.innerText = selectedRoleProjects.length;
+        }
+
+        function toggleRoleSkill(skill) {
+            if (selectedRoleSkills.includes(skill)) {
+                selectedRoleSkills = selectedRoleSkills.filter(s => s !== skill);
+            } else {
+                selectedRoleSkills.push(skill);
+            }
+            populateRoleGenerator();
+        }
+
+        function selectRoleProjectsPreset(type) {
+            const projects = state.profile.projects || [];
+            if (type === 'all') {
+                selectedRoleProjects = projects.map(p => p.id || p.title);
+            } else if (type === 'top3') {
+                selectedRoleProjects = projects.slice(0, 3).map(p => p.id || p.title);
+            } else if (type === 'none') {
+                selectedRoleProjects = [];
+            }
+            populateRoleGenerator();
+        }
+
+        function selectRoleSkillsPreset(type) {
+            const allSkills = [...(state.profile.skillsList || []), ...(state.profile.stashedSkills || [])];
+            if (type === 'all') {
+                selectedRoleSkills = [...allSkills];
+            } else if (type === 'core') {
+                selectedRoleSkills = (state.profile.skillsList || []).slice(0, 10);
+            } else if (type === 'none') {
+                selectedRoleSkills = [];
+            }
+            populateRoleGenerator();
+        }
+
+        function promptAddRoleCustomProject() {
+            const title = prompt("Enter New Project Title for this Role Resume:");
+            if (!title) return;
+            const tech = prompt("Enter Tech Stack (e.g. LangGraph, Python, FastAPI):", "Agentic AI, Python, FastAPI");
+            const desc = prompt("Enter Project Description / Accomplishment:", "Architected production-grade workflows with stateful vector retrieval.");
+            
+            const newProj = {
+                id: 'role_proj_' + Date.now(),
+                title: title.trim(),
+                tech: tech ? tech.trim() : '',
+                description: desc ? desc.trim() : '',
+                metrics: 'Evaluated on benchmark telemetry',
+                year: '2026',
+                github: 'https://github.com/KhannaSparsh0001',
+                locked: false,
+                targetThemes: ['all', 'resume'],
+                foundIn: ['role-generator']
+            };
+
+            if (!state.profile.projects) state.profile.projects = [];
+            state.profile.projects.unshift(newProj);
+            selectedRoleProjects.unshift(newProj.id);
+            renderProjects();
+            populateRoleGenerator();
+            showSnackbar(`Added '${title}' and selected it for this role!`);
+        }
+
+        async function loadExistingResumePages() {
+            const container = document.getElementById('existing-resumes-container');
+            if (!container) return;
+
+            try {
+                const res = await fetch('/api/resume-pages');
+                if (res.ok) {
+                    const pages = await res.json();
+                    if (!pages.length) {
+                        container.innerHTML = '<span style="color:#64748b; font-size:12px;">No custom role pages generated yet. Create one above!</span>';
+                        return;
+                    }
+                    container.innerHTML = pages.map(p => `
+                        <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px 14px;">
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <span class="material-symbols-outlined" style="color:#0b57d0;">description</span>
+                                <div>
+                                    <strong style="font-size:13px; color:#1e293b;">${p.filename}</strong>
+                                    <span style="font-size:11px; color:#64748b; margin-left:8px;">${Math.round(p.size / 1024)} KB</span>
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:8px;">
+                                <a href="${p.url}" target="_blank" class="m3-btn m3-btn-outlined" style="padding:4px 12px; font-size:12px;">
+                                    <span class="material-symbols-outlined" style="font-size:14px;">open_in_new</span> Open
+                                </a>
+                            </div>
+                        </div>
+                    `).join('');
+                    return;
+                }
+            } catch (err) {}
+
+            // Static fallback
+            container.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px 14px;">
+                    <div><strong style="font-size:13px;">resume.html</strong> (Master Default)</div>
+                    <a href="resume.html" target="_blank" class="m3-btn m3-btn-outlined" style="padding:4px 12px; font-size:12px;">Open ↗</a>
+                </div>
+            `;
+        }
+
+        function toggleRoleSkill(skill) {
+            if (selectedRoleSkills.includes(skill)) {
+                selectedRoleSkills = selectedRoleSkills.filter(s => s !== skill);
+            } else {
+                selectedRoleSkills.push(skill);
+            }
+            populateRoleGenerator();
+        }
+
+        async function generateTargetedResumePage() {
+            const filename = document.getElementById('gen-filename').value.trim() || 'resume-custom.html';
+            const roleTitle = document.getElementById('gen-role-title').value.trim();
+            const roleMeta = document.getElementById('gen-role-meta').value.trim();
+            const summary = document.getElementById('gen-summary').value.trim();
+
+            const allProjects = state.profile.projects || [];
+            const featuredProjects = allProjects.filter(p => selectedRoleProjects.includes(p.id || p.title));
+
+            const payload = {
+                filename: filename,
+                name: state.profile.name || "Sparsh Khanna",
+                roleTitle: roleTitle,
+                roleMeta: roleMeta,
+                summary: summary,
+                contact: state.profile.contact,
+                skills: selectedRoleSkills,
+                projects: featuredProjects
+            };
+
+            showSnackbar("Generating targeted resume page on disk...");
+
+            if (isServerOnline) {
+                try {
+                    const res = await fetch('/api/create-resume-page', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        const resultCard = document.getElementById('gen-result-card');
+                        resultCard.style.display = 'block';
+                        document.getElementById('gen-result-msg').innerText = `Created ${data.filename} in project root with ${featuredProjects.length} selected projects and ${selectedRoleSkills.length} skills.`;
+                        document.getElementById('gen-result-link').href = data.url;
+                        loadExistingResumePages();
+                        showSnackbar(`✔ Created ${data.filename}! Click Preview to view.`);
+                        return;
+                    }
+                } catch (e) {
+                    console.error('API create page error:', e);
+                }
+            }
+
+            showSnackbar('Note: Server required for writing directly to disk (run node studio-server.js).');
+        }
+
         function collectFormData() {
             const activeThemes = [];
             AVAILABLE_THEMES.forEach(t => {
@@ -1170,8 +1824,6 @@
             state.profile.tagline = document.getElementById('prof-tagline').value;
             state.profile.location = document.getElementById('prof-location').value;
             state.profile.summary = document.getElementById('prof-summary').value;
-
-            state.profile.skillsList = getFlatSkillsList();
 
             if (!state.profile.contact) state.profile.contact = {};
             state.profile.contact.email = document.getElementById('prof-email').value;
