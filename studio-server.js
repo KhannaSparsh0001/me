@@ -364,6 +364,152 @@ function generateTargetedResumeHtml(data) {
 </html>`;
 }
 
+const THEME_MAP = {
+    win95: { name: '⊞ Win95 OS', file: 'index.html' },
+    terminal: { name: '$ Linux Shell', file: 'terminal.html' },
+    fintech: { name: '▲ HFT Fintech', file: 'modern-fintech.html' },
+    space: { name: '✦ Space HUD', file: 'space-theme.html' },
+    newspaper: { name: '📰 The Daily Khanna', file: 'newspaper.html' },
+    neural: { name: '🧠 Neural Brain', file: 'neural.html' },
+    arcade: { name: '🕹 1986 Arcade', file: 'arcade.html' },
+    hn: { name: 'Y Ask HN', file: 'hacker-news.html' },
+    studio: { name: '⬡ Isometric Studio', file: 'isometric-studio.html' },
+    codex: { name: '⚔ 16-Bit Obsidian RPG', file: 'obsidian-codex.html' },
+    resume: { name: '≡ Normal Resume', file: 'resume.html' },
+    secret: { name: '*** BSOD Recovery', file: 'secret.html' },
+    jyotish: { name: '♈ Jyotish / Astrology', file: 'jyotish-ephemeris.html' },
+    false_test: { name: '🧪 False Test Realm', file: 'false-theme.html' }
+};
+
+function bakeThemeHtmlFiles(profileData, targetThemes = []) {
+    const altered = [];
+    if (!profileData) return altered;
+    const p = profileData;
+
+    targetThemes.forEach(themeId => {
+        const info = THEME_MAP[themeId];
+        if (!info || !info.file) return;
+        const filePath = path.join(ROOT_DIR, info.file);
+        if (!fs.existsSync(filePath)) return;
+
+        let html = fs.readFileSync(filePath, 'utf8');
+        let modified = false;
+
+        if (info.file === 'resume.html') {
+            // 1. Candidate Name
+            if (p.name) {
+                html = html.replace(/<h1 class="candidate-name">[\s\S]*?<\/h1>/i, `<h1 class="candidate-name">${escapeHtml(p.name)}</h1>`);
+                modified = true;
+            }
+            // 2. Candidate Title
+            if (p.title) {
+                html = html.replace(/<p class="candidate-title">[\s\S]*?<\/p>/i, `<p class="candidate-title">${escapeHtml(p.title)}</p>`);
+                modified = true;
+            }
+            // 3. Candidate Meta / Tagline
+            if (p.tagline) {
+                html = html.replace(/<p class="candidate-meta">[\s\S]*?<\/p>/i, `<p class="candidate-meta">${escapeHtml(p.tagline)}</p>`);
+                modified = true;
+            }
+            // 4. Contact links
+            if (p.contact) {
+                const links = [];
+                if (p.contact.email) links.push(`<a href="mailto:${escapeHtml(p.contact.email)}">${escapeHtml(p.contact.email)}</a>`);
+                if (p.contact.github) links.push(`<a href="${escapeHtml(p.contact.github)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.contact.github.replace(/^https?:\/\//, ''))}</a>`);
+                if (p.contact.linkedin) links.push(`<a href="${escapeHtml(p.contact.linkedin)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.contact.linkedin.replace(/^https?:\/\//, ''))}</a>`);
+                if (p.contact.extraLinks && Array.isArray(p.contact.extraLinks)) {
+                    p.contact.extraLinks.forEach(ex => {
+                        if (ex.label && ex.url) {
+                            links.push(`<a href="${escapeHtml(ex.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ex.label)}</a>`);
+                        }
+                    });
+                } else if (p.contact.lor) {
+                    links.push(`<a href="${escapeHtml(p.contact.lor)}" target="_blank" rel="noopener noreferrer">Placement LOR</a>`);
+                }
+                const navLinksHtml = links.join('\n                <span class="sep">&bull;</span>\n                ');
+                html = html.replace(/<nav class="contact-links"[^>]*>[\s\S]*?<\/nav>/i, `<nav class="contact-links" aria-label="Candidate Contact Links">\n                ${navLinksHtml}\n            </nav>`);
+                modified = true;
+            }
+            // 5. Projects in resume.html
+            if (p.projects && p.projects.length) {
+                const matchingProjects = p.projects.filter(proj => {
+                    if (!proj.targetThemes || !proj.targetThemes.length || proj.targetThemes.includes('all')) return true;
+                    return proj.targetThemes.includes('resume');
+                });
+                const projectArticles = matchingProjects.map(proj => {
+                    const bullets = (proj.bullets && proj.bullets.length) ? proj.bullets : [proj.description];
+                    const bulletItems = bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('\n                        ');
+                    return `
+                <article class="project-item">
+                    <div class="item-header">
+                        <div class="item-role-org">
+                            <h3 class="item-role">${escapeHtml(proj.title)}</h3>
+                            <span class="item-tech">${escapeHtml(proj.tech || '')}</span>
+                        </div>
+                        <span class="item-date">${escapeHtml(proj.year || '')}</span>
+                    </div>
+                    <ul class="bullet-list">
+                        ${bulletItems}
+                        ${proj.metrics ? `<li><strong>Benchmark / Metrics:</strong> ${escapeHtml(proj.metrics)}</li>` : ''}
+                        ${proj.github ? `<li><strong>Repository:</strong> <a href="${escapeHtml(proj.github)}" target="_blank" rel="noopener">GitHub Link</a></li>` : ''}
+                    </ul>
+                </article>`;
+                }).join('\n');
+
+                html = html.replace(
+                    /(<section class="resume-section" aria-labelledby="sec-projects">[\s\S]*?<h2[^>]*>[\s\S]*?<\/h2>)([\s\S]*?)(<\/section>)/i,
+                    `$1\n${projectArticles}\n            $3`
+                );
+                modified = true;
+            }
+        } else if (info.file === 'false-theme.html') {
+            // False theme testing realm
+            if (p.name) {
+                html = html.replace(/<h2 data-profile="name"[^>]*>[\s\S]*?<\/h2>/i, `<h2 data-profile="name" style="font-size:24px; color:#fff;">${escapeHtml(p.name)}</h2>`);
+                modified = true;
+            }
+            if (p.title) {
+                html = html.replace(/<p data-profile="title"[^>]*>[\s\S]*?<\/p>/i, `<p data-profile="title" style="color:#9ca3af; font-size:14px; margin:4px 0 10px 0;">${escapeHtml(p.title)}</p>`);
+                modified = true;
+            }
+            if (p.summary) {
+                html = html.replace(/<p data-profile="summary"[^>]*>[\s\S]*?<\/p>/i, `<p data-profile="summary" style="font-size:13px; line-height:1.5; color:#d1d5db;">${escapeHtml(p.summary)}</p>`);
+                modified = true;
+            }
+            if (p.contact && p.contact.email) {
+                html = html.replace(/<span data-profile="email">[\s\S]*?<\/span>/i, `<span data-profile="email">${escapeHtml(p.contact.email)}</span>`);
+                modified = true;
+            }
+            if (p.location) {
+                html = html.replace(/<span data-profile="location">[\s\S]*?<\/span>/i, `<span data-profile="location">${escapeHtml(p.location)}</span>`);
+                modified = true;
+            }
+        } else {
+            // General theme files with data-profile tags
+            if (p.name) {
+                html = html.replace(/(<[^>]+data-profile="name"[^>]*>)([\s\S]*?)(<\/[^>]+>)/gi, `$1${escapeHtml(p.name)}$3`);
+                modified = true;
+            }
+            if (p.title) {
+                html = html.replace(/(<[^>]+data-profile="title"[^>]*>)([\s\S]*?)(<\/[^>]+>)/gi, `$1${escapeHtml(p.title)}$3`);
+                modified = true;
+            }
+            if (p.tagline) {
+                html = html.replace(/(<[^>]+data-profile="tagline"[^>]*>)([\s\S]*?)(<\/[^>]+>)/gi, `$1${escapeHtml(p.tagline)}$3`);
+                modified = true;
+            }
+        }
+
+        if (modified) {
+            fs.writeFileSync(filePath, html, 'utf8');
+            altered.push(info.file);
+            console.log(`[SPARSH Studio] Baked changes into theme file: ${info.file}`);
+        }
+    });
+
+    return altered;
+}
+
 // ── HTTP Server Setup ──
 const server = http.createServer((req, res) => {
     res.setHeader('Access-Control-Allow-Origin', '*');
@@ -426,6 +572,47 @@ const server = http.createServer((req, res) => {
         return;
     }
 
+    // API: POST /api/implement (Review and selectively bake changes into target themes)
+    if (pathname === '/api/implement' && req.method === 'POST') {
+        let body = '';
+        req.on('data', chunk => { body += chunk; });
+        req.on('end', () => {
+            try {
+                const reqData = JSON.parse(body);
+                const profilePayload = reqData.state || reqData;
+                const targetThemes = reqData.targetThemes || profilePayload.activeThemes || [];
+                const shouldBake = reqData.bakeHtml !== false;
+
+                // 1. Update data/profile.json
+                profilePayload.activeThemes = targetThemes;
+                const dir = path.dirname(PROFILE_PATH);
+                if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+                fs.writeFileSync(PROFILE_PATH, JSON.stringify(profilePayload, null, 2), 'utf8');
+
+                // 2. Selectively bake into the target theme HTML files directly on disk
+                let alteredFiles = [];
+                if (shouldBake) {
+                    alteredFiles = bakeThemeHtmlFiles(profilePayload.profile, targetThemes);
+                }
+
+                console.log(`[SPARSH Studio] Implemented changes. Altered ${alteredFiles.length} theme files.`);
+
+                res.writeHead(200, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({
+                    status: 'success',
+                    targetThemes: targetThemes,
+                    alteredFiles: alteredFiles,
+                    timestamp: new Date().toISOString()
+                }));
+            } catch (err) {
+                console.error('[SPARSH Studio] Implement error:', err);
+                res.writeHead(500, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ error: err.message }));
+            }
+        });
+        return;
+    }
+
     // API: POST /api/profile
     if (pathname === '/api/profile' && req.method === 'POST') {
         let body = '';
@@ -439,8 +626,17 @@ const server = http.createServer((req, res) => {
                 fs.writeFileSync(PROFILE_PATH, JSON.stringify(parsed, null, 2), 'utf8');
                 console.log(`[SPARSH Studio] profile.json updated successfully at ${new Date().toLocaleTimeString()}`);
 
+                let alteredFiles = [];
+                if (parsed.activeThemes && parsed.activeThemes.length) {
+                    alteredFiles = bakeThemeHtmlFiles(parsed.profile, parsed.activeThemes);
+                }
+
                 res.writeHead(200, { 'Content-Type': 'application/json' });
-                res.end(JSON.stringify({ status: 'success', timestamp: new Date().toISOString() }));
+                res.end(JSON.stringify({
+                    status: 'success',
+                    alteredFiles: alteredFiles,
+                    timestamp: new Date().toISOString()
+                }));
             } catch (err) {
                 console.error('[SPARSH Studio] Save error:', err);
                 res.writeHead(400, { 'Content-Type': 'application/json' });
@@ -552,4 +748,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { scanThemePages, server };
+module.exports = { scanThemePages, bakeThemeHtmlFiles, server };

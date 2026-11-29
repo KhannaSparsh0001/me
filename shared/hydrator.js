@@ -99,6 +99,14 @@
             document.querySelectorAll('[data-profile="lor"]').forEach(el => {
                 if (el.tagName === 'A') el.href = p.contact.lor;
             });
+
+            // Extra Links & Supporting Documents container
+            const extraContainer = document.querySelector('[data-profile-container="extra-links"]');
+            if (extraContainer && p.contact.extraLinks && Array.isArray(p.contact.extraLinks)) {
+                extraContainer.innerHTML = p.contact.extraLinks.map(link => `
+                    <a href="${link.url}" target="_blank" rel="noopener noreferrer" style="color:var(--accent, #58a6ff);">${link.label}</a>
+                `).join(' &bull; ');
+            }
         }
 
         // 3. Custom theme hook or default container injection
@@ -115,7 +123,16 @@
                 return proj.targetThemes.includes(theme);
             });
 
-            projectContainer.innerHTML = matchingProjects.map(proj => `
+            projectContainer.innerHTML = matchingProjects.map(proj => {
+                let linksList = [];
+                if (proj.links && Array.isArray(proj.links) && proj.links.length) {
+                    linksList = proj.links.map(l => `<a href="${l.url}" target="_blank" rel="noopener" style="color:#58a6ff;">${l.label} &rarr;</a>`);
+                } else {
+                    if (proj.github) linksList.push(`<a href="${proj.github}" target="_blank" rel="noopener" style="color:#58a6ff;">GitHub &rarr;</a>`);
+                    if (proj.demo) linksList.push(`<a href="${proj.demo}" target="_blank" rel="noopener" style="color:#39d353;">Live Demo &rarr;</a>`);
+                }
+
+                return `
                 <div class="hydrated-project-card" style="margin-bottom:14px; padding:10px; border:1px solid rgba(255,255,255,0.15); border-radius:6px;">
                     <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px;">
                         <h4 style="margin:0; font-size:15px; color:#58a6ff;">${proj.title}</h4>
@@ -124,12 +141,12 @@
                     <div style="font-size:12px; color:#f0883e; margin-bottom:6px;">${proj.tech}</div>
                     <p style="font-size:13px; margin:0 0 6px 0; line-height:1.4;">${proj.description}</p>
                     ${proj.metrics ? `<div style="font-size:11px; color:#39d353; margin-bottom:6px;">⚡ ${proj.metrics}</div>` : ''}
-                    <div style="font-size:11px; display:flex; gap:10px;">
-                        ${proj.github ? `<a href="${proj.github}" target="_blank" style="color:#58a6ff;">GitHub →</a>` : ''}
-                        ${proj.demo ? `<a href="${proj.demo}" target="_blank" style="color:#39d353;">Live Demo →</a>` : ''}
+                    <div style="font-size:11px; display:flex; flex-wrap:wrap; gap:10px;">
+                        ${linksList.join('')}
                     </div>
                 </div>
-            `).join('');
+            `;
+            }).join('');
         }
 
         // 5. Default Skills Container
