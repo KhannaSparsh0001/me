@@ -72,43 +72,151 @@
             font-size: 14px;
             line-height: 1.5;
             min-height: 100vh;
-            padding-bottom: 90px;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
         }
 
-        /* ── M3 Top App Bar (Light Mode) ── */
-        .m3-top-app-bar {
+        /* ── Modern Side Drawer Layout (Material 3) ── */
+        .m3-app-shell {
+            display: flex;
+            min-height: 100vh;
+            background: var(--md-sys-color-surface-container-low);
+        }
+
+        .m3-sidebar {
+            width: 290px;
+            min-width: 290px;
+            background: #ffffff;
+            border-right: 1px solid var(--md-sys-color-outline-variant);
+            display: flex;
+            flex-direction: column;
             position: sticky;
             top: 0;
-            background: rgba(255, 255, 255, 0.94);
-            backdrop-filter: blur(16px);
-            border-bottom: 1px solid var(--md-sys-color-outline-variant);
-            padding: 12px 28px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            height: 100vh;
+            overflow-y: auto;
             z-index: 100;
-            box-shadow: var(--md-elevation-1);
+            box-shadow: 1px 0 4px rgba(0,0,0,0.02);
         }
 
-        .m3-app-title {
-            font-family: 'Google Sans', sans-serif;
-            font-size: 20px;
-            font-weight: 700;
-            color: var(--md-sys-color-on-surface);
+        .m3-sidebar-header {
+            padding: 24px 20px 16px 20px;
+            border-bottom: 1px solid var(--md-sys-color-outline-variant);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .m3-sidebar-brand {
             display: flex;
             align-items: center;
             gap: 12px;
         }
 
-        .m3-app-title .symbol-logo {
-            color: var(--md-sys-color-primary);
+        .m3-sidebar-brand .brand-icon {
             font-size: 28px;
+            color: var(--md-sys-color-primary);
+        }
+
+        .m3-sidebar-brand .brand-title {
+            font-family: 'Google Sans', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--md-sys-color-on-surface);
+            letter-spacing: -0.2px;
+        }
+
+        .m3-sidebar-brand .brand-subtitle {
+            font-size: 11px;
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        .m3-sidebar-nav {
+            padding: 16px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .m3-nav-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 11px 16px;
+            border-radius: var(--md-shape-full);
+            color: var(--md-sys-color-on-surface-variant);
+            font-family: 'Google Sans', sans-serif;
+            font-size: 13.5px;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid transparent;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+            transition: all 0.15s ease;
+            user-select: none;
+        }
+        .m3-nav-item:hover {
+            background: var(--md-sys-color-surface-container);
+            color: var(--md-sys-color-on-surface);
+        }
+        .m3-nav-item.active {
+            background: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-on-primary-container);
+            font-weight: 600;
+            border-color: #c2e7ff;
+        }
+        .m3-nav-item .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .m3-nav-item .nav-left .material-symbols-outlined {
+            font-size: 20px;
+        }
+        .m3-nav-badge {
+            background: #ffffff;
+            color: var(--md-sys-color-primary);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: var(--md-shape-full);
+            border: 1px solid #d3e3fd;
+        }
+        .m3-nav-item.active .m3-nav-badge {
+            background: #0b57d0;
+            color: #ffffff;
+            border-color: #0b57d0;
+        }
+
+        .m3-sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid var(--md-sys-color-outline-variant);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: #fbfcfe;
+        }
+        .m3-sidebar-footer .m3-btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .m3-main-content {
+            flex: 1;
+            padding: 32px 36px 60px 36px;
+            max-width: 1120px;
+            min-width: 0;
+            overflow-y: auto;
         }
 
         .m3-status-chip {
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 500;
-            padding: 4px 12px;
+            padding: 4px 10px;
             border-radius: var(--md-shape-full);
             display: inline-flex;
             align-items: center;
@@ -116,17 +224,12 @@
             background: var(--md-sys-color-surface-container-highest);
             color: var(--md-sys-color-on-surface-variant);
             border: 1px solid var(--md-sys-color-outline-variant);
+            width: fit-content;
         }
         .m3-status-chip.online {
             background: #e6f4ea;
             color: #137333;
             border-color: #ceead6;
-        }
-
-        .m3-action-cluster {
-            display: flex;
-            align-items: center;
-            gap: 10px;
         }
 
         /* ── M3 Buttons ── */
@@ -180,49 +283,6 @@
             border: 1px solid #fecaca;
         }
         .m3-btn-danger:hover { background: #fee2e2; }
-
-        /* ── M3 Navigation Tabs ── */
-        .m3-tabs-bar {
-            max-width: 1120px;
-            margin: 20px auto 0 auto;
-            padding: 0 20px;
-            display: flex;
-            gap: 10px;
-            overflow-x: auto;
-        }
-        .m3-tab-pill {
-            background: #ffffff;
-            color: var(--md-sys-color-on-surface-variant);
-            border: 1px solid var(--md-sys-color-outline-variant);
-            border-radius: var(--md-shape-full);
-            padding: 8px 20px;
-            font-family: 'Google Sans', sans-serif;
-            font-size: 13px;
-            font-weight: 500;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            transition: all 0.18s ease;
-            white-space: nowrap;
-        }
-        .m3-tab-pill:hover {
-            background: var(--md-sys-color-surface-container-high);
-            color: var(--md-sys-color-on-surface);
-        }
-        .m3-tab-pill.active {
-            background: var(--md-sys-color-primary-container);
-            color: var(--md-sys-color-on-primary-container);
-            border-color: var(--md-sys-color-primary);
-            font-weight: 600;
-        }
-
-        /* ── Main Layout ── */
-        .m3-container {
-            max-width: 1120px;
-            margin: 20px auto;
-            padding: 0 20px;
-        }
 
         /* ── M3 Surface Container Cards ── */
         .m3-card {
@@ -335,92 +395,56 @@
             min-height: 60px;
         }
 
-        /* ── TWO-BUCKET SKILLS SYSTEM (ACTIVE vs AVAILABLE) ── */
-        .skills-dark-card {
-            background: #1b1f23; /* Dark card matching uploaded screenshot */
-            color: #ffffff;
-            border-radius: 16px;
-            padding: 24px 28px;
-            margin-bottom: 24px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-        }
-        .skills-dark-card-title {
-            font-size: 22px;
-            font-weight: 700;
-            color: #ffffff;
-            margin: 0 0 4px 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            letter-spacing: -0.2px;
-        }
-        .skills-dark-card-subtitle {
-            font-size: 14px;
-            color: #94a3b8;
-            margin: 0 0 20px 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        }
-        .skills-active-cluster {
+        /* ── TWO-BUCKET SKILLS SYSTEM (M3 LIGHT THEME - IN SYNC) ── */
+        .skills-active-box {
+            background: #ffffff;
+            border: 1px solid var(--md-sys-color-outline-variant);
+            border-radius: var(--md-shape-lg);
+            padding: 20px;
+            margin-bottom: 20px;
             display: flex;
             flex-wrap: wrap;
             gap: 10px;
             align-items: center;
-            margin-bottom: 22px;
-            min-height: 50px;
+            min-height: 70px;
+            box-shadow: var(--md-elevation-1);
         }
 
-        /* Active Skill Pill (Green with checkmark - Exact replica from screenshot) */
+        /* Active Skill Pill (Soft Emerald M3 Tonal Chip) */
         .skill-pill-active {
-            background: #37c898; /* exact hex rgb(55, 200, 152) */
-            color: #06140f;      /* exact dark text rgb(6, 20, 15) */
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            font-size: 14px;
+            background: #e6f4ea;
+            color: #137333;
+            border: 1px solid #ceead6;
+            font-family: 'Google Sans', sans-serif;
+            font-size: 13.5px;
             font-weight: 500;
             padding: 8px 18px;
-            border-radius: 9999px;
+            border-radius: var(--md-shape-full);
             display: inline-flex;
             align-items: center;
             gap: 8px;
             cursor: pointer;
             transition: all 0.15s ease;
             user-select: none;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
         }
         .skill-pill-active:hover {
-            background: #2ebb8c;
+            background: #fee2e2;
+            color: #b91c1c;
+            border-color: #fca5a5;
             transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(55, 200, 152, 0.35);
+            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.15);
         }
         .skill-pill-active .check-icon {
             font-size: 14px;
             font-weight: 700;
         }
 
-        /* "Add skill" Button (Screenshot replica) */
-        .btn-add-skill-pill {
-            background: transparent;
-            color: #58a6ff;
-            border: 1.5px solid #58a6ff;
-            border-radius: 9999px;
-            padding: 7px 20px;
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: all 0.15s ease;
-            user-select: none;
-        }
-        .btn-add-skill-pill:hover {
-            background: rgba(88, 166, 255, 0.12);
-            color: #79c0ff;
-            border-color: #79c0ff;
-        }
-
         /* Stashed / Available Skill Pill */
         .skill-pill-stashed {
-            background: #ffffff;
+            background: #f8fafc;
             color: #0b57d0;
-            border: 1.5px dashed #0b57d0;
+            border: 1.5px dashed #93c5fd;
             font-family: 'Google Sans', sans-serif;
             font-size: 13px;
             font-weight: 500;
@@ -434,8 +458,9 @@
             user-select: none;
         }
         .skill-pill-stashed:hover {
-            background: #d3e3fd;
+            background: #eff6ff;
             border-style: solid;
+            border-color: #2563eb;
             transform: translateY(-1px);
         }
         .skill-pill-stashed .add-icon { font-size: 14px; font-weight: bold; }
@@ -444,12 +469,32 @@
             display: flex;
             flex-wrap: wrap;
             gap: 10px;
-            padding: 16px;
-            border-radius: var(--md-shape-md);
+            padding: 18px;
+            border-radius: var(--md-shape-lg);
             background: var(--md-sys-color-surface-container-low);
             border: 1px dashed var(--md-sys-color-outline-variant);
             min-height: 70px;
             align-items: center;
+        }
+
+        /* ── Work Experience & Leadership Cards ── */
+        .m3-experience-card {
+            background: #ffffff;
+            border: 1px solid var(--md-sys-color-outline-variant);
+            border-radius: var(--md-shape-lg);
+            padding: 22px;
+            margin-bottom: 20px;
+            position: relative;
+            box-shadow: var(--md-elevation-1);
+            transition: all 0.2s ease;
+        }
+        .experience-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
         }
 
         /* ── Project Cards & Per-Project Theme Selector ── */
@@ -691,150 +736,204 @@
 </head>
 <body>
 
-    <!-- M3 Top App Bar (Light Theme) -->
-    <header class="m3-top-app-bar">
-        <div class="m3-app-title">
-            <span class="material-symbols-outlined symbol-logo">terminal</span>
-            <span>SPARSH STUDIO</span>
-            <span class="m3-status-chip" id="api-status">
-                <span class="material-symbols-outlined" style="font-size:14px;">sync</span> Checking API...
-            </span>
-        </div>
-        <div class="m3-action-cluster">
-            <button class="m3-btn m3-btn-outlined" onclick="runThemeScan()" title="Scans real HTML theme files and populates ground-truth data">
-                <span class="material-symbols-outlined">radar</span>
-                <span>Scan Themes</span>
-            </button>
-            <button class="m3-btn m3-btn-tonal" onclick="openJsonModal()">
-                <span class="material-symbols-outlined">data_object</span>
-                <span>Inspect JSON</span>
-            </button>
-            <button class="m3-btn m3-btn-filled" onclick="saveProfile()">
-                <span class="material-symbols-outlined">cloud_sync</span>
-                <span>Save & Sync</span>
-            </button>
-        </div>
-    </header>
-
-    <!-- M3 Segmented Navigation Tabs -->
-    <nav class="m3-tabs-bar">
-        <button class="m3-tab-pill active" onclick="switchTab('projects', this)">
-            <span class="material-symbols-outlined">rocket_launch</span>
-            <span>Projects & Themes (<span id="tab-proj-count">0</span>)</span>
-        </button>
-        <button class="m3-tab-pill" onclick="switchTab('skills', this)">
-            <span class="material-symbols-outlined">psychology</span>
-            <span>Skills Stash (<span id="tab-skills-count">0</span>)</span>
-        </button>
-        <button class="m3-tab-pill" onclick="switchTab('generator', this)">
-            <span class="material-symbols-outlined">post_add</span>
-            <span>Target Role Resume Generator</span>
-        </button>
-        <button class="m3-tab-pill" onclick="switchTab('themes', this)">
-            <span class="material-symbols-outlined">devices</span>
-            <span>Target Themes Checklist</span>
-        </button>
-        <button class="m3-tab-pill" onclick="switchTab('identity', this)">
-            <span class="material-symbols-outlined">badge</span>
-            <span>Identity & Contact</span>
-        </button>
-        <button class="m3-tab-pill" onclick="switchTab('howitworks', this)">
-            <span class="material-symbols-outlined">help</span>
-            <span>How This Works</span>
-        </button>
-    </nav>
-
-    <main class="m3-container">
-
-        <!-- ── TAB 1: PROJECTS & PER-PROJECT THEME TAGGING (WITH LOCK) ── -->
-        <section id="tab-content-projects" class="tab-page">
-            <div class="m3-card">
-                <div class="m3-card-header">
+    <div class="m3-app-shell">
+        <!-- ── LEFT NAVIGATION DRAWER / SIDEBAR (IMAGE 1) ── -->
+        <aside class="m3-sidebar">
+            <div class="m3-sidebar-header">
+                <div class="m3-sidebar-brand">
+                    <span class="material-symbols-outlined brand-icon">terminal</span>
                     <div>
-                        <h2 class="m3-card-title">
-                            <span class="material-symbols-outlined">rocket_launch</span>
-                            <span>Portfolio Technical Projects</span>
-                        </h2>
-                        <p class="m3-card-subtitle">Select which themes each project is deployed to. Lock a project once finalized so its content and theme targets cannot be accidentally changed.</p>
+                        <div class="brand-title">SPARSH STUDIO</div>
+                        <div class="brand-subtitle">Multiverse CMS & Control Deck</div>
                     </div>
-                    <button class="m3-btn m3-btn-tonal" onclick="addProject()">
-                        <span class="material-symbols-outlined">add</span>
-                        <span>Add Project</span>
-                    </button>
                 </div>
-
-                <div id="projects-container">
-                    <!-- Project Cards Injected Here -->
-                </div>
-            </div>
-        </section>
-
-        <!-- ── TAB 2: TWO-BUCKET SKILLS STASH (ACTIVE vs AVAILABLE) ── -->
-        <section id="tab-content-skills" class="tab-page" style="display:none;">
-            <!-- 1. ACTIVE SKILLS (EXACT SCREENSHOT REPLICA) -->
-            <div class="skills-dark-card">
-                <h2 class="skills-dark-card-title">Skills</h2>
-                <p class="skills-dark-card-subtitle">Add skills to show what you do best.</p>
-
-                <!-- Active green pills with checkmarks injected here -->
-                <div class="skills-active-cluster" id="active-skills-box">
-                    <!-- Injected by renderTwoBucketSkills() -->
-                </div>
-
-                <!-- Add skill button matching uploaded screenshot -->
-                <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
-                    <button class="btn-add-skill-pill" onclick="toggleInlineSkillInput()">
-                        <span>Add skill</span>
-                    </button>
-                    <span style="font-size:12px; color:#8b949e;">💡 Click any green pill above to remove it from your live resume and move it into the Available Bank below.</span>
-                </div>
-
-                <!-- Inline Adder Input (pops open on 'Add skill' click) -->
-                <div id="inline-skill-adder" style="display:none; margin-top:16px; align-items:center; gap:10px; flex-wrap:wrap;">
-                    <input type="text" class="m3-input" id="new-skill-input" placeholder="Type new skill (e.g. PyTorch, MicroPython, Kafka)..." style="max-width:340px; background:#0d1117; color:#fff; border-color:#30363d;" onkeydown="if(event.key==='Enter') addCustomSkill()">
-                    <button class="m3-btn m3-btn-filled" onclick="addCustomSkill()" style="background:#37c898; color:#06140f; font-weight:700;">Add</button>
-                    <button class="m3-btn m3-btn-outlined" onclick="toggleInlineSkillInput(false)" style="color:#94a3b8; border-color:#30363d;">Cancel</button>
+                <div class="m3-status-chip online" id="api-status">
+                    <span class="material-symbols-outlined" style="font-size:14px;">cloud_done</span> Local API Online
                 </div>
             </div>
 
-            <!-- 2. STASHED / AVAILABLE SKILLS BANK -->
-            <div class="m3-card">
-                <div class="m3-card-header">
-                    <div>
-                        <h3 class="m3-card-title">
-                            <span class="material-symbols-outlined">inventory_2</span>
-                            <span>Available / Stashed Skills Bank (<span id="stashed-skills-count">0 Available</span>)</span>
-                        </h3>
-                        <p class="m3-card-subtitle">Any skill you remove from your active resume appears here. Click any skill below to instantly restore it back to your active profile with one click — no retyping!</p>
+            <!-- Vertical Navigation Menu -->
+            <nav class="m3-sidebar-nav">
+                <button class="m3-nav-item active" onclick="switchTab('projects', this)">
+                    <div class="nav-left">
+                        <span class="material-symbols-outlined">rocket_launch</span>
+                        <span>Projects & Themes</span>
                     </div>
-                    <div style="display:flex; gap:8px;">
-                        <button class="m3-btn m3-btn-tonal" onclick="restoreAllSkills()">
-                            <span class="material-symbols-outlined">unarchive</span> Activate All
-                        </button>
-                        <button class="m3-btn m3-btn-outlined" onclick="stashAllSkills()">
-                            <span class="material-symbols-outlined">archive</span> Stash All
-                        </button>
+                    <span class="m3-nav-badge" id="tab-proj-count">0</span>
+                </button>
+                <button class="m3-nav-item" onclick="switchTab('skills', this)">
+                    <div class="nav-left">
+                        <span class="material-symbols-outlined">psychology</span>
+                        <span>Skills Stash</span>
                     </div>
-                </div>
-
-                <div class="skills-bucket-box" id="stashed-skills-box">
-                    <!-- Stashed outline pills injected here -->
-                </div>
-            </div>
-
-            <!-- Experience & Leadership -->
-            <div class="m3-card">
-                <div class="m3-card-header">
-                    <h3 class="m3-card-title">
+                    <span class="m3-nav-badge" id="tab-skills-count">0</span>
+                </button>
+                <button class="m3-nav-item" onclick="switchTab('experience', this)">
+                    <div class="nav-left">
                         <span class="material-symbols-outlined">work</span>
-                        <span>Work Experience & Leadership</span>
-                    </h3>
-                </div>
-                <div id="experience-container">
-                    <!-- Experience Injected Here -->
-                </div>
+                        <span>Work Experience</span>
+                    </div>
+                    <span class="m3-nav-badge" id="tab-exp-count">0</span>
+                </button>
+                <button class="m3-nav-item" onclick="switchTab('generator', this)">
+                    <div class="nav-left">
+                        <span class="material-symbols-outlined">post_add</span>
+                        <span>Resume Generator</span>
+                    </div>
+                </button>
+                <button class="m3-nav-item" onclick="switchTab('themes', this)">
+                    <div class="nav-left">
+                        <span class="material-symbols-outlined">devices</span>
+                        <span>Themes Checklist</span>
+                    </div>
+                </button>
+                <button class="m3-nav-item" onclick="switchTab('identity', this)">
+                    <div class="nav-left">
+                        <span class="material-symbols-outlined">badge</span>
+                        <span>Identity & Contact</span>
+                    </div>
+                </button>
+                <button class="m3-nav-item" onclick="switchTab('howitworks', this)">
+                    <div class="nav-left">
+                        <span class="material-symbols-outlined">help</span>
+                        <span>How This Works</span>
+                    </div>
+                </button>
+            </nav>
+
+            <!-- Sidebar Footer Actions -->
+            <div class="m3-sidebar-footer">
+                <button class="m3-btn m3-btn-filled" onclick="saveProfile()" title="Save changes directly to data/profile.json">
+                    <span class="material-symbols-outlined">cloud_sync</span>
+                    <span>Save & Sync All</span>
+                </button>
+                <button class="m3-btn m3-btn-tonal" onclick="runThemeScan()" title="Scans real HTML theme files and ingests content">
+                    <span class="material-symbols-outlined">radar</span>
+                    <span>Re-Scan Themes</span>
+                </button>
+                <button class="m3-btn m3-btn-outlined" onclick="openJsonModal()" title="View raw profile.json">
+                    <span class="material-symbols-outlined">data_object</span>
+                    <span>View Raw JSON</span>
+                </button>
             </div>
-        </section>
+        </aside>
+
+        <!-- ── MAIN CONTENT AREA ── -->
+        <main class="m3-main-content">
+
+            <!-- ── TAB 1: PROJECTS & PER-PROJECT THEME TAGGING ── -->
+            <section id="tab-content-projects" class="tab-page">
+                <div class="m3-card">
+                    <div class="m3-card-header">
+                        <div>
+                            <h2 class="m3-card-title">
+                                <span class="material-symbols-outlined">rocket_launch</span>
+                                <span>Portfolio Technical Projects</span>
+                            </h2>
+                            <p class="m3-card-subtitle">Select which themes each project is deployed to. Lock a project once finalized so its content and theme targets cannot be accidentally changed.</p>
+                        </div>
+                        <button class="m3-btn m3-btn-tonal" onclick="addProject()">
+                            <span class="material-symbols-outlined">add</span>
+                            <span>Add Project</span>
+                        </button>
+                    </div>
+
+                    <div id="projects-container">
+                        <!-- Project Cards Injected Here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── TAB 2: TWO-BUCKET SKILLS STASH (M3 LIGHT THEME - IN SYNC) ── -->
+            <section id="tab-content-skills" class="tab-page" style="display:none;">
+                <div class="m3-card">
+                    <div class="m3-card-header">
+                        <div>
+                            <h2 class="m3-card-title">
+                                <span class="material-symbols-outlined">psychology</span>
+                                <span>Skills Stash Manager</span>
+                            </h2>
+                            <p class="m3-card-subtitle">Add skills to show what you do best. Active skills show on your live profile; click any active skill to move it to your Available Stash below.</p>
+                        </div>
+                    </div>
+
+                    <!-- 1. ACTIVE SKILLS (M3 LIGHT CHIPS) -->
+                    <div style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+                        <div class="skills-bucket-title">
+                            <span style="color:#137333;">●</span>
+                            <span style="font-weight:700;">Active Skills (Showing on Live Profile)</span>
+                            <span class="m3-status-chip online" id="active-skills-count">0 Active</span>
+                        </div>
+                    </div>
+                    <p class="skills-bucket-desc">Click any active skill chip to remove it from your live resume and move it into your Available Stash.</p>
+
+                    <div class="skills-active-box" id="active-skills-box">
+                        <!-- Injected by renderTwoBucketSkills() -->
+                    </div>
+
+                    <!-- Add skill button + inline input -->
+                    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:28px;">
+                        <button class="m3-btn m3-btn-tonal" onclick="toggleInlineSkillInput()">
+                            <span class="material-symbols-outlined">add</span>
+                            <span>Add skill</span>
+                        </button>
+                        <span style="font-size:12px; color:#64748b;">💡 Click any green chip above to remove it into the available bank.</span>
+                    </div>
+
+                    <div id="inline-skill-adder" style="display:none; margin-bottom:24px; align-items:center; gap:10px; flex-wrap:wrap; background:#f0f4f9; padding:14px; border-radius:12px;">
+                        <input type="text" class="m3-input" id="new-skill-input" placeholder="Type new skill (e.g. PyTorch, MicroPython, Kafka)..." style="max-width:340px;" onkeydown="if(event.key==='Enter') addCustomSkill()">
+                        <button class="m3-btn m3-btn-filled" onclick="addCustomSkill()">Add Skill</button>
+                        <button class="m3-btn m3-btn-outlined" onclick="toggleInlineSkillInput(false)">Cancel</button>
+                    </div>
+
+                    <!-- 2. STASHED / AVAILABLE SKILLS BANK -->
+                    <div style="border-top:1px solid var(--md-sys-color-outline-variant); padding-top:20px; margin-top:10px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+                            <div class="skills-bucket-title">
+                                <span style="color:#0b57d0;">+</span>
+                                <span style="font-weight:700;">Available / Stashed Skills Bank</span>
+                                <span class="m3-status-chip" id="stashed-skills-count">0 Stashed</span>
+                            </div>
+                            <div style="display:flex; gap:8px;">
+                                <button class="m3-btn m3-btn-outlined" style="padding:4px 12px; font-size:12px;" onclick="restoreAllSkills()">
+                                    <span class="material-symbols-outlined" style="font-size:16px;">unarchive</span> Activate All
+                                </button>
+                                <button class="m3-btn m3-btn-outlined" style="padding:4px 12px; font-size:12px;" onclick="stashAllSkills()">
+                                    <span class="material-symbols-outlined" style="font-size:16px;">archive</span> Stash All
+                                </button>
+                            </div>
+                        </div>
+                        <p class="skills-bucket-desc">Click any stashed skill below to immediately restore it back to your active profile with one click — no retyping!</p>
+
+                        <div class="skills-bucket-box" id="stashed-skills-box">
+                            <!-- Stashed outline pills injected here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── TAB 3: WORK EXPERIENCE & LEADERSHIP (DEDICATED & EDITABLE - IMAGE 2) ── -->
+            <section id="tab-content-experience" class="tab-page" style="display:none;">
+                <div class="m3-card">
+                    <div class="m3-card-header">
+                        <div>
+                            <h2 class="m3-card-title">
+                                <span class="material-symbols-outlined">work</span>
+                                <span>Work Experience & Leadership</span>
+                            </h2>
+                            <p class="m3-card-subtitle">Manage candidate roles, companies, dates, and accomplishments. Deploy each experience role to specific portfolio themes.</p>
+                        </div>
+                        <button class="m3-btn m3-btn-tonal" onclick="addExperience()">
+                            <span class="material-symbols-outlined">add</span>
+                            <span>Add Experience Role</span>
+                        </button>
+                    </div>
+
+                    <div id="experience-container">
+                        <!-- Injected by renderExperience() -->
+                    </div>
+                </div>
+            </section>
 
         <!-- ── TAB 3: TARGET ROLE RESUME GENERATOR (NEW FEATURE) ── -->
         <section id="tab-content-generator" class="tab-page" style="display:none;">
@@ -1082,6 +1181,7 @@
         </section>
 
     </main>
+    </div> <!-- /.m3-app-shell -->
 
     <!-- M3 SnackBar Notification -->
     <div id="m3-snackbar">
@@ -1202,13 +1302,15 @@
 
         function switchTab(tabId, el) {
             document.querySelectorAll('.tab-page').forEach(page => page.style.display = 'none');
-            document.querySelectorAll('.m3-tab-pill').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.m3-nav-item').forEach(btn => btn.classList.remove('active'));
             
             const target = document.getElementById(`tab-content-${tabId}`);
             if (target) target.style.display = 'block';
             if (el) el.classList.add('active');
 
-            if (tabId === 'generator') {
+            if (tabId === 'experience') {
+                renderExperience();
+            } else if (tabId === 'generator') {
                 populateRoleGenerator();
                 loadExistingResumePages();
             }
@@ -1573,18 +1675,180 @@
             state.profile.projects[idx][field] = value;
         }
 
+        /* ── WORK EXPERIENCE & LEADERSHIP (FULL CRUD & THEME SELECTOR - IMAGE 2) ── */
         function renderExperience() {
             const container = document.getElementById('experience-container');
             const exps = state.profile.experience || [];
-            container.innerHTML = exps.map(exp => `
-                <div style="background:var(--md-sys-color-surface-container-low); border:1px solid var(--md-sys-color-outline-variant); border-radius:var(--md-shape-md); padding:16px; margin-bottom:12px;">
-                    <div style="font-weight:700; color:var(--md-sys-color-primary); font-size:14px;">${exp.role} · ${exp.org}</div>
-                    <div style="font-size:12px; color:var(--md-sys-color-on-surface-variant); margin-bottom:8px;">${exp.period}</div>
-                    <ul style="padding-left:18px; font-size:13px;">
-                        ${(exp.bullets || []).map(b => `<li style="margin-bottom:4px;">${b}</li>`).join('')}
-                    </ul>
+            const badgeCount = document.getElementById('tab-exp-count');
+            if (badgeCount) badgeCount.innerText = exps.length;
+
+            if (exps.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align:center; padding:36px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:12px;">
+                        <p style="color:#64748b; font-size:14px; margin-bottom:12px;">No work experience roles added yet.</p>
+                        <button class="m3-btn m3-btn-tonal" onclick="addExperience()">
+                            <span class="material-symbols-outlined">add</span> Add First Experience Role
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = exps.map((exp, idx) => {
+                let targetThemes = exp.targetThemes || ['all'];
+                const isAllSelected = targetThemes.includes('all') || targetThemes.length >= AVAILABLE_THEMES.length;
+
+                // Theme toggle chips for this experience role
+                const themeChipsHtml = AVAILABLE_THEMES.map(theme => {
+                    const isActive = targetThemes.includes('all') || targetThemes.includes(theme.id);
+                    return `
+                        <span class="project-theme-toggle ${isActive ? 'active' : ''}" 
+                              onclick="toggleExperienceTheme(${idx}, '${theme.id}')"
+                              title="Click to toggle ${theme.name}">
+                            ${isActive ? '✓ ' : '+ '}${theme.name}
+                        </span>
+                    `;
+                }).join('');
+
+                const bulletsText = (exp.bullets || []).join('\n');
+
+                return `
+                <div class="m3-experience-card" id="experience-card-${idx}">
+                    <div class="experience-card-header">
+                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                            <span style="font-weight:700; font-size:16px; color:var(--md-sys-color-on-surface);">
+                                ${idx + 1}. ${escapeHtml(exp.role || 'New Role')} · <span style="color:#0b57d0;">${escapeHtml(exp.org || 'Company')}</span>
+                            </span>
+                            <span class="m3-source-badge">${escapeHtml(exp.period || 'Active')}</span>
+                        </div>
+                        <button class="m3-btn m3-btn-danger" onclick="removeExperience(${idx})">
+                            <span class="material-symbols-outlined">delete</span> Delete Role
+                        </button>
+                    </div>
+
+                    <!-- Per-Experience Theme Deployment Selector -->
+                    <div style="margin-bottom:16px; background:var(--md-sys-color-surface-container-low); padding:12px 16px; border-radius:10px; border:1px solid #e2e8f0;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                            <span style="font-size:12px; font-weight:700; color:#0b57d0; text-transform:uppercase; letter-spacing:0.3px;">
+                                Deploy Experience Role To Themes:
+                            </span>
+                            <div style="display:flex; gap:6px;">
+                                <button class="m3-btn m3-btn-outlined" style="padding:3px 10px; font-size:11px;" onclick="setExperienceAllThemes(${idx}, true)">
+                                    Select All Themes
+                                </button>
+                                <button class="m3-btn m3-btn-outlined" style="padding:3px 10px; font-size:11px;" onclick="setExperienceAllThemes(${idx}, false)">
+                                    Clear Themes
+                                </button>
+                            </div>
+                        </div>
+                        <div class="project-theme-cluster">
+                            <span class="project-theme-toggle ${isAllSelected ? 'active' : ''}" 
+                                  onclick="toggleExperienceTheme(${idx}, 'all')"
+                                  style="font-weight:700; border-width:1.5px;">
+                                ${isAllSelected ? '★ ALL THEMES' : '☆ SELECT ALL'}
+                            </span>
+                            ${themeChipsHtml}
+                        </div>
+                    </div>
+
+                    <div class="m3-form-grid">
+                        <div class="m3-field-box">
+                            <label class="m3-field-label">Role Title</label>
+                            <input type="text" class="m3-input" value="${escapeHtml(exp.role || '')}" placeholder="e.g. Generative AI Intern" onchange="updateExperienceField(${idx}, 'role', this.value)">
+                        </div>
+                        <div class="m3-field-box">
+                            <label class="m3-field-label">Organization / Company</label>
+                            <input type="text" class="m3-input" value="${escapeHtml(exp.org || '')}" placeholder="e.g. PG Tech Solutions" onchange="updateExperienceField(${idx}, 'org', this.value)">
+                        </div>
+                        <div class="m3-field-box full">
+                            <label class="m3-field-label">Period / Dates</label>
+                            <input type="text" class="m3-input" value="${escapeHtml(exp.period || '')}" placeholder="e.g. Nov 2025 – Present" onchange="updateExperienceField(${idx}, 'period', this.value)">
+                        </div>
+                        <div class="m3-field-box full">
+                            <label class="m3-field-label">Accomplishments & Key Responsibilities (One bullet point per line)</label>
+                            <textarea class="m3-textarea" rows="4" placeholder="Type key bullet points, one on each line..." onchange="updateExperienceBullets(${idx}, this.value)">${escapeHtml(bulletsText)}</textarea>
+                        </div>
+                    </div>
                 </div>
-            `).join('');
+                `;
+            }).join('');
+        }
+
+        function addExperience() {
+            if (!state.profile.experience) state.profile.experience = [];
+            state.profile.experience.unshift({
+                id: 'exp_' + Date.now(),
+                role: 'Software Developer',
+                org: 'Organization / Company Name',
+                period: '2026 – Present',
+                bullets: [
+                    'Architected core system features and accelerated delivery throughput.',
+                    'Engineered cross-platform utilities and high-performance workflows.'
+                ],
+                targetThemes: ['all']
+            });
+            renderExperience();
+            showSnackbar('Added new experience role! Customize fields and theme targets below.');
+        }
+
+        function removeExperience(idx) {
+            const removed = state.profile.experience.splice(idx, 1)[0];
+            renderExperience();
+            showSnackbar(`Deleted role: ${removed ? removed.role : ''}`);
+        }
+
+        function updateExperienceField(idx, field, value) {
+            state.profile.experience[idx][field] = value;
+        }
+
+        function updateExperienceBullets(idx, multilineValue) {
+            const bullets = multilineValue.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+            state.profile.experience[idx].bullets = bullets;
+        }
+
+        function toggleExperienceTheme(idx, themeId) {
+            const exp = state.profile.experience[idx];
+            if (!exp.targetThemes || !exp.targetThemes.length) {
+                exp.targetThemes = [];
+            }
+
+            if (themeId === 'all') {
+                const isAllSelected = exp.targetThemes.includes('all') || exp.targetThemes.length >= AVAILABLE_THEMES.length;
+                if (isAllSelected) {
+                    exp.targetThemes = [];
+                    showSnackbar(`Removed all themes from "${exp.role}".`);
+                } else {
+                    exp.targetThemes = ['all'];
+                    showSnackbar(`Deployed "${exp.role}" to all themes.`);
+                }
+                renderExperience();
+                return;
+            }
+
+            if (exp.targetThemes.includes('all')) {
+                exp.targetThemes = AVAILABLE_THEMES.map(t => t.id);
+            }
+
+            if (exp.targetThemes.includes(themeId)) {
+                exp.targetThemes = exp.targetThemes.filter(t => t !== themeId);
+                showSnackbar(`Removed theme '${themeId}' from "${exp.role}".`);
+            } else {
+                exp.targetThemes.push(themeId);
+                showSnackbar(`Added theme '${themeId}' to "${exp.role}".`);
+            }
+
+            if (exp.targetThemes.length >= AVAILABLE_THEMES.length) {
+                exp.targetThemes = ['all'];
+            }
+
+            renderExperience();
+        }
+
+        function setExperienceAllThemes(idx, selectAll) {
+            const exp = state.profile.experience[idx];
+            exp.targetThemes = selectAll ? ['all'] : [];
+            renderExperience();
+            showSnackbar(selectAll ? `Selected all themes for "${exp.role}"` : `Cleared all themes for "${exp.role}"`);
         }
 
         /* ── TARGET ROLE RESUME GENERATOR LOGIC ── */

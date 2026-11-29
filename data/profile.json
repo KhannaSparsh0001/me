@@ -280,6 +280,10 @@
           "Architecting production-grade Generative AI workflows with LangGraph and stateful Retrieval-Augmented Generation (RAG) pipelines for contextual knowledge retrieval.",
           "Integrating pgvector with Supabase and FastAPI backends to perform low-latency vector similarity search and automated document ingestion.",
           "Implementing strict prompt evaluation harnesses, structured output parsing, and resilient error recovery mechanisms across agent nodes."
+        ],
+        "id": "exp_1",
+        "targetThemes": [
+          "all"
         ]
       },
       {
@@ -291,6 +295,10 @@
           "Spearheaded on-campus and virtual hiring logistics for 10+ tier-1 recruitment drives including TCS, KPMG, and Nagarro.",
           "Managed 6 operational divisions comprising up to 50 student coordinators; conducted technical and behavioral evaluations for 45+ candidate interviewees.",
           "Received an official Letter of Recommendation (LOR) from the University Placement Office in recognition of operational excellence and team leadership."
+        ],
+        "id": "exp_2",
+        "targetThemes": [
+          "all"
         ]
       }
     ],

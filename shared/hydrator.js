@@ -157,6 +157,26 @@
             }
         }
 
+        // 6. Default Experience Container
+        const expContainer = document.querySelector('[data-profile-container="experience"]');
+        if (expContainer && p.experience) {
+            const matchingExp = p.experience.filter(exp => {
+                if (!exp.targetThemes || !exp.targetThemes.length || exp.targetThemes.includes('all')) return true;
+                return exp.targetThemes.includes(theme);
+            });
+            expContainer.innerHTML = matchingExp.map(exp => `
+                <div class="hydrated-exp-card" style="margin-bottom:14px; padding:10px; border:1px solid rgba(255,255,255,0.15); border-radius:6px;">
+                    <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px;">
+                        <h4 style="margin:0; font-size:15px; color:#58a6ff;">${exp.role} · ${exp.org}</h4>
+                        <span style="font-size:11px; opacity:0.7;">${exp.period || ''}</span>
+                    </div>
+                    <ul style="margin:6px 0 0 18px; padding:0; font-size:13px; line-height:1.4;">
+                        ${(exp.bullets || []).map(b => `<li>${b}</li>`).join('')}
+                    </ul>
+                </div>
+            `).join('');
+        }
+
         window.dispatchEvent(new CustomEvent('profile:hydrated', { detail: { profile: p, theme: theme } }));
         console.log(`[Hydrator] Theme '${theme}' hydrated successfully.`);
     }
