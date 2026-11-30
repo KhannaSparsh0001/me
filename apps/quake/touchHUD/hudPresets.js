@@ -26,14 +26,14 @@
             name: '2-Finger (Standard)',
             description: 'Classic thumbs layout. Movement on left, aim & combat cluster on right.',
             elements: {
-                moveStick:     { left: 18, top: 76, scale: 1.0, opacity: 0.85, visible: true },
-                directionStick:{ left: 64, top: 76, scale: 1.0, opacity: 0.85, visible: true },
-                btnFire:       { left: 90, top: 80, scale: 1.0, opacity: 0.90, visible: true },
-                btnClawFire:   { left: 6,  top: 7,  scale: 1.0, opacity: 0.70, visible: false },
-                btnJump:       { left: 90, top: 58, scale: 1.0, opacity: 0.85, visible: true },
-                btnUse:        { left: 80, top: 58, scale: 1.0, opacity: 0.85, visible: true },
+                moveStick:     { left: 16, top: 76, scale: 1.0, opacity: 0.85, visible: true },
+                directionStick:{ left: 70, top: 76, scale: 1.0, opacity: 0.85, visible: true },
+                btnFire:       { left: 91, top: 78, scale: 1.0, opacity: 0.90, visible: true },
+                btnClawFire:   { left: 6,  top: 8,  scale: 1.0, opacity: 0.70, visible: false },
+                btnJump:       { left: 91, top: 54, scale: 1.0, opacity: 0.85, visible: true },
+                btnUse:        { left: 81, top: 54, scale: 1.0, opacity: 0.85, visible: true },
                 btnRun:        { left: 6,  top: 90, scale: 1.0, opacity: 0.80, visible: true },
-                weapCluster:   { left: 94, top: 35, scale: 1.0, opacity: 0.85, visible: true }
+                weapCluster:   { left: 93, top: 30, scale: 1.0, opacity: 0.85, visible: true }
             }
         },
 
@@ -42,14 +42,14 @@
             name: '3-Finger Claw',
             description: 'Left index finger trigger for instant firing while moving and aiming.',
             elements: {
-                moveStick:     { left: 18, top: 76, scale: 1.0, opacity: 0.85, visible: true },
-                directionStick:{ left: 64, top: 76, scale: 1.0, opacity: 0.85, visible: true },
-                btnFire:       { left: 90, top: 80, scale: 0.85, opacity: 0.65, visible: true },
-                btnClawFire:   { left: 6,  top: 7,  scale: 1.25, opacity: 0.95, visible: true },
-                btnJump:       { left: 90, top: 58, scale: 1.1, opacity: 0.90, visible: true },
-                btnUse:        { left: 80, top: 58, scale: 1.0, opacity: 0.85, visible: true },
+                moveStick:     { left: 16, top: 76, scale: 1.0, opacity: 0.85, visible: true },
+                directionStick:{ left: 70, top: 76, scale: 1.0, opacity: 0.85, visible: true },
+                btnFire:       { left: 91, top: 78, scale: 0.85, opacity: 0.65, visible: true },
+                btnClawFire:   { left: 6,  top: 8,  scale: 1.25, opacity: 0.95, visible: true },
+                btnJump:       { left: 91, top: 54, scale: 1.1, opacity: 0.90, visible: true },
+                btnUse:        { left: 81, top: 54, scale: 1.0, opacity: 0.85, visible: true },
                 btnRun:        { left: 6,  top: 90, scale: 1.0, opacity: 0.80, visible: true },
-                weapCluster:   { left: 94, top: 35, scale: 1.0, opacity: 0.85, visible: true }
+                weapCluster:   { left: 93, top: 30, scale: 1.0, opacity: 0.85, visible: true }
             }
         },
 
@@ -58,12 +58,12 @@
             name: '4-Finger Claw (Pro)',
             description: 'Top-left index fires, top-right index jumps, bottom thumbs move & aim.',
             elements: {
-                moveStick:     { left: 18, top: 76, scale: 1.0, opacity: 0.85, visible: true },
-                directionStick:{ left: 66, top: 76, scale: 1.1, opacity: 0.90, visible: true },
-                btnFire:       { left: 90, top: 80, scale: 0.85, opacity: 0.60, visible: true },
-                btnClawFire:   { left: 6,  top: 7,  scale: 1.3, opacity: 0.95, visible: true },
-                btnJump:       { left: 90, top: 9,  scale: 1.2, opacity: 0.95, visible: true },
-                btnUse:        { left: 88, top: 54, scale: 1.0, opacity: 0.85, visible: true },
+                moveStick:     { left: 16, top: 76, scale: 1.0, opacity: 0.85, visible: true },
+                directionStick:{ left: 70, top: 76, scale: 1.1, opacity: 0.90, visible: true },
+                btnFire:       { left: 91, top: 78, scale: 0.85, opacity: 0.60, visible: true },
+                btnClawFire:   { left: 6,  top: 8,  scale: 1.3, opacity: 0.95, visible: true },
+                btnJump:       { left: 91, top: 9,  scale: 1.2, opacity: 0.95, visible: true },
+                btnUse:        { left: 81, top: 54, scale: 1.0, opacity: 0.85, visible: true },
                 btnRun:        { left: 6,  top: 90, scale: 1.0, opacity: 0.80, visible: true },
                 weapCluster:   { left: 77, top: 9,  scale: 1.0, opacity: 0.85, visible: true }
             }
@@ -74,14 +74,14 @@
             name: 'Left-Handed Mirror',
             description: 'Complete horizontal inversion. Aim on left, movement on right.',
             elements: {
-                moveStick:     { left: 82, top: 76, scale: 1.0, opacity: 0.85, visible: true },
-                directionStick:{ left: 36, top: 76, scale: 1.0, opacity: 0.85, visible: true },
-                btnFire:       { left: 10, top: 80, scale: 1.0, opacity: 0.90, visible: true },
-                btnClawFire:   { left: 94, top: 7,  scale: 1.0, opacity: 0.70, visible: false },
-                btnJump:       { left: 10, top: 58, scale: 1.0, opacity: 0.85, visible: true },
-                btnUse:        { left: 20, top: 58, scale: 1.0, opacity: 0.85, visible: true },
+                moveStick:     { left: 84, top: 76, scale: 1.0, opacity: 0.85, visible: true },
+                directionStick:{ left: 30, top: 76, scale: 1.0, opacity: 0.85, visible: true },
+                btnFire:       { left: 9,  top: 78, scale: 1.0, opacity: 0.90, visible: true },
+                btnClawFire:   { left: 94, top: 8,  scale: 1.0, opacity: 0.70, visible: false },
+                btnJump:       { left: 9,  top: 54, scale: 1.0, opacity: 0.85, visible: true },
+                btnUse:        { left: 19, top: 54, scale: 1.0, opacity: 0.85, visible: true },
                 btnRun:        { left: 94, top: 90, scale: 1.0, opacity: 0.80, visible: true },
-                weapCluster:   { left: 6,  top: 35, scale: 1.0, opacity: 0.85, visible: true }
+                weapCluster:   { left: 7,  top: 30, scale: 1.0, opacity: 0.85, visible: true }
             }
         }
     };

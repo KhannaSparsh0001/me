@@ -5,7 +5,7 @@
     <base href="/apps/quake/">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>LibreQuake v0.1 // Open Source 3D Engine</title>
-    <link rel="stylesheet" href="touchHUD/touchHUD.css?v=1.3.0">
+    <link rel="stylesheet" href="touchHUD/touchHUD.css?v=1.4.0">
     <style>
         * {
             box-sizing: border-box;
@@ -89,21 +89,25 @@
             display: block !important;
             outline: none;
             cursor: crosshair;
-            object-fit: contain;
+            object-fit: fill !important;
         }
 
         :fullscreen canvas#mainwindow, :-webkit-full-screen canvas#mainwindow,
         .viewport-wrapper:fullscreen canvas#mainwindow, .viewport-wrapper:-webkit-full-screen canvas#mainwindow {
             width: 100vw !important;
             height: 100vh !important;
-            object-fit: contain !important;
+            object-fit: fill !important;
         }
 
-        /* Mobile Landscape Full-Bleed Edge-to-Edge */
-        @media (max-width: 950px) and (orientation: landscape), (max-height: 520px) {
+        /* Mobile Landscape Full-Bleed Edge-to-Edge & Embedded Viewport */
+        body.embedded,
+        body.touch-active,
+        @media (orientation: landscape), (pointer: coarse), (max-height: 600px), (max-width: 1024px) {
             body {
                 padding: 0 !important;
                 margin: 0 !important;
+                width: 100vw !important;
+                height: 100vh !important;
             }
             .menu-bar, .status-bar {
                 display: none !important;
@@ -115,6 +119,11 @@
                 height: 100vh !important;
                 max-width: 100vw !important;
                 max-height: 100vh !important;
+            }
+            canvas#mainwindow {
+                width: 100vw !important;
+                height: 100vh !important;
+                object-fit: fill !important;
             }
         }
 
@@ -366,10 +375,10 @@
     </div>
 
     <!-- Touchscreen Mobile HUD Engine -->
-    <script type="text/javascript" src="touchHUD/hudPresets.js?v=1.3.0"></script>
-    <script type="text/javascript" src="touchHUD/hudCustomizer.js?v=1.3.0"></script>
-    <script type="text/javascript" src="touchHUD/weaponWheel.js?v=1.3.0"></script>
-    <script type="text/javascript" src="touchHUD/touchHUD.js?v=1.3.0"></script>
+    <script type="text/javascript" src="touchHUD/hudPresets.js?v=1.4.0"></script>
+    <script type="text/javascript" src="touchHUD/hudCustomizer.js?v=1.4.0"></script>
+    <script type="text/javascript" src="touchHUD/weaponWheel.js?v=1.4.0"></script>
+    <script type="text/javascript" src="touchHUD/touchHUD.js?v=1.4.0"></script>
 
     <!-- WebQuake Engine Scripts -->
     <script type="text/javascript" src="WebQuake/CDAudio.js?v=1.09.3"></script>
@@ -802,6 +811,11 @@ void main(void)
 </script>
 
     <script>
+        // Check if running embedded in an iframe or on a touch/landscape viewport
+        if (window.self !== window.top || ('ontouchstart' in window) || navigator.maxTouchPoints > 0) {
+            document.body.classList.add('embedded');
+        }
+
         // Initialize TouchHUD Dual-Joystick Engine
         if (window.TouchHUD) {
             window.TouchHUD.init(document.getElementById('viewport'));

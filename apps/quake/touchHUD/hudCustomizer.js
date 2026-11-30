@@ -7,13 +7,13 @@
  * - Floating element inspector (Size 60-160%, Opacity 15-100%, Show/Hide)
  * - Layout Presets (2-Finger, 3-Finger Claw, 4-Finger Claw Pro, Left-Handed)
  * - Global gameplay telemetry (Sensitivity X/Y, Invert Y, Haptics)
- * - Persistent configuration in localStorage (librequake_hud_config_v2)
+ * - Persistent configuration in localStorage (librequake_hud_config_v3)
  */
 
 (function (window) {
     'use strict';
 
-    var STORAGE_KEY = 'librequake_hud_config_v2';
+    var STORAGE_KEY = 'librequake_hud_config_v3';
 
     var ELEMENT_NAMES = {
         moveStick: 'Movement Joystick',

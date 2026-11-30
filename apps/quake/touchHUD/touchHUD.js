@@ -280,15 +280,15 @@
             var w = this.container.clientWidth || window.innerWidth;
             var h = this.container.clientHeight || window.innerHeight;
 
-            // Movement Stick: 18% from left, 78% from top
-            this.leftStickCenter.x = Math.max(75, w * 0.18);
-            this.leftStickCenter.y = Math.min(h - 75, h * 0.78);
+            // Movement Stick: 16% from left, 76% from top
+            this.leftStickCenter.x = Math.max(80, w * 0.16);
+            this.leftStickCenter.y = Math.min(h - 75, h * 0.76);
             this.leftBase.style.left = this.leftStickCenter.x + 'px';
             this.leftBase.style.top = this.leftStickCenter.y + 'px';
 
-            // Direction Stick: 62% from left, 78% from top (leaves room for Fire button on far right)
-            this.rightStickCenter.x = Math.min(w * 0.65, w - 165);
-            this.rightStickCenter.y = Math.min(h - 75, h * 0.78);
+            // Direction Stick: 70% from left, 76% from top (leaves ample room for Fire & Jump on far right)
+            this.rightStickCenter.x = Math.max(w * 0.70, w - 210);
+            this.rightStickCenter.y = Math.min(h - 75, h * 0.76);
             this.rightBase.style.left = this.rightStickCenter.x + 'px';
             this.rightBase.style.top = this.rightStickCenter.y + 'px';
         },
