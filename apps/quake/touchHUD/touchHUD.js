@@ -87,17 +87,57 @@
             this.bindEvents();
             this.resetPositions();
 
-            // Auto-activate if touch is supported or on mobile screen
-            var isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.innerWidth <= 1024);
-            this.active = isTouchDevice;
+            // Activate strictly on genuine mobile/Android touch devices (never on 680px PC modal iframes)
+            this.setActive(this.detectMobileTouch());
 
-            if (this.container) {
-                this.container.style.display = this.active ? 'block' : 'none';
+            var self = this;
+            var onPointerLockChange = function () {
+                var lockEl = document.pointerLockElement || document.webkitPointerLockElement || document.mozPointerLockElement;
+                if (lockEl) {
+                    self.setActive(false);
+                }
+            };
+            document.addEventListener('pointerlockchange', onPointerLockChange);
+            document.addEventListener('webkitpointerlockchange', onPointerLockChange);
+            document.addEventListener('mozpointerlockchange', onPointerLockChange);
+
+            // Fallback: if a real touch event occurs on an undetected touch-only device, enable TouchHUD
+            if (!this.active) {
+                var onFirstTouch = function () {
+                    var lockEl = document.pointerLockElement || document.webkitPointerLockElement || document.mozPointerLockElement;
+                    if (!lockEl && self.detectMobileTouch()) {
+                        self.setActive(true);
+                    }
+                    window.removeEventListener('touchstart', onFirstTouch);
+                };
+                window.addEventListener('touchstart', onFirstTouch, { passive: true });
             }
 
             // Expose globally for WebQuake engine hooks
             window.TouchHUD = this;
             console.log('[TouchHUD] Dual-Joystick & Combat System initialized. Active:', this.active);
+        },
+
+        detectMobileTouch: function () {
+            try {
+                if (window.parent && typeof window.parent.isAndroidOrMobileDevice === 'function') {
+                    return window.parent.isAndroidOrMobileDevice();
+                }
+            } catch (e) { }
+
+            var hasMobileUA = /Mobi|Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            if (hasMobileUA) return true;
+
+            var hasCoarse = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+            var hasFine = typeof window.matchMedia === 'function' && window.matchMedia('(any-pointer: fine)').matches;
+            return hasCoarse && !hasFine;
+        },
+
+        setActive: function (enabled) {
+            this.active = !!enabled;
+            if (this.container) {
+                this.container.style.display = this.active ? 'block' : 'none';
+            }
         },
 
         buildDOM: function (parent) {

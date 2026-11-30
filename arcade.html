@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -28,7 +29,8 @@
             user-select: none;
         }
 
-        body, html {
+        body,
+        html {
             width: 100vw;
             height: 100vh;
             overflow: hidden;
@@ -64,22 +66,22 @@
             border-radius: 50%;
             background: linear-gradient(180deg, #ffe600 0%, #ff2a85 85%);
             box-shadow: 0 0 80px rgba(255, 42, 133, 0.8), 0 0 160px rgba(255, 230, 0, 0.5);
-            -webkit-mask-image: linear-gradient(to bottom, 
-                black 0%, black 50%, 
-                transparent 50%, transparent 54%, 
-                black 54%, black 65%, 
-                transparent 65%, transparent 70%, 
-                black 70%, black 82%, 
-                transparent 82%, transparent 88%, 
-                black 88%, black 100%);
-            mask-image: linear-gradient(to bottom, 
-                black 0%, black 50%, 
-                transparent 50%, transparent 54%, 
-                black 54%, black 65%, 
-                transparent 65%, transparent 70%, 
-                black 70%, black 82%, 
-                transparent 82%, transparent 88%, 
-                black 88%, black 100%);
+            -webkit-mask-image: linear-gradient(to bottom,
+                    black 0%, black 50%,
+                    transparent 50%, transparent 54%,
+                    black 54%, black 65%,
+                    transparent 65%, transparent 70%,
+                    black 70%, black 82%,
+                    transparent 82%, transparent 88%,
+                    black 88%, black 100%);
+            mask-image: linear-gradient(to bottom,
+                    black 0%, black 50%,
+                    transparent 50%, transparent 54%,
+                    black 54%, black 65%,
+                    transparent 65%, transparent 70%,
+                    black 70%, black 82%,
+                    transparent 82%, transparent 88%,
+                    black 88%, black 100%);
         }
 
         /* Perspective Moving 3D Grid */
@@ -89,7 +91,7 @@
             left: -50%;
             width: 200%;
             height: 36vh;
-            background-image: 
+            background-image:
                 linear-gradient(rgba(0, 240, 255, 0.4) 1px, transparent 1px),
                 linear-gradient(90deg, rgba(255, 42, 133, 0.5) 1px, transparent 1px);
             background-size: 60px 40px;
@@ -99,8 +101,13 @@
         }
 
         @keyframes gridScroll {
-            0% { background-position: 0 0; }
-            100% { background-position: 0 40px; }
+            0% {
+                background-position: 0 0;
+            }
+
+            100% {
+                background-position: 0 40px;
+            }
         }
 
         /* Silhouette mountains & palm trees */
@@ -114,6 +121,7 @@
             background-size: contain;
             opacity: 0.85;
         }
+
         .palm-right {
             position: absolute;
             bottom: 10vh;
@@ -137,7 +145,7 @@
             background: linear-gradient(135deg, #1b0a2a 0%, #0c0414 100%);
             border: 6px solid #4a1575;
             border-radius: 24px 24px 12px 12px;
-            box-shadow: 
+            box-shadow:
                 0 0 60px rgba(157, 0, 255, 0.4),
                 inset 0 0 20px rgba(255, 42, 133, 0.3),
                 0 20px 50px rgba(0, 0, 0, 0.95);
@@ -161,9 +169,17 @@
         }
 
         @keyframes marqueeShift {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
         }
 
         .marquee-title {
@@ -190,7 +206,9 @@
             cursor: pointer;
             transition: all 0.15s ease;
         }
-        .btn-mini:hover, .btn-mini.active {
+
+        .btn-mini:hover,
+        .btn-mini.active {
             background: var(--neon-cyan);
             color: #000;
             box-shadow: 0 0 10px var(--neon-cyan);
@@ -224,8 +242,14 @@
             box-shadow: inset 0 0 45px rgba(57, 255, 20, 0.15);
         }
 
-        .crt-screen::-webkit-scrollbar { width: 6px; }
-        .crt-screen::-webkit-scrollbar-thumb { background: #13421f; border-radius: 3px; }
+        .crt-screen::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .crt-screen::-webkit-scrollbar-thumb {
+            background: #13421f;
+            border-radius: 3px;
+        }
 
         /* CRT Curved Scanline Mesh */
         .crt-overlay {
@@ -236,7 +260,7 @@
             height: 100%;
             pointer-events: none;
             background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.35) 50%),
-                        linear-gradient(90deg, rgba(255, 0, 0, 0.04), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.04));
+                linear-gradient(90deg, rgba(255, 0, 0, 0.04), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.04));
             background-size: 100% 3px, 4px 100%;
             z-index: 50;
             border-radius: 12px;
@@ -261,6 +285,7 @@
             width: 100%;
             height: 100%;
         }
+
         .arcade-view.active {
             display: flex;
         }
@@ -303,7 +328,9 @@
         }
 
         @keyframes blink {
-            to { visibility: hidden; }
+            to {
+                visibility: hidden;
+            }
         }
 
         .credits-tag {
@@ -347,7 +374,8 @@
             transition: all 0.1s ease;
         }
 
-        .menu-item:hover, .menu-item.selected {
+        .menu-item:hover,
+        .menu-item.selected {
             background: rgba(0, 240, 255, 0.15);
             color: var(--neon-cyan);
             text-shadow: 0 0 8px var(--neon-cyan);
@@ -359,6 +387,7 @@
             opacity: 0;
             font-weight: 700;
         }
+
         .menu-item.selected .menu-cursor {
             opacity: 1;
         }
@@ -374,6 +403,7 @@
             flex-direction: column;
             gap: 14px;
         }
+
         .stage-detail-panel.show {
             display: flex;
         }
@@ -394,20 +424,32 @@
             font-size: 10px;
             margin-top: 8px;
         }
+
         .score-table th {
             color: var(--neon-cyan);
             text-align: left;
             padding: 6px 4px;
             border-bottom: 2px solid #1a5229;
         }
+
         .score-table td {
             padding: 6px 4px;
             color: #e0f8e5;
             border-bottom: 1px dashed #11361c;
         }
-        .rank-1 { color: var(--neon-yellow) !important; font-weight: bold; }
-        .rank-2 { color: #f0f6fc !important; }
-        .rank-3 { color: #ff9d00 !important; }
+
+        .rank-1 {
+            color: var(--neon-yellow) !important;
+            font-weight: bold;
+        }
+
+        .rank-2 {
+            color: #f0f6fc !important;
+        }
+
+        .rank-3 {
+            color: #ff9d00 !important;
+        }
 
         /* Boss Rush Elements */
         .boss-card {
@@ -417,6 +459,7 @@
             border-radius: 6px;
             margin-bottom: 10px;
         }
+
         .boss-header {
             display: flex;
             justify-content: space-between;
@@ -424,6 +467,7 @@
             color: #ff5f7e;
             margin-bottom: 8px;
         }
+
         .hp-bar-wrap {
             height: 12px;
             background: #2b040c;
@@ -432,6 +476,7 @@
             overflow: hidden;
             margin-bottom: 6px;
         }
+
         .hp-bar-fill {
             height: 100%;
             background: linear-gradient(90deg, #ff2a85, #ffe600);
@@ -445,6 +490,7 @@
             gap: 10px;
             margin-top: 8px;
         }
+
         .cartridge-card {
             border: 2px solid #00f0ff;
             background: rgba(0, 240, 255, 0.06);
@@ -453,11 +499,13 @@
             cursor: pointer;
             transition: all 0.15s ease;
         }
+
         .cartridge-card:hover {
             background: rgba(0, 240, 255, 0.2);
             transform: scale(1.02);
             box-shadow: 0 0 12px rgba(0, 240, 255, 0.4);
         }
+
         .cart-tag {
             font-size: 8px;
             padding: 2px 4px;
@@ -503,6 +551,7 @@
             box-shadow: 0 4px 0 #0f021c;
             transition: all 0.08s ease;
         }
+
         .joy-btn:active {
             transform: translateY(3px);
             box-shadow: 0 1px 0 #0f021c;
@@ -531,20 +580,24 @@
             cursor: pointer;
             transition: all 0.08s ease;
         }
+
         .btn-fire {
             background: radial-gradient(circle at 35% 35%, #ff5f7e, #b80d32);
             box-shadow: 0 5px 0 #6e0018, 0 0 15px rgba(255, 42, 133, 0.5);
             color: #fff;
         }
+
         .btn-fire:active {
             transform: translateY(4px);
             box-shadow: 0 1px 0 #6e0018;
         }
+
         .btn-jump {
             background: radial-gradient(circle at 35% 35%, #00f0ff, #007799);
             box-shadow: 0 5px 0 #004455, 0 0 15px rgba(0, 240, 255, 0.5);
             color: #000;
         }
+
         .btn-jump:active {
             transform: translateY(4px);
             box-shadow: 0 1px 0 #004455;
@@ -557,6 +610,7 @@
             align-items: center;
             gap: 4px;
         }
+
         .coin-btn {
             background: #2b0015;
             border: 2px solid var(--neon-yellow);
@@ -569,10 +623,19 @@
             box-shadow: 0 0 10px rgba(255, 230, 0, 0.4);
             animation: pulseCoin 2s infinite ease-in-out;
         }
+
         @keyframes pulseCoin {
-            0%, 100% { box-shadow: 0 0 6px rgba(255, 230, 0, 0.3); }
-            50% { box-shadow: 0 0 18px rgba(255, 230, 0, 0.8); }
+
+            0%,
+            100% {
+                box-shadow: 0 0 6px rgba(255, 230, 0, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 18px rgba(255, 230, 0, 0.8);
+            }
         }
+
         .coin-btn:active {
             transform: scale(0.95);
         }
@@ -589,7 +652,11 @@
             z-index: 100;
             flex-direction: column;
         }
-        .arcade-game-modal.open { display: flex; }
+
+        .arcade-game-modal.open {
+            display: flex;
+        }
+
         .arcade-game-header {
             background: #110424;
             padding: 8px 14px;
@@ -599,6 +666,7 @@
             border-bottom: 2px solid var(--neon-pink);
             font-size: 10px;
         }
+
         .arcade-game-iframe {
             flex: 1;
             width: 100%;
@@ -606,6 +674,7 @@
         }
     </style>
 </head>
+
 <body>
 
     <!-- ── Ambient Synthwave Stage (Sunset, Horizon & 3D Neon Grid) ── -->
@@ -623,7 +692,7 @@
             <div class="marquee-title">★ SPARSH ARCADE 1986 ★</div>
             <div class="marquee-controls">
                 <button class="btn-mini" id="bgm-toggle" onclick="toggleBGM()">♪ BGM: OFF</button>
-                </div>
+            </div>
         </header>
 
         <!-- CRT Convex Bezel & Monitor -->
@@ -632,13 +701,14 @@
             <div class="crt-glow"></div>
 
             <div class="crt-screen" id="crt-screen">
-                
+
                 <!-- VIEW 1: ATTRACT MODE (DEMO SCREEN) -->
                 <div class="arcade-view active" id="view-attract">
                     <div class="attract-container">
                         <div class="hero-banner">
                             SPARSH KHANNA<br>
-                            <span style="font-size: 12px; color: var(--neon-cyan);">SYSTEMS &amp; AGENTIC AI ARCHITECT</span>
+                            <span style="font-size: 12px; color: var(--neon-cyan);">SYSTEMS &amp; AGENTIC AI
+                                ARCHITECT</span>
                         </div>
 
                         <div class="sub-banner">
@@ -704,14 +774,21 @@
                             </div>
                             <div style="font-size: 10px; line-height: 1.8; color: #d0f0d8;">
                                 <p style="margin-bottom: 8px;">
-                                    <strong style="color:var(--neon-yellow)">PILOT:</strong> Sparsh Khanna | B.Tech CSE (Class of 2026)<br>
-                                    <strong style="color:var(--neon-yellow)">STATION:</strong> Guru Nanak Dev University (GNDU), Punjab, India
+                                    <strong style="color:var(--neon-yellow)">PILOT:</strong> Sparsh Khanna | B.Tech CSE
+                                    (Class of 2026)<br>
+                                    <strong style="color:var(--neon-yellow)">STATION:</strong> Guru Nanak Dev University
+                                    (GNDU), Punjab, India
                                 </p>
                                 <p style="margin-bottom: 8px;">
-                                    Architecting autonomous multi-agent systems via <strong style="color:var(--neon-cyan)">LangGraph DAG state machines</strong> and low-latency edge sensor nodes on <strong style="color:var(--neon-pink)">ESP32 microcontrollers</strong>. State Winner at the India Skill Competition 2024.
+                                    Architecting autonomous multi-agent systems via <strong
+                                        style="color:var(--neon-cyan)">LangGraph DAG state machines</strong> and
+                                    low-latency edge sensor nodes on <strong style="color:var(--neon-pink)">ESP32
+                                        microcontrollers</strong>. State Winner at the India Skill Competition 2024.
                                 </p>
                                 <p>
-                                    Leader in university placement operations: processed 10+ corporate recruitment drives (TCS, KPMG, Nagarro) with <strong style="color:var(--neon-yellow)">+200% student placement throughput</strong>.
+                                    Leader in university placement operations: processed 10+ corporate recruitment
+                                    drives (TCS, KPMG, Nagarro) with <strong style="color:var(--neon-yellow)">+200%
+                                        student placement throughput</strong>.
                                 </p>
                             </div>
                         </div>
@@ -722,7 +799,7 @@
                                 <span>STAGE 2: BOSS RUSH // CORPORATE &amp; CONTESTS</span>
                                 <span style="color:#ff2a85">STATUS: DEFEATED</span>
                             </div>
-                            
+
                             <div class="boss-card">
                                 <div class="boss-header">
                                     <span>BOSS: GNDU PLACEMENT CORE</span>
@@ -733,7 +810,8 @@
                                 </div>
                                 <div style="font-size: 9px; line-height: 1.6; color:#fff;">
                                     • Automated candidate vetting pipelines; interviewed 45+ engineers.<br>
-                                    • Special Attack: <strong>+200% THROUGHPUT SURGE</strong> across 10+ corporate drives.
+                                    • Special Attack: <strong>+200% THROUGHPUT SURGE</strong> across 10+ corporate
+                                    drives.
                                 </div>
                             </div>
 
@@ -816,33 +894,45 @@
                             </div>
                             <div class="cartridge-grid">
                                 <div class="cartridge-card">
-                                    <div style="font-size: 11px; color: var(--neon-yellow); margin-bottom: 4px;">BLINKY</div>
-                                    <div style="font-size: 8px; color: #a4f7b6; margin-bottom: 6px;">Autonomous AI safe-click desktop tutor with screen inference.</div>
+                                    <div style="font-size: 11px; color: var(--neon-yellow); margin-bottom: 4px;">BLINKY
+                                    </div>
+                                    <div style="font-size: 8px; color: #a4f7b6; margin-bottom: 6px;">Autonomous AI
+                                        safe-click desktop tutor with screen inference.</div>
                                     <span class="cart-tag">Agentic AI</span><span class="cart-tag">TTS</span>
                                 </div>
                                 <div class="cartridge-card">
-                                    <div style="font-size: 11px; color: var(--neon-yellow); margin-bottom: 4px;">IoT SMART HELMET</div>
-                                    <div style="font-size: 8px; color: #a4f7b6; margin-bottom: 6px;">Emergency hardware with collision shock detection &amp; SOS.</div>
+                                    <div style="font-size: 11px; color: var(--neon-yellow); margin-bottom: 4px;">IoT
+                                        SMART HELMET</div>
+                                    <div style="font-size: 8px; color: #a4f7b6; margin-bottom: 6px;">Emergency hardware
+                                        with collision shock detection &amp; SOS.</div>
                                     <span class="cart-tag">ESP32</span><span class="cart-tag">C++</span>
                                 </div>
                                 <div class="cartridge-card">
-                                    <div style="font-size: 11px; color: var(--neon-yellow); margin-bottom: 4px;">webNote</div>
-                                    <div style="font-size: 8px; color: #a4f7b6; margin-bottom: 6px;">Decoupled React &amp; Django REST workspace with JWT sessions.</div>
+                                    <div style="font-size: 11px; color: var(--neon-yellow); margin-bottom: 4px;">webNote
+                                    </div>
+                                    <div style="font-size: 8px; color: #a4f7b6; margin-bottom: 6px;">Decoupled React
+                                        &amp; Django REST workspace with JWT sessions.</div>
                                     <span class="cart-tag">React</span><span class="cart-tag">Django</span>
                                 </div>
                                 <div class="cartridge-card">
-                                    <div style="font-size: 11px; color: var(--neon-yellow); margin-bottom: 4px;">WOMEN SOS</div>
-                                    <div style="font-size: 8px; color: #a4f7b6; margin-bottom: 6px;">Rapid panic broadcast portal built for SkillSprint v2.</div>
+                                    <div style="font-size: 11px; color: var(--neon-yellow); margin-bottom: 4px;">WOMEN
+                                        SOS</div>
+                                    <div style="font-size: 8px; color: #a4f7b6; margin-bottom: 6px;">Rapid panic
+                                        broadcast portal built for SkillSprint v2.</div>
                                     <span class="cart-tag">Next.js</span><span class="cart-tag">Sockets</span>
                                 </div>
                                 <div class="cartridge-card">
-                                    <div style="font-size: 11px; color: var(--neon-yellow); margin-bottom: 4px;">AirPulse: Japan</div>
-                                    <div style="font-size: 8px; color: #a4f7b6; margin-bottom: 6px;">Environmental particulate analytics across Kaggle datasets.</div>
+                                    <div style="font-size: 11px; color: var(--neon-yellow); margin-bottom: 4px;">
+                                        AirPulse: Japan</div>
+                                    <div style="font-size: 8px; color: #a4f7b6; margin-bottom: 6px;">Environmental
+                                        particulate analytics across Kaggle datasets.</div>
                                     <span class="cart-tag">PowerBI</span><span class="cart-tag">Pandas</span>
                                 </div>
                                 <div class="cartridge-card">
-                                    <div style="font-size: 11px; color: var(--neon-yellow); margin-bottom: 4px;">CINEMATIC VERSE</div>
-                                    <div style="font-size: 8px; color: #a4f7b6; margin-bottom: 6px;">Film database explorer with context routing &amp; live caching.</div>
+                                    <div style="font-size: 11px; color: var(--neon-yellow); margin-bottom: 4px;">
+                                        CINEMATIC VERSE</div>
+                                    <div style="font-size: 8px; color: #a4f7b6; margin-bottom: 6px;">Film database
+                                        explorer with context routing &amp; live caching.</div>
                                     <span class="cart-tag">Vite</span><span class="cart-tag">React</span>
                                 </div>
                             </div>
@@ -868,11 +958,15 @@
                                 <span style="color:var(--neon-cyan)">COMMS ACTIVE</span>
                             </div>
                             <div style="font-size: 10px; line-height: 2; margin-top: 6px;">
-                                <div>EMAIL: <a href="mailto:sparshkhanna0001@gmail.com" style="color:var(--neon-yellow)">sparshkhanna0001@gmail.com</a></div>
-                                <div>GITHUB: <a href="https://github.com/KhannaSparsh0001" target="_blank" style="color:var(--neon-cyan)">github.com/KhannaSparsh0001</a></div>
-                                <div>LINKEDIN: <a href="https://linkedin.com/in/sparshkhanna" target="_blank" style="color:var(--neon-pink)">linkedin.com/in/sparshkhanna</a></div>
+                                <div>EMAIL: <a href="mailto:sparshkhanna0001@gmail.com"
+                                        style="color:var(--neon-yellow)">sparshkhanna0001@gmail.com</a></div>
+                                <div>GITHUB: <a href="https://github.com/KhannaSparsh0001" target="_blank"
+                                        style="color:var(--neon-cyan)">github.com/KhannaSparsh0001</a></div>
+                                <div>LINKEDIN: <a href="https://linkedin.com/in/sparshkhanna" target="_blank"
+                                        style="color:var(--neon-pink)">linkedin.com/in/sparshkhanna</a></div>
                                 <div style="margin-top:8px;">
-                                    <a href="docs/Sparsh_khanna_Resume_gndu-18.pdf" target="_blank" class="btn-mini" style="display:inline-block; text-decoration:none;">↓ DOWNLOAD RESUME PDF</a>
+                                    <a href="docs/Sparsh_khanna_Resume_gndu-18.pdf" target="_blank" class="btn-mini"
+                                        style="display:inline-block; text-decoration:none;">↓ DOWNLOAD RESUME PDF</a>
                                 </div>
                             </div>
                         </div>
@@ -1118,11 +1212,14 @@
             if (engine === 'doom') {
                 title.innerText = "DOOM (1993) // DOS ENGINE";
                 frame.src = "apps/doom/index.html";
+                frame.src = "apps/doom/index.html";
             } else if (engine === 'quake') {
                 title.innerText = "QUAKE 3D (1996) // WEBQUAKE";
                 frame.src = "apps/quake/index.html";
+                frame.src = "apps/quake/index.html";
             } else if (engine === 'wolf3d') {
                 title.innerText = "WOLFENSTEIN 3D // RAYCASTER";
+                frame.src = "apps/wolf3d/index.html";
                 frame.src = "apps/wolf3d/index.html";
             }
             modal.classList.add('open');
@@ -1163,4 +1260,5 @@
     <!-- SPARSH Multiverse // Chameleon Realm Switcher (Option 3) -->
     <script src="shared/realm-switcher.js"></script>
 </body>
+
 </html>

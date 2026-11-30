@@ -2833,6 +2833,17 @@
             }
         };
 
+        // ── STRICT ANDROID / MOBILE DETECTION ──
+        // Never misclassify desktop PCs or touchscreen laptops with a mouse/trackpad as mobile.
+        window.isAndroidOrMobileDevice = function () {
+            const hasMobileUA = /Mobi|Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            if (hasMobileUA) return true;
+
+            const hasCoarse = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+            const hasFine = typeof window.matchMedia === 'function' && window.matchMedia('(any-pointer: fine)').matches;
+            return hasCoarse && !hasFine;
+        };
+
         // ── LANDSCAPE-REQUIRED GAME REGISTRY ──
         // Add any game slug (matches title or url substring, case-insensitive) to enforce landscape orientation on mobile.
         // Quake is landscape-only by default. Retro games (DOOM, Wolfenstein 3D) can be played in portrait or landscape.
@@ -2902,8 +2913,7 @@
         };
 
         window.openGameModal = function (title, url, width, height, requiresOverlay, bypassGate) {
-            const isMobile = /Mobi|Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
-                ((('ontouchstart' in window) || (navigator.maxTouchPoints > 0)) && (Math.min(window.innerWidth, window.innerHeight) <= 1024));
+            const isMobile = window.isAndroidOrMobileDevice();
 
             const isPortrait = window.innerHeight > window.innerWidth;
             const slug = (title + ' ' + url).toLowerCase();

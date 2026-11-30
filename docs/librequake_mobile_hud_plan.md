@@ -206,7 +206,8 @@ Selecting any control displays a sleek glass inspector:
 
 #### Phase 3 Verification Gate
 
-- [ ] Entering Edit Mode allows dragging and resizing every button with boundary clamping.
+e- [ ] Entering Edit Mode allows dragging and resizing every button with boundary clamping.
+
 - [ ] Switching between 2-finger, 3-finger, 4-finger, and left-handed presets updates the screen layout immediately.
 - [ ] Custom layouts and slider values survive page reloads and browser cache clears.
 - [ ] Controls adapt gracefully across 16:9, 19.5:9, and 21:9 landscape viewports.
