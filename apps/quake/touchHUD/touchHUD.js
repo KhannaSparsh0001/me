@@ -164,6 +164,22 @@
             var btnPause = document.createElement('button');
             btnPause.className = 'hud-btn hud-btn-util hud-btn-pause';
             btnPause.innerHTML = '<span class="hud-btn-icon">❚❚</span><span>MENU</span>';
+            btnPause.title = 'Toggle Main Menu (Esc)';
+
+            var btnUp = document.createElement('button');
+            btnUp.className = 'hud-btn hud-btn-util hud-btn-nav';
+            btnUp.innerHTML = '▲';
+            btnUp.title = 'Menu Up';
+
+            var btnDown = document.createElement('button');
+            btnDown.className = 'hud-btn hud-btn-util hud-btn-nav';
+            btnDown.innerHTML = '▼';
+            btnDown.title = 'Menu Down';
+
+            var btnStart = document.createElement('button');
+            btnStart.className = 'hud-btn hud-btn-util hud-btn-start';
+            btnStart.innerHTML = '<span class="hud-btn-icon">↵</span><span>START</span>';
+            btnStart.title = 'Select / Start (Enter)';
 
             var btnStats = document.createElement('button');
             btnStats.className = 'hud-btn hud-btn-util hud-btn-stats';
@@ -174,6 +190,9 @@
             btnSettings.innerHTML = '<span class="hud-btn-icon">⚙️</span><span>HUD</span>';
 
             topBar.appendChild(btnPause);
+            topBar.appendChild(btnUp);
+            topBar.appendChild(btnDown);
+            topBar.appendChild(btnStart);
             topBar.appendChild(btnStats);
             topBar.appendChild(btnSettings);
             overlay.appendChild(topBar);
@@ -271,6 +290,9 @@
             this.badgeIconEl = badgeIcon;
             this.badgeNameEl = badgeName;
             this.btnPause = btnPause;
+            this.btnUp = btnUp;
+            this.btnDown = btnDown;
+            this.btnStart = btnStart;
             this.btnStats = btnStats;
             this.btnSettings = btnSettings;
         },
@@ -313,24 +335,16 @@
                     var tx = touch.clientX - rect.left;
                     var ty = touch.clientY - rect.top;
 
-                    // Left Screen Half: Movement Joystick
+                    // Left Screen Half: Movement Joystick (Anchored)
                     if (tx < rect.width * 0.5 && self.moveTouchId === null) {
                         self.moveTouchId = touch.identifier;
-                        self.leftStickCenter.x = Math.max(65, Math.min(rect.width * 0.5 - 65, tx));
-                        self.leftStickCenter.y = Math.max(65, Math.min(rect.height - 65, ty));
-                        self.leftBase.style.left = self.leftStickCenter.x + 'px';
-                        self.leftBase.style.top = self.leftStickCenter.y + 'px';
                         self.leftBase.classList.add('active');
                         self.updateMoveTouch(tx, ty);
                         self.vibrate(8);
                     }
-                    // Right Screen Half: Direction Joystick
+                    // Right Screen Half: Direction Joystick (Anchored)
                     else if (tx >= rect.width * 0.5 && self.lookTouchId === null) {
                         self.lookTouchId = touch.identifier;
-                        self.rightStickCenter.x = Math.max(rect.width * 0.5 + 65, Math.min(rect.width - 65, tx));
-                        self.rightStickCenter.y = Math.max(65, Math.min(rect.height - 65, ty));
-                        self.rightBase.style.left = self.rightStickCenter.x + 'px';
-                        self.rightBase.style.top = self.rightStickCenter.y + 'px';
                         self.rightBase.classList.add('active');
                         self.updateLookTouch(tx, ty);
                         self.vibrate(8);
@@ -401,19 +415,46 @@
             this.btnRun.addEventListener('touchstart', handleRunToggle, { passive: false });
             this.btnRun.addEventListener('mousedown', handleRunToggle);
 
-            // Pause / Menu Button
+            // Pause / Menu Button (ESC / Toggle Menu)
             var handlePause = function (e) {
                 e.preventDefault();
                 e.stopPropagation();
                 if (window.M && typeof window.M.ToggleMenu_f === 'function') {
                     window.M.ToggleMenu_f();
                 } else {
-                    self.sendCmd('togglemenu');
+                    self.sendKey(27);
                 }
                 self.vibrate(10);
             };
             this.btnPause.addEventListener('touchstart', handlePause, { passive: false });
             this.btnPause.addEventListener('mousedown', handlePause);
+
+            // Up Button (Menu navigation Up)
+            var handleUp = function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                self.sendKey(128); // Key.k.uparrow
+            };
+            this.btnUp.addEventListener('touchstart', handleUp, { passive: false });
+            this.btnUp.addEventListener('mousedown', handleUp);
+
+            // Down Button (Menu navigation Down)
+            var handleDown = function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                self.sendKey(129); // Key.k.downarrow
+            };
+            this.btnDown.addEventListener('touchstart', handleDown, { passive: false });
+            this.btnDown.addEventListener('mousedown', handleDown);
+
+            // Start / Enter Button (Select / Confirm)
+            var handleStart = function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                self.sendKey(13); // Key.k.enter
+            };
+            this.btnStart.addEventListener('touchstart', handleStart, { passive: false });
+            this.btnStart.addEventListener('mousedown', handleStart);
 
             // Settings / Customizer Button
             var handleSettings = function (e) {
@@ -521,6 +562,24 @@
             if (window.Cmd) {
                 window.Cmd.text += cmd + '\n';
             }
+        },
+
+        sendKey: function (keyCode) {
+            if (window.Key && typeof window.Key.Event === 'function') {
+                window.Key.Event(keyCode, true);
+                setTimeout(function () {
+                    try { window.Key.Event(keyCode, false); } catch (_) { }
+                }, 50);
+            } else {
+                var evtDown = new KeyboardEvent('keydown', { keyCode: keyCode, which: keyCode, bubbles: true });
+                var evtUp = new KeyboardEvent('keyup', { keyCode: keyCode, which: keyCode, bubbles: true });
+                Object.defineProperty(evtDown, 'keyCode', { get: function () { return keyCode; } });
+                Object.defineProperty(evtUp, 'keyCode', { get: function () { return keyCode; } });
+                var target = document.getElementById('mainwindow') || document.body;
+                target.dispatchEvent(evtDown);
+                setTimeout(function () { target.dispatchEvent(evtUp); }, 50);
+            }
+            if (this.vibrate) this.vibrate(10);
         },
 
         updateMoveTouch: function (tx, ty) {

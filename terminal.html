@@ -1106,17 +1106,17 @@ sparsh     101  0.0  0.1   5201  1840 pts/0    Ss   09:50   0:01 bash
             if (target === 'doom') {
                 printLine(`<span class="c-green">Launching DOOM classic DOS shareware...</span>`);
                 title.innerText = "DOOM (1993) // js-dos Engine";
-                iframe.src = "apps/doom/";
+                iframe.src = "apps/doom/index.html";
                 modal.classList.add('show');
             } else if (target === 'quake') {
                 printLine(`<span class="c-green">Launching official 1996 WebQuake engine (WASD movement enabled)...</span>`);
                 title.innerText = "QUAKE (1996) // WebQuake HTML5 Engine";
-                iframe.src = "apps/quake/";
+                iframe.src = "apps/quake/index.html";
                 modal.classList.add('show');
             } else if (target === 'wolf3d') {
                 printLine(`<span class="c-green">Launching Wolfenstein 3D classic raycasting engine...</span>`);
                 title.innerText = "Wolfenstein 3D // ECWolf HTML5";
-                iframe.src = "apps/wolf3d/";
+                iframe.src = "apps/wolf3d/index.html";
                 modal.classList.add('show');
             } else {
                 printLine(`<span class="c-red">run: Application not recognized.</span> Try <span class="c-green">./run doom</span>, <span class="c-green">./run quake</span>, or <span class="c-green">./run wolf3d</span>.`);

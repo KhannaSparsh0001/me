@@ -374,6 +374,27 @@
     font-size: 12px;
 }
 
+.hud-btn-nav {
+    width: 32px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+    font-size: 12px !important;
+}
+
+.hud-btn-start {
+    background: radial-gradient(circle, rgba(0, 195, 255, 0.28) 0%, rgba(10, 16, 26, 0.75) 85%) !important;
+    border-color: rgba(0, 195, 255, 0.85) !important;
+    color: #00F0FF !important;
+    font-weight: 800 !important;
+    letter-spacing: 1.2px !important;
+    box-shadow: 0 0 14px rgba(0, 195, 255, 0.4), inset 0 0 8px rgba(0, 195, 255, 0.2) !important;
+}
+
+.hud-btn-start:active {
+    background: rgba(0, 195, 255, 0.5) !important;
+    transform: scale(0.94);
+}
+
 /* ========================================================================= */
 /* Phase 2: 8-Slot Radial Weapon Selector Wheel                              */
 /* ========================================================================= */

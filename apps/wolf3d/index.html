@@ -3,7 +3,6 @@
 
 <head>
     <meta charset="UTF-8">
-    <base href="/apps/wolf3d/">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>Windows 95 - Wolfenstein 3D</title>
     <!-- Load the JS-DOS engine -->
@@ -359,13 +358,30 @@
         });
 
         // Initialize JS-DOS emulator
-        Dos(document.getElementById("wolf-canvas"), {
-            wdosboxUrl: "https://js-dos.com/6.22/current/wdosbox.js"
-        }).ready(function (fs, main) {
-            fs.extract("wolf3d.zip").then(function () {
-                main(["-c", "WOLF3D.EXE"]);
+        var canvas = document.getElementById("wolf-canvas");
+        var statusPanel = document.querySelector(".status-main");
+        if (statusPanel) statusPanel.innerText = "Loading JS-DOS DOSBox runtime...";
+
+        if (typeof Dos !== "function") {
+            if (statusPanel) statusPanel.innerText = "Error: JS-DOS could not be loaded from CDN.";
+            console.error("Dos engine is not loaded");
+        } else {
+            Dos(canvas, {
+                wdosboxUrl: "https://js-dos.com/6.22/current/wdosbox.js"
+            }).ready(function (fs, main) {
+                if (statusPanel) statusPanel.innerText = "Extracting Wolfenstein 3D assets...";
+                fs.extract("wolf3d.zip").then(function () {
+                    if (statusPanel) statusPanel.innerText = "Starting WOLF3D.EXE...";
+                    main(["-c", "WOLF3D.EXE"]);
+                }).catch(function (err) {
+                    if (statusPanel) statusPanel.innerText = "Error extracting wolf3d.zip: " + err;
+                    console.error("Extract error:", err);
+                });
+            }).catch(function (err) {
+                if (statusPanel) statusPanel.innerText = "JS-DOS init failed: " + err;
+                console.error("JS-DOS init error:", err);
             });
-        });
+        }
     </script>
 
 </body>
