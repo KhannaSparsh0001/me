@@ -137,7 +137,7 @@ The portfolio doubles as an in-browser retro arcade running fully authentic 90s 
   - Sourced from the latest stable LibreQuake build (`v0.09-beta`) featuring original libre models, sounds, textures, and campaigns.
   - Multi-PAK Virtual Filesystem supporting sequential priority overrides (`pak1.pak` over `pak0.pak`).
   - Persistent caching via IndexedDB (`WebQuake_FS`) with a visual percentage loader.
-  - Fluid mouselook aiming, WASD movement, and dedicated mobile handheld touch deck with aim trackpad.
+  - Fluid mouselook aiming, WASD desktop movement, and dedicated mobile touchscreen HUD featuring dual analog joysticks, 8-slot radial weapon wheel, claw presets, and live in-game customizer.
 - **DOOM & Wolfenstein 3D:** Native WebAssembly DOS emulation with low-latency audio rendering and custom mobile gamepads.
 - **Desktop Mini-Games:** Pure vanilla implementations of Minesweeper (with authentic smileys and timer), Canvas 2048, and Mahjong Solitaire.
 
