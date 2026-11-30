@@ -47,7 +47,7 @@
 .hud-zone {
     position: absolute;
     bottom: 0;
-    height: 70%;
+    height: 75%;
     width: 50%;
     pointer-events: auto;
 }
@@ -60,114 +60,115 @@
     right: 0;
 }
 
-/* Virtual Joystick Elements */
+/* Virtual Joystick Base — larger and more visible */
 .hud-joystick-base {
     position: absolute;
-    width: 130px;
-    height: 130px;
+    width: 148px;
+    height: 148px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(0, 240, 255, 0.08) 0%, rgba(10, 16, 26, 0.45) 75%);
-    border: 2px solid rgba(0, 240, 255, 0.35);
-    box-shadow: 0 0 15px rgba(0, 240, 255, 0.2), inset 0 0 12px rgba(0, 240, 255, 0.15);
+    background: radial-gradient(circle, rgba(0, 240, 255, 0.10) 0%, rgba(10, 16, 26, 0.50) 75%);
+    border: 2px solid rgba(0, 240, 255, 0.40);
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.18), inset 0 0 16px rgba(0, 240, 255, 0.12);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
     transform: translate(-50%, -50%);
     pointer-events: none;
-    transition: border-color 0.2s, box-shadow 0.2s, opacity 0.2s;
-    opacity: 0.85;
+    transition: border-color 0.15s, box-shadow 0.15s, opacity 0.15s;
+    opacity: 0.80;
 }
 
 .hud-joystick-base.active {
-    border-color: rgba(0, 240, 255, 0.8);
-    box-shadow: 0 0 20px rgba(0, 240, 255, 0.45), inset 0 0 16px rgba(0, 240, 255, 0.25);
+    border-color: rgba(0, 240, 255, 0.90);
+    box-shadow: 0 0 28px rgba(0, 240, 255, 0.50), inset 0 0 20px rgba(0, 240, 255, 0.28);
     opacity: 1;
 }
 
 /* Sprint indicator latch zone on movement stick */
 .hud-sprint-latch {
     position: absolute;
-    top: -24px;
+    top: -28px;
     left: 50%;
     transform: translateX(-50%);
-    padding: 2px 8px;
-    border-radius: 8px;
+    padding: 3px 10px;
+    border-radius: 10px;
     font-size: 9px;
     font-weight: 800;
-    letter-spacing: 1px;
-    color: rgba(255, 255, 255, 0.6);
-    background: rgba(10, 16, 26, 0.6);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    letter-spacing: 1.2px;
+    color: rgba(255, 255, 255, 0.55);
+    background: rgba(10, 16, 26, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.18);
     text-transform: uppercase;
     transition: all 0.2s ease;
+    white-space: nowrap;
 }
 
 .hud-sprint-latch.latched {
     color: #ffb400;
     border-color: #ffb400;
-    background: rgba(255, 180, 0, 0.25);
-    box-shadow: 0 0 10px rgba(255, 180, 0, 0.6);
+    background: rgba(255, 180, 0, 0.28);
+    box-shadow: 0 0 12px rgba(255, 180, 0, 0.6);
 }
 
-/* Inner Joystick Knob */
+/* Inner Joystick Knob — bigger for fat thumbs */
 .hud-joystick-knob {
     position: absolute;
-    width: 52px;
-    height: 52px;
+    width: 62px;
+    height: 62px;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, rgba(0, 240, 255, 0.6) 0%, rgba(10, 24, 40, 0.85) 90%);
-    border: 2px solid rgba(0, 240, 255, 0.7);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5), inset 0 0 8px rgba(0, 240, 255, 0.5);
+    background: radial-gradient(circle at 35% 35%, rgba(0, 240, 255, 0.65) 0%, rgba(10, 24, 40, 0.88) 90%);
+    border: 2px solid rgba(0, 240, 255, 0.75);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6), inset 0 0 10px rgba(0, 240, 255, 0.55);
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
     pointer-events: none;
-    transition: transform 0.05s ease-out;
+    transition: transform 0.04s ease-out;
 }
 
 .hud-joystick-knob.latched {
     border-color: #ffb400;
-    background: radial-gradient(circle at 35% 35%, rgba(255, 180, 0, 0.7) 0%, rgba(40, 24, 10, 0.9) 90%);
-    box-shadow: 0 0 12px rgba(255, 180, 0, 0.6), inset 0 0 8px rgba(255, 180, 0, 0.6);
+    background: radial-gradient(circle at 35% 35%, rgba(255, 180, 0, 0.75) 0%, rgba(40, 24, 10, 0.92) 90%);
+    box-shadow: 0 0 16px rgba(255, 180, 0, 0.65), inset 0 0 10px rgba(255, 180, 0, 0.65);
 }
 
 .hud-joystick-center {
     position: absolute;
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
-    background: rgba(0, 240, 255, 0.75);
+    background: rgba(0, 240, 255, 0.80);
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
     pointer-events: none;
 }
 
-/* Right Direction Stick Unique Accent */
+/* Right Direction Stick — pink/magenta accent to distinguish from move stick */
 .hud-joystick-base.direction-stick {
-    border-color: rgba(255, 113, 206, 0.4);
-    box-shadow: 0 0 15px rgba(255, 113, 206, 0.2), inset 0 0 12px rgba(255, 113, 206, 0.15);
+    border-color: rgba(255, 113, 206, 0.45);
+    box-shadow: 0 0 20px rgba(255, 113, 206, 0.18), inset 0 0 16px rgba(255, 113, 206, 0.12);
 }
 
 .hud-joystick-base.direction-stick.active {
-    border-color: rgba(255, 113, 206, 0.85);
-    box-shadow: 0 0 20px rgba(255, 113, 206, 0.45), inset 0 0 16px rgba(255, 113, 206, 0.25);
+    border-color: rgba(255, 113, 206, 0.92);
+    box-shadow: 0 0 28px rgba(255, 113, 206, 0.50), inset 0 0 20px rgba(255, 113, 206, 0.28);
 }
 
 .hud-joystick-base.direction-stick .hud-joystick-knob {
-    background: radial-gradient(circle at 35% 35%, rgba(255, 113, 206, 0.6) 0%, rgba(40, 10, 30, 0.85) 90%);
-    border-color: rgba(255, 113, 206, 0.7);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5), inset 0 0 8px rgba(255, 113, 206, 0.5);
+    background: radial-gradient(circle at 35% 35%, rgba(255, 113, 206, 0.65) 0%, rgba(40, 10, 30, 0.88) 90%);
+    border-color: rgba(255, 113, 206, 0.75);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6), inset 0 0 10px rgba(255, 113, 206, 0.55);
 }
 
 .hud-stick-label {
     position: absolute;
-    bottom: -22px;
+    bottom: -26px;
     left: 50%;
     transform: translateX(-50%);
     font-size: 8px;
     font-weight: 700;
     letter-spacing: 1.5px;
-    color: rgba(255, 255, 255, 0.5);
+    color: rgba(255, 255, 255, 0.45);
     text-transform: uppercase;
     white-space: nowrap;
 }
@@ -176,58 +177,61 @@
 /* Phase 2: Combat Triggers & Action Controls                                */
 /* ========================================================================= */
 
-/* Primary Fire Button (Large Circular Trigger on Lower Right) */
+/* Primary Fire Button — prominent, easy to find with right thumb corner */
 .hud-btn-fire {
     position: absolute;
-    bottom: 24px;
-    right: 24px;
-    width: 72px;
-    height: 72px;
+    bottom: env(safe-area-inset-bottom, 20px);
+    bottom: max(20px, env(safe-area-inset-bottom));
+    right: max(20px, env(safe-area-inset-right));
+    width: 84px;
+    height: 84px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 75, 75, 0.25) 0%, rgba(20, 10, 15, 0.65) 90%);
-    border: 2px solid rgba(255, 75, 75, 0.7);
-    box-shadow: 0 0 18px rgba(255, 75, 75, 0.35), inset 0 0 12px rgba(255, 75, 75, 0.25);
+    background: radial-gradient(circle, rgba(255, 65, 65, 0.30) 0%, rgba(20, 8, 12, 0.72) 90%);
+    border: 2.5px solid rgba(255, 75, 75, 0.80);
+    box-shadow: 0 0 24px rgba(255, 60, 60, 0.45), inset 0 0 16px rgba(255, 60, 60, 0.28);
     flex-direction: column;
     z-index: 52;
 }
 
 .hud-btn-fire:active, .hud-btn-fire.active {
-    border-color: #ff2222 !important;
-    background: radial-gradient(circle, rgba(255, 50, 50, 0.55) 0%, rgba(40, 10, 10, 0.85) 90%) !important;
-    box-shadow: 0 0 24px rgba(255, 40, 40, 0.8), inset 0 0 16px rgba(255, 40, 40, 0.6) !important;
+    border-color: #ff1111 !important;
+    background: radial-gradient(circle, rgba(255, 50, 50, 0.65) 0%, rgba(50, 10, 10, 0.90) 90%) !important;
+    box-shadow: 0 0 32px rgba(255, 30, 30, 0.9), inset 0 0 20px rgba(255, 30, 30, 0.7) !important;
+    transform: scale(0.91);
 }
 
 .fire-crosshair {
-    font-size: 24px;
-    line-height: 22px;
+    font-size: 28px;
+    line-height: 24px;
     color: #ff5555;
-    text-shadow: 0 0 8px rgba(255, 80, 80, 0.8);
+    text-shadow: 0 0 10px rgba(255, 80, 80, 0.9);
 }
 
 .fire-label {
-    font-size: 8px;
+    font-size: 9px;
     font-weight: 900;
-    letter-spacing: 1.5px;
-    color: rgba(255, 255, 255, 0.85);
-    margin-top: 1px;
+    letter-spacing: 2px;
+    color: rgba(255, 255, 255, 0.90);
+    margin-top: 2px;
+    text-transform: uppercase;
 }
 
-/* Secondary / Claw Fire Button (Top-Left for Left Index Finger) */
+/* Secondary / Claw Fire Button (Top-Left for index finger) */
 .hud-btn-claw-fire {
     position: absolute;
-    top: 12px;
-    left: 14px;
-    width: 58px;
-    height: 38px;
-    border-radius: 10px;
-    border: 1.5px solid rgba(255, 75, 75, 0.6);
-    background: rgba(30, 10, 15, 0.5);
+    top: max(10px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    width: 70px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(255, 75, 75, 0.65);
+    background: rgba(30, 10, 15, 0.55);
     gap: 4px;
     z-index: 52;
 }
 
 .claw-trigger-icon {
-    font-size: 16px;
+    font-size: 18px;
     color: #ff6666;
 }
 
@@ -238,45 +242,45 @@
     color: #ffffff;
 }
 
-/* Jump Button */
+/* Jump Button — directly above FIRE, very reachable */
 .hud-btn-jump {
     position: absolute;
-    bottom: 110px;
-    right: 28px;
-    width: 54px;
-    height: 54px;
+    bottom: max(118px, calc(env(safe-area-inset-bottom) + 110px));
+    right: max(24px, env(safe-area-inset-right));
+    width: 62px;
+    height: 62px;
     border-radius: 50%;
     flex-direction: column;
-    border-color: rgba(0, 240, 255, 0.6);
+    border-color: rgba(0, 240, 255, 0.70);
     z-index: 52;
 }
 
 .jump-arrow {
-    font-size: 16px;
-    line-height: 14px;
+    font-size: 20px;
+    line-height: 18px;
     color: #00f0ff;
-    text-shadow: 0 0 8px rgba(0, 240, 255, 0.8);
+    text-shadow: 0 0 10px rgba(0, 240, 255, 0.9);
 }
 
 .jump-label {
     font-size: 8px;
     font-weight: 800;
     letter-spacing: 1px;
-    color: rgba(255, 255, 255, 0.8);
+    color: rgba(255, 255, 255, 0.85);
     margin-top: 2px;
 }
 
-/* Use / Interact Button */
+/* Use / Interact Button — to the left of JUMP */
 .hud-btn-use {
     position: absolute;
-    bottom: 110px;
-    right: 96px;
-    width: 46px;
-    height: 46px;
+    bottom: max(118px, calc(env(safe-area-inset-bottom) + 110px));
+    right: max(100px, calc(env(safe-area-inset-right) + 76px));
+    width: 50px;
+    height: 50px;
     border-radius: 50%;
     flex-direction: column;
-    font-size: 15px;
-    border-color: rgba(57, 211, 83, 0.6);
+    font-size: 18px;
+    border-color: rgba(57, 211, 83, 0.65);
     z-index: 52;
 }
 
@@ -284,57 +288,57 @@
     font-size: 7px;
     font-weight: 800;
     letter-spacing: 1px;
-    color: rgba(255, 255, 255, 0.85);
-    margin-top: -2px;
+    color: rgba(255, 255, 255, 0.90);
+    margin-top: -1px;
 }
 
-/* Run Toggle Button */
+/* Run Toggle — lower-left corner pill */
 .hud-btn-run {
     position: absolute;
-    bottom: 24px;
-    left: 18px;
-    height: 32px;
-    padding: 0 12px;
-    border-radius: 16px;
-    font-size: 10px;
+    bottom: max(20px, env(safe-area-inset-bottom));
+    left: max(16px, env(safe-area-inset-left));
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 18px;
+    font-size: 11px;
     font-weight: 800;
-    letter-spacing: 1px;
+    letter-spacing: 1.5px;
     z-index: 52;
 }
 
-/* Weapon Controls Cluster (Right Flank) */
+/* Weapon Controls Cluster (Right Flank, mid-height) */
 .hud-weapon-cluster {
     position: absolute;
-    top: 45%;
-    right: 12px;
+    top: 40%;
+    right: max(14px, env(safe-area-inset-right));
     transform: translateY(-50%);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     z-index: 52;
 }
 
 .hud-weap-cycle {
-    width: 32px;
-    height: 28px;
-    border-radius: 6px;
-    font-size: 11px;
-    color: rgba(255, 255, 255, 0.8);
+    width: 36px;
+    height: 32px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.85);
 }
 
 .hud-weap-badge {
-    width: 50px;
-    height: 50px;
+    width: 56px;
+    height: 56px;
     border-radius: 50%;
     flex-direction: column;
-    border-color: rgba(255, 180, 0, 0.6);
-    background: radial-gradient(circle, rgba(255, 180, 0, 0.15) 0%, rgba(15, 15, 20, 0.65) 90%);
+    border-color: rgba(255, 180, 0, 0.65);
+    background: radial-gradient(circle, rgba(255, 180, 0, 0.18) 0%, rgba(15, 15, 20, 0.70) 90%);
 }
 
 .badge-icon {
-    font-size: 18px;
-    line-height: 18px;
+    font-size: 20px;
+    line-height: 20px;
 }
 
 .badge-name {
@@ -345,29 +349,29 @@
     margin-top: 2px;
 }
 
-/* Top Navigation Telemetry Bar */
+/* Top Navigation Telemetry Bar — centered at top */
 .hud-top-bar {
     position: absolute;
-    top: 10px;
+    top: max(10px, env(safe-area-inset-top));
     left: 50%;
     transform: translateX(-50%);
     display: flex;
-    gap: 8px;
+    gap: 10px;
     z-index: 52;
 }
 
 .hud-btn-util {
-    height: 28px;
-    padding: 0 10px;
-    border-radius: 14px;
-    font-size: 9px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 16px;
+    font-size: 10px;
     font-weight: 700;
     letter-spacing: 1px;
-    gap: 4px;
+    gap: 5px;
 }
 
 .hud-btn-icon {
-    font-size: 11px;
+    font-size: 12px;
 }
 
 /* ========================================================================= */

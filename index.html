@@ -739,6 +739,65 @@
             transform: scale(0.95);
         }
 
+        /* ── LANDSCAPE GATE OVERLAY ── */
+        .landscape-gate {
+            position: fixed;
+            inset: 0;
+            z-index: 999999;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            font-family: monospace;
+            color: #fff;
+            text-align: center;
+            padding: 32px;
+        }
+
+        .landscape-gate-icon {
+            font-size: 72px;
+            animation: lg-spin 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            filter: drop-shadow(0 0 18px rgba(0, 195, 255, 0.7));
+            line-height: 1;
+        }
+
+        @keyframes lg-spin {
+            0%   { transform: rotate(0deg); }
+            35%  { transform: rotate(90deg); }
+            65%  { transform: rotate(90deg); }
+            100% { transform: rotate(90deg); opacity: 0.3; }
+        }
+
+        .landscape-gate-title {
+            font-size: 18px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #00C3FF;
+            text-shadow: 0 0 14px rgba(0, 195, 255, 0.6);
+        }
+
+        .landscape-gate-sub {
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            color: rgba(255,255,255,0.45);
+            text-transform: uppercase;
+            max-width: 220px;
+        }
+
+        .landscape-gate-hint {
+            margin-top: 10px;
+            font-size: 10px;
+            letter-spacing: 1px;
+            color: rgba(255,255,255,0.25);
+        }
+
+        @media (orientation: landscape) {
+            .landscape-gate { display: none !important; }
+        }
+
         /* ── QUAKE 3D MOBILE HANDHELD CONSOLE ── */
         .game-window.mobile-handheld {
             position: fixed !important;
@@ -2685,14 +2744,69 @@
             }
         };
 
+        // ── LANDSCAPE-REQUIRED GAME REGISTRY ──
+        // Add any game slug (matches title or url substring, case-insensitive) to enforce landscape orientation.
+        // Quake and similar 3D FPS games are landscape-only. 2D retro games (DOOM via DOS, Wolfenstein) also
+        // benefit but are not forced. Add entries here to gate any new game.
+        window.LANDSCAPE_REQUIRED_GAMES = window.LANDSCAPE_REQUIRED_GAMES || [
+            'quake',    // LibreQuake / WebQuake
+            // 'doom',  // uncomment to enforce landscape for DOOM too
+            // 'wolf3d', // uncomment for Wolfenstein 3D
+        ];
+
+        window.showLandscapeGate = function (gameTitle, gameName, onLandscape) {
+            // Remove any existing gate
+            const existing = document.getElementById('landscape-gate-overlay');
+            if (existing) existing.remove();
+
+            const gate = document.createElement('div');
+            gate.className = 'landscape-gate';
+            gate.id = 'landscape-gate-overlay';
+            gate.innerHTML = `
+                <div class="landscape-gate-icon">📱</div>
+                <div class="landscape-gate-title">Rotate Your Device</div>
+                <div class="landscape-gate-sub">${gameName} requires landscape mode to play</div>
+                <div class="landscape-gate-hint">Turn your phone sideways to continue</div>
+            `;
+            document.body.appendChild(gate);
+
+            const check = () => {
+                const isLandscape = window.innerWidth > window.innerHeight ||
+                    (screen.orientation && screen.orientation.type && screen.orientation.type.includes('landscape'));
+                if (isLandscape) {
+                    gate.remove();
+                    window.removeEventListener('resize', check);
+                    window.removeEventListener('orientationchange', check);
+                    if (typeof onLandscape === 'function') onLandscape();
+                }
+            };
+
+            // Already landscape — skip gate immediately
+            if (window.innerWidth > window.innerHeight) {
+                gate.remove();
+                if (typeof onLandscape === 'function') onLandscape();
+                return;
+            }
+
+            window.addEventListener('resize', check);
+            window.addEventListener('orientationchange', () => setTimeout(check, 150));
+        };
+
         window.openGameModal = function (title, url, width, height, requiresOverlay) {
             const isMobile = /Mobi|Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
-                navigator.maxTouchPoints > 0 ||
+                (navigator.maxTouchPoints > 0 && window.innerWidth <= 1024) ||
                 window.matchMedia("(pointer: coarse)").matches ||
-                ('ontouchstart' in window) ||
-                window.innerWidth <= 768;
+                ('ontouchstart' in window && window.innerWidth <= 1024);
 
-            const isQuake = title.toLowerCase().includes('quake') || url.toLowerCase().includes('quake');
+            const slug = (title + ' ' + url).toLowerCase();
+            const isQuake = slug.includes('quake');
+
+            // Gate landscape-required games on mobile portrait
+            const needsLandscape = isMobile && window.LANDSCAPE_REQUIRED_GAMES.some(g => slug.includes(g));
+            if (needsLandscape) {
+                window.showLandscapeGate(slug, title, () => window.openGameModal(title, url, width, height, requiresOverlay));
+                return;
+            }
 
             const win = document.createElement("div");
             win.className = "game-window";

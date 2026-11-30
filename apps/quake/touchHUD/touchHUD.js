@@ -14,7 +14,7 @@
 
     var TouchHUD = {
         active: false,
-        version: '1.2.0-phase2',
+        version: '1.3.0-phase2+hud',
 
         // Motion & Look state
         moveVec: { x: 0, y: 0 },
@@ -26,8 +26,8 @@
         sensitivityX: 4.5,
         sensitivityY: 3.5,
         invertY: false,
-        deadzone: 0.08,
-        maxRadius: 52, // max joystick knob travel in px
+        deadzone: 0.06,
+        maxRadius: 60, // max joystick knob travel in px (matches larger 148px base)
 
         // Touch Tracking Identifiers
         moveTouchId: null,
@@ -280,15 +280,15 @@
             var w = this.container.clientWidth || window.innerWidth;
             var h = this.container.clientHeight || window.innerHeight;
 
-            // Movement Stick: 16% from left, 76% from top
-            this.leftStickCenter.x = Math.max(80, w * 0.16);
-            this.leftStickCenter.y = Math.min(h - 75, h * 0.76);
+            // Movement Stick: 15% from left, 74% from top — left thumb bottom corner
+            this.leftStickCenter.x = Math.max(85, w * 0.15);
+            this.leftStickCenter.y = Math.min(h - 90, h * 0.74);
             this.leftBase.style.left = this.leftStickCenter.x + 'px';
             this.leftBase.style.top = this.leftStickCenter.y + 'px';
 
-            // Direction Stick: 70% from left, 76% from top (leaves ample room for Fire & Jump on far right)
-            this.rightStickCenter.x = Math.max(w * 0.70, w - 210);
-            this.rightStickCenter.y = Math.min(h - 75, h * 0.76);
+            // Direction Stick: 68% from left, 74% from top — leaves ≥240px for FIRE/JUMP on far right
+            this.rightStickCenter.x = Math.min(w * 0.68, w - 240);
+            this.rightStickCenter.y = Math.min(h - 90, h * 0.74);
             this.rightBase.style.left = this.rightStickCenter.x + 'px';
             this.rightBase.style.top = this.rightStickCenter.y + 'px';
         },
