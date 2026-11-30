@@ -79,6 +79,11 @@
                 window.WeaponWheel.init(this.container);
             }
 
+            // Initialize HUDCustomizer if loaded
+            if (window.HUDCustomizer) {
+                window.HUDCustomizer.init(this.container);
+            }
+
             this.bindEvents();
             this.resetPositions();
 

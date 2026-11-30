@@ -480,6 +480,213 @@
     margin-top: 2px;
 }
 
+/* ========================================================================= */
+/* Phase 3: Visual HUD Customizer & Layout Editor                            */
+/* ========================================================================= */
+
+.touch-hud-overlay.hud-editing {
+    background-image: 
+        linear-gradient(rgba(0, 240, 255, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.07) 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-color: rgba(5, 10, 18, 0.45);
+}
+
+.touch-hud-overlay.hud-editing .hud-joystick-base,
+.touch-hud-overlay.hud-editing .hud-btn,
+.touch-hud-overlay.hud-editing .hud-weapon-cluster {
+    outline: 1.5px dashed rgba(0, 240, 255, 0.6) !important;
+    outline-offset: 4px;
+    cursor: move !important;
+    pointer-events: auto !important;
+}
+
+.touch-hud-overlay.hud-editing .hud-edit-selected {
+    outline: 2px solid #ffb400 !important;
+    outline-offset: 5px;
+    box-shadow: 0 0 20px rgba(255, 180, 0, 0.8), inset 0 0 10px rgba(255, 180, 0, 0.4) !important;
+    animation: pulseSelected 1.2s infinite alternate;
+}
+
+@keyframes pulseSelected {
+    0% { outline-color: #ffb400; }
+    100% { outline-color: #00f0ff; }
+}
+
+/* Customizer Editor Overlay */
+.hud-editor-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 70;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.hud-editor-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Customizer Top Toolbar */
+.hud-editor-toolbar {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 14px;
+    background: rgba(8, 14, 24, 0.92);
+    border: 1.5px solid rgba(0, 240, 255, 0.65);
+    border-radius: 20px;
+    box-shadow: 0 0 25px rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    white-space: nowrap;
+}
+
+.hud-editor-title {
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    color: #00f0ff;
+    text-transform: uppercase;
+}
+
+.hud-editor-presets {
+    display: flex;
+    gap: 6px;
+}
+
+.hud-editor-actions {
+    display: flex;
+    gap: 6px;
+    margin-left: 6px;
+    border-left: 1px solid rgba(255, 255, 255, 0.2);
+    padding-left: 8px;
+}
+
+.hud-editor-btn {
+    border: 1px solid rgba(0, 240, 255, 0.4);
+    background: rgba(15, 25, 40, 0.7);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.12s ease;
+}
+
+.hud-editor-btn:hover, .hud-editor-btn:active {
+    border-color: #00f0ff;
+    background: rgba(0, 240, 255, 0.25);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
+}
+
+.hud-editor-btn.btn-save {
+    background: rgba(57, 211, 83, 0.3);
+    border-color: #39d353;
+    color: #39d353;
+}
+
+.hud-editor-btn.btn-save:hover {
+    background: rgba(57, 211, 83, 0.5);
+    box-shadow: 0 0 12px rgba(57, 211, 83, 0.6);
+}
+
+.hud-editor-btn.btn-reset {
+    background: rgba(255, 180, 0, 0.25);
+    border-color: #ffb400;
+    color: #ffb400;
+}
+
+.hud-editor-btn.btn-cancel {
+    background: rgba(255, 75, 75, 0.25);
+    border-color: #ff4b4b;
+    color: #ff4b4b;
+}
+
+/* Floating Inspector Panel */
+.hud-editor-inspector {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 16px;
+    width: 290px;
+    background: rgba(8, 14, 24, 0.92);
+    border: 1.5px solid rgba(0, 240, 255, 0.6);
+    border-radius: 12px;
+    box-shadow: 0 4px 25px rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+}
+
+.hud-editor-inspector.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.inspector-header {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #ffb400;
+    text-transform: uppercase;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    padding-bottom: 4px;
+}
+
+.inspector-row {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 9px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.inspector-row input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(0, 240, 255, 0.25);
+    outline: none;
+}
+
+.inspector-row input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #00f0ff;
+    box-shadow: 0 0 8px rgba(0, 240, 255, 0.8);
+    cursor: pointer;
+}
+
+.inspector-row-check {
+    font-size: 9px;
+    color: rgba(255, 255, 255, 0.9);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+}
+
 /* Safe Area Inset Support for Notched Devices */
 @supports (padding: max(0px)) {
     .touch-hud-overlay {
