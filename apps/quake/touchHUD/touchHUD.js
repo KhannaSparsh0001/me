@@ -1,8 +1,12 @@
 /**
- * LibreQuake — Cyberpunk Touchscreen HUD (Dual-Joystick Engine)
- * Phase 1: Native Ultra-Widescreen Multi-Touch Engine
- * - Left Virtual Joystick: Movement (Forward/Back/Strafe + Auto-Sprint Latch)
- * - Right Virtual Joystick: Direction / Aim (Proportional Yaw/Pitch Camera Rotation)
+ * LibreQuake — Cyberpunk Touchscreen HUD (Dual-Joystick & Combat System)
+ * Phase 2: Frosted-Glass Action Triggers & 8-Slot Radial Weapon Wheel
+ * 
+ * - Left Virtual Joystick: Movement (Walk/Run/Strafe + Auto-Sprint)
+ * - Right Virtual Joystick: Direction / Aim (Continuous Yaw/Pitch Turning)
+ * - Action Triggers: Primary Fire (+attack), Claw Fire (Top-Left), Jump (+jump), Use (+use), Run Toggle (+speed)
+ * - Weapon System: Next/Prev buttons + Active Weapon Badge with 8-slot Radial Selector Wheel
+ * - Top Telemetry Bar: Pause (Menu), Stats (+showscores), Settings
  */
 
 (function (window) {
@@ -10,7 +14,7 @@
 
     var TouchHUD = {
         active: false,
-        version: '1.0.0-phase1',
+        version: '1.2.0-phase2',
 
         // Motion & Look state
         moveVec: { x: 0, y: 0 },
@@ -28,6 +32,7 @@
         // Touch Tracking Identifiers
         moveTouchId: null,
         lookTouchId: null,
+        buttonTouches: {}, // { touchId: buttonElement }
 
         // Positions
         leftStickCenter: { x: 0, y: 0 },
@@ -43,12 +48,37 @@
         rightBase: null,
         rightKnob: null,
 
+        // Action Buttons
+        btnFire: null,
+        btnClawFire: null,
+        btnJump: null,
+        btnUse: null,
+        btnRun: null,
+        btnWeapNext: null,
+        btnWeapPrev: null,
+        btnWeapBadge: null,
+        badgeIconEl: null,
+        badgeNameEl: null,
+        btnPause: null,
+        btnStats: null,
+        btnSettings: null,
+
+        // Weapon Long-Press Timer
+        weaponPressTimer: null,
+        weaponPressStart: { x: 0, y: 0 },
+
         // Lifecycle & Initialization
         init: function (parentEl) {
             if (this.container) return;
 
             var target = parentEl || document.getElementById('viewport') || document.body;
             this.buildDOM(target);
+
+            // Initialize WeaponWheel if loaded
+            if (window.WeaponWheel) {
+                window.WeaponWheel.init(this.container);
+            }
+
             this.bindEvents();
             this.resetPositions();
 
@@ -62,7 +92,7 @@
 
             // Expose globally for WebQuake engine hooks
             window.TouchHUD = this;
-            console.log('[TouchHUD] Dual-Joystick Engine initialized. Active:', this.active);
+            console.log('[TouchHUD] Dual-Joystick & Combat System initialized. Active:', this.active);
         },
 
         buildDOM: function (parent) {
@@ -70,7 +100,7 @@
             overlay.className = 'touch-hud-overlay';
             overlay.id = 'touch-hud-overlay';
 
-            // Left Touch Zone (Movement)
+            // 1. Left Touch Zone (Movement)
             var lZone = document.createElement('div');
             lZone.className = 'hud-zone hud-zone-left';
 
@@ -97,7 +127,7 @@
             lBase.appendChild(lLabel);
             lZone.appendChild(lBase);
 
-            // Right Touch Zone (Direction / Aim)
+            // 2. Right Touch Zone (Direction / Aim)
             var rZone = document.createElement('div');
             rZone.className = 'hud-zone hud-zone-right';
 
@@ -121,6 +151,99 @@
 
             overlay.appendChild(lZone);
             overlay.appendChild(rZone);
+
+            // 3. Top Navigation Telemetry Bar
+            var topBar = document.createElement('div');
+            topBar.className = 'hud-top-bar';
+
+            var btnPause = document.createElement('button');
+            btnPause.className = 'hud-btn hud-btn-util hud-btn-pause';
+            btnPause.innerHTML = '<span class="hud-btn-icon">❚❚</span><span>MENU</span>';
+
+            var btnStats = document.createElement('button');
+            btnStats.className = 'hud-btn hud-btn-util hud-btn-stats';
+            btnStats.innerHTML = '<span class="hud-btn-icon">📊</span><span>STATS</span>';
+
+            var btnSettings = document.createElement('button');
+            btnSettings.className = 'hud-btn hud-btn-util hud-btn-settings';
+            btnSettings.innerHTML = '<span class="hud-btn-icon">⚙️</span><span>HUD</span>';
+
+            topBar.appendChild(btnPause);
+            topBar.appendChild(btnStats);
+            topBar.appendChild(btnSettings);
+            overlay.appendChild(topBar);
+
+            // 4. Secondary / Claw Fire Button (Top-Left for 3-finger / 4-finger claw)
+            var btnClawFire = document.createElement('button');
+            btnClawFire.className = 'hud-btn hud-btn-claw-fire';
+            btnClawFire.id = 'hud-btn-claw-fire';
+            btnClawFire.innerHTML = '<span class="claw-trigger-icon">⌖</span><span class="claw-trigger-label">FIRE</span>';
+            overlay.appendChild(btnClawFire);
+
+            // 5. Run Toggle Button (Left flank near move stick)
+            var btnRun = document.createElement('button');
+            btnRun.className = 'hud-btn hud-btn-run';
+            btnRun.id = 'hud-btn-run';
+            btnRun.innerHTML = '⚡ RUN';
+            overlay.appendChild(btnRun);
+
+            // 6. Combat Action Buttons (Right quadrant)
+            // Primary Fire Button
+            var btnFire = document.createElement('button');
+            btnFire.className = 'hud-btn hud-btn-fire';
+            btnFire.id = 'hud-btn-fire';
+            btnFire.innerHTML = '<div class="fire-crosshair">⌖</div><div class="fire-label">FIRE</div>';
+            overlay.appendChild(btnFire);
+
+            // Jump Button
+            var btnJump = document.createElement('button');
+            btnJump.className = 'hud-btn hud-btn-jump';
+            btnJump.id = 'hud-btn-jump';
+            btnJump.innerHTML = '<div class="jump-arrow">▲</div><div class="jump-label">JUMP</div>';
+            overlay.appendChild(btnJump);
+
+            // Use / Interact Button
+            var btnUse = document.createElement('button');
+            btnUse.className = 'hud-btn hud-btn-use';
+            btnUse.id = 'hud-btn-use';
+            btnUse.innerHTML = '<span>✋</span><span class="use-label">USE</span>';
+            overlay.appendChild(btnUse);
+
+            // 7. Weapon Controls Cluster (Right Flank)
+            var weapCluster = document.createElement('div');
+            weapCluster.className = 'hud-weapon-cluster';
+
+            var btnWeapPrev = document.createElement('button');
+            btnWeapPrev.className = 'hud-btn hud-weap-cycle hud-weap-prev';
+            btnWeapPrev.innerText = '◀';
+            btnWeapPrev.title = 'Previous Weapon';
+
+            var btnWeapBadge = document.createElement('button');
+            btnWeapBadge.className = 'hud-btn hud-weap-badge';
+            btnWeapBadge.id = 'hud-weap-badge';
+            btnWeapBadge.title = 'Hold for Radial Wheel / Tap to Swap';
+
+            var badgeIcon = document.createElement('span');
+            badgeIcon.className = 'badge-icon';
+            badgeIcon.innerText = '🔫';
+
+            var badgeName = document.createElement('span');
+            badgeName.className = 'badge-name';
+            badgeName.innerText = 'SG';
+
+            btnWeapBadge.appendChild(badgeIcon);
+            btnWeapBadge.appendChild(badgeName);
+
+            var btnWeapNext = document.createElement('button');
+            btnWeapNext.className = 'hud-btn hud-weap-cycle hud-weap-next';
+            btnWeapNext.innerText = '▶';
+            btnWeapNext.title = 'Next Weapon';
+
+            weapCluster.appendChild(btnWeapPrev);
+            weapCluster.appendChild(btnWeapBadge);
+            weapCluster.appendChild(btnWeapNext);
+            overlay.appendChild(weapCluster);
+
             parent.appendChild(overlay);
 
             this.container = overlay;
@@ -131,6 +254,20 @@
             this.leftLatch = lSprintLatch;
             this.rightBase = rBase;
             this.rightKnob = rKnob;
+
+            this.btnFire = btnFire;
+            this.btnClawFire = btnClawFire;
+            this.btnJump = btnJump;
+            this.btnUse = btnUse;
+            this.btnRun = btnRun;
+            this.btnWeapNext = btnWeapNext;
+            this.btnWeapPrev = btnWeapPrev;
+            this.btnWeapBadge = btnWeapBadge;
+            this.badgeIconEl = badgeIcon;
+            this.badgeNameEl = badgeName;
+            this.btnPause = btnPause;
+            this.btnStats = btnStats;
+            this.btnSettings = btnSettings;
         },
 
         resetPositions: function () {
@@ -138,14 +275,14 @@
             var w = this.container.clientWidth || window.innerWidth;
             var h = this.container.clientHeight || window.innerHeight;
 
-            // Default Left Stick: 20% from left, 75% from top
+            // Movement Stick: 18% from left, 78% from top
             this.leftStickCenter.x = Math.max(75, w * 0.18);
             this.leftStickCenter.y = Math.min(h - 75, h * 0.78);
             this.leftBase.style.left = this.leftStickCenter.x + 'px';
             this.leftBase.style.top = this.leftStickCenter.y + 'px';
 
-            // Default Right Stick: 82% from left, 75% from top
-            this.rightStickCenter.x = Math.min(w - 75, w * 0.82);
+            // Direction Stick: 62% from left, 78% from top (leaves room for Fire button on far right)
+            this.rightStickCenter.x = Math.min(w * 0.65, w - 165);
             this.rightStickCenter.y = Math.min(h - 75, h * 0.78);
             this.rightBase.style.left = this.rightStickCenter.x + 'px';
             this.rightBase.style.top = this.rightStickCenter.y + 'px';
@@ -154,19 +291,26 @@
         bindEvents: function () {
             var self = this;
 
+            // Touch Dispatcher for Joystick Zones & Gestures
             var onTouchStart = function (e) {
                 if (!self.active) return;
                 var rect = self.container.getBoundingClientRect();
 
                 for (var i = 0; i < e.changedTouches.length; i++) {
                     var touch = e.changedTouches[i];
+                    var target = document.elementFromPoint(touch.clientX, touch.clientY);
+
+                    // If touching an interactive button or active weapon wheel, don't trigger joysticks!
+                    if (target && target.closest('.hud-btn, .hud-weapon-wheel')) {
+                        continue;
+                    }
+
                     var tx = touch.clientX - rect.left;
                     var ty = touch.clientY - rect.top;
 
                     // Left Screen Half: Movement Joystick
                     if (tx < rect.width * 0.5 && self.moveTouchId === null) {
                         self.moveTouchId = touch.identifier;
-                        // Dynamically anchor to touch position if within reasonable margin
                         self.leftStickCenter.x = Math.max(65, Math.min(rect.width * 0.5 - 65, tx));
                         self.leftStickCenter.y = Math.max(65, Math.min(rect.height - 65, ty));
                         self.leftBase.style.left = self.leftStickCenter.x + 'px';
@@ -187,7 +331,6 @@
                         self.vibrate(8);
                     }
                 }
-                e.preventDefault();
             };
 
             var onTouchMove = function (e) {
@@ -203,6 +346,8 @@
                         self.updateMoveTouch(tx, ty);
                     } else if (touch.identifier === self.lookTouchId) {
                         self.updateLookTouch(tx, ty);
+                    } else if (window.WeaponWheel && window.WeaponWheel.visible && touch.identifier === window.WeaponWheel.touchId) {
+                        window.WeaponWheel.updateTouch(tx, ty);
                     }
                 }
                 e.preventDefault();
@@ -223,19 +368,112 @@
                         self.lookVec.y = 0;
                         self.rightKnob.style.transform = 'translate(-50%, -50%)';
                         self.rightBase.classList.remove('active');
+                    } else if (window.WeaponWheel && window.WeaponWheel.visible && touch.identifier === window.WeaponWheel.touchId) {
+                        window.WeaponWheel.close(true);
                     }
                 }
-                e.preventDefault();
-            };
-
-            var onTouchCancel = function (e) {
-                onTouchEnd(e);
             };
 
             this.container.addEventListener('touchstart', onTouchStart, { passive: false });
             this.container.addEventListener('touchmove', onTouchMove, { passive: false });
             this.container.addEventListener('touchend', onTouchEnd, { passive: false });
-            this.container.addEventListener('touchcancel', onTouchCancel, { passive: false });
+            this.container.addEventListener('touchcancel', onTouchEnd, { passive: false });
+
+            // Button Event Bindings
+            this.bindButtonAction(this.btnFire, '+attack', '-attack');
+            this.bindButtonAction(this.btnClawFire, '+attack', '-attack');
+            this.bindButtonAction(this.btnJump, '+jump', '-jump');
+            this.bindButtonAction(this.btnUse, '+use', '-use');
+            this.bindButtonAction(this.btnStats, '+showscores', '-showscores');
+
+            // Run Toggle Button
+            var handleRunToggle = function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                self.setSprint(!self.sprintActive);
+                self.vibrate(12);
+            };
+            this.btnRun.addEventListener('touchstart', handleRunToggle, { passive: false });
+            this.btnRun.addEventListener('mousedown', handleRunToggle);
+
+            // Pause / Menu Button
+            var handlePause = function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (window.M && typeof window.M.ToggleMenu_f === 'function') {
+                    window.M.ToggleMenu_f();
+                } else {
+                    self.sendCmd('togglemenu');
+                }
+                self.vibrate(10);
+            };
+            this.btnPause.addEventListener('touchstart', handlePause, { passive: false });
+            this.btnPause.addEventListener('mousedown', handlePause);
+
+            // Settings / Customizer Button
+            var handleSettings = function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (window.HUDCustomizer && typeof window.HUDCustomizer.toggleEditMode === 'function') {
+                    window.HUDCustomizer.toggleEditMode();
+                } else {
+                    alert('HUD Customizer (Phase 3)');
+                }
+                self.vibrate(12);
+            };
+            this.btnSettings.addEventListener('touchstart', handleSettings, { passive: false });
+            this.btnSettings.addEventListener('mousedown', handleSettings);
+
+            // Weapon Cycle Buttons
+            var handleWeapNext = function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (window.WeaponWheel) window.WeaponWheel.nextWeapon();
+            };
+            this.btnWeapNext.addEventListener('touchstart', handleWeapNext, { passive: false });
+            this.btnWeapNext.addEventListener('mousedown', handleWeapNext);
+
+            var handleWeapPrev = function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (window.WeaponWheel) window.WeaponWheel.prevWeapon();
+            };
+            this.btnWeapPrev.addEventListener('touchstart', handleWeapPrev, { passive: false });
+            this.btnWeapPrev.addEventListener('mousedown', handleWeapPrev);
+
+            // Weapon Badge (Tap for quick swap / Hold for Radial Wheel)
+            var onBadgeTouchStart = function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                var touch = e.touches ? e.touches[0] : e;
+                var rect = self.container.getBoundingClientRect();
+                self.weaponPressStart = { x: touch.clientX - rect.left, y: touch.clientY - rect.top };
+
+                self.weaponPressTimer = setTimeout(function () {
+                    self.weaponPressTimer = null;
+                    if (window.WeaponWheel) {
+                        window.WeaponWheel.open(self.weaponPressStart.x, self.weaponPressStart.y, touch.identifier || 1);
+                    }
+                }, 160);
+            };
+
+            var onBadgeTouchEnd = function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (self.weaponPressTimer) {
+                    clearTimeout(self.weaponPressTimer);
+                    self.weaponPressTimer = null;
+                    // Quick tap -> quick swap last weapon
+                    if (window.WeaponWheel) {
+                        window.WeaponWheel.quickSwapLast();
+                    }
+                }
+            };
+
+            this.btnWeapBadge.addEventListener('touchstart', onBadgeTouchStart, { passive: false });
+            this.btnWeapBadge.addEventListener('touchend', onBadgeTouchEnd, { passive: false });
+            this.btnWeapBadge.addEventListener('mousedown', onBadgeTouchStart);
+            this.btnWeapBadge.addEventListener('mouseup', onBadgeTouchEnd);
 
             window.addEventListener('resize', function () {
                 self.resetPositions();
@@ -243,6 +481,41 @@
             window.addEventListener('orientationchange', function () {
                 setTimeout(function () { self.resetPositions(); }, 150);
             });
+        },
+
+        bindButtonAction: function (btn, downCmd, upCmd) {
+            var self = this;
+            if (!btn) return;
+
+            var onDown = function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                btn.classList.add('active');
+                self.sendCmd(downCmd);
+                self.vibrate(10);
+            };
+
+            var onUp = function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                btn.classList.remove('active');
+                self.sendCmd(upCmd);
+            };
+
+            btn.addEventListener('touchstart', onDown, { passive: false });
+            btn.addEventListener('touchend', onUp, { passive: false });
+            btn.addEventListener('touchcancel', onUp, { passive: false });
+
+            btn.addEventListener('mousedown', onDown);
+            btn.addEventListener('mouseup', onUp);
+            btn.addEventListener('mouseleave', onUp);
+        },
+
+        sendCmd: function (cmd) {
+            if (!cmd) return;
+            if (window.Cmd) {
+                window.Cmd.text += cmd + '\n';
+            }
         },
 
         updateMoveTouch: function (tx, ty) {
@@ -253,16 +526,12 @@
             // Auto-sprint check: if pulled straight up past 1.15x max radius
             if (dy < -this.maxRadius * 1.15 && Math.abs(dx) < this.maxRadius * 0.75) {
                 if (!this.sprintActive) {
-                    this.sprintActive = true;
-                    this.leftLatch.classList.add('latched');
-                    this.leftKnob.classList.add('latched');
+                    this.setSprint(true);
                     this.vibrate(15);
                 }
             } else if (dy > 0 && this.sprintActive) {
                 // Pulling backward cancels auto-sprint latch
-                this.sprintActive = false;
-                this.leftLatch.classList.remove('latched');
-                this.leftKnob.classList.remove('latched');
+                this.setSprint(false);
             }
 
             var angle = Math.atan2(dy, dx);
@@ -279,7 +548,6 @@
             } else {
                 var remapped = (normDist - this.deadzone) / (1 - this.deadzone);
                 this.moveVec.x = Math.cos(angle) * remapped;
-                // Invert dy: screen Y down is negative in 3D Quake forwardmove
                 this.moveVec.y = -Math.sin(angle) * remapped;
             }
         },
@@ -317,11 +585,7 @@
             if (this.lookVec.x === 0 && this.lookVec.y === 0) {
                 return null;
             }
-            // Proportional continuous turning rate
-            // X is horizontal turning (yaw): negative turns left, positive turns right
-            // Invert sign to match IN.mouse_x convention (mouse_x positive turns right)
             var yawDelta = this.lookVec.x * this.sensitivityX * 9.0;
-            // Y is pitch: look up/down
             var pitchDelta = (this.invertY ? -1 : 1) * this.lookVec.y * this.sensitivityY * 7.5;
 
             return {
@@ -345,6 +609,19 @@
                     this.leftKnob.classList.remove('latched');
                 }
             }
+            if (this.btnRun) {
+                if (this.sprintActive) {
+                    this.btnRun.classList.add('active');
+                } else {
+                    this.btnRun.classList.remove('active');
+                }
+            }
+        },
+
+        updateWeaponBadge: function (weapon) {
+            if (!weapon) return;
+            if (this.badgeIconEl) this.badgeIconEl.innerText = weapon.icon;
+            if (this.badgeNameEl) this.badgeNameEl.innerText = weapon.short;
         },
 
         vibrate: function (ms) {

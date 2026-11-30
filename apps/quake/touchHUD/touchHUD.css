@@ -1,4 +1,4 @@
-/* LibreQuake — Cyberpunk Touchscreen HUD (Dual-Joystick Engine) */
+/* LibreQuake — Cyberpunk Touchscreen HUD (Dual-Joystick & Combat System) */
 
 .touch-hud-overlay {
     position: absolute;
@@ -12,6 +12,35 @@
     touch-action: none;
     overflow: hidden;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+/* Common Interactive Button Styles */
+.hud-btn {
+    pointer-events: auto;
+    cursor: pointer;
+    border: none;
+    outline: none;
+    background: rgba(10, 16, 26, 0.45);
+    border: 1.5px solid rgba(0, 240, 255, 0.4);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.15), inset 0 0 8px rgba(0, 240, 255, 0.1);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: #ffffff;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    transition: transform 0.08s ease, border-color 0.12s, background-color 0.12s, box-shadow 0.12s;
+}
+
+.hud-btn:active, .hud-btn.active {
+    border-color: #ffb400 !important;
+    background: rgba(255, 180, 0, 0.3) !important;
+    box-shadow: 0 0 16px rgba(255, 180, 0, 0.6), inset 0 0 10px rgba(255, 180, 0, 0.4) !important;
+    transform: scale(0.93);
 }
 
 /* Touch Control Zones (Lower Left & Right Quadrants) */
@@ -101,7 +130,6 @@
     box-shadow: 0 0 12px rgba(255, 180, 0, 0.6), inset 0 0 8px rgba(255, 180, 0, 0.6);
 }
 
-/* Sub-stick Crosshair Reticle / Center indicator */
 .hud-joystick-center {
     position: absolute;
     width: 6px;
@@ -114,7 +142,7 @@
     pointer-events: none;
 }
 
-/* Right Stick Unique Accent */
+/* Right Direction Stick Unique Accent */
 .hud-joystick-base.direction-stick {
     border-color: rgba(255, 113, 206, 0.4);
     box-shadow: 0 0 15px rgba(255, 113, 206, 0.2), inset 0 0 12px rgba(255, 113, 206, 0.15);
@@ -131,7 +159,6 @@
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5), inset 0 0 8px rgba(255, 113, 206, 0.5);
 }
 
-/* Direction stick label */
 .hud-stick-label {
     position: absolute;
     bottom: -22px;
@@ -143,6 +170,314 @@
     color: rgba(255, 255, 255, 0.5);
     text-transform: uppercase;
     white-space: nowrap;
+}
+
+/* ========================================================================= */
+/* Phase 2: Combat Triggers & Action Controls                                */
+/* ========================================================================= */
+
+/* Primary Fire Button (Large Circular Trigger on Lower Right) */
+.hud-btn-fire {
+    position: absolute;
+    bottom: 24px;
+    right: 24px;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 75, 75, 0.25) 0%, rgba(20, 10, 15, 0.65) 90%);
+    border: 2px solid rgba(255, 75, 75, 0.7);
+    box-shadow: 0 0 18px rgba(255, 75, 75, 0.35), inset 0 0 12px rgba(255, 75, 75, 0.25);
+    flex-direction: column;
+    z-index: 52;
+}
+
+.hud-btn-fire:active, .hud-btn-fire.active {
+    border-color: #ff2222 !important;
+    background: radial-gradient(circle, rgba(255, 50, 50, 0.55) 0%, rgba(40, 10, 10, 0.85) 90%) !important;
+    box-shadow: 0 0 24px rgba(255, 40, 40, 0.8), inset 0 0 16px rgba(255, 40, 40, 0.6) !important;
+}
+
+.fire-crosshair {
+    font-size: 24px;
+    line-height: 22px;
+    color: #ff5555;
+    text-shadow: 0 0 8px rgba(255, 80, 80, 0.8);
+}
+
+.fire-label {
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    color: rgba(255, 255, 255, 0.85);
+    margin-top: 1px;
+}
+
+/* Secondary / Claw Fire Button (Top-Left for Left Index Finger) */
+.hud-btn-claw-fire {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    width: 58px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(255, 75, 75, 0.6);
+    background: rgba(30, 10, 15, 0.5);
+    gap: 4px;
+    z-index: 52;
+}
+
+.claw-trigger-icon {
+    font-size: 16px;
+    color: #ff6666;
+}
+
+.claw-trigger-label {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #ffffff;
+}
+
+/* Jump Button */
+.hud-btn-jump {
+    position: absolute;
+    bottom: 110px;
+    right: 28px;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    flex-direction: column;
+    border-color: rgba(0, 240, 255, 0.6);
+    z-index: 52;
+}
+
+.jump-arrow {
+    font-size: 16px;
+    line-height: 14px;
+    color: #00f0ff;
+    text-shadow: 0 0 8px rgba(0, 240, 255, 0.8);
+}
+
+.jump-label {
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: rgba(255, 255, 255, 0.8);
+    margin-top: 2px;
+}
+
+/* Use / Interact Button */
+.hud-btn-use {
+    position: absolute;
+    bottom: 110px;
+    right: 96px;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    flex-direction: column;
+    font-size: 15px;
+    border-color: rgba(57, 211, 83, 0.6);
+    z-index: 52;
+}
+
+.use-label {
+    font-size: 7px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: rgba(255, 255, 255, 0.85);
+    margin-top: -2px;
+}
+
+/* Run Toggle Button */
+.hud-btn-run {
+    position: absolute;
+    bottom: 24px;
+    left: 18px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 16px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    z-index: 52;
+}
+
+/* Weapon Controls Cluster (Right Flank) */
+.hud-weapon-cluster {
+    position: absolute;
+    top: 45%;
+    right: 12px;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    z-index: 52;
+}
+
+.hud-weap-cycle {
+    width: 32px;
+    height: 28px;
+    border-radius: 6px;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.hud-weap-badge {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    flex-direction: column;
+    border-color: rgba(255, 180, 0, 0.6);
+    background: radial-gradient(circle, rgba(255, 180, 0, 0.15) 0%, rgba(15, 15, 20, 0.65) 90%);
+}
+
+.badge-icon {
+    font-size: 18px;
+    line-height: 18px;
+}
+
+.badge-name {
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #ffb400;
+    margin-top: 2px;
+}
+
+/* Top Navigation Telemetry Bar */
+.hud-top-bar {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 52;
+}
+
+.hud-btn-util {
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 14px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    gap: 4px;
+}
+
+.hud-btn-icon {
+    font-size: 11px;
+}
+
+/* ========================================================================= */
+/* Phase 2: 8-Slot Radial Weapon Selector Wheel                              */
+/* ========================================================================= */
+
+.hud-weapon-wheel {
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(5, 10, 20, 0.75) 0%, rgba(10, 20, 35, 0.88) 75%);
+    border: 2px solid rgba(0, 240, 255, 0.55);
+    box-shadow: 0 0 30px rgba(0, 240, 255, 0.35), inset 0 0 25px rgba(0, 240, 255, 0.2);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transform: translate(-50%, -50%) scale(0.7);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 60;
+    transition: transform 0.15s cubic-bezier(0.18, 0.89, 0.32, 1.28), opacity 0.15s ease-out;
+}
+
+.hud-weapon-wheel.visible {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    pointer-events: auto;
+}
+
+/* Wheel Center Hub */
+.hud-wheel-hub {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 240, 255, 0.25) 0%, rgba(10, 20, 30, 0.85) 90%);
+    border: 1.5px solid rgba(0, 240, 255, 0.8);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+    pointer-events: none;
+}
+
+.hud-wheel-hub-icon {
+    font-size: 20px;
+    line-height: 20px;
+}
+
+.hud-wheel-hub-text {
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #ffb400;
+    margin-top: 2px;
+    text-align: center;
+    max-width: 58px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Wheel Perimeter Slices */
+.hud-wheel-slice {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(15, 25, 40, 0.7);
+    border: 1.5px solid rgba(0, 240, 255, 0.45);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+    pointer-events: none;
+    transition: transform 0.1s ease, border-color 0.1s, background-color 0.1s, box-shadow 0.1s;
+}
+
+.hud-wheel-slice.selected {
+    border-color: #ffb400 !important;
+    background: rgba(255, 180, 0, 0.4) !important;
+    box-shadow: 0 0 20px rgba(255, 180, 0, 0.8), inset 0 0 10px rgba(255, 180, 0, 0.5) !important;
+    transform: scale(1.22) !important;
+    color: #ffffff !important;
+}
+
+.hud-slice-num {
+    font-size: 7px;
+    font-weight: 900;
+    color: #00f0ff;
+    line-height: 7px;
+}
+
+.hud-wheel-slice.selected .hud-slice-num {
+    color: #ffb400;
+}
+
+.hud-slice-name {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
 }
 
 /* Safe Area Inset Support for Notched Devices */
