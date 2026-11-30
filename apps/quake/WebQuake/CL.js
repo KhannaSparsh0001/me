@@ -398,7 +398,19 @@ CL.BaseMove = function()
 	else
 		cmd.forwardmove = 0.0;
 
-	if ((CL.kbuttons[CL.kbutton.speed].state & 1) !== 0)
+	// TouchHUD Analog Movement Hook (Left Virtual Joystick)
+	if (typeof window !== 'undefined' && window.TouchHUD && window.TouchHUD.active) {
+		var moveVec = window.TouchHUD.getMoveVector ? window.TouchHUD.getMoveVector() : null;
+		if (moveVec && (moveVec.x !== 0 || moveVec.y !== 0)) {
+			cmd.forwardmove += (moveVec.y > 0 ? CL.forwardspeed.value : CL.backspeed.value) * moveVec.y;
+			cmd.sidemove += CL.sidespeed.value * moveVec.x;
+		}
+	}
+
+	var isSprint = ((CL.kbuttons[CL.kbutton.speed].state & 1) !== 0) ||
+		(typeof window !== 'undefined' && window.TouchHUD && window.TouchHUD.isSprintActive && window.TouchHUD.isSprintActive());
+
+	if (isSprint)
 	{
 		cmd.forwardmove *= CL.movespeedkey.value;
 		cmd.sidemove *= CL.movespeedkey.value;

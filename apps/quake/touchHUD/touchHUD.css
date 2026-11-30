@@ -1,0 +1,156 @@
+/* LibreQuake — Cyberpunk Touchscreen HUD (Dual-Joystick Engine) */
+
+.touch-hud-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 50;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+/* Touch Control Zones (Lower Left & Right Quadrants) */
+.hud-zone {
+    position: absolute;
+    bottom: 0;
+    height: 70%;
+    width: 50%;
+    pointer-events: auto;
+}
+
+.hud-zone-left {
+    left: 0;
+}
+
+.hud-zone-right {
+    right: 0;
+}
+
+/* Virtual Joystick Elements */
+.hud-joystick-base {
+    position: absolute;
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 240, 255, 0.08) 0%, rgba(10, 16, 26, 0.45) 75%);
+    border: 2px solid rgba(0, 240, 255, 0.35);
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.2), inset 0 0 12px rgba(0, 240, 255, 0.15);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    transition: border-color 0.2s, box-shadow 0.2s, opacity 0.2s;
+    opacity: 0.85;
+}
+
+.hud-joystick-base.active {
+    border-color: rgba(0, 240, 255, 0.8);
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.45), inset 0 0 16px rgba(0, 240, 255, 0.25);
+    opacity: 1;
+}
+
+/* Sprint indicator latch zone on movement stick */
+.hud-sprint-latch {
+    position: absolute;
+    top: -24px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: rgba(255, 255, 255, 0.6);
+    background: rgba(10, 16, 26, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    text-transform: uppercase;
+    transition: all 0.2s ease;
+}
+
+.hud-sprint-latch.latched {
+    color: #ffb400;
+    border-color: #ffb400;
+    background: rgba(255, 180, 0, 0.25);
+    box-shadow: 0 0 10px rgba(255, 180, 0, 0.6);
+}
+
+/* Inner Joystick Knob */
+.hud-joystick-knob {
+    position: absolute;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, rgba(0, 240, 255, 0.6) 0%, rgba(10, 24, 40, 0.85) 90%);
+    border: 2px solid rgba(0, 240, 255, 0.7);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5), inset 0 0 8px rgba(0, 240, 255, 0.5);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    transition: transform 0.05s ease-out;
+}
+
+.hud-joystick-knob.latched {
+    border-color: #ffb400;
+    background: radial-gradient(circle at 35% 35%, rgba(255, 180, 0, 0.7) 0%, rgba(40, 24, 10, 0.9) 90%);
+    box-shadow: 0 0 12px rgba(255, 180, 0, 0.6), inset 0 0 8px rgba(255, 180, 0, 0.6);
+}
+
+/* Sub-stick Crosshair Reticle / Center indicator */
+.hud-joystick-center {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(0, 240, 255, 0.75);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+/* Right Stick Unique Accent */
+.hud-joystick-base.direction-stick {
+    border-color: rgba(255, 113, 206, 0.4);
+    box-shadow: 0 0 15px rgba(255, 113, 206, 0.2), inset 0 0 12px rgba(255, 113, 206, 0.15);
+}
+
+.hud-joystick-base.direction-stick.active {
+    border-color: rgba(255, 113, 206, 0.85);
+    box-shadow: 0 0 20px rgba(255, 113, 206, 0.45), inset 0 0 16px rgba(255, 113, 206, 0.25);
+}
+
+.hud-joystick-base.direction-stick .hud-joystick-knob {
+    background: radial-gradient(circle at 35% 35%, rgba(255, 113, 206, 0.6) 0%, rgba(40, 10, 30, 0.85) 90%);
+    border-color: rgba(255, 113, 206, 0.7);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5), inset 0 0 8px rgba(255, 113, 206, 0.5);
+}
+
+/* Direction stick label */
+.hud-stick-label {
+    position: absolute;
+    bottom: -22px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: rgba(255, 255, 255, 0.5);
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* Safe Area Inset Support for Notched Devices */
+@supports (padding: max(0px)) {
+    .touch-hud-overlay {
+        padding-left: max(12px, env(safe-area-inset-left));
+        padding-right: max(12px, env(safe-area-inset-right));
+        padding-bottom: max(10px, env(safe-area-inset-bottom));
+        padding-top: max(8px, env(safe-area-inset-top));
+    }
+}

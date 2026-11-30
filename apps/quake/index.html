@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <base href="/apps/quake/">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>LibreQuake v0.1 // Open Source 3D Engine</title>
+    <link rel="stylesheet" href="touchHUD/touchHUD.css?v=1.0.0">
     <style>
         * {
             box-sizing: border-box;
@@ -96,6 +97,25 @@
             width: 100vw !important;
             height: 100vh !important;
             object-fit: contain !important;
+        }
+
+        /* Mobile Landscape Full-Bleed Edge-to-Edge */
+        @media (max-width: 950px) and (orientation: landscape), (max-height: 520px) {
+            body {
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .menu-bar, .status-bar {
+                display: none !important;
+            }
+            .viewport-wrapper {
+                margin: 0 !important;
+                border: none !important;
+                width: 100vw !important;
+                height: 100vh !important;
+                max-width: 100vw !important;
+                max-height: 100vh !important;
+            }
         }
 
         #progress {
@@ -345,10 +365,13 @@
         </div>
     </div>
 
+    <!-- Touchscreen Mobile HUD Engine -->
+    <script type="text/javascript" src="touchHUD/touchHUD.js?v=1.0.0"></script>
+
     <!-- WebQuake Engine Scripts -->
     <script type="text/javascript" src="WebQuake/CDAudio.js?v=1.09.3"></script>
     <script type="text/javascript" src="WebQuake/Chase.js?v=1.09.3"></script>
-    <script type="text/javascript" src="WebQuake/CL.js?v=1.09.3"></script>
+    <script type="text/javascript" src="WebQuake/CL.js?v=1.10.0-lq"></script>
     <script type="text/javascript" src="WebQuake/Cmd.js?v=1.09.3"></script>
     <script type="text/javascript" src="WebQuake/COM.js?v=1.10.0-lq"></script>
     <script type="text/javascript" src="WebQuake/Console.js?v=1.09.3"></script>
@@ -359,7 +382,7 @@
     <script type="text/javascript" src="WebQuake/ED.js?v=1.10.0-lq"></script>
     <script type="text/javascript" src="WebQuake/GL.js?v=1.09.3"></script>
     <script type="text/javascript" src="WebQuake/Host.js?v=1.09.3"></script>
-    <script type="text/javascript" src="WebQuake/IN.js?v=1.09.3"></script>
+    <script type="text/javascript" src="WebQuake/IN.js?v=1.10.0-lq"></script>
     <script type="text/javascript" src="WebQuake/Key.js?v=1.09.3"></script>
     <script type="text/javascript" src="WebQuake/M.js?v=1.09.3"></script>
     <script type="text/javascript" src="WebQuake/Mod.js?v=1.09.3"></script>
@@ -776,6 +799,11 @@ void main(void)
 </script>
 
     <script>
+        // Initialize TouchHUD Dual-Joystick Engine
+        if (window.TouchHUD) {
+            window.TouchHUD.init(document.getElementById('viewport'));
+        }
+
         // Register in Win95 Process Manager
         try {
             if (window.parent && window.parent.ProcessManager) {

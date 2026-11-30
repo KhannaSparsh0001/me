@@ -59,11 +59,12 @@ IN.Shutdown = function()
 
 IN.MouseMove = function()
 {
-	if (IN.mouse_avail !== true)
+	var isTouchActive = typeof window !== 'undefined' && window.TouchHUD && window.TouchHUD.active;
+	if (IN.mouse_avail !== true && !isTouchActive)
 		return;
 
 	var mouse_x, mouse_y;
-	if (IN.m_filter.value !== 0)
+	if (IN.m_filter && IN.m_filter.value !== 0)
 	{
 		mouse_x = (IN.mouse_x + IN.old_mouse_x) * 0.5;
 		mouse_y = (IN.mouse_y + IN.old_mouse_y) * 0.5;
@@ -79,7 +80,7 @@ IN.MouseMove = function()
 	mouse_y *= CL.sensitivity.value;
 
 	var strafe = CL.kbuttons[CL.kbutton.strafe].state & 1;
-	var mlook = CL.kbuttons[CL.kbutton.mlook].state & 1;
+	var mlook = (CL.kbuttons[CL.kbutton.mlook].state & 1) || (isTouchActive ? 1 : 0);
 	var angles = CL.state.viewangles;
 
 	if ((strafe !== 0) || ((CL.lookstrafe.value !== 0) && (mlook !== 0)))
@@ -111,6 +112,14 @@ IN.MouseMove = function()
 
 IN.Move = function()
 {
+	// TouchHUD Direction/Aim Joystick Hook (Right Virtual Joystick)
+	if (typeof window !== 'undefined' && window.TouchHUD && window.TouchHUD.active) {
+		var lookDelta = window.TouchHUD.getLookDelta ? window.TouchHUD.getLookDelta() : null;
+		if (lookDelta && (lookDelta.x !== 0 || lookDelta.y !== 0)) {
+			IN.mouse_x += (lookDelta.x || 0);
+			IN.mouse_y += (lookDelta.y || 0);
+		}
+	}
 	IN.MouseMove();
 };
 
