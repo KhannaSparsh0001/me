@@ -877,14 +877,63 @@
             display: flex !important;
             justify-content: space-between !important;
             align-items: flex-end !important;
+            gap: 8px !important;
             z-index: 1000 !important;
             pointer-events: none !important;
         }
 
+        .game-window.mobile-retro-game .mobile-game-overlay .action-buttons {
+            align-items: flex-end !important;
+            gap: 6px !important;
+        }
+
+        .game-window.mobile-retro-game .mobile-game-overlay .abtn {
+            width: auto !important;
+            min-width: 58px !important;
+            padding: 0 8px !important;
+            height: 36px !important;
+            font-size: 11px !important;
+        }
+
         .mobile-game-overlay .abtn-sm {
-            width: 54px !important;
-            height: 32px !important;
+            width: auto !important;
+            min-width: 44px !important;
+            padding: 0 8px !important;
+            height: 30px !important;
             font-size: 10px !important;
+        }
+
+        @media (max-width: 480px) {
+            .game-window.mobile-retro-game .mobile-game-overlay .dpad {
+                width: 102px !important;
+                height: 102px !important;
+                flex-shrink: 0 !important;
+            }
+            .game-window.mobile-retro-game .mobile-game-overlay .dbtn {
+                width: 34px !important;
+                height: 34px !important;
+                font-size: 14px !important;
+            }
+            .game-window.mobile-retro-game .mobile-game-overlay .dbtn.up,
+            .game-window.mobile-retro-game .mobile-game-overlay .dbtn.down {
+                left: 34px !important;
+            }
+            .game-window.mobile-retro-game .mobile-game-overlay .dbtn.left,
+            .game-window.mobile-retro-game .mobile-game-overlay .dbtn.right {
+                top: 34px !important;
+            }
+            .game-window.mobile-retro-game .mobile-game-overlay .abtn {
+                min-width: 52px !important;
+                padding: 0 6px !important;
+                height: 34px !important;
+                font-size: 10px !important;
+            }
+            .game-window.mobile-retro-game .mobile-game-overlay .abtn-sm {
+                min-width: 40px !important;
+                padding: 0 6px !important;
+                height: 28px !important;
+                font-size: 9px !important;
+            }
         }
 
         /* ── QUAKE 3D MOBILE HANDHELD CONSOLE ── */
@@ -3004,37 +3053,51 @@
                 }
 
                 if (isMobile && requiresOverlay) {
-                    const dispatchKey = (keyName, type) => {
-                        if (iframe && iframe.contentWindow) {
-                            let keyCode = 0;
-                            switch (keyName) {
-                                case 'ArrowUp': keyCode = 38; break;
-                                case 'ArrowDown': keyCode = 40; break;
-                                case 'ArrowLeft': keyCode = 37; break;
-                                case 'ArrowRight': keyCode = 39; break;
-                                case 'Escape': keyCode = 27; break;
-                                case 'Enter': keyCode = 13; break;
-                                case 'KeyY': case 'y': case 'Y': keyCode = 89; break;
-                                case 'Control': keyCode = 17; break;
-                                case 'Space': keyCode = 32; break;
-                                case 'Alt': keyCode = 18; break;
-                            }
-                            const event = new KeyboardEvent(type, {
-                                key: keyName,
-                                code: keyName,
-                                keyCode: keyCode,
-                                which: keyCode,
-                                bubbles: true,
-                                cancelable: true
-                            });
-                            Object.defineProperty(event, 'keyCode', { get: () => keyCode });
-                            Object.defineProperty(event, 'which', { get: () => keyCode });
+                    const KEY_MAP = {
+                        ArrowUp:    { key: 'ArrowUp',    code: 'ArrowUp',     keyCode: 38 },
+                        ArrowDown:  { key: 'ArrowDown',  code: 'ArrowDown',   keyCode: 40 },
+                        ArrowLeft:  { key: 'ArrowLeft',  code: 'ArrowLeft',   keyCode: 37 },
+                        ArrowRight: { key: 'ArrowRight', code: 'ArrowRight',  keyCode: 39 },
+                        Escape:     { key: 'Escape',     code: 'Escape',      keyCode: 27 },
+                        Enter:      { key: 'Enter',      code: 'Enter',       keyCode: 13 },
+                        KeyY:       { key: 'y',          code: 'KeyY',        keyCode: 89 },
+                        y:          { key: 'y',          code: 'KeyY',        keyCode: 89 },
+                        Y:          { key: 'y',          code: 'KeyY',        keyCode: 89 },
+                        Control:    { key: 'Control',    code: 'ControlLeft', keyCode: 17 },
+                        Space:      { key: ' ',          code: 'Space',       keyCode: 32 },
+                        Alt:        { key: 'Alt',        code: 'AltLeft',     keyCode: 18 }
+                    };
 
-                            iframe.contentWindow.dispatchEvent(event);
-                            if (iframe.contentWindow.document) {
-                                iframe.contentWindow.document.dispatchEvent(event);
-                            }
+                    const dispatchKey = (keyName, type) => {
+                        if (!iframe || !iframe.contentWindow) return;
+                        const spec = KEY_MAP[keyName] || { key: keyName, code: keyName, keyCode: 0 };
+                        const doc = iframe.contentWindow.document;
+                        const canvas = doc ? doc.querySelector('canvas') : null;
+
+                        if (type === 'keydown') {
+                            try {
+                                iframe.contentWindow.focus();
+                                if (canvas) canvas.focus();
+                            } catch (e) { }
                         }
+
+                        const event = new KeyboardEvent(type, {
+                            key: spec.key,
+                            code: spec.code,
+                            keyCode: spec.keyCode,
+                            which: spec.keyCode,
+                            bubbles: true,
+                            cancelable: true
+                        });
+                        Object.defineProperty(event, 'keyCode', { get: () => spec.keyCode });
+                        Object.defineProperty(event, 'which', { get: () => spec.keyCode });
+
+                        if (canvas) {
+                            canvas.dispatchEvent(event);
+                        } else if (doc) {
+                            doc.dispatchEvent(event);
+                        }
+                        iframe.contentWindow.dispatchEvent(event);
                     };
 
                     const bindBtn = (btn) => {
@@ -3051,6 +3114,7 @@
                         };
                         btn.addEventListener('touchstart', startEvt, { passive: false });
                         btn.addEventListener('touchend', endEvt, { passive: false });
+                        btn.addEventListener('touchcancel', endEvt, { passive: false });
                         btn.addEventListener('mousedown', startEvt);
                         btn.addEventListener('mouseup', endEvt);
                         btn.addEventListener('mouseleave', endEvt);
