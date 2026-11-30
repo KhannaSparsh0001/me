@@ -43,11 +43,12 @@
     transform: scale(0.93);
 }
 
-/* Touch Control Zones (Lower Left & Right Quadrants) */
+/* Touch Control Zones (Left & Right Screen Halves) */
 .hud-zone {
     position: absolute;
+    top: 0;
     bottom: 0;
-    height: 75%;
+    height: 100%;
     width: 50%;
     pointer-events: auto;
 }

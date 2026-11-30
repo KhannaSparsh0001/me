@@ -170,7 +170,6 @@
             lBase.appendChild(lCenter);
             lBase.appendChild(lKnob);
             lBase.appendChild(lLabel);
-            lZone.appendChild(lBase);
 
             // 2. Right Touch Zone (Direction / Aim)
             var rZone = document.createElement('div');
@@ -192,10 +191,11 @@
             rBase.appendChild(rCenter);
             rBase.appendChild(rKnob);
             rBase.appendChild(rLabel);
-            rZone.appendChild(rBase);
 
             overlay.appendChild(lZone);
             overlay.appendChild(rZone);
+            overlay.appendChild(lBase);
+            overlay.appendChild(rBase);
 
             // 3. Top Navigation Telemetry Bar
             var topBar = document.createElement('div');
