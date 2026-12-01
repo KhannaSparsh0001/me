@@ -1208,19 +1208,11 @@
             const modal = document.getElementById('game-modal');
             const frame = document.getElementById('game-frame');
             const title = document.getElementById('game-modal-title');
+            const entry = window.AppRegistry ? window.AppRegistry.resolve(engine) : null;
 
-            if (engine === 'doom') {
-                title.innerText = "DOOM (1993) // DOS ENGINE";
-                frame.src = "apps/doom/index.html";
-                frame.src = "apps/doom/index.html";
-            } else if (engine === 'quake') {
-                title.innerText = "QUAKE 3D (1996) // WEBQUAKE";
-                frame.src = "apps/quake/index.html";
-                frame.src = "apps/quake/index.html";
-            } else if (engine === 'wolf3d') {
-                title.innerText = "WOLFENSTEIN 3D // RAYCASTER";
-                frame.src = "apps/wolf3d/index.html";
-                frame.src = "apps/wolf3d/index.html";
+            if (entry) {
+                title.innerText = entry.arcadeTitle || entry.title;
+                frame.src = entry.url;
             }
             modal.classList.add('open');
         }
@@ -1258,6 +1250,7 @@
         });
     </script>
     <!-- SPARSH Multiverse // Chameleon Realm Switcher (Option 3) -->
+    <script src="shared/appRegistry.js"></script>
     <script src="shared/realm-switcher.js"></script>
 </body>
 

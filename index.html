@@ -2040,23 +2040,23 @@
             <div class="menu-item-container">
                 <span id="window-menu-btn">Window</span>
                 <div class="dropdown-menu" id="window-dropdown">
-                    <div onclick="openApp('Terminal (Linux Bash Shell)', 'terminal.html', '820px', '560px')">
+                    <div onclick="openApp('terminal')">
                         Linux Bash Shell (Terminal)</div>
                     <div class="dropdown-separator"></div>
-                    <div onclick="openGameModal('Mahjong Solitaire', 'games_Dev/mah-main/dist/index.html')">Play Mahjong
+                    <div onclick="openGameModal('mahjong')">Play Mahjong
                     </div>
-                    <div onclick="openGameModal('2048', 'games_Dev/2048-master/index.html')">Play 2048</div>
-                    <div onclick="openGameModal('Penny Farthing', 'games_Dev/penny-farthing-main/index.html')">Play
+                    <div onclick="openGameModal('2048')">Play 2048</div>
+                    <div onclick="openGameModal('penny-farthing')">Play
                         Penny Farthing</div>
                     <div
-                        onclick="openGameModal('Minesweeper', 'games_Dev/minesweeper/index.html?v=2', '210px', '280px')">
+                        onclick="openGameModal('minesweeper')">
                         Play Minesweeper</div>
                     <div class="dropdown-separator"></div>
-                    <div onclick="openApp('MS-DOS Prompt (DOOM)', 'apps/doom/index.html', '660px', '460px', true)">Play
+                    <div onclick="openApp('doom')">Play
                         DOOM</div>
-                    <div onclick="openApp('MS-DOS Prompt (Wolf3D)', 'apps/wolf3d/index.html', '660px', '460px', true)">
+                    <div onclick="openApp('wolf3d')">
                         Play Wolfenstein 3D</div>
-                    <div onclick="openApp('LibreQuake v0.1 // Open Source 3D Engine', 'apps/quake/index.html', '680px', '520px', true)">
+                    <div onclick="openApp('quake')">
                         Play LibreQuake (FOSS 3D FPS)</div>
                 </div>
             </div>
@@ -2074,21 +2074,21 @@
         <hr class="chrome-divider">
 
         <div id="quick-launch">
-            <img src="icons/notepad.png" onclick="openApp('Notepad','apps/notepad/index.html', '600px', '450px')"
+            <img src="icons/notepad.png" onclick="openApp('notepad')"
                 title="Notepad">
-            <img src="icons/paint.png" onclick="openApp('Paint','apps/paint/index.html', '700px', '500px')"
+            <img src="icons/paint.png" onclick="openApp('paint')"
                 title="Paint">
-            <img src="icons/terminal.svg" onclick="openApp('Terminal (Linux Bash Shell)','terminal.html', '820px', '560px')"
+            <img src="icons/terminal.svg" onclick="openApp('terminal')"
                 title="Linux Terminal (Bash Shell)" style="cursor:pointer;">
-            <img src="icons/winamp.png" onclick="openApp('Winamp','apps/winamp/index.html', '290px', '375px')"
+            <img src="icons/winamp.png" onclick="openApp('winamp')"
                 title="Winamp">
             <img src="icons/system-monitor.png"
-                onclick="openApp('System Monitor','apps/monitor/index.html', '450px', '350px')" title="System Monitor">
-            <img src="icons/guestbook.png" onclick="openApp('Guest Book','apps/guestbook/index.html', '500px', '450px')"
+                onclick="openApp('monitor')" title="System Monitor">
+            <img src="icons/guestbook.png" onclick="openApp('guestbook')"
                 title="Guest Book">
-            <img src="icons/doom.png" onclick="openApp('Doom','apps/doom/index.html', '660px', '460px', true)"
+            <img src="icons/doom.png" onclick="openApp('doom')"
                 title="Play DOOM" onerror="this.src='https://win98icons.alexmeub.com/icons/png/msdos-0.png'">
-            <img src="icons/librequake.png" onclick="openApp('LibreQuake v0.1 // Open Source 3D Engine','apps/quake/index.html', '680px', '520px', true)"
+            <img src="icons/librequake.png" onclick="openApp('quake')"
                 title="Play LibreQuake (FOSS 3D FPS)" onerror="this.src='icons/quake.png'">
             <img src="icons/send_msg.png" style="width: 48px; height: 48px; margin-left: -8px;"
                 onclick="document.getElementById('message-dialog').showModal();" title="Send Message">
@@ -2961,20 +2961,28 @@
             window.addEventListener('orientationchange', checkDebounced);
         };
 
-        window.openGameModal = function (title, url, width, height, requiresOverlay, bypassGate) {
-            const isMobile = window.isAndroidOrMobileDevice();
+        window.openGameModal = function (titleOrId, url, width, height, requiresOverlay, bypassGate) {
+            const entry = window.AppRegistry ? window.AppRegistry.resolve(titleOrId, url) : null;
+            const title = entry ? entry.title : titleOrId;
+            const targetUrl = url || (entry ? entry.url : '');
+            const targetWidth = width || (entry && entry.width) || undefined;
+            const targetHeight = height || (entry && entry.height) || undefined;
+            const useOverlay = (typeof requiresOverlay === 'boolean') ? requiresOverlay : !!(entry && entry.requiresOverlay);
 
+            const isMobile = window.AppRegistry ? window.AppRegistry.isMobile() : window.isAndroidOrMobileDevice();
             const isPortrait = window.innerHeight > window.innerWidth;
-            const slug = (title + ' ' + url).toLowerCase();
-            const isQuake = slug.includes('quake');
+            const slug = ((entry ? entry.id + ' ' : '') + title + ' ' + targetUrl).toLowerCase();
+            const isQuake = entry ? (entry.engine === 'webquake' || entry.mobileShell === 'handheld') : slug.includes('quake');
 
             // Gate landscape-required games only on mobile devices in portrait orientation
-            const isGated = Array.isArray(window.LANDSCAPE_REQUIRED_GAMES) &&
-                window.LANDSCAPE_REQUIRED_GAMES.some(g => slug.includes(g.toLowerCase()));
+            const isGated = window.AppRegistry && entry
+                ? window.AppRegistry.requiresLandscapeGate(entry)
+                : (isMobile && isPortrait && Array.isArray(window.LANDSCAPE_REQUIRED_GAMES) &&
+                    window.LANDSCAPE_REQUIRED_GAMES.some(g => slug.includes(g.toLowerCase())));
 
-            if (!bypassGate && isMobile && isPortrait && isGated) {
+            if (!bypassGate && isGated) {
                 window.showLandscapeGate(slug, title, () => {
-                    window.openGameModal(title, url, width, height, requiresOverlay, true);
+                    window.openGameModal(titleOrId, url, width, height, requiresOverlay, true);
                 });
                 return;
             }
@@ -2983,6 +2991,12 @@
             win.className = "game-window";
             win.dataset.gameTitle = title;
             win.style.zIndex = ++highestZ;
+
+            // Assign normalized variables for the rest of the modal builder
+            url = targetUrl;
+            width = targetWidth;
+            height = targetHeight;
+            requiresOverlay = useOverlay;
 
             // ── DOOM, WOLFENSTEIN 3D, AND OTHER RETRO TITLES ──
             if (!isQuake) {
@@ -3656,6 +3670,7 @@
 
     </script>
 
+    <script src="shared/appRegistry.js"></script>
     <script src="shared/processManager.js"></script>
     <script src="shared/windowManager.js"></script>
     <script src="shared/dimensionalAudio.js"></script>
