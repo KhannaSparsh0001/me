@@ -349,13 +349,15 @@
             }
         }
 
-        // Keyboard shortcut: Alt+Enter for Fullscreen
+        // Keyboard shortcut: Alt+Enter for CSS Fullscreen (capture before DOSBox handles Alt+Enter)
         window.addEventListener('keydown', function (e) {
             if (e.altKey && (e.key === 'Enter' || e.keyCode === 13)) {
                 e.preventDefault();
+                e.stopPropagation();
+                e.stopImmediatePropagation();
                 toggleFullscreen();
             }
-        });
+        }, true);
 
         // Initialize JS-DOS emulator
         var canvas = document.getElementById("wolf-canvas");
@@ -372,7 +374,14 @@
                 if (statusPanel) statusPanel.innerText = "Extracting Wolfenstein 3D assets...";
                 fs.extract("wolf3d.zip").then(function () {
                     if (statusPanel) statusPanel.innerText = "Starting WOLF3D.EXE...";
-                    main(["-c", "WOLF3D.EXE"]);
+                    fs.createFile("dosbox.conf", [
+                        "[sdl]",
+                        "output=surface",
+                        "fulldouble=false",
+                        "autolock=false",
+                        ""
+                    ].join("\n"));
+                    main(["-conf", "dosbox.conf", "-c", "WOLF3D.EXE"]);
                 }).catch(function (err) {
                     if (statusPanel) statusPanel.innerText = "Error extracting wolf3d.zip: " + err;
                     console.error("Extract error:", err);

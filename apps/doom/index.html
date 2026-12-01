@@ -349,13 +349,15 @@
             }
         }
 
-        // Keyboard shortcut: Alt+Enter for Fullscreen
+        // Keyboard shortcut: Alt+Enter for CSS Fullscreen (capture before DOSBox handles Alt+Enter)
         window.addEventListener('keydown', function (e) {
             if (e.altKey && (e.key === 'Enter' || e.keyCode === 13)) {
                 e.preventDefault();
+                e.stopPropagation();
+                e.stopImmediatePropagation();
                 toggleFullscreen();
             }
-        });
+        }, true);
 
         // Initialize JS-DOS emulator
         var canvas = document.getElementById("doom-canvas");
@@ -372,6 +374,16 @@
                 if (statusPanel) statusPanel.innerText = "Extracting FreeDoom assets...";
                 fs.extract("freedoom.zip").then(function () {
                     if (statusPanel) statusPanel.innerText = "Starting DOOM.EXE...";
+                    fs.createFile("dosbox.conf", [
+                        "[sdl]",
+                        "output=surface",
+                        "fulldouble=false",
+                        "autolock=false",
+                        "",
+                        "[cpu]",
+                        "cycles=fixed 10000",
+                        ""
+                    ].join("\n"));
                     main(["-conf", "dosbox.conf", "-c", "DOOM.EXE"]);
                 }).catch(function (err) {
                     if (statusPanel) statusPanel.innerText = "Error extracting freedoom.zip: " + err;
