@@ -1,18 +1,18 @@
         const AVAILABLE_THEMES = [
             { id: 'win95', name: '⊞ Win95 OS', file: 'index.html' },
-            { id: 'terminal', name: '$ Linux Shell', file: 'terminal.html' },
-            { id: 'fintech', name: '▲ HFT Fintech', file: 'modern-fintech.html' },
-            { id: 'space', name: '✦ Space HUD', file: 'space-theme.html' },
+            { id: 'terminal', name: '$ Linux Shell', file: 'theme/terminal.html' },
+            { id: 'fintech', name: '▲ HFT Fintech', file: 'theme/modern-fintech.html' },
+            { id: 'space', name: '✦ Space HUD', file: 'theme/space-theme.html' },
             { id: 'newspaper', name: '📰 The Daily Khanna', file: 'newspaper.html' },
-            { id: 'neural', name: '🧠 Neural Brain', file: 'neural.html' },
-            { id: 'arcade', name: '🕹 1986 Arcade', file: 'arcade.html' },
-            { id: 'hn', name: 'Y Ask HN', file: 'hacker-news.html' },
-            { id: 'studio', name: '⬡ Isometric Studio', file: 'isometric-studio.html' },
-            { id: 'codex', name: '⚔ 16-Bit Obsidian RPG', file: 'obsidian-codex.html' },
+            { id: 'neural', name: '🧠 Neural Brain', file: 'theme/neural.html' },
+            { id: 'arcade', name: '🕹 1986 Arcade', file: 'theme/arcade.html' },
+            { id: 'hn', name: 'Y Ask HN', file: 'theme/hacker-news.html' },
+            { id: 'studio', name: '⬡ Isometric Studio', file: 'theme/isometric-studio.html' },
+            { id: 'codex', name: '⚔ 16-Bit Obsidian RPG', file: 'theme/obsidian-codex.html' },
             { id: 'resume', name: '≡ Normal Resume', file: 'resume.html' },
             { id: 'secret', name: '*** BSOD Recovery', file: 'secret.html' },
-            { id: 'jyotish', name: '♈ Jyotish / Astrology', file: 'jyotish-ephemeris.html' },
-            { id: 'false_test', name: '🧪 False Test Realm', file: 'false-theme.html' }
+            { id: 'jyotish', name: '♈ Jyotish / Astrology', file: 'theme/jyotish-ephemeris.html' },
+            { id: 'false_test', name: '🧪 False Test Realm', file: 'theme/false-theme.html' }
         ];
 
         let state = {
@@ -1565,17 +1565,17 @@
             enabled: true,
             items: [
                 { id: 'win95', name: '⊞ Win95 OS', file: 'index.html', enabled: true },
-                { id: 'fintech', name: '▲ HFT Fintech', file: 'modern-fintech.html', enabled: true },
-                { id: 'space', name: '✦ Space HUD', file: 'space-theme.html', enabled: true },
-                { id: 'terminal', name: '$ Linux Shell', file: 'terminal.html', enabled: true },
+                { id: 'fintech', name: '▲ HFT Fintech', file: 'theme/modern-fintech.html', enabled: true },
+                { id: 'space', name: '✦ Space HUD', file: 'theme/space-theme.html', enabled: true },
+                { id: 'terminal', name: '$ Linux Shell', file: 'theme/terminal.html', enabled: true },
                 { id: 'newspaper', name: '📰 The Daily Khanna', file: 'newspaper.html', enabled: true },
                 { id: 'resume', name: '≡ Normal Resume', file: 'resume.html', enabled: true },
-                { id: 'arcade', name: '🕹 Synthwave Arcade', file: 'arcade.html', enabled: true },
-                { id: 'hn', name: 'Y Ask HN', file: 'hacker-news.html', enabled: true },
-                { id: 'studio', name: '⬡ Isometric Studio', file: 'isometric-studio.html', enabled: true },
-                { id: 'codex', name: '⚔ 16-Bit Obsidian RPG', file: 'obsidian-codex.html', enabled: true },
-                { id: 'false_test', name: '🧪 False Test Realm', file: 'false-theme.html', enabled: true },
-                { id: 'jyotish', name: '♈ Jyotish / Astrology', file: 'jyotish-ephemeris.html', enabled: false }
+                { id: 'arcade', name: '🕹 Synthwave Arcade', file: 'theme/arcade.html', enabled: true },
+                { id: 'hn', name: 'Y Ask HN', file: 'theme/hacker-news.html', enabled: true },
+                { id: 'studio', name: '⬡ Isometric Studio', file: 'theme/isometric-studio.html', enabled: true },
+                { id: 'codex', name: '⚔ 16-Bit Obsidian RPG', file: 'theme/obsidian-codex.html', enabled: true },
+                { id: 'false_test', name: '🧪 False Test Realm', file: 'theme/false-theme.html', enabled: true },
+                { id: 'jyotish', name: '♈ Jyotish / Astrology', file: 'theme/jyotish-ephemeris.html', enabled: false }
             ]
         };
 

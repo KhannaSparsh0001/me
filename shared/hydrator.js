@@ -116,8 +116,9 @@
 
     async function loadProfile() {
         try {
-            // First try relative path
-            const res = await fetch('data/profile.json', { cache: 'no-cache' });
+            // First try relative path (adjusting for /theme/ subfolder)
+            const rootPrefix = window.location.pathname.includes('/theme/') ? '../' : '';
+            const res = await fetch(rootPrefix + 'data/profile.json', { cache: 'no-cache' });
             if (res.ok) {
                 return await res.json();
             }

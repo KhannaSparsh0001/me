@@ -489,19 +489,19 @@
       {
         "id": "fintech",
         "name": "▲ HFT Fintech",
-        "file": "modern-fintech.html",
+        "file": "theme/modern-fintech.html",
         "enabled": true
       },
       {
         "id": "space",
         "name": "✦ Space HUD",
-        "file": "space-theme.html",
+        "file": "theme/space-theme.html",
         "enabled": true
       },
       {
         "id": "terminal",
         "name": "$ Linux Shell",
-        "file": "terminal.html",
+        "file": "theme/terminal.html",
         "enabled": true
       },
       {
@@ -519,37 +519,37 @@
       {
         "id": "arcade",
         "name": "🕹 Synthwave Arcade",
-        "file": "arcade.html",
+        "file": "theme/arcade.html",
         "enabled": true
       },
       {
         "id": "hn",
         "name": "Y Ask HN",
-        "file": "hacker-news.html",
+        "file": "theme/hacker-news.html",
         "enabled": true
       },
       {
         "id": "studio",
         "name": "⬡ Isometric Studio",
-        "file": "isometric-studio.html",
+        "file": "theme/isometric-studio.html",
         "enabled": true
       },
       {
         "id": "codex",
         "name": "⚔ 16-Bit Obsidian RPG",
-        "file": "obsidian-codex.html",
+        "file": "theme/obsidian-codex.html",
         "enabled": true
       },
       {
         "id": "false_test",
         "name": "🧪 False Test Realm",
-        "file": "false-theme.html",
+        "file": "theme/false-theme.html",
         "enabled": true
       },
       {
         "id": "jyotish",
         "name": "♈ Jyotish / Astrology",
-        "file": "jyotish-ephemeris.html",
+        "file": "theme/jyotish-ephemeris.html",
         "enabled": false
       }
     ]

@@ -10,15 +10,15 @@ const MultiverseRadio = (function () {
 
     const CHANNELS = [
         { id: 'win95', freq: '95.4 MHz', name: 'Windows 95 OS', file: 'index.html', icon: '⊞' },
-        { id: 'terminal', freq: '101.3 MHz', name: 'Linux Bash Shell', file: 'terminal.html', icon: '$' },
-        { id: 'arcade', freq: '86.0 MHz', name: '1986 Arcade Cabinet', file: 'arcade.html', icon: '🕹' },
+        { id: 'terminal', freq: '101.3 MHz', name: 'Linux Bash Shell', file: 'theme/terminal.html', icon: '$' },
+        { id: 'arcade', freq: '86.0 MHz', name: '1986 Arcade Cabinet', file: 'theme/arcade.html', icon: '🕹' },
         { id: 'newspaper', freq: '19.24 MHz', name: 'The Daily Khanna', file: 'newspaper.html', icon: '📰' },
-        { id: 'neural', freq: '432.0 MHz', name: 'Neural Latent Space', file: 'neural.html', icon: '🧠' },
-        { id: 'hn', freq: '133.7 MHz', name: 'Ask HN Community', file: 'hacker-news.html', icon: 'Y' },
-        { id: 'fintech', freq: '500.0 MHz', name: 'HFT Trading Terminal', file: 'modern-fintech.html', icon: '▲' },
-        { id: 'space', freq: '108.0 MHz', name: 'Orbital Observatory', file: 'space-theme.html', icon: '✦' },
-        { id: 'studio', freq: '88.5 MHz', name: 'Isometric Studio', file: 'isometric-studio.html', icon: '⬡' },
-        { id: 'codex', freq: '33.3 MHz', name: '16-Bit Obsidian RPG', file: 'obsidian-codex.html', icon: '⚔' }
+        { id: 'neural', freq: '432.0 MHz', name: 'Neural Latent Space', file: 'theme/neural.html', icon: '🧠' },
+        { id: 'hn', freq: '133.7 MHz', name: 'Ask HN Community', file: 'theme/hacker-news.html', icon: 'Y' },
+        { id: 'fintech', freq: '500.0 MHz', name: 'HFT Trading Terminal', file: 'theme/modern-fintech.html', icon: '▲' },
+        { id: 'space', freq: '108.0 MHz', name: 'Orbital Observatory', file: 'theme/space-theme.html', icon: '✦' },
+        { id: 'studio', freq: '88.5 MHz', name: 'Isometric Studio', file: 'theme/isometric-studio.html', icon: '⬡' },
+        { id: 'codex', freq: '33.3 MHz', name: '16-Bit Obsidian RPG', file: 'theme/obsidian-codex.html', icon: '⚔' }
     ];
 
     function initAudio() {
@@ -107,7 +107,8 @@ const MultiverseRadio = (function () {
         }
 
         setTimeout(() => {
-            window.location.href = targetFile;
+            const prefix = window.location.pathname.includes('/theme/') ? '../' : '';
+            window.location.href = prefix + targetFile;
         }, 260);
     }
 

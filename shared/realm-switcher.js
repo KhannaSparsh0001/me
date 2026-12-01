@@ -23,19 +23,31 @@
         return;
     }
 
+    const ROOT_PREFIX = pathname.includes('/theme/') ? '../' : '';
+    const ROOT_ONLY_HTML = new Set(['index.html', 'resume.html', 'newspaper.html', 'studio.html']);
+
+    function resolveRealmHref(file) {
+        if (!file) return ROOT_PREFIX + 'index.html';
+        const clean = file.replace(/^\.\.\//, '');
+        if (clean.startsWith('theme/') || ROOT_ONLY_HTML.has(clean)) {
+            return ROOT_PREFIX + clean;
+        }
+        return ROOT_PREFIX + 'theme/' + clean;
+    }
+
     const DEFAULT_REALMS = [
         { id: 'win95', name: 'Win95 OS', file: 'index.html', icon: '⊞', tag: 'CLASSIC OS', enabled: true },
-        { id: 'fintech', name: 'HFT Fintech', file: 'modern-fintech.html', icon: '▲', tag: 'NASDAQ: KHN', enabled: true },
-        { id: 'space', name: 'Space HUD', file: 'space-theme.html', icon: '✦', tag: 'SECTOR-04', enabled: true },
-        { id: 'terminal', name: 'Linux Shell', file: 'terminal.html', icon: '$', tag: 'TTY / BASH', enabled: true },
+        { id: 'fintech', name: 'HFT Fintech', file: 'theme/modern-fintech.html', icon: '▲', tag: 'NASDAQ: KHN', enabled: true },
+        { id: 'space', name: 'Space HUD', file: 'theme/space-theme.html', icon: '✦', tag: 'SECTOR-04', enabled: true },
+        { id: 'terminal', name: 'Linux Shell', file: 'theme/terminal.html', icon: '$', tag: 'TTY / BASH', enabled: true },
         { id: 'newspaper', name: 'The Daily Khanna', file: 'newspaper.html', icon: '📰', tag: 'EVENING ED.', enabled: true },
         { id: 'resume', name: 'Normal Resume', file: 'resume.html', icon: '≡', tag: 'EXECUTIVE', enabled: true },
-        { id: 'arcade', name: 'Synthwave Arcade', file: 'arcade.html', icon: '🕹', tag: 'STAGE 1-1', enabled: true },
-        { id: 'hn', name: 'Ask HN', file: 'hacker-news.html', icon: 'Y', tag: 'YC THREAD', enabled: true },
-        { id: 'studio', name: 'Isometric Studio', file: 'isometric-studio.html', icon: '⬡', tag: 'CAD VIEWPORT', enabled: true },
-        { id: 'codex', name: '16-Bit Obsidian RPG', file: 'obsidian-codex.html', icon: '⚔', tag: 'QUEST MAP', enabled: true },
-        { id: 'false_test', name: 'False Test Realm', file: 'false-theme.html', icon: '🧪', tag: 'DEV LAB', enabled: true },
-        { id: 'jyotish', name: 'Jyotish / Astrology', file: 'jyotish-ephemeris.html', icon: '♈', tag: 'EPHEMERIS', enabled: false }
+        { id: 'arcade', name: 'Synthwave Arcade', file: 'theme/arcade.html', icon: '🕹', tag: 'STAGE 1-1', enabled: true },
+        { id: 'hn', name: 'Ask HN', file: 'theme/hacker-news.html', icon: 'Y', tag: 'YC THREAD', enabled: true },
+        { id: 'studio', name: 'Isometric Studio', file: 'theme/isometric-studio.html', icon: '⬡', tag: 'CAD VIEWPORT', enabled: true },
+        { id: 'codex', name: '16-Bit Obsidian RPG', file: 'theme/obsidian-codex.html', icon: '⚔', tag: 'QUEST MAP', enabled: true },
+        { id: 'false_test', name: 'False Test Realm', file: 'theme/false-theme.html', icon: '🧪', tag: 'DEV LAB', enabled: true },
+        { id: 'jyotish', name: 'Jyotish / Astrology', file: 'theme/jyotish-ephemeris.html', icon: '♈', tag: 'EPHEMERIS', enabled: false }
     ];
 
     // 2. High-Fidelity Theme Mockup & Metadata Database
@@ -331,7 +343,7 @@
 
     async function loadSwitcherConfig() {
         try {
-            const res = await fetch('data/profile.json', { cache: 'no-cache' });
+            const res = await fetch(ROOT_PREFIX + 'data/profile.json', { cache: 'no-cache' });
             if (res.ok) {
                 const data = await res.json();
                 if (data.realmSwitcher) return data.realmSwitcher;
@@ -928,13 +940,13 @@
 
         // D. GENERATE SINGLE-ROW ITEMS LIST
         const itemsHtml = activeItems.map((it, idx) => {
-            const isCurrent = filename === it.file.toLowerCase();
+            const isCurrent = filename === it.file.split('/').pop().toLowerCase();
             const num = String(idx + 1).padStart(2, '0');
             const icon = it.icon || '⬡';
             const tag = it.tag || it.file;
 
             return `
-                <a href="${it.file}" class="chm-item ${isCurrent ? 'active' : ''}" data-realm-id="${it.id}" role="menuitem">
+                <a href="${resolveRealmHref(it.file)}" class="chm-item ${isCurrent ? 'active' : ''}" data-realm-id="${it.id}" role="menuitem">
                     <div class="chm-item-left">
                         <span class="chm-item-idx">[${num}]</span>
                         <span class="chm-item-icon">${icon}</span>
@@ -947,7 +959,7 @@
         }).join('');
 
         // Initial preview target: current realm or first item
-        const currentItem = activeItems.find(it => filename === it.file.toLowerCase()) || activeItems[0];
+        const currentItem = activeItems.find(it => filename === it.file.split('/').pop().toLowerCase()) || activeItems[0];
         const initialPreview = THEME_PREVIEWS[currentItem.id] || {
             title: currentItem.name,
             category: 'MULTIVERSE REALM',

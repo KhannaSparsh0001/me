@@ -126,10 +126,10 @@ function scanThemePages() {
         }
     }
 
-    // 2. Scan modern-fintech.html (extracts 9 algorithmic orders / systems)
-    const fintechPath = path.join(ROOT_DIR, 'modern-fintech.html');
+    // 2. Scan theme/modern-fintech.html (extracts 9 algorithmic orders / systems)
+    const fintechPath = path.join(ROOT_DIR, 'theme', 'modern-fintech.html');
     if (fs.existsSync(fintechPath)) {
-        summary.scannedFiles.push('modern-fintech.html');
+        summary.scannedFiles.push('theme/modern-fintech.html');
         const html = fs.readFileSync(fintechPath, 'utf8');
 
         const oRegex = /<article class="order-card[^"]*"[^>]*>([\s\S]*?)<\/article>/gi;
@@ -424,19 +424,19 @@ function generateTargetedResumeHtml(data) {
 
 const THEME_MAP = {
     win95: { name: '⊞ Win95 OS', file: 'index.html' },
-    terminal: { name: '$ Linux Shell', file: 'terminal.html' },
-    fintech: { name: '▲ HFT Fintech', file: 'modern-fintech.html' },
-    space: { name: '✦ Space HUD', file: 'space-theme.html' },
+    terminal: { name: '$ Linux Shell', file: 'theme/terminal.html' },
+    fintech: { name: '▲ HFT Fintech', file: 'theme/modern-fintech.html' },
+    space: { name: '✦ Space HUD', file: 'theme/space-theme.html' },
     newspaper: { name: '📰 The Daily Khanna', file: 'newspaper.html' },
-    neural: { name: '🧠 Neural Brain', file: 'neural.html' },
-    arcade: { name: '🕹 1986 Arcade', file: 'arcade.html' },
-    hn: { name: 'Y Ask HN', file: 'hacker-news.html' },
-    studio: { name: '⬡ Isometric Studio', file: 'isometric-studio.html' },
-    codex: { name: '⚔ 16-Bit Obsidian RPG', file: 'obsidian-codex.html' },
+    neural: { name: '🧠 Neural Brain', file: 'theme/neural.html' },
+    arcade: { name: '🕹 1986 Arcade', file: 'theme/arcade.html' },
+    hn: { name: 'Y Ask HN', file: 'theme/hacker-news.html' },
+    studio: { name: '⬡ Isometric Studio', file: 'theme/isometric-studio.html' },
+    codex: { name: '⚔ 16-Bit Obsidian RPG', file: 'theme/obsidian-codex.html' },
     resume: { name: '≡ Normal Resume', file: 'resume.html' },
     secret: { name: '*** BSOD Recovery', file: 'secret.html' },
-    jyotish: { name: '♈ Jyotish / Astrology', file: 'jyotish-ephemeris.html' },
-    false_test: { name: '🧪 False Test Realm', file: 'false-theme.html' }
+    jyotish: { name: '♈ Jyotish / Astrology', file: 'theme/jyotish-ephemeris.html' },
+    false_test: { name: '🧪 False Test Realm', file: 'theme/false-theme.html' }
 };
 
 function scanThemeSections() {
@@ -490,7 +490,7 @@ function injectThemeSection(themeId, section) {
     }
 
     let sectionMarkup = '';
-    if (info.file === 'false-theme.html') {
+    if (info.file === 'theme/false-theme.html') {
         const titleMap = {
             experience: 'WORK EXPERIENCE &amp; LEADERSHIP',
             projects: 'PROJECTS &amp; CASE STUDIES',
@@ -606,7 +606,7 @@ function bakeThemeHtmlFiles(profileData, targetThemes = []) {
                 );
                 modified = true;
             }
-        } else if (info.file === 'false-theme.html') {
+        } else if (info.file === 'theme/false-theme.html') {
             // False theme testing realm (Card Dialect)
             if (p.name) {
                 html = html.replace(/<h2 data-profile="name"[^>]*>[\s\S]*?<\/h2>/i, `<h2 data-profile="name" style="font-size:24px; color:#fff;">${escapeHtml(p.name)}</h2>`);

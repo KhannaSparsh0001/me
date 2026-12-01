@@ -145,7 +145,7 @@
             id: 'terminal',
             category: 'app',
             title: 'Terminal (Linux Bash Shell)',
-            url: 'terminal.html',
+            url: 'theme/terminal.html',
             engine: 'app',
             width: '820px',
             height: '560px',
