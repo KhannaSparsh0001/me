@@ -732,6 +732,119 @@
             overflow: auto;
             flex: 1;
         }
+
+        /* ── PREMIUM SORTABLE REALM ROW CARDS ── */
+        #switcher-items-container {
+            position: relative;
+        }
+
+        .realm-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 10px 14px;
+            transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.2s ease, opacity 0.16s ease;
+            will-change: transform;
+            position: relative;
+        }
+
+        .realm-row.is-disabled {
+            border-color: #e2e8f0;
+            opacity: 0.65;
+        }
+
+        .realm-row:hover:not(.is-dragging) {
+            background: #f8fafc;
+            border-color: #94a3b8;
+            box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.06);
+        }
+
+        .realm-drag-handle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: grab;
+            color: #94a3b8;
+            font-size: 16px;
+            line-height: 1;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+            padding: 4px 5px;
+            margin: -4px -2px;
+            border-radius: 6px;
+            transition: color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+        }
+
+        .realm-drag-handle:hover {
+            color: #334155;
+            background: #e2e8f0;
+        }
+
+        .realm-drag-handle:focus-visible {
+            outline: 2px solid var(--md-sys-color-primary);
+            outline-offset: 1px;
+            color: var(--md-sys-color-primary);
+            background: #eff6ff;
+        }
+
+        .realm-row.is-dragging {
+            position: fixed !important;
+            z-index: 1500 !important;
+            pointer-events: none !important;
+            margin: 0 !important;
+            background: #ffffff !important;
+            border-color: rgba(11, 87, 208, 0.5) !important;
+            box-shadow:
+                0 20px 38px -10px rgba(15, 23, 42, 0.22),
+                0 8px 16px -6px rgba(11, 87, 208, 0.14),
+                0 0 0 1px rgba(11, 87, 208, 0.12) !important;
+            opacity: 0.98 !important;
+            transition: box-shadow 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s ease, transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .realm-row.is-dragging .realm-drag-handle {
+            cursor: grabbing;
+            color: var(--md-sys-color-primary);
+            background: #eff6ff;
+        }
+
+        .realm-row.is-settling {
+            position: fixed !important;
+            z-index: 1500 !important;
+            pointer-events: none !important;
+            margin: 0 !important;
+            transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+                        box-shadow 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+                        border-color 0.24s ease !important;
+        }
+
+        .realm-row-placeholder {
+            border-radius: 10px;
+            border: 1.5px dashed #60a5fa;
+            background: rgba(239, 246, 255, 0.72);
+            box-sizing: border-box;
+            flex-shrink: 0;
+            transition: background-color 0.18s ease, border-color 0.18s ease;
+        }
+
+        @keyframes realmSettleGlow {
+            0% {
+                border-color: #3b82f6;
+                background-color: #eff6ff;
+                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
+            }
+        }
+
+        .realm-row.is-settled {
+            animation: realmSettleGlow 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
     </style>
 </head>
 <body>
@@ -2742,26 +2855,201 @@
             renderSwitcherDeck();
         }
 
-        function handleSwitcherDragStart(e, idx) {
-            draggedSwitcherIndex = idx;
-            e.dataTransfer.effectAllowed = 'move';
-            e.dataTransfer.setData('text/plain', idx);
+        let realmDragState = null;
+
+        function animateRealmFLIP(container, firstTopMap, skipEl) {
+            const children = Array.from(container.children).filter(el => el !== skipEl);
+            const deltas = [];
+
+            children.forEach(el => {
+                const firstTop = firstTopMap.get(el) ?? firstTopMap.get(el.dataset?.realmId);
+                if (firstTop === undefined) return;
+                const lastTop = el.getBoundingClientRect().top;
+                const dy = firstTop - lastTop;
+                if (Math.abs(dy) > 0.5) {
+                    el.style.transition = 'none';
+                    el.style.transform = `translate3d(0, ${dy}px, 0)`;
+                    deltas.push(el);
+                }
+            });
+
+            if (!deltas.length) return;
+            void container.offsetHeight;
+
+            requestAnimationFrame(() => {
+                deltas.forEach(el => {
+                    el.style.transition = 'transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1)';
+                    el.style.transform = 'translate3d(0, 0, 0)';
+                    const clear = () => {
+                        el.style.transition = '';
+                        el.style.transform = '';
+                        el.removeEventListener('transitionend', clear);
+                    };
+                    el.addEventListener('transitionend', clear);
+                    setTimeout(clear, 250);
+                });
+            });
         }
 
-        function handleSwitcherDragOver(e) {
+        function handleRealmPointerDown(e, handleEl) {
+            if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+            if (realmDragState) return;
+
+            const row = handleEl.closest('.realm-row');
+            const container = document.getElementById('switcher-items-container');
+            if (!row || !container) return;
+
             e.preventDefault();
-            e.dataTransfer.dropEffect = 'move';
+
+            const fromIdx = Number(row.dataset.realmIdx);
+            const rect = row.getBoundingClientRect();
+            const startY = e.clientY;
+            const liftStartTime = performance.now();
+
+            const placeholder = document.createElement('div');
+            placeholder.className = 'realm-row-placeholder';
+            placeholder.style.height = `${rect.height}px`;
+            placeholder.style.width = `${rect.width}px`;
+
+            container.insertBefore(placeholder, row);
+            container.appendChild(row);
+
+            row.style.left = `${rect.left}px`;
+            row.style.top = `${rect.top}px`;
+            row.style.width = `${rect.width}px`;
+            row.style.height = `${rect.height}px`;
+            row.style.transform = 'translate3d(0, 0, 0) scale(1)';
+
+            void row.offsetHeight;
+            row.classList.add('is-dragging');
+            row.style.transform = 'translate3d(0, 0, 0) scale(1.018)';
+
+            const stateObj = {
+                fromIdx,
+                currentIdx: fromIdx,
+                row,
+                placeholder,
+                container,
+                rect,
+                startY,
+                liftStartTime,
+                pointerId: e.pointerId
+            };
+            realmDragState = stateObj;
+
+            try {
+                if (handleEl.setPointerCapture && e.pointerId !== undefined) {
+                    handleEl.setPointerCapture(e.pointerId);
+                }
+            } catch (_) { }
+
+            const onPointerMove = (ev) => {
+                if (!realmDragState || ev.pointerId !== stateObj.pointerId) return;
+                const dy = ev.clientY - stateObj.startY;
+
+                // Keep cursor tracking 1:1 after initial 180ms lift-scale animation
+                if (performance.now() - stateObj.liftStartTime > 180) {
+                    row.style.transition = 'box-shadow 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s ease';
+                }
+                row.style.transform = `translate3d(0px, ${dy}px, 0) scale(1.018)`;
+
+                const dragCenterY = stateObj.rect.top + dy + stateObj.rect.height / 2;
+                const siblings = Array.from(container.children).filter(
+                    el => el !== row && el !== placeholder && el.classList.contains('realm-row')
+                );
+
+                let targetIdx = siblings.length;
+                for (let i = 0; i < siblings.length; i++) {
+                    const sibRect = siblings[i].getBoundingClientRect();
+                    const sibMid = sibRect.top + sibRect.height / 2;
+                    if (dragCenterY < sibMid) {
+                        targetIdx = i;
+                        break;
+                    }
+                }
+
+                if (targetIdx !== stateObj.currentIdx) {
+                    const firstTopMap = new Map();
+                    Array.from(container.children).forEach(el => {
+                        if (el !== row) {
+                            firstTopMap.set(el, el.getBoundingClientRect().top);
+                        }
+                    });
+
+                    if (targetIdx >= siblings.length) {
+                        container.appendChild(placeholder);
+                    } else {
+                        container.insertBefore(placeholder, siblings[targetIdx]);
+                    }
+                    // Keep floating dragged row at end of container while fixed
+                    container.appendChild(row);
+
+                    stateObj.currentIdx = targetIdx;
+                    animateRealmFLIP(container, firstTopMap, row);
+                }
+            };
+
+            const finishDrag = (ev) => {
+                if (!realmDragState || (ev && ev.pointerId !== undefined && ev.pointerId !== stateObj.pointerId)) return;
+
+                window.removeEventListener('pointermove', onPointerMove);
+                window.removeEventListener('pointerup', finishDrag);
+                window.removeEventListener('pointercancel', finishDrag);
+
+                const targetRect = placeholder.getBoundingClientRect();
+                const finalDx = targetRect.left - stateObj.rect.left;
+                const finalDy = targetRect.top - stateObj.rect.top;
+
+                row.classList.remove('is-dragging');
+                row.classList.add('is-settling');
+                row.style.transition = '';
+                row.style.transform = `translate3d(${finalDx}px, ${finalDy}px, 0) scale(1)`;
+
+                let settled = false;
+                const completeSettle = () => {
+                    if (settled) return;
+                    settled = true;
+                    row.removeEventListener('transitionend', completeSettle);
+                    realmDragState = null;
+
+                    const toIdx = stateObj.currentIdx;
+                    const items = state.realmSwitcher.items;
+                    let movedItem = null;
+                    if (toIdx !== stateObj.fromIdx && items[stateObj.fromIdx]) {
+                        movedItem = items.splice(stateObj.fromIdx, 1)[0];
+                        items.splice(toIdx, 0, movedItem);
+                    }
+
+                    renderSwitcherDeck();
+
+                    if (movedItem) {
+                        const updatedContainer = document.getElementById('switcher-items-container');
+                        const settledRow = updatedContainer?.querySelectorAll('.realm-row')[toIdx];
+                        if (settledRow) {
+                            settledRow.classList.add('is-settled');
+                            setTimeout(() => settledRow.classList.remove('is-settled'), 560);
+                        }
+                        showSnackbar(`Pulled and moved "${movedItem.name}" to position #${toIdx + 1}`);
+                    }
+                };
+
+                row.addEventListener('transitionend', completeSettle);
+                setTimeout(completeSettle, 260);
+            };
+
+            window.addEventListener('pointermove', onPointerMove);
+            window.addEventListener('pointerup', finishDrag);
+            window.addEventListener('pointercancel', finishDrag);
         }
 
-        function handleSwitcherDrop(e, targetIdx) {
-            e.preventDefault();
-            if (draggedSwitcherIndex === null || draggedSwitcherIndex === targetIdx) return;
-            const items = state.realmSwitcher.items;
-            const movedItem = items.splice(draggedSwitcherIndex, 1)[0];
-            items.splice(targetIdx, 0, movedItem);
-            draggedSwitcherIndex = null;
-            renderSwitcherDeck();
-            showSnackbar(`Pulled and moved "${movedItem.name}" to position #${targetIdx + 1}`);
+        function handleRealmHandleKeydown(e, idx) {
+            if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                moveSwitcherItem(idx, -1, true);
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                moveSwitcherItem(idx, 1, true);
+            }
         }
 
         function toggleStudioPreviewDropdown() {
@@ -2852,17 +3140,20 @@
             container.innerHTML = items.map((it, idx) => {
                 const isEnabled = it.enabled !== false;
                 const isSpecialNative = it.file === 'index.html' || it.file === 'resume.html';
+                const realmId = escapeHtml(it.id || it.file);
 
                 return `
-                    <div draggable="true" 
-                         ondragstart="handleSwitcherDragStart(event, ${idx})"
-                         ondragover="handleSwitcherDragOver(event)"
-                         ondrop="handleSwitcherDrop(event, ${idx})"
-                         ondragenter="this.style.borderColor='#0284c7'; this.style.background='#f0f9ff';"
-                         ondragleave="this.style.borderColor='${isEnabled ? '#cbd5e1' : '#e2e8f0'}'; this.style.background='#ffffff';"
-                         style="display:flex; justify-content:space-between; align-items:center; background:#ffffff; border:1px solid ${isEnabled ? '#cbd5e1' : '#e2e8f0'}; border-radius:10px; padding:10px 14px; opacity:${isEnabled ? '1' : '0.65'}; transition:all 0.15s ease; cursor:grab;" title="Drag & pull this row to reorder">
+                    <div class="realm-row ${isEnabled ? '' : 'is-disabled'}"
+                         data-realm-id="${realmId}"
+                         data-realm-idx="${idx}">
                         <div style="display:flex; align-items:center; gap:10px; flex:1;">
-                            <span style="cursor:grab; color:#94a3b8; font-size:16px; user-select:none; padding:0 2px;" title="Pull to reorder">⠿</span>
+                            <span class="realm-drag-handle"
+                                  tabindex="0"
+                                  role="button"
+                                  aria-label="Reorder ${escapeHtml(it.name)}. Press Up or Down arrow to move."
+                                  onpointerdown="handleRealmPointerDown(event, this)"
+                                  onkeydown="handleRealmHandleKeydown(event, ${idx})"
+                                  title="Drag handle or use Up/Down arrows">⠿</span>
                             <span style="font-weight:700; color:#64748b; font-size:12px; min-width:22px;">#${idx + 1}</span>
                             <input type="checkbox" ${isEnabled ? 'checked' : ''} onchange="toggleSwitcherItem(${idx}, this.checked)" style="accent-color:#0b57d0; width:16px; height:16px; cursor:pointer;" title="Toggle visibility in Realm Switcher">
                             <input type="text" value="${escapeHtml(it.name)}" oninput="updateSwitcherItemName(${idx}, this.value)" style="font-weight:600; font-size:13px; color:#0f172a; border:1px solid transparent; background:transparent; border-radius:6px; padding:4px 8px; flex:1; max-width:260px;" onfocus="this.style.borderColor='#93c5fd'; this.style.background='#f8fafc';" onblur="this.style.borderColor='transparent'; this.style.background='transparent';" title="Click to rename display title">
@@ -2908,15 +3199,41 @@
             showSnackbar(`${enabled ? '✔ Activated' : '⊘ Commented out'} "${item.name}" in realm switcher.`);
         }
 
-        function moveSwitcherItem(idx, dir) {
+        function moveSwitcherItem(idx, dir, restoreFocus) {
             ensureRealmSwitcherState();
+            if (realmDragState) return;
+
             const items = state.realmSwitcher.items;
             const targetIdx = idx + dir;
             if (targetIdx < 0 || targetIdx >= items.length) return;
-            const temp = items[idx];
+
+            const container = document.getElementById('switcher-items-container');
+            const firstTopMap = new Map();
+            if (container) {
+                container.querySelectorAll('.realm-row').forEach(el => {
+                    if (el.dataset.realmId) {
+                        firstTopMap.set(el.dataset.realmId, el.getBoundingClientRect().top);
+                    }
+                });
+            }
+
+            const movedItem = items[idx];
             items[idx] = items[targetIdx];
-            items[targetIdx] = temp;
+            items[targetIdx] = movedItem;
             renderSwitcherDeck();
+
+            if (container) {
+                animateRealmFLIP(container, firstTopMap);
+                const movedRow = container.querySelectorAll('.realm-row')[targetIdx];
+                if (movedRow) {
+                    movedRow.classList.add('is-settled');
+                    setTimeout(() => movedRow.classList.remove('is-settled'), 560);
+                    if (restoreFocus) {
+                        const handle = movedRow.querySelector('.realm-drag-handle');
+                        if (handle) handle.focus({ preventScroll: true });
+                    }
+                }
+            }
         }
 
         function updateSwitcherItemName(idx, name) {
