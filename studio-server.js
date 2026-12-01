@@ -576,6 +576,12 @@ function bakeThemeHtmlFiles(profileData, targetThemes = []) {
                 const projectArticles = matchingProjects.map(proj => {
                     const bullets = (proj.bullets && proj.bullets.length) ? proj.bullets : [proj.description];
                     const bulletItems = bullets.map(b => `<li>${renderRichMarkdown(b, true)}</li>`).join('\n                        ');
+                    const extraLinks = Array.isArray(proj.links)
+                        ? proj.links.filter(l => l && l.url && l.url !== proj.github)
+                        : [];
+                    const extraLinksHtml = extraLinks.length
+                        ? `<li><strong>Links:</strong> ${extraLinks.map(l => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener">${escapeHtml(l.label || 'Link')}</a>`).join(' &bull; ')}</li>`
+                        : '';
                     return `
                 <article class="project-item">
                     <div class="item-header">
@@ -589,6 +595,7 @@ function bakeThemeHtmlFiles(profileData, targetThemes = []) {
                         ${bulletItems}
                         ${proj.metrics ? `<li><strong>Benchmark / Metrics:</strong> ${escapeHtml(proj.metrics)}</li>` : ''}
                         ${proj.github ? `<li><strong>Repository:</strong> <a href="${escapeHtml(proj.github)}" target="_blank" rel="noopener">GitHub Link</a></li>` : ''}
+                        ${extraLinksHtml}
                     </ul>
                 </article>`;
                 }).join('\n');

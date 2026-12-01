@@ -261,7 +261,7 @@
                 </div>
             </div>
 
-            <div class="orders-grid">
+            <div class="orders-grid" data-profile-container="projects">
 
                 <!-- 1. BLINKY -->
                 <article class="order-card featured" data-cat="featured ai">
@@ -600,7 +600,6 @@
 
         /* ── 3. Interactive Orderbook Filter Tabs ── */
         const filterBtns = document.querySelectorAll(".filter-btn");
-        const orderCards = document.querySelectorAll(".order-card");
 
         filterBtns.forEach((btn) => {
             btn.addEventListener("click", () => {
@@ -608,13 +607,58 @@
                 filterBtns.forEach((b) => b.classList.remove("active"));
                 btn.classList.add("active");
 
-                orderCards.forEach((card) => {
+                document.querySelectorAll(".order-card").forEach((card) => {
                     const cats = (card.dataset.cat || "").split(" ");
                     const show = filter === "all" || cats.includes(filter);
                     card.classList.toggle("hidden-card", !show);
                 });
             });
         });
+
+        window.SPARSH_THEME_RENDERER = {
+            renderProject(proj, { links, escapeHtml, renderRichMarkdown }) {
+                const techStr = (proj.tech || '').toLowerCase();
+                const cats = ['all'];
+                if (/ai|agent|rag|llm|python|langgraph/.test(techStr)) cats.push('ai');
+                if (/iot|esp32|c\+\+|hardware|sensor|rtos/.test(techStr)) cats.push('iot');
+                if (/react|next|django|node|web|wordpress|sql/.test(techStr)) cats.push('web');
+                if (proj.featured) cats.push('featured');
+
+                const ticker = '$' + (proj.title || 'PROJ').replace(/[^A-Za-z0-9]/g, '').slice(0, 4).toUpperCase();
+                const chips = (proj.tech || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 3)
+                    .map((t, i) => `<span class="tech-chip ${i === 0 ? 'hot' : ''}">${escapeHtml(t)}</span>`).join('');
+                const linksRow = links.length
+                    ? `<div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:8px; font-size:11px;">${links.map(l => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" style="color:#00ff88; text-decoration:underline;">${escapeHtml(l.label)} &rarr;</a>`).join('')}</div>`
+                    : '';
+
+                return `
+                <article class="order-card ${proj.featured ? 'featured' : ''}" data-cat="${cats.join(' ')}">
+                    <div>
+                        <div class="order-top">
+                            <span class="order-ticker">${escapeHtml(ticker)}</span>
+                            <span class="order-status">● ${escapeHtml(proj.year || 'ACTIVE')}</span>
+                        </div>
+                        <h3 class="order-name">${escapeHtml(proj.title)}</h3>
+                        <div class="order-desc">${renderRichMarkdown(proj.description)}</div>
+                        ${proj.metrics ? `<div style="font-size:11px; color:#00ff88; margin-top:4px;">⚡ ${escapeHtml(proj.metrics)}</div>` : ''}
+                        ${linksRow}
+                    </div>
+                    <div class="order-footer">
+                        <div class="chip-row">${chips}</div>
+                        <svg class="mini-spark" viewBox="0 0 56 20" fill="none">
+                            <path d="M1 16 L14 12 L25 13 L37 6 L46 7 L55 3" stroke="#00ff88" stroke-width="1.6" />
+                        </svg>
+                    </div>
+                </article>`;
+            }
+        };
+
+        window.onProfileHydrated = function(p) {
+            const allBtn = document.querySelector('.filter-btn[data-filter="all"]');
+            if (allBtn && Array.isArray(p.projects)) {
+                allBtn.textContent = `ALL (${document.querySelectorAll('.order-card').length})`;
+            }
+        };
 
         /* ── 4. Scroll Reveal & Active Nav ── */
         const revealObs = new IntersectionObserver((entries) => {
@@ -639,6 +683,7 @@
 
     <!-- SPARSH Multiverse // Chameleon Realm Switcher (Option 3) -->
     <script src="shared/realm-switcher.js"></script>
+    <script src="shared/hydrator.js"></script>
 </body>
 
 </html>

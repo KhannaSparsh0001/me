@@ -67,6 +67,32 @@
         return blocks.join('');
     }
 
+    function getProjectLinks(proj) {
+        const out = [];
+        const seen = new Set();
+        const pushLink = (label, url) => {
+            if (!url || !/^https?:\/\//i.test(url.trim())) return;
+            const cleanUrl = url.trim();
+            if (seen.has(cleanUrl)) return;
+            seen.add(cleanUrl);
+            out.push({ label: label || 'Link', url: cleanUrl });
+        };
+        if (proj.github) pushLink('GitHub', proj.github);
+        if (proj.demo) pushLink('Live Demo', proj.demo);
+        if (Array.isArray(proj.links)) {
+            proj.links.forEach(l => {
+                if (l && l.url) pushLink(l.label || 'Link', l.url);
+            });
+        }
+        return out;
+    }
+
+    window.SPARSH_HYDRATOR = {
+        escapeHtml,
+        renderRichMarkdown,
+        getProjectLinks
+    };
+
     function detectTheme() {
         const explicit = document.documentElement.getAttribute('data-theme') || window.SPARSH_THEME;
         if (explicit) return explicit;
@@ -186,23 +212,26 @@
             });
 
             projectContainer.innerHTML = matchingProjects.map(proj => {
-                let linksList = [];
-                if (proj.links && Array.isArray(proj.links) && proj.links.length) {
-                    linksList = proj.links.map(l => `<a href="${l.url}" target="_blank" rel="noopener" style="color:#58a6ff;">${l.label} &rarr;</a>`);
-                } else {
-                    if (proj.github) linksList.push(`<a href="${proj.github}" target="_blank" rel="noopener" style="color:#58a6ff;">GitHub &rarr;</a>`);
-                    if (proj.demo) linksList.push(`<a href="${proj.demo}" target="_blank" rel="noopener" style="color:#39d353;">Live Demo &rarr;</a>`);
+                const links = getProjectLinks(proj);
+                if (window.SPARSH_THEME_RENDERER && typeof window.SPARSH_THEME_RENDERER.renderProject === 'function') {
+                    return window.SPARSH_THEME_RENDERER.renderProject(proj, {
+                        links,
+                        escapeHtml,
+                        renderRichMarkdown
+                    });
                 }
+
+                const linksList = links.map(l => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent, #58a6ff);">${escapeHtml(l.label)} &rarr;</a>`);
 
                 return `
                 <div class="hydrated-project-card" style="margin-bottom:14px; padding:10px; border:1px solid rgba(255,255,255,0.15); border-radius:6px;">
                     <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px;">
-                        <h4 style="margin:0; font-size:15px; color:#58a6ff;">${proj.title}</h4>
-                        <span style="font-size:11px; opacity:0.7;">${proj.year || ''}</span>
+                        <h4 style="margin:0; font-size:15px; color:var(--accent, #58a6ff);">${escapeHtml(proj.title)}</h4>
+                        <span style="font-size:11px; opacity:0.7;">${escapeHtml(proj.year || '')}</span>
                     </div>
-                    <div style="font-size:12px; color:#f0883e; margin-bottom:6px;">${proj.tech}</div>
+                    <div style="font-size:12px; color:#f0883e; margin-bottom:6px;">${escapeHtml(proj.tech || '')}</div>
                     <div class="hydrated-rich-text" style="font-size:13px; margin:0 0 6px 0; line-height:1.4;">${renderRichMarkdown(proj.description)}</div>
-                    ${proj.metrics ? `<div style="font-size:11px; color:#39d353; margin-bottom:6px;">⚡ ${proj.metrics}</div>` : ''}
+                    ${proj.metrics ? `<div style="font-size:11px; color:#39d353; margin-bottom:6px;">⚡ ${escapeHtml(proj.metrics)}</div>` : ''}
                     <div style="font-size:11px; display:flex; flex-wrap:wrap; gap:10px;">
                         ${linksList.join('')}
                     </div>

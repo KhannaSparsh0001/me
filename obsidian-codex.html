@@ -1228,7 +1228,7 @@
                             <span>ARTIFACT VAULT // ALL CREATIONS &amp; PROJECTS</span>
                             <span style="color: var(--bezel-gold);">TOTAL WEIGHT: 14.5 STONES</span>
                         </div>
-                        <div style="display: flex; flex-direction: column; gap: 10px; font-size: 0.62rem; line-height: 1.6;">
+                        <div data-profile-container="projects" style="display: flex; flex-direction: column; gap: 10px; font-size: 0.62rem; line-height: 1.6;">
                             
                             <div class="beveled-box" style="display: flex; justify-content: space-between; align-items: center;">
                                 <div>
@@ -1986,9 +1986,27 @@
                 document.getElementById('status-event').innerText = "Retreat command acknowledged. Returning to main overview.";
             }
         });
+        window.SPARSH_THEME_RENDERER = {
+            renderProject(proj, { links, escapeHtml, renderRichMarkdown }) {
+                const linksRow = links.length
+                    ? `<div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:8px;">${links.map(l => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--bezel-gold); text-decoration:underline;">[${escapeHtml(l.label)} &rarr;]</a>`).join('')}</div>`
+                    : '';
+                return `
+                <div class="beveled-box" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
+                    <div style="flex:1;">
+                        <span style="color: var(--gold-bright); font-weight: 700;">⚙️ ${escapeHtml((proj.title || '').toUpperCase())}</span>
+                        <div style="color: #DDD; margin-top: 4px;">${renderRichMarkdown(proj.description)}</div>
+                        ${proj.tech ? `<span class="item-stat-badge" style="margin-top:6px; display:inline-block;">${escapeHtml(proj.tech.toUpperCase())}</span>` : ''}
+                        ${linksRow}
+                    </div>
+                    ${proj.year ? `<span style="color: var(--bezel-gold); white-space:nowrap;">[${escapeHtml(proj.year)}]</span>` : ''}
+                </div>`;
+            }
+        };
     </script>
     <!-- SPARSH Multiverse // Chameleon Realm Switcher (Option 3) -->
     <script src="shared/realm-switcher.js"></script>
+    <script src="shared/hydrator.js"></script>
 </body>
 
 </html>

@@ -337,6 +337,7 @@
                 </table>
 
                 <h3 id="projects">Projects / Case Studies</h3>
+                <div data-profile-container="projects">
 
                 <h4>BLINKY</h4>
                 <p>
@@ -496,6 +497,7 @@
                     <br><br>
                     <strong>Skills:</strong> Git, Responsive Web Design
                 </p>
+                </div>
 
                 <h3 id="experience">Experience &amp; Leadership</h3>
                 <h4>Placement Head, Electronics Forum, GNDU</h4>
@@ -716,6 +718,25 @@
     <script src="shared/windowManager.js"></script>
     <script src="shared/dimensionalAudio.js"></script>
     <script src="shared/system.js?v=2"></script>
+    <script>
+        window.SPARSH_THEME_RENDERER = {
+            renderProject(proj, { links, escapeHtml, renderRichMarkdown }) {
+                const linksHtml = links.length
+                    ? `<br><strong>Links:</strong> ${links.map(l => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.label)}</a>`).join(' | ')}`
+                    : '';
+                return `
+                    <h4>${escapeHtml(proj.title)}</h4>
+                    <p>
+                        ${proj.year ? `<em>${escapeHtml(proj.year)}</em><br>` : ''}
+                        ${proj.tech ? `<strong>Tech Stack:</strong> ${escapeHtml(proj.tech)}` : ''}
+                        ${linksHtml}
+                    </p>
+                    <div class="win95-rich-desc" style="margin-bottom:8px;">${renderRichMarkdown(proj.description)}</div>
+                    ${proj.metrics ? `<p><strong>Metrics / Benchmark:</strong> ${escapeHtml(proj.metrics)}</p>` : ''}
+                `;
+            }
+        };
+    </script>
     <script src="shared/hydrator.js"></script>
 </body>
 

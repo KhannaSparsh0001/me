@@ -642,7 +642,7 @@
             </div>
 
             <!-- Dynamic Inspector Body Injection -->
-            <div class="inspector-content" id="node-body">
+            <div class="inspector-content" id="node-body" data-profile-container="projects">
                 
                 <div class="pixel-card-item">
                     <div class="card-top">
@@ -1094,9 +1094,37 @@
                 canvasBox.className = 'isometric-canvas-box';
             }
         });
+        window.SPARSH_THEME_RENDERER = {
+            renderProject(proj, { links, escapeHtml, renderRichMarkdown }) {
+                const badges = (proj.tech || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 4)
+                    .map(t => `<span class="skill-badge">${escapeHtml(t.toUpperCase())}</span>`).join('');
+                const linksRow = links.length
+                    ? `<div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:8px; font-size:0.65rem;">${links.map(l => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--lamp-amber); text-decoration:underline;">[${escapeHtml(l.label.toUpperCase())} &rarr;]</a>`).join('')}</div>`
+                    : '';
+                return `
+                <div class="pixel-card-item">
+                    <div class="card-top">
+                        <span class="card-title">${escapeHtml((proj.title || '').toUpperCase())}</span>
+                        <span class="card-tag">${escapeHtml((proj.year || 'SHIPPED').toUpperCase())}</span>
+                    </div>
+                    <div class="card-desc">${renderRichMarkdown(proj.description)}</div>
+                    ${proj.metrics ? `<div style="font-size:0.65rem; color:var(--lamp-amber); margin-bottom:6px;">⚡ ${escapeHtml(proj.metrics)}</div>` : ''}
+                    <div class="badge-cloud">${badges}</div>
+                    ${linksRow}
+                </div>`;
+            }
+        };
+
+        window.onProfileHydrated = function() {
+            const nb = document.getElementById('node-body');
+            if (nb && nodeData && nodeData[1]) {
+                nodeData[1].body = nb.innerHTML;
+            }
+        };
     </script>
     <!-- SPARSH Multiverse // Chameleon Realm Switcher (Option 3) -->
     <script src="shared/realm-switcher.js"></script>
+    <script src="shared/hydrator.js"></script>
 </body>
 
 </html>
