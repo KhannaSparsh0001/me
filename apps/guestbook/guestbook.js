@@ -42,6 +42,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
             entriesContainer.innerHTML = '';
             
+            const WORD_LIMIT = 24;
+
+            function formatEntryMessage(rawMsg) {
+                const text = String(rawMsg || '');
+                const plainText = text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+                const words = plainText ? plainText.split(' ') : [];
+
+                if (words.length <= WORD_LIMIT) {
+                    return { isLong: false, fullHtml: text, shortHtml: text };
+                }
+
+                const truncated = words.slice(0, WORD_LIMIT).join(' ');
+                const safeShort = truncated
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;');
+                return {
+                    isLong: true,
+                    fullHtml: text,
+                    shortHtml: `${safeShort}&hellip;`
+                };
+            }
+
             entries.forEach(entry => {
                 const card = document.createElement('div');
                 card.className = 'entry-card';
@@ -68,6 +91,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     websiteHtml = `<a href="${cleanUrl}" target="_blank" class="entry-website">${entry.website}</a>`;
                 }
 
+                const msgParts = formatEntryMessage(entry.message);
+
                 card.innerHTML = `
                     <div class="entry-header">
                         <img src="${entry.avatar}" class="entry-avatar" alt="Avatar">
@@ -79,9 +104,26 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="entry-message">
                         ${tagsHtml}
                         ${websiteHtml ? websiteHtml + '<br><br>' : ''}
-                        ${entry.message}
+                        <span class="entry-body-text">${msgParts.isLong ? msgParts.shortHtml : msgParts.fullHtml}</span>
+                        ${msgParts.isLong ? '<button type="button" class="entry-read-more">Read more...</button>' : ''}
                     </div>
                 `;
+
+                if (msgParts.isLong) {
+                    const bodyEl = card.querySelector('.entry-body-text');
+                    const toggleBtn = card.querySelector('.entry-read-more');
+                    let expanded = false;
+                    toggleBtn.addEventListener('click', () => {
+                        if (window.top && window.top.SystemAPI && window.top.SystemAPI.playSound) {
+                            window.top.SystemAPI.playSound('click');
+                        }
+                        expanded = !expanded;
+                        bodyEl.innerHTML = expanded ? msgParts.fullHtml : msgParts.shortHtml;
+                        toggleBtn.textContent = expanded ? 'Show less' : 'Read more...';
+                        card.classList.toggle('is-expanded', expanded);
+                    });
+                }
+
                 entriesContainer.appendChild(card);
             });
             

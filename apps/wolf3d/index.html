@@ -247,6 +247,57 @@
         .dialog-btn:active {
             border-color: #000000 #ffffff #ffffff #000000;
         }
+
+        /* Centered DOSBoot Loading Overlay */
+        .dos-loading-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.86);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            transition: opacity 0.25s ease;
+        }
+
+        .dos-loading-box {
+            width: 260px;
+            background: #c0c0c0;
+            border: 2px solid;
+            border-color: #ffffff #000000 #000000 #ffffff;
+            padding: 2px;
+            box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.55);
+        }
+
+        .dos-loading-title {
+            background: #000080;
+            color: #ffffff;
+            font-weight: bold;
+            padding: 3px 6px;
+            font-size: 11px;
+        }
+
+        .dos-loading-body {
+            padding: 12px;
+            font-size: 11px;
+            color: #000;
+        }
+
+        .dos-progress-track {
+            margin-top: 8px;
+            height: 16px;
+            background: #ffffff;
+            border: 2px solid;
+            border-color: #808080 #ffffff #ffffff #808080;
+            padding: 2px;
+        }
+
+        .dos-progress-fill {
+            height: 100%;
+            width: 20%;
+            background: repeating-linear-gradient(90deg, #000080 0 10px, #c0c0c0 10px 12px);
+            transition: width 0.25s ease;
+        }
     </style>
 </head>
 
@@ -261,6 +312,17 @@
 
     <!-- Viewport Container -->
     <div class="viewport-wrapper" id="viewport">
+        <div class="dos-loading-overlay" id="dos-loading-overlay">
+            <div class="dos-loading-box">
+                <div class="dos-loading-title">MS-DOS Prompt - WOLF3D.EXE</div>
+                <div class="dos-loading-body">
+                    <div id="dos-loading-text">Loading DOSBox runtime...</div>
+                    <div class="dos-progress-track">
+                        <div class="dos-progress-fill" id="dos-progress-fill"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
         <div class="window-frame" id="game-frame">
             <canvas id="wolf-canvas" tabindex="0" onclick="this.focus()"></canvas>
         </div>
@@ -366,18 +428,34 @@
         // Initialize JS-DOS emulator
         var canvas = document.getElementById("wolf-canvas");
         var statusPanel = document.querySelector(".status-main");
-        if (statusPanel) statusPanel.innerText = "Loading JS-DOS DOSBox runtime...";
+        var loadingOverlay = document.getElementById("dos-loading-overlay");
+        var loadingText = document.getElementById("dos-loading-text");
+        var progressFill = document.getElementById("dos-progress-fill");
+
+        function setLoadingStage(msg, pct) {
+            if (statusPanel) statusPanel.innerText = msg;
+            if (loadingText) loadingText.innerText = msg;
+            if (progressFill && typeof pct === "number") progressFill.style.width = pct + "%";
+        }
+
+        function hideLoadingOverlay() {
+            if (!loadingOverlay) return;
+            loadingOverlay.style.opacity = "0";
+            setTimeout(function () { loadingOverlay.style.display = "none"; }, 260);
+        }
+
+        setLoadingStage("Loading JS-DOS DOSBox runtime...", 25);
 
         if (typeof Dos !== "function") {
-            if (statusPanel) statusPanel.innerText = "Error: JS-DOS could not be loaded from CDN.";
+            setLoadingStage("Error: JS-DOS runtime could not be loaded.", 100);
             console.error("Dos engine is not loaded");
         } else {
             Dos(canvas, {
                 wdosboxUrl: "../shared/jsdos/wdosbox.js"
             }).ready(function (fs, main) {
-                if (statusPanel) statusPanel.innerText = "Extracting Wolfenstein 3D assets...";
+                setLoadingStage("Extracting Wolfenstein 3D assets...", 60);
                 fs.extract("wolf3d.zip").then(function () {
-                    if (statusPanel) statusPanel.innerText = "Starting WOLF3D.EXE...";
+                    setLoadingStage("Starting WOLF3D.EXE...", 95);
                     fs.createFile("dosbox.conf", [
                         "[sdl]",
                         "output=surface",
@@ -386,12 +464,13 @@
                         ""
                     ].join("\n"));
                     main(["-conf", "dosbox.conf", "-c", "WOLF3D.EXE"]);
+                    setTimeout(hideLoadingOverlay, 450);
                 }).catch(function (err) {
-                    if (statusPanel) statusPanel.innerText = "Error extracting wolf3d.zip: " + err;
+                    setLoadingStage("Error extracting wolf3d.zip: " + err, 100);
                     console.error("Extract error:", err);
                 });
             }).catch(function (err) {
-                if (statusPanel) statusPanel.innerText = "JS-DOS init failed: " + err;
+                setLoadingStage("JS-DOS init failed: " + err, 100);
                 console.error("JS-DOS init error:", err);
             });
         }

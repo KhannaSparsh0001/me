@@ -119,6 +119,33 @@ button:active {
     word-break: break-word;
 }
 
+.entry-read-more {
+    display: inline;
+    background: none;
+    border: none;
+    padding: 0;
+    margin-left: 4px;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: bold;
+    color: #000080;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.entry-read-more:hover {
+    color: #0000ff;
+}
+
+.theme-matrix .entry-read-more,
+.theme-cyberpunk .entry-read-more,
+.theme-amber .entry-read-more,
+.theme-synthwave .entry-read-more,
+.theme-spaceship .entry-read-more {
+    color: inherit;
+    opacity: 0.9;
+}
+
 /* Scrollbar Styling for entries-container to match Win95 */
 .entries-container::-webkit-scrollbar {
     width: 16px;

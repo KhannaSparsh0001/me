@@ -369,6 +369,70 @@
             window.addEventListener('orientationchange', checkDebounced);
         };
 
+        window.syncDesktopTaskbar = function () {
+            const isMobile = window.AppRegistry ? window.AppRegistry.isMobile() : window.isAndroidOrMobileDevice();
+            let bar = document.getElementById("win95-taskbar");
+            if (isMobile) {
+                if (bar) bar.style.display = "none";
+                return;
+            }
+
+            const windows = Array.from(document.querySelectorAll("#window-container .game-window"));
+            if (!windows.length) {
+                if (bar) bar.style.display = "none";
+                return;
+            }
+
+            if (!bar) {
+                bar = document.createElement("div");
+                bar.id = "win95-taskbar";
+                bar.innerHTML = '<div class="win95-taskbar-badge">🪟 Tasks</div><div id="win95-taskbar-items"></div>';
+                document.body.appendChild(bar);
+            }
+            bar.style.display = "flex";
+
+            const itemsEl = document.getElementById("win95-taskbar-items");
+            if (!itemsEl) return;
+
+            let topVisible = null;
+            let topZ = -1;
+            windows.forEach((w) => {
+                if (w.dataset.minimized !== "true") {
+                    const z = parseInt(w.style.zIndex || "0", 10);
+                    if (z >= topZ) {
+                        topZ = z;
+                        topVisible = w;
+                    }
+                }
+            });
+
+            itemsEl.innerHTML = "";
+            windows.forEach((w) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                const isMin = w.dataset.minimized === "true";
+                const isActive = !isMin && w === topVisible;
+                btn.className = "win95-taskbar-btn" + (isActive ? " active" : "") + (isMin ? " minimized" : "");
+                btn.textContent = w.dataset.gameTitle || "Window";
+                btn.title = btn.textContent;
+                btn.onclick = () => {
+                    if (w.dataset.minimized === "true") {
+                        w.style.display = "";
+                        w.dataset.minimized = "false";
+                        w.style.zIndex = ++highestZ;
+                    } else if (w === topVisible) {
+                        w.style.display = "none";
+                        w.dataset.minimized = "true";
+                    } else {
+                        w.style.zIndex = ++highestZ;
+                    }
+                    if (window.SystemAPI) window.SystemAPI.playSound("click");
+                    window.syncDesktopTaskbar();
+                };
+                itemsEl.appendChild(btn);
+            });
+        };
+
         window.openGameModal = function (titleOrId, url, width, height, requiresOverlay, bypassGate) {
             const entry = window.AppRegistry ? window.AppRegistry.resolve(titleOrId, url) : null;
             const title = entry ? entry.title : titleOrId;
@@ -413,8 +477,9 @@
                 if (isMobile) {
                     win.classList.add("mobile-retro-game");
                 } else {
-                    win.style.left = "180px";
-                    win.style.top = "120px";
+                    const cascadeIdx = document.querySelectorAll("#window-container .game-window").length % 6;
+                    win.style.left = (180 + cascadeIdx * 26) + "px";
+                    win.style.top = (120 + cascadeIdx * 26) + "px";
                     if (width) {
                         win.style.width = width;
                         win.style.minWidth = width;
@@ -455,6 +520,7 @@
                     <div class="retro-window-header">
                         <span>${title}</span>
                         <div style="display: flex; gap: 4px; align-items: center;">
+                            ${!isMobile ? `<button class="min-btn" style="background:#c0c0c0; border:1px solid #fff; border-right-color:#000; border-bottom-color:#000; font-size:10px; width:16px; height:14px; cursor:pointer; font-weight:bold; line-height:10px;" title="Minimize">_</button>` : ""}
                             <button class="fs-btn" style="background:#c0c0c0; border:1px solid #fff; border-right-color:#000; border-bottom-color:#000; font-size:10px; width:16px; height:14px; cursor:pointer;" title="Fullscreen">⛶</button>
                             <button class="close-btn" style="background:#c0c0c0; border:1px solid #fff; border-right-color:#000; border-bottom-color:#000; font-size:10px; width:16px; height:14px; cursor:pointer;" title="Close">✕</button>
                         </div>
@@ -558,6 +624,19 @@
                     }
                 });
 
+                const minBtn = win.querySelector(".min-btn");
+                if (minBtn) {
+                    minBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        win.style.display = "none";
+                        win.dataset.minimized = "true";
+                        if (window.SystemAPI) window.SystemAPI.playSound("click");
+                        window.syncDesktopTaskbar();
+                    };
+                }
+                win.addEventListener("pointerdown", () => setTimeout(window.syncDesktopTaskbar, 0));
+                window.syncDesktopTaskbar();
+
                 if (window.SystemAPI) window.SystemAPI.playSound('open');
                 win.classList.add('window-opening');
 
@@ -570,6 +649,7 @@
                     win.classList.add('window-closing');
                     setTimeout(() => {
                         win.remove();
+                        window.syncDesktopTaskbar();
                     }, 150);
                 };
 
@@ -598,8 +678,9 @@
                     <iframe src="${url}" allow="autoplay; fullscreen; pointer-lock"></iframe>
                 `;
             } else {
-                win.style.left = "160px";
-                win.style.top = "100px";
+                const qCascadeIdx = document.querySelectorAll("#window-container .game-window").length % 6;
+                win.style.left = (160 + qCascadeIdx * 26) + "px";
+                win.style.top = (100 + qCascadeIdx * 26) + "px";
                 if (width) {
                     win.style.width = width;
                     win.style.minWidth = width;
@@ -613,6 +694,7 @@
                     <div class="retro-window-header">
                         <span>${title}</span>
                         <div style="display: flex; gap: 4px; align-items: center;">
+                            <button class="min-btn" style="background:#c0c0c0; border:1px solid #fff; border-right-color:#000; border-bottom-color:#000; font-size:10px; width:16px; height:14px; cursor:pointer; font-weight:bold; line-height:10px;" title="Minimize">_</button>
                             <button class="fs-btn" style="background:#c0c0c0; border:1px solid #fff; border-right-color:#000; border-bottom-color:#000; font-size:10px; width:16px; height:14px; cursor:pointer;" title="Fullscreen [Alt+Enter]">⛶</button>
                             <button class="close-btn">X</button>
                         </div>
@@ -668,12 +750,25 @@
                     win.classList.add('window-closing');
                     setTimeout(() => {
                         win.remove();
+                        window.syncDesktopTaskbar();
                     }, 150);
                 };
             }
 
             if (!isMobile) {
                 makeDraggable(win);
+                const qMinBtn = win.querySelector(".min-btn");
+                if (qMinBtn) {
+                    qMinBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        win.style.display = "none";
+                        win.dataset.minimized = "true";
+                        if (window.SystemAPI) window.SystemAPI.playSound("click");
+                        window.syncDesktopTaskbar();
+                    };
+                }
+                win.addEventListener("pointerdown", () => setTimeout(window.syncDesktopTaskbar, 0));
+                window.syncDesktopTaskbar();
             }
 
             if (window.WindowManager) {
@@ -758,38 +853,44 @@
         window.openApp = window.openGameModal;
 
         function makeDraggable(win) {
-
             const header = win.querySelector(".retro-window-header");
+            if (!header) return;
 
-            let dragging = false;
-            let x = 0;
-            let y = 0;
+            header.addEventListener("pointerdown", (e) => {
+                if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+                if (e.target.closest("button")) return;
 
-            header.onmousedown = (e) => {
-
-                dragging = true;
-
+                e.preventDefault();
                 win.style.zIndex = ++highestZ;
 
-                x = e.clientX - win.offsetLeft;
-                y = e.clientY - win.offsetTop;
+                const offsetX = e.clientX - win.offsetLeft;
+                const offsetY = e.clientY - win.offsetTop;
+                const pointerId = e.pointerId;
 
                 document.body.classList.add("dragging");
-            };
 
-            document.onmousemove = (e) => {
+                const onPointerMove = (ev) => {
+                    if (pointerId !== undefined && ev.pointerId !== pointerId) return;
+                    const maxLeft = Math.max(0, window.innerWidth - 60);
+                    const maxTop = Math.max(0, window.innerHeight - 40);
+                    const nextLeft = Math.max(-win.offsetWidth + 80, Math.min(maxLeft, ev.clientX - offsetX));
+                    const nextTop = Math.max(0, Math.min(maxTop, ev.clientY - offsetY));
+                    win.style.left = nextLeft + "px";
+                    win.style.top = nextTop + "px";
+                };
 
-                if (!dragging) return;
+                const onPointerUp = (ev) => {
+                    if (pointerId !== undefined && ev.pointerId !== undefined && ev.pointerId !== pointerId) return;
+                    document.body.classList.remove("dragging");
+                    window.removeEventListener("pointermove", onPointerMove);
+                    window.removeEventListener("pointerup", onPointerUp);
+                    window.removeEventListener("pointercancel", onPointerUp);
+                };
 
-                win.style.left = (e.clientX - x) + "px";
-                win.style.top = (e.clientY - y) + "px";
-            };
-
-            document.onmouseup = () => {
-
-                dragging = false;
-                document.body.classList.remove("dragging");
-            };
+                window.addEventListener("pointermove", onPointerMove);
+                window.addEventListener("pointerup", onPointerUp);
+                window.addEventListener("pointercancel", onPointerUp);
+            });
         }
 
         (function initPortalBaySnapDrag() {

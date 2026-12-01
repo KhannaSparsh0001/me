@@ -1886,3 +1886,87 @@
                 opacity: 1;
             }
         }
+
+body.dragging .game-window iframe,
+body.dragging iframe {
+    pointer-events: none !important;
+}
+
+/* ── PC-ONLY WIN95 TASKBAR ── */
+#win95-taskbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 30px;
+    background: #c0c0c0;
+    border-top: 2px solid #ffffff;
+    box-shadow: inset 0 1px 0 #dfdfdf;
+    display: none;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    z-index: 9500;
+    font-family: 'MS Sans Serif', Tahoma, sans-serif;
+    font-size: 11px;
+    user-select: none;
+}
+
+.win95-taskbar-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    background: #c0c0c0;
+    border: 2px solid;
+    border-color: #ffffff #404040 #404040 #ffffff;
+    font-weight: bold;
+    color: #000000;
+    flex-shrink: 0;
+}
+
+#win95-taskbar-items {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.win95-taskbar-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 22px;
+    min-width: 110px;
+    max-width: 180px;
+    padding: 0 8px;
+    background: #c0c0c0;
+    border: 2px solid;
+    border-color: #ffffff #404040 #404040 #ffffff;
+    color: #000000;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: normal;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.win95-taskbar-btn.active {
+    background: #dfdfdf;
+    border-color: #404040 #ffffff #ffffff #404040;
+    font-weight: bold;
+}
+
+.win95-taskbar-btn.minimized {
+    opacity: 0.78;
+}
+
+@media (max-width: 768px) {
+    #win95-taskbar {
+        display: none !important;
+    }
+}
