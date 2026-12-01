@@ -214,6 +214,64 @@ function escapeHtml(str) {
     return (str || '').replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
+function renderRichMarkdown(text, inlineOnly = false) {
+    if (!text) return '';
+    const renderInline = (raw) => {
+        const codeTokens = [];
+        let safe = escapeHtml(raw).replace(/`([^`]+)`/g, (_, code) => {
+            const idx = codeTokens.length;
+            codeTokens.push(`<code>${code}</code>`);
+            return `\u0000CODE${idx}\u0000`;
+        });
+        safe = safe.replace(/(?<!!)\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+        safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        safe = safe.replace(/&lt;u&gt;([\s\S]*?)&lt;\/u&gt;/gi, '<u>$1</u>');
+        safe = safe.replace(/(?<!\*)\*([^*]+?)\*(?!\*)/g, '<em>$1</em>');
+        safe = safe.replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => codeTokens[Number(idx)]);
+        return safe;
+    };
+
+    if (inlineOnly) return renderInline(text);
+
+    const lines = String(text).replace(/\r\n/g, '\n').split('\n');
+    const blocks = [];
+    let i = 0;
+
+    while (i < lines.length) {
+        const line = lines[i];
+        if (!line.trim()) {
+            i++;
+            continue;
+        }
+        if (/^\s*[-*]\s+/.test(line)) {
+            const items = [];
+            while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+                items.push(`<li>${renderInline(lines[i].replace(/^\s*[-*]\s+/, ''))}</li>`);
+                i++;
+            }
+            blocks.push(`<ul>${items.join('')}</ul>`);
+            continue;
+        }
+        if (/^\s*\d+\.\s+/.test(line)) {
+            const items = [];
+            while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+                items.push(`<li>${renderInline(lines[i].replace(/^\s*\d+\.\s+/, ''))}</li>`);
+                i++;
+            }
+            blocks.push(`<ol>${items.join('')}</ol>`);
+            continue;
+        }
+        const paraLines = [];
+        while (i < lines.length && lines[i].trim() && !/^\s*[-*]\s+/.test(lines[i]) && !/^\s*\d+\.\s+/.test(lines[i])) {
+            paraLines.push(renderInline(lines[i]));
+            i++;
+        }
+        blocks.push(`<p style="margin:0 0 6px 0;">${paraLines.join('<br>')}</p>`);
+    }
+
+    return blocks.join('');
+}
+
 function generateTargetedResumeHtml(data) {
     const candidateName = data.name || "Sparsh Khanna";
     const roleTitle = data.roleTitle || "Software Developer";
@@ -239,7 +297,7 @@ function generateTargetedResumeHtml(data) {
                         <span class="item-date">${escapeHtml(p.year || '')}</span>
                     </div>
                     <ul class="bullet-list">
-                        <li>${escapeHtml(p.description || '')}</li>
+                        <li>${renderRichMarkdown(p.description || '', true)}</li>
                         ${p.metrics ? `<li><strong>Benchmark / Metrics:</strong> ${escapeHtml(p.metrics)}</li>` : ''}
                         ${p.github ? `<li><strong>Repository:</strong> <a href="${escapeHtml(p.github)}" target="_blank" rel="noopener">GitHub Link</a></li>` : ''}
                     </ul>
@@ -517,7 +575,7 @@ function bakeThemeHtmlFiles(profileData, targetThemes = []) {
                 });
                 const projectArticles = matchingProjects.map(proj => {
                     const bullets = (proj.bullets && proj.bullets.length) ? proj.bullets : [proj.description];
-                    const bulletItems = bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('\n                        ');
+                    const bulletItems = bullets.map(b => `<li>${renderRichMarkdown(b, true)}</li>`).join('\n                        ');
                     return `
                 <article class="project-item">
                     <div class="item-header">
@@ -577,7 +635,7 @@ function bakeThemeHtmlFiles(profileData, targetThemes = []) {
                         <span style="font-size:11px; color:#9ca3af;">${escapeHtml(exp.period || '')}</span>
                     </div>
                     <ul style="margin:6px 0 0 16px; padding:0; font-size:12px; color:#d1d5db; line-height:1.4;">
-                        ${(exp.bullets || []).map(b => `<li>${escapeHtml(b)}</li>`).join('\n                        ')}
+                        ${(exp.bullets || []).map(b => `<li>${renderRichMarkdown(b, true)}</li>`).join('\n                        ')}
                     </ul>
                     ${(exp.links && exp.links.length) ? `
                     <div style="margin-top:8px; display:flex; gap:10px; flex-wrap:wrap;">
@@ -607,7 +665,7 @@ function bakeThemeHtmlFiles(profileData, targetThemes = []) {
                         <span style="font-size:11px; color:#9ca3af;">${escapeHtml(proj.year || '')}</span>
                     </div>
                     <div style="font-size:12px; color:#38bdf8; margin-bottom:6px;">${escapeHtml(proj.tech || '')}</div>
-                    <p style="font-size:12px; margin:0 0 6px 0; color:#d1d5db; line-height:1.4;">${escapeHtml(proj.description || '')}</p>
+                    <div style="font-size:12px; margin:0 0 6px 0; color:#d1d5db; line-height:1.4;">${renderRichMarkdown(proj.description || '')}</div>
                     ${proj.metrics ? `<div style="font-size:11px; color:#34d399; margin-bottom:6px;">⚡ ${escapeHtml(proj.metrics)}</div>` : ''}
                     <div style="font-size:11px; display:flex; gap:10px;">
                         ${proj.github ? `<a href="${escapeHtml(proj.github)}" target="_blank" style="color:#60a5fa;">GitHub &rarr;</a>` : ''}

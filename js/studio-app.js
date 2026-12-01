@@ -379,7 +379,14 @@
                         </div>
                         <div class="m3-field-box full">
                             <label class="m3-field-label">Description</label>
-                            <textarea class="m3-textarea" ${isLocked ? 'disabled' : ''} onchange="updateProjectField(${idx}, 'description', this.value)">${escapeHtml(proj.description)}</textarea>
+                            ${renderMarkdownEditorHtml({
+                                id: `proj-desc-${idx}`,
+                                value: proj.description || '',
+                                placeholder: 'Describe architecture, impact, and key takeaways (supports **bold**, *italic*, <u>underline</u>, lists, code, links)...',
+                                rows: 4,
+                                disabled: isLocked,
+                                onchangeAttr: `updateProjectField(${idx}, 'description', this.value)`
+                            })}
                         </div>
                         <div class="m3-field-box">
                             <label class="m3-field-label">Metrics / Latency / Benchmark</label>
@@ -604,8 +611,15 @@
                             <input type="text" class="m3-input" value="${escapeHtml(exp.period || '')}" placeholder="e.g. Nov 2025 – Present" onchange="updateExperienceField(${idx}, 'period', this.value)">
                         </div>
                         <div class="m3-field-box full">
-                            <label class="m3-field-label">Accomplishments & Key Responsibilities (One bullet point per line)</label>
-                            <textarea class="m3-textarea" rows="4" placeholder="Type key bullet points, one on each line..." onchange="updateExperienceBullets(${idx}, this.value)">${escapeHtml(bulletsText)}</textarea>
+                            <label class="m3-field-label">Accomplishments &amp; Key Responsibilities (One bullet point per line)</label>
+                            ${renderMarkdownEditorHtml({
+                                id: `exp-bullets-${idx}`,
+                                value: bulletsText,
+                                placeholder: 'Type key bullet points, one on each line (supports **bold**, *italic*, <u>underline</u>, `code`, links)...',
+                                rows: 5,
+                                disabled: false,
+                                onchangeAttr: `updateExperienceBullets(${idx}, this.value)`
+                            })}
                         </div>
 
                         <!-- Supporting Links & Documents Repeater (LOR, Credentials, Reports) -->
@@ -703,7 +717,10 @@
         }
 
         function updateExperienceBullets(idx, multilineValue) {
-            const bullets = multilineValue.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+            const bullets = multilineValue
+                .split('\n')
+                .map(l => l.trim().replace(/^[-*]\s+/, ''))
+                .filter(l => l.length > 0);
             state.profile.experience[idx].bullets = bullets;
         }
 
@@ -2120,6 +2137,195 @@
 
         function escapeHtml(str) {
             return (str || '').replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        function renderRichMarkdown(text, inlineOnly = false) {
+            if (!text) return '';
+            const renderInline = (raw) => {
+                const codeTokens = [];
+                let safe = escapeHtml(raw).replace(/`([^`]+)`/g, (_, code) => {
+                    const idx = codeTokens.length;
+                    codeTokens.push(`<code>${code}</code>`);
+                    return `\u0000CODE${idx}\u0000`;
+                });
+                safe = safe.replace(/(?<!!)\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+                safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+                safe = safe.replace(/&lt;u&gt;([\s\S]*?)&lt;\/u&gt;/gi, '<u>$1</u>');
+                safe = safe.replace(/(?<!\*)\*([^*]+?)\*(?!\*)/g, '<em>$1</em>');
+                safe = safe.replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => codeTokens[Number(idx)]);
+                return safe;
+            };
+
+            if (inlineOnly) return renderInline(text);
+
+            const lines = String(text).replace(/\r\n/g, '\n').split('\n');
+            const blocks = [];
+            let i = 0;
+
+            while (i < lines.length) {
+                const line = lines[i];
+                if (!line.trim()) {
+                    i++;
+                    continue;
+                }
+                if (/^\s*[-*]\s+/.test(line)) {
+                    const items = [];
+                    while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+                        items.push(`<li>${renderInline(lines[i].replace(/^\s*[-*]\s+/, ''))}</li>`);
+                        i++;
+                    }
+                    blocks.push(`<ul>${items.join('')}</ul>`);
+                    continue;
+                }
+                if (/^\s*\d+\.\s+/.test(line)) {
+                    const items = [];
+                    while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+                        items.push(`<li>${renderInline(lines[i].replace(/^\s*\d+\.\s+/, ''))}</li>`);
+                        i++;
+                    }
+                    blocks.push(`<ol>${items.join('')}</ol>`);
+                    continue;
+                }
+                const paraLines = [];
+                while (i < lines.length && lines[i].trim() && !/^\s*[-*]\s+/.test(lines[i]) && !/^\s*\d+\.\s+/.test(lines[i])) {
+                    paraLines.push(renderInline(lines[i]));
+                    i++;
+                }
+                blocks.push(`<p>${paraLines.join('<br>')}</p>`);
+            }
+
+            return blocks.join('');
+        }
+
+        function renderMarkdownEditorHtml({ id, value, placeholder, rows = 4, disabled = false, onchangeAttr = '' }) {
+            const disAttr = disabled ? 'disabled' : '';
+            return `
+                <div class="md-editor-wrap" data-md-editor="${id}">
+                    <div class="md-editor-header">
+                        <div class="md-tabs">
+                            <button type="button" class="md-tab-btn active" data-md-tab="write" onclick="switchMdMode('${id}', 'write')">Write</button>
+                            <button type="button" class="md-tab-btn" data-md-tab="preview" onclick="switchMdMode('${id}', 'preview')">Preview</button>
+                        </div>
+                        <div class="md-toolbar">
+                            <button type="button" class="md-tool-btn" ${disAttr} title="Bold (Ctrl+B)" onclick="applyMdFormat('${id}', 'bold')"><strong>B</strong></button>
+                            <button type="button" class="md-tool-btn" ${disAttr} title="Italic (Ctrl+I)" onclick="applyMdFormat('${id}', 'italic')"><em>I</em></button>
+                            <button type="button" class="md-tool-btn" ${disAttr} title="Underline (Ctrl+U)" onclick="applyMdFormat('${id}', 'underline')"><u>U</u></button>
+                            <span class="md-tool-sep"></span>
+                            <button type="button" class="md-tool-btn" ${disAttr} title="Bullet List" onclick="applyMdFormat('${id}', 'ul')">
+                                <span class="material-symbols-outlined" style="font-size:16px;">format_list_bulleted</span>
+                            </button>
+                            <button type="button" class="md-tool-btn" ${disAttr} title="Numbered List" onclick="applyMdFormat('${id}', 'ol')">
+                                <span class="material-symbols-outlined" style="font-size:16px;">format_list_numbered</span>
+                            </button>
+                            <span class="md-tool-sep"></span>
+                            <button type="button" class="md-tool-btn" ${disAttr} title="Inline Code" onclick="applyMdFormat('${id}', 'code')">
+                                <span class="material-symbols-outlined" style="font-size:16px;">code</span>
+                            </button>
+                            <button type="button" class="md-tool-btn" ${disAttr} title="Insert Link" onclick="applyMdFormat('${id}', 'link')">
+                                <span class="material-symbols-outlined" style="font-size:16px;">link</span>
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="${id}" class="m3-textarea md-textarea" rows="${rows}" placeholder="${escapeHtml(placeholder || '')}" ${disAttr} onkeydown="handleMdKeydown(event, '${id}')" onchange="${onchangeAttr}">${escapeHtml(value || '')}</textarea>
+                    <div id="${id}-preview" class="md-preview-box"></div>
+                    <div class="md-editor-footer">
+                        <span>Markdown supported &bull; Ctrl+B / Ctrl+I / Ctrl+U</span>
+                        <span>Text &amp; links only (no images)</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function switchMdMode(editorId, mode) {
+            const wrap = document.querySelector(`[data-md-editor="${editorId}"]`);
+            const textarea = document.getElementById(editorId);
+            const preview = document.getElementById(`${editorId}-preview`);
+            if (!wrap || !textarea || !preview) return;
+
+            wrap.querySelectorAll('.md-tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.mdTab === mode);
+            });
+
+            if (mode === 'preview') {
+                const rendered = renderRichMarkdown(textarea.value);
+                preview.innerHTML = rendered || '<span style="color:#94a3b8; font-style:italic;">Nothing to preview.</span>';
+                textarea.style.display = 'none';
+                preview.style.display = 'block';
+            } else {
+                preview.style.display = 'none';
+                textarea.style.display = 'block';
+                textarea.focus();
+            }
+        }
+
+        function applyMdFormat(editorId, formatType) {
+            const textarea = document.getElementById(editorId);
+            if (!textarea || textarea.disabled) return;
+            if (textarea.style.display === 'none') switchMdMode(editorId, 'write');
+
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const value = textarea.value;
+            const selected = value.slice(start, end);
+
+            const wrapSelection = (before, after, placeholder) => {
+                const inner = selected || placeholder;
+                const replacement = before + inner + after;
+                textarea.setRangeText(replacement, start, end, 'select');
+                if (!selected) {
+                    textarea.setSelectionRange(start + before.length, start + before.length + inner.length);
+                }
+            };
+
+            if (formatType === 'bold') {
+                wrapSelection('**', '**', 'bold text');
+            } else if (formatType === 'italic') {
+                wrapSelection('*', '*', 'italic text');
+            } else if (formatType === 'underline') {
+                wrapSelection('<u>', '</u>', 'underlined text');
+            } else if (formatType === 'code') {
+                wrapSelection('`', '`', 'code');
+            } else if (formatType === 'link') {
+                const url = prompt('Enter link URL (https://...):', 'https://');
+                if (!url || !/^https?:\/\//i.test(url.trim())) return;
+                const label = selected || 'link text';
+                const replacement = `[${label}](${url.trim()})`;
+                textarea.setRangeText(replacement, start, end, 'end');
+            } else if (formatType === 'ul' || formatType === 'ol') {
+                const lineStart = value.lastIndexOf('\n', start - 1) + 1;
+                const lineEndIdx = value.indexOf('\n', end);
+                const lineEnd = lineEndIdx === -1 ? value.length : lineEndIdx;
+                const block = value.slice(lineStart, lineEnd);
+                const lines = block.split('\n');
+
+                let updated;
+                if (formatType === 'ul') {
+                    const allBulleted = lines.every(l => /^\s*[-*]\s+/.test(l));
+                    updated = lines.map(l => allBulleted ? l.replace(/^\s*[-*]\s+/, '') : `- ${l.replace(/^\s*\d+\.\s+/, '')}`).join('\n');
+                } else {
+                    const allNumbered = lines.every(l => /^\s*\d+\.\s+/.test(l));
+                    updated = lines.map((l, idx) => allNumbered ? l.replace(/^\s*\d+\.\s+/, '') : `${idx + 1}. ${l.replace(/^\s*[-*]\s+/, '')}`).join('\n');
+                }
+                textarea.setRangeText(updated, lineStart, lineEnd, 'select');
+            }
+
+            textarea.focus();
+            textarea.dispatchEvent(new Event('change'));
+        }
+
+        function handleMdKeydown(event, editorId) {
+            if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+            const key = event.key.toLowerCase();
+            if (key === 'b') {
+                event.preventDefault();
+                applyMdFormat(editorId, 'bold');
+            } else if (key === 'i') {
+                event.preventDefault();
+                applyMdFormat(editorId, 'italic');
+            } else if (key === 'u') {
+                event.preventDefault();
+                applyMdFormat(editorId, 'underline');
+            }
         }
 
         init();

@@ -5,6 +5,68 @@
  */
 
 (function() {
+    function escapeHtml(str) {
+        return String(str || '').replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function renderRichMarkdown(text, inlineOnly = false) {
+        if (!text) return '';
+        const renderInline = (raw) => {
+            const codeTokens = [];
+            let safe = escapeHtml(raw).replace(/`([^`]+)`/g, (_, code) => {
+                const idx = codeTokens.length;
+                codeTokens.push(`<code style="background:rgba(148,163,184,0.16); padding:1px 4px; border-radius:4px; font-family:monospace; font-size:0.92em;">${code}</code>`);
+                return `\u0000CODE${idx}\u0000`;
+            });
+            safe = safe.replace(/(?<!!)\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" style="color:#58a6ff; text-decoration:underline;">$1</a>');
+            safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+            safe = safe.replace(/&lt;u&gt;([\s\S]*?)&lt;\/u&gt;/gi, '<u>$1</u>');
+            safe = safe.replace(/(?<!\*)\*([^*]+?)\*(?!\*)/g, '<em>$1</em>');
+            safe = safe.replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => codeTokens[Number(idx)]);
+            return safe;
+        };
+
+        if (inlineOnly) return renderInline(text);
+
+        const lines = String(text).replace(/\r\n/g, '\n').split('\n');
+        const blocks = [];
+        let i = 0;
+
+        while (i < lines.length) {
+            const line = lines[i];
+            if (!line.trim()) {
+                i++;
+                continue;
+            }
+            if (/^\s*[-*]\s+/.test(line)) {
+                const items = [];
+                while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+                    items.push(`<li>${renderInline(lines[i].replace(/^\s*[-*]\s+/, ''))}</li>`);
+                    i++;
+                }
+                blocks.push(`<ul style="margin:4px 0 6px 18px; padding:0;">${items.join('')}</ul>`);
+                continue;
+            }
+            if (/^\s*\d+\.\s+/.test(line)) {
+                const items = [];
+                while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+                    items.push(`<li>${renderInline(lines[i].replace(/^\s*\d+\.\s+/, ''))}</li>`);
+                    i++;
+                }
+                blocks.push(`<ol style="margin:4px 0 6px 18px; padding:0;">${items.join('')}</ol>`);
+                continue;
+            }
+            const paraLines = [];
+            while (i < lines.length && lines[i].trim() && !/^\s*[-*]\s+/.test(lines[i]) && !/^\s*\d+\.\s+/.test(lines[i])) {
+                paraLines.push(renderInline(lines[i]));
+                i++;
+            }
+            blocks.push(`<p style="margin:0 0 6px 0;">${paraLines.join('<br>')}</p>`);
+        }
+
+        return blocks.join('');
+    }
+
     function detectTheme() {
         const explicit = document.documentElement.getAttribute('data-theme') || window.SPARSH_THEME;
         if (explicit) return explicit;
@@ -139,7 +201,7 @@
                         <span style="font-size:11px; opacity:0.7;">${proj.year || ''}</span>
                     </div>
                     <div style="font-size:12px; color:#f0883e; margin-bottom:6px;">${proj.tech}</div>
-                    <p style="font-size:13px; margin:0 0 6px 0; line-height:1.4;">${proj.description}</p>
+                    <div class="hydrated-rich-text" style="font-size:13px; margin:0 0 6px 0; line-height:1.4;">${renderRichMarkdown(proj.description)}</div>
                     ${proj.metrics ? `<div style="font-size:11px; color:#39d353; margin-bottom:6px;">⚡ ${proj.metrics}</div>` : ''}
                     <div style="font-size:11px; display:flex; flex-wrap:wrap; gap:10px;">
                         ${linksList.join('')}
@@ -188,7 +250,7 @@
                         <span style="font-size:11px; opacity:0.7;">${exp.period || ''}</span>
                     </div>
                     <ul style="margin:6px 0 0 18px; padding:0; font-size:13px; line-height:1.4;">
-                        ${(exp.bullets || []).map(b => `<li>${b}</li>`).join('')}
+                        ${(exp.bullets || []).map(b => `<li>${renderRichMarkdown(b, true)}</li>`).join('')}
                     </ul>
                     ${(exp.links && exp.links.length) ? `
                     <div style="margin-top:6px; display:flex; gap:8px; flex-wrap:wrap;">
