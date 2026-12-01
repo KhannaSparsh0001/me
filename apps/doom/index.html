@@ -374,7 +374,7 @@
                 if (statusPanel) statusPanel.innerText = "Extracting FreeDoom assets...";
                 fs.extract("freedoom.zip").then(function () {
                     if (statusPanel) statusPanel.innerText = "Starting DOOM.EXE...";
-                    fs.createFile("dosbox.conf", [
+                    fs.createFile("dosbox_surface.conf", [
                         "[sdl]",
                         "output=surface",
                         "fulldouble=false",
@@ -384,7 +384,7 @@
                         "cycles=fixed 10000",
                         ""
                     ].join("\n"));
-                    main(["-conf", "dosbox.conf", "-c", "DOOM.EXE"]);
+                    main(["-conf", "dosbox_surface.conf", "-c", "DOOM.EXE"]);
                 }).catch(function (err) {
                     if (statusPanel) statusPanel.innerText = "Error extracting freedoom.zip: " + err;
                     console.error("Extract error:", err);
