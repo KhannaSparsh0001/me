@@ -596,6 +596,8 @@
         dateElem.innerText = now.toLocaleDateString('en-US', options).toUpperCase();
 
         const GH_USERNAME = 'KhannaSparsh0001';
+        const GH_CACHE_KEY = 'daily_khanna_gh_cache_v1';
+        const GH_CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
 
         function escapePaperHtml(str) {
             return String(str || '')
@@ -752,18 +754,24 @@
                 });
                 const topLanguage = Object.entries(langCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Code';
 
-                renderNewspaperData({
+                const payload = {
                     generatedAt: new Date().toISOString(),
                     user: { publicRepos: user.public_repos, followers: user.followers },
                     stats: { recentEventsCount: dispatches.length, activeDaysInWindow, totalCommitsInFeed, topLanguage },
                     wireItems: dispatches.slice(0, 6).map(d => `[${d.repo}] ${d.headline}`),
                     dispatches,
                     topRepos
-                }, 'LIVE GITHUB EDITION', true);
+                };
+                try {
+                    localStorage.setItem(GH_CACHE_KEY, JSON.stringify({ cachedAt: Date.now(), payload }));
+                } catch (e) { /* ignore storage quota errors */ }
+                renderNewspaperData(payload, 'LIVE GITHUB EDITION', true);
             } catch (err) {
                 if (manual) {
                     const badge = document.getElementById('gh-sync-badge');
                     if (badge) badge.textContent = 'CACHED EDITION (RATE LIMITED)';
+                } else {
+                    throw err;
                 }
             } finally {
                 if (manual && btn) btn.textContent = '↻ SYNC LIVE GITHUB';
@@ -771,17 +779,32 @@
         }
 
         async function loadHybridNewspaper() {
-            // Step 1: Load cached daily snapshot immediately (zero rate-limit)
+            // 1. Check 15-minute localStorage cache first (saves IP rate limit on refreshes)
+            try {
+                const raw = localStorage.getItem(GH_CACHE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.payload && (Date.now() - parsed.cachedAt) < GH_CACHE_TTL_MS) {
+                        renderNewspaperData(parsed.payload, 'LIVE CACHED (15M)', true);
+                        return;
+                    }
+                }
+            } catch (e) { /* ignore corrupt cache */ }
+
+            // 2. Fetch live public GitHub API
+            try {
+                await refreshLiveGitHub(false);
+                return;
+            } catch (e) { /* fall back to static snapshot below */ }
+
+            // 3. Last-resort fallback: static data/github-activity.json if rate-limited or offline
             try {
                 const res = await fetch('data/github-activity.json?t=' + Date.now());
                 if (res.ok) {
                     const cached = await res.json();
-                    renderNewspaperData(cached, 'DAILY SNAPSHOT EDITION', false);
+                    renderNewspaperData(cached, 'SNAPSHOT FALLBACK', false);
                 }
             } catch (e) { /* ignore if snapshot missing */ }
-
-            // Step 2: Quietly check live GitHub API for fresher commits
-            refreshLiveGitHub(false);
         }
 
         loadHybridNewspaper();
