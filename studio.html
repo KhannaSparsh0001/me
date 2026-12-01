@@ -66,6 +66,12 @@
                         <span>Themes Checklist</span>
                     </div>
                 </button>
+                <button class="m3-nav-item" onclick="switchTab('theme-editor', this)">
+                    <div class="nav-left">
+                        <span class="material-symbols-outlined">tune</span>
+                        <span>Single Theme Editor</span>
+                    </div>
+                </button>
                 <button class="m3-nav-item" onclick="switchTab('switcher', this)">
                     <div class="nav-left">
                         <span class="material-symbols-outlined">explore</span>
@@ -399,6 +405,89 @@
                     <a href="arcade.html" target="_blank" class="m3-btn m3-btn-outlined">🕹 Synthwave Arcade</a>
                     <a href="resume.html" target="_blank" class="m3-btn m3-btn-outlined">≡ Normal Resume</a>
                     <a href="false-theme.html" target="_blank" class="m3-btn m3-btn-danger">🧪 False Test Realm</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── TAB: SINGLE THEME EDITOR ── -->
+        <section id="tab-content-theme-editor" class="tab-page" style="display:none;">
+            <div class="m3-card">
+                <div class="m3-card-header" style="flex-wrap:wrap; gap:12px;">
+                    <div>
+                        <h2 class="m3-card-title">
+                            <span class="material-symbols-outlined">tune</span>
+                            <span>Single Theme Editor</span>
+                        </h2>
+                        <p class="m3-card-subtitle">Select any single theme to edit its title, CSS design tokens, assigned projects, and HTML with live preview.</p>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <select id="single-theme-select" class="m3-input" style="padding:6px 12px; font-size:13px; min-width:210px;" onchange="loadSingleThemeEditor(this.value)">
+                            <!-- Populated by initSingleThemeEditor() -->
+                        </select>
+                        <button type="button" class="m3-btn m3-btn-outlined" onclick="loadSingleThemeEditor(document.getElementById('single-theme-select').value)" title="Reload from disk">
+                            <span class="material-symbols-outlined" style="font-size:16px;">refresh</span>
+                            <span>Reload</span>
+                        </button>
+                        <a id="single-theme-open-link" href="modern-fintech.html" target="_blank" class="m3-btn m3-btn-outlined" title="Open theme in new tab">
+                            <span class="material-symbols-outlined" style="font-size:16px;">open_in_new</span>
+                            <span>Open</span>
+                        </a>
+                        <button type="button" class="m3-btn m3-btn-filled" onclick="saveSingleThemeEditor()">
+                            <span class="material-symbols-outlined" style="font-size:16px;">save</span>
+                            <span>Save Theme</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="ste-workspace">
+                    <!-- Left: Controls + Raw HTML -->
+                    <div class="ste-controls">
+                        <div class="ste-panel">
+                            <div class="ste-panel-title">Page Metadata &amp; Sync</div>
+                            <div class="m3-field-box" style="margin-bottom:10px;">
+                                <label class="m3-field-label" for="ste-page-title">Document &lt;title&gt;</label>
+                                <input type="text" id="ste-page-title" class="m3-input" oninput="onSingleThemeTitleInput(this.value)">
+                            </div>
+                            <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600; color:#334155; cursor:pointer;">
+                                <input type="checkbox" id="ste-sync-toggle" onchange="toggleSingleThemeSync(this.checked)" style="accent-color:#0b57d0; width:16px; height:16px;">
+                                <span>Include this theme in Global Profile Sync (<code>activeThemes</code>)</span>
+                            </label>
+                        </div>
+
+                        <div class="ste-panel">
+                            <div class="ste-panel-title">CSS Design Tokens (<code>:root</code>)</div>
+                            <div id="ste-css-vars" class="ste-vars-grid">
+                                <div style="font-size:12px; color:#64748b;">Select a theme to inspect CSS variables...</div>
+                            </div>
+                        </div>
+
+                        <div class="ste-panel">
+                            <div class="ste-panel-title">Projects Visible in This Theme</div>
+                            <div id="ste-theme-projects" class="ste-projects-list"></div>
+                        </div>
+
+                        <div class="ste-panel">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                                <div class="ste-panel-title" style="margin-bottom:0;">Source HTML</div>
+                                <button type="button" class="m3-btn m3-btn-outlined" style="padding:3px 10px; font-size:11px;" onclick="refreshSingleThemePreview()">Refresh Preview</button>
+                            </div>
+                            <textarea id="ste-html-source" class="ste-html-textarea" spellcheck="false"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Right: Live Preview -->
+                    <div class="ste-preview-pane">
+                        <div class="ste-preview-bar">
+                            <span style="font-size:12px; font-weight:700; color:#334155;">Live Theme Preview</span>
+                            <div style="display:flex; gap:6px;">
+                                <button type="button" class="m3-btn m3-btn-outlined ste-vp-btn active" data-vp="desktop" onclick="setSingleThemeViewport('desktop', this)" style="padding:3px 10px; font-size:11px;">Desktop</button>
+                                <button type="button" class="m3-btn m3-btn-outlined ste-vp-btn" data-vp="mobile" onclick="setSingleThemeViewport('mobile', this)" style="padding:3px 10px; font-size:11px;">Mobile (390px)</button>
+                            </div>
+                        </div>
+                        <div class="ste-preview-stage" id="ste-preview-stage">
+                            <iframe id="ste-preview-frame" title="Single Theme Live Preview"></iframe>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>

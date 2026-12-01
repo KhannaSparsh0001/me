@@ -765,6 +765,70 @@ const server = http.createServer((req, res) => {
         return;
     }
 
+    // API: GET /api/theme-file?file=<name>.html (Read single theme file + extracted CSS tokens)
+    if (pathname === '/api/theme-file' && req.method === 'GET') {
+        try {
+            const reqFile = parsedUrl.searchParams.get('file') || '';
+            const safeName = path.basename(reqFile);
+            const fullPath = path.join(ROOT_DIR, safeName);
+            if (!safeName || safeName !== reqFile || !safeName.endsWith('.html') || !fs.existsSync(fullPath)) {
+                res.writeHead(400, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ error: 'Invalid or missing theme HTML file.' }));
+                return;
+            }
+            const html = fs.readFileSync(fullPath, 'utf8');
+            const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+            const title = titleMatch ? titleMatch[1].trim() : '';
+
+            const cssVars = [];
+            const rootMatch = html.match(/:root\s*\{([\s\S]*?)\}/i);
+            if (rootMatch) {
+                const varRegex = /(--[a-zA-Z0-9_-]+)\s*:\s*([^;]+);/g;
+                let m;
+                while ((m = varRegex.exec(rootMatch[1])) !== null) {
+                    cssVars.push({ name: m[1].trim(), value: m[2].trim() });
+                }
+            }
+
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ file: safeName, title, html, cssVars }));
+        } catch (err) {
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: err.message }));
+        }
+        return;
+    }
+
+    // API: POST /api/theme-file (Save single theme file edits to disk)
+    if (pathname === '/api/theme-file' && req.method === 'POST') {
+        let body = '';
+        req.on('data', chunk => { body += chunk; });
+        req.on('end', () => {
+            try {
+                const payload = JSON.parse(body || '{}');
+                const safeName = path.basename(payload.file || '');
+                const fullPath = path.join(ROOT_DIR, safeName);
+                if (!safeName || safeName !== payload.file || !safeName.endsWith('.html') || !fs.existsSync(fullPath)) {
+                    res.writeHead(400, { 'Content-Type': 'application/json' });
+                    res.end(JSON.stringify({ error: 'Invalid or missing target theme HTML file.' }));
+                    return;
+                }
+                if (typeof payload.html !== 'string' || !payload.html.trim()) {
+                    res.writeHead(400, { 'Content-Type': 'application/json' });
+                    res.end(JSON.stringify({ error: 'Missing HTML content.' }));
+                    return;
+                }
+                fs.writeFileSync(fullPath, payload.html, 'utf8');
+                res.writeHead(200, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ ok: true, file: safeName, bytes: Buffer.byteLength(payload.html, 'utf8') }));
+            } catch (err) {
+                res.writeHead(500, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ error: err.message }));
+            }
+        });
+        return;
+    }
+
     // API: GET /api/profile
     if (pathname === '/api/profile' && req.method === 'GET') {
         if (!fs.existsSync(PROFILE_PATH)) {

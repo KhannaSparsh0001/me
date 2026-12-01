@@ -119,6 +119,8 @@
                 loadExistingResumePages();
             } else if (tabId === 'themes') {
                 renderThemeSectionReorder();
+            } else if (tabId === 'theme-editor') {
+                initSingleThemeEditor();
             } else if (tabId === 'switcher') {
                 renderSwitcherDeck();
             }
@@ -2121,3 +2123,235 @@
         }
 
         init();
+
+        /* ── SINGLE THEME EDITOR ── */
+        let singleThemeEditorState = {
+            themeId: null,
+            file: null,
+            html: '',
+            cssVars: []
+        };
+
+        function initSingleThemeEditor() {
+            const select = document.getElementById('single-theme-select');
+            if (!select) return;
+            if (!select.options.length) {
+                select.innerHTML = AVAILABLE_THEMES.map(t => `<option value="${t.file}">${t.name} (${t.file})</option>`).join('');
+            }
+            const targetFile = singleThemeEditorState.file || select.value || AVAILABLE_THEMES[0]?.file;
+            if (targetFile) {
+                select.value = targetFile;
+                if (singleThemeEditorState.file !== targetFile || !singleThemeEditorState.html) {
+                    loadSingleThemeEditor(targetFile);
+                } else {
+                    renderSingleThemeProjects();
+                }
+            }
+        }
+
+        async function loadSingleThemeEditor(file) {
+            if (!file) return;
+            const themeObj = AVAILABLE_THEMES.find(t => t.file === file);
+            singleThemeEditorState.file = file;
+            singleThemeEditorState.themeId = themeObj ? themeObj.id : null;
+
+            const openLink = document.getElementById('single-theme-open-link');
+            if (openLink) openLink.href = file;
+
+            const syncToggle = document.getElementById('ste-sync-toggle');
+            if (syncToggle && themeObj) {
+                syncToggle.checked = Array.isArray(state.activeThemes) && state.activeThemes.includes(themeObj.id);
+            }
+            renderSingleThemeProjects();
+
+            try {
+                const res = await fetch(`/api/theme-file?file=${encodeURIComponent(file)}`);
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Failed to load theme file');
+
+                singleThemeEditorState.html = data.html || '';
+                singleThemeEditorState.cssVars = Array.isArray(data.cssVars) ? data.cssVars : [];
+
+                const titleInput = document.getElementById('ste-page-title');
+                if (titleInput) titleInput.value = data.title || '';
+
+                const srcEl = document.getElementById('ste-html-source');
+                if (srcEl) {
+                    srcEl.value = singleThemeEditorState.html;
+                    srcEl.oninput = () => {
+                        singleThemeEditorState.html = srcEl.value;
+                    };
+                }
+
+                renderSingleThemeCssVars();
+                refreshSingleThemePreview();
+            } catch (err) {
+                showSnackbar(`Single Theme Editor load error: ${err.message}`);
+            }
+        }
+
+        function renderSingleThemeCssVars() {
+            const box = document.getElementById('ste-css-vars');
+            if (!box) return;
+            const vars = singleThemeEditorState.cssVars || [];
+            if (!vars.length) {
+                box.innerHTML = '<div style="font-size:12px; color:#64748b;">No <code>:root</code> CSS variables detected in this file. Use Source HTML below for direct edits.</div>';
+                return;
+            }
+
+            const isHexColor = (v) => /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v.trim());
+            const normalizeHex = (v) => {
+                const s = v.trim();
+                if (/^#[0-9a-f]{3}$/i.test(s)) {
+                    return '#' + s[1] + s[1] + s[2] + s[2] + s[3] + s[3];
+                }
+                return s;
+            };
+
+            box.innerHTML = vars.map((v, i) => {
+                const hexOk = isHexColor(v.value);
+                return `
+                    <div class="ste-var-item">
+                        <span class="ste-var-name">${escapeHtml(v.name)}</span>
+                        <div class="ste-var-row">
+                            ${hexOk ? `<input type="color" class="ste-var-color" value="${normalizeHex(v.value)}" oninput="onSingleThemeCssVarChange(${i}, this.value, true)">` : ''}
+                            <input type="text" class="m3-input" style="padding:4px 8px; font-size:11.5px; font-family:'JetBrains Mono', monospace; flex:1;" value="${escapeHtml(v.value)}" oninput="onSingleThemeCssVarChange(${i}, this.value, false)">
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function onSingleThemeCssVarChange(idx, nextVal, fromColorPicker) {
+            const v = singleThemeEditorState.cssVars[idx];
+            if (!v) return;
+            v.value = nextVal;
+
+            // Update matching text input if changed from color picker
+            if (fromColorPicker) {
+                const box = document.getElementById('ste-css-vars');
+                const items = box ? box.querySelectorAll('.ste-var-item') : [];
+                const textInput = items[idx]?.querySelector('input[type="text"]');
+                if (textInput) textInput.value = nextVal;
+            }
+
+            // Patch :root variable inside HTML buffer
+            const escapedName = v.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const varRe = new RegExp(`(${escapedName}\\s*:\\s*)([^;]+)(;)`);
+            if (varRe.test(singleThemeEditorState.html)) {
+                singleThemeEditorState.html = singleThemeEditorState.html.replace(varRe, `$1${nextVal}$3`);
+                const srcEl = document.getElementById('ste-html-source');
+                if (srcEl) srcEl.value = singleThemeEditorState.html;
+            }
+
+            // Live-apply variable inside preview iframe immediately without full reload
+            const frame = document.getElementById('ste-preview-frame');
+            try {
+                if (frame && frame.contentDocument && frame.contentDocument.documentElement) {
+                    frame.contentDocument.documentElement.style.setProperty(v.name, nextVal);
+                }
+            } catch (_) { }
+        }
+
+        function onSingleThemeTitleInput(nextTitle) {
+            if (!singleThemeEditorState.html) return;
+            singleThemeEditorState.html = singleThemeEditorState.html.replace(
+                /<title[^>]*>[\s\S]*?<\/title>/i,
+                `<title>${nextTitle}</title>`
+            );
+            const srcEl = document.getElementById('ste-html-source');
+            if (srcEl) srcEl.value = singleThemeEditorState.html;
+        }
+
+        function toggleSingleThemeSync(checked) {
+            const tid = singleThemeEditorState.themeId;
+            if (!tid) return;
+            if (!Array.isArray(state.activeThemes)) state.activeThemes = [];
+            const idx = state.activeThemes.indexOf(tid);
+            if (checked && idx === -1) state.activeThemes.push(tid);
+            if (!checked && idx !== -1) state.activeThemes.splice(idx, 1);
+            if (typeof renderThemeCheckboxes === 'function') renderThemeCheckboxes();
+            showSnackbar(`${checked ? 'Enabled' : 'Paused'} global profile sync for ${tid}.`);
+        }
+
+        function renderSingleThemeProjects() {
+            const box = document.getElementById('ste-theme-projects');
+            if (!box) return;
+            const tid = singleThemeEditorState.themeId;
+            const projects = state.projects || [];
+            if (!tid || !projects.length) {
+                box.innerHTML = '<div style="font-size:12px; color:#64748b;">No projects in state.</div>';
+                return;
+            }
+            box.innerHTML = projects.map((p, pIdx) => {
+                const targets = Array.isArray(p.targetThemes) ? p.targetThemes : ['all'];
+                const checked = targets.includes('all') || targets.includes(tid);
+                return `
+                    <label class="ste-proj-chip">
+                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSingleThemeProject(${pIdx}, this.checked)" style="accent-color:#0b57d0;">
+                        <span>${escapeHtml(p.title || ('Project ' + (pIdx + 1)))}</span>
+                    </label>
+                `;
+            }).join('');
+        }
+
+        function toggleSingleThemeProject(projIdx, checked) {
+            const tid = singleThemeEditorState.themeId;
+            const proj = state.projects && state.projects[projIdx];
+            if (!tid || !proj) return;
+
+            if (!Array.isArray(proj.targetThemes) || proj.targetThemes.includes('all')) {
+                proj.targetThemes = AVAILABLE_THEMES.map(t => t.id);
+            }
+            const idx = proj.targetThemes.indexOf(tid);
+            if (checked && idx === -1) proj.targetThemes.push(tid);
+            if (!checked && idx !== -1) proj.targetThemes.splice(idx, 1);
+
+            if (proj.targetThemes.length >= AVAILABLE_THEMES.length) {
+                proj.targetThemes = ['all'];
+            }
+            if (typeof renderProjects === 'function') renderProjects();
+        }
+
+        function refreshSingleThemePreview() {
+            const frame = document.getElementById('ste-preview-frame');
+            if (!frame) return;
+            frame.srcdoc = singleThemeEditorState.html || '';
+        }
+
+        function setSingleThemeViewport(vp, btn) {
+            const stage = document.getElementById('ste-preview-stage');
+            if (!stage) return;
+            document.querySelectorAll('.ste-vp-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            stage.classList.toggle('mobile-vp', vp === 'mobile');
+        }
+
+        async function saveSingleThemeEditor() {
+            const file = singleThemeEditorState.file;
+            if (!file) return;
+            const srcEl = document.getElementById('ste-html-source');
+            const htmlToSave = srcEl ? srcEl.value : singleThemeEditorState.html;
+
+            try {
+                const res = await fetch('/api/theme-file', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ file, html: htmlToSave })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Failed to save theme file');
+
+                // Also persist activeThemes / project targetThemes into profile.json
+                await fetch('/api/profile', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(state)
+                });
+
+                refreshSingleThemePreview();
+                showSnackbar(`Saved ${file} (${Math.round((data.bytes || 0) / 1024)} KB) & synced profile!`);
+            } catch (err) {
+                showSnackbar(`Save failed: ${err.message}`);
+            }
+        }
