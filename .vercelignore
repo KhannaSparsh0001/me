@@ -4,6 +4,8 @@
 # Local tooling & admin UI (runs locally on your machine via `npm run studio`, not exposed publicly on Vercel)
 studio-server.js
 studio.html
+css/studio.css
+js/studio-app.js
 scratch/
 
 # Planning, proposals, and development documentation

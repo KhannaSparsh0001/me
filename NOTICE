@@ -1,0 +1,23 @@
+THIRD-PARTY SOFTWARE NOTICES AND ATTRIBUTIONS
+
+This portfolio repository ("KhannaSparsh0001/me") bundles or integrates the
+following open-source / third-party projects, each governed by its own license:
+
+1. LibreQuake (v0.09-beta) — apps/quake/id1/
+   - Original FOSS Quake-compatible art, maps, models, and audio assets.
+   - Licenses: BSD 3-Clause / CC0 (see apps/quake/id1/docs/ for full texts).
+
+2. WebQuake — apps/quake/WebQuake/
+   - HTML5/WebGL port of the Quake engine (based on id Software's Quake GPL source).
+   - License: GNU General Public License v2.0 (GPL-2.0).
+
+3. Freedoom — apps/doom/freedoom.zip
+   - Free and open-source Doom-compatible game assets.
+   - License: BSD 3-Clause.
+
+4. js-dos & DOSBox — apps/shared/jsdos/
+   - Browser DOSBox emulator runtime (js-dos 6.22 / Emscripten).
+   - License: GNU General Public License v2.0 (GPL-2.0) / MIT.
+
+5. Bundled HTML5 Games & UI Libraries
+   - 2048 (MIT), Mahjong Solitaire, Penny Farthing, Material Symbols / Google Fonts.

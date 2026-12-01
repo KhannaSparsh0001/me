@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>Windows 95 - DOOM</title>
-    <!-- Load the JS-DOS engine from CDN -->
-    <script src="https://js-dos.com/6.22/current/js-dos.js"></script>
+    <!-- Load self-hosted JS-DOS engine -->
+    <script src="../shared/jsdos/js-dos.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -373,7 +373,7 @@
             console.error("Dos engine is not loaded");
         } else {
             Dos(canvas, {
-                wdosboxUrl: "https://js-dos.com/6.22/current/wdosbox.js"
+                wdosboxUrl: "../shared/jsdos/wdosbox.js"
             }).ready(function (fs, main) {
                 if (statusPanel) statusPanel.innerText = "Extracting FreeDoom assets...";
                 fs.extract("freedoom.zip").then(function () {

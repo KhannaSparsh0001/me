@@ -18,6 +18,24 @@
           "value": "cross-origin"
         }
       ]
+    },
+    {
+      "source": "/(apps/shared/.*|apps/quake/id1/.*|apps/doom/.*\\.zip|apps/wolf3d/.*\\.zip|icons/.*|.*\\.wav)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(.*\\.html|data/.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
     }
   ]
 }
