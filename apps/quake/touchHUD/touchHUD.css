@@ -396,6 +396,30 @@
     transform: scale(0.94);
 }
 
+/* Context-Aware Menu Navigation Strip (visible when Quake menu is open) */
+.hud-menu-nav {
+    position: absolute;
+    top: calc(max(10px, env(safe-area-inset-top)) + 40px);
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    padding: 4px 8px;
+    border-radius: 18px;
+    background: rgba(8, 13, 22, 0.72);
+    border: 1px solid rgba(0, 240, 255, 0.25);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 54;
+    transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.hud-menu-nav.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(-6px);
+}
+
 /* ========================================================================= */
 /* Phase 2: 8-Slot Radial Weapon Selector Wheel                              */
 /* ========================================================================= */

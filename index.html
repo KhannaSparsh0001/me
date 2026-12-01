@@ -847,23 +847,32 @@
         .game-window.mobile-retro-game .retro-window-header {
             background: #000080 !important;
             color: #ffffff !important;
-            height: 32px !important;
+            height: 36px !important;
             padding: 0 10px !important;
             display: flex !important;
             justify-content: space-between !important;
             align-items: center !important;
             font-family: "MS Sans Serif", Tahoma, sans-serif !important;
-            font-size: 11px !important;
+            font-size: 12px !important;
             font-weight: bold !important;
             flex-shrink: 0 !important;
             user-select: none !important;
             z-index: 10 !important;
         }
 
+        .game-window.mobile-retro-game .retro-window-header button {
+            width: 28px !important;
+            height: 24px !important;
+            font-size: 13px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+
         .game-window.mobile-retro-game iframe {
             flex: 1 1 auto !important;
             width: 100% !important;
-            height: calc(100% - 32px) !important;
+            height: calc(100% - 36px) !important;
             border: none !important;
             background: #000000 !important;
             display: block !important;
@@ -2967,7 +2976,9 @@
             const targetUrl = url || (entry ? entry.url : '');
             const targetWidth = width || (entry && entry.width) || undefined;
             const targetHeight = height || (entry && entry.height) || undefined;
-            const useOverlay = (typeof requiresOverlay === 'boolean') ? requiresOverlay : !!(entry && entry.requiresOverlay);
+            const useOverlay = (entry && entry.engine === 'jsdos')
+                ? false
+                : ((typeof requiresOverlay === 'boolean') ? requiresOverlay : !!(entry && entry.requiresOverlay));
 
             const isMobile = window.AppRegistry ? window.AppRegistry.isMobile() : window.isAndroidOrMobileDevice();
             const isPortrait = window.innerHeight > window.innerWidth;

@@ -319,7 +319,11 @@
         </div>
     </div>
 
+    <script src="../../shared/retroTouchPad.js"></script>
     <script>
+        if (window.RetroTouchPad) {
+            window.RetroTouchPad.init({ canvasId: 'doom-canvas', maxWeapons: 7 });
+        }
         // Register in Win95 Process Manager
         try {
             if (window.parent && window.parent.ProcessManager) {

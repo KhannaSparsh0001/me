@@ -20,6 +20,8 @@
         moveVec: { x: 0, y: 0 },
         lookDelta: { x: 0, y: 0 },
         lookVec: { x: 0, y: 0 },
+        lastLookPos: { x: 0, y: 0 },
+        lookOriginPos: { x: 0, y: 0 },
         sprintActive: false,
 
         // Configuration
@@ -32,6 +34,7 @@
         // Touch Tracking Identifiers
         moveTouchId: null,
         lookTouchId: null,
+        fireAimTouchId: null,
         buttonTouches: {}, // { touchId: buttonElement }
 
         // Positions
@@ -206,6 +209,28 @@
             btnPause.innerHTML = '<span class="hud-btn-icon">❚❚</span><span>MENU</span>';
             btnPause.title = 'Toggle Main Menu (Esc)';
 
+            var btnStats = document.createElement('button');
+            btnStats.className = 'hud-btn hud-btn-util hud-btn-stats';
+            btnStats.innerHTML = '<span class="hud-btn-icon">📊</span><span>STATS</span>';
+
+            var btnSettings = document.createElement('button');
+            btnSettings.className = 'hud-btn hud-btn-util hud-btn-settings';
+            btnSettings.innerHTML = '<span class="hud-btn-icon">⚙️</span><span>HUD</span>';
+
+            topBar.appendChild(btnPause);
+            topBar.appendChild(btnStats);
+            topBar.appendChild(btnSettings);
+            overlay.appendChild(topBar);
+
+            // 3b. Context-Aware Menu Navigation Strip (only shown when Quake menu is open)
+            var menuNav = document.createElement('div');
+            menuNav.className = 'hud-menu-nav';
+
+            var btnLeft = document.createElement('button');
+            btnLeft.className = 'hud-btn hud-btn-util hud-btn-nav';
+            btnLeft.innerHTML = '◀';
+            btnLeft.title = 'Menu Left';
+
             var btnUp = document.createElement('button');
             btnUp.className = 'hud-btn hud-btn-util hud-btn-nav';
             btnUp.innerHTML = '▲';
@@ -216,26 +241,22 @@
             btnDown.innerHTML = '▼';
             btnDown.title = 'Menu Down';
 
+            var btnRight = document.createElement('button');
+            btnRight.className = 'hud-btn hud-btn-util hud-btn-nav';
+            btnRight.innerHTML = '▶';
+            btnRight.title = 'Menu Right';
+
             var btnStart = document.createElement('button');
             btnStart.className = 'hud-btn hud-btn-util hud-btn-start';
             btnStart.innerHTML = '<span class="hud-btn-icon">↵</span><span>START</span>';
             btnStart.title = 'Select / Start (Enter)';
 
-            var btnStats = document.createElement('button');
-            btnStats.className = 'hud-btn hud-btn-util hud-btn-stats';
-            btnStats.innerHTML = '<span class="hud-btn-icon">📊</span><span>STATS</span>';
-
-            var btnSettings = document.createElement('button');
-            btnSettings.className = 'hud-btn hud-btn-util hud-btn-settings';
-            btnSettings.innerHTML = '<span class="hud-btn-icon">⚙️</span><span>HUD</span>';
-
-            topBar.appendChild(btnPause);
-            topBar.appendChild(btnUp);
-            topBar.appendChild(btnDown);
-            topBar.appendChild(btnStart);
-            topBar.appendChild(btnStats);
-            topBar.appendChild(btnSettings);
-            overlay.appendChild(topBar);
+            menuNav.appendChild(btnLeft);
+            menuNav.appendChild(btnUp);
+            menuNav.appendChild(btnDown);
+            menuNav.appendChild(btnRight);
+            menuNav.appendChild(btnStart);
+            overlay.appendChild(menuNav);
 
             // 4. Secondary / Claw Fire Button (Top-Left for 3-finger / 4-finger claw)
             var btnClawFire = document.createElement('button');
@@ -330,8 +351,11 @@
             this.badgeIconEl = badgeIcon;
             this.badgeNameEl = badgeName;
             this.btnPause = btnPause;
+            this.menuNav = menuNav;
+            this.btnLeft = btnLeft;
             this.btnUp = btnUp;
             this.btnDown = btnDown;
+            this.btnRight = btnRight;
             this.btnStart = btnStart;
             this.btnStats = btnStats;
             this.btnSettings = btnSettings;
@@ -342,13 +366,18 @@
             var w = this.container.clientWidth || window.innerWidth;
             var h = this.container.clientHeight || window.innerHeight;
 
+            if (window.HUDCustomizer && typeof window.HUDCustomizer.applyLayout === 'function' && window.HUDCustomizer.currentConfig) {
+                window.HUDCustomizer.applyLayout(window.HUDCustomizer.currentConfig);
+                return;
+            }
+
             // Movement Stick: 15% from left, 74% from top — left thumb bottom corner
             this.leftStickCenter.x = Math.max(85, w * 0.15);
             this.leftStickCenter.y = Math.min(h - 90, h * 0.74);
             this.leftBase.style.left = this.leftStickCenter.x + 'px';
             this.leftBase.style.top = this.leftStickCenter.y + 'px';
 
-            // Direction Stick: 68% from left, 74% from top — leaves ≥240px for FIRE/JUMP on far right
+            // Direction / Aim Indicator: 68% from left, 74% from top — leaves ≥240px for FIRE/JUMP on far right
             this.rightStickCenter.x = Math.min(w * 0.68, w - 240);
             this.rightStickCenter.y = Math.min(h - 90, h * 0.74);
             this.rightBase.style.left = this.rightStickCenter.x + 'px';
@@ -358,7 +387,7 @@
         bindEvents: function () {
             var self = this;
 
-            // Touch Dispatcher for Joystick Zones & Gestures
+            // Touch Dispatcher for Movement Stick & 1:1 Relative Swipe Aiming
             var onTouchStart = function (e) {
                 if (!self.active) return;
                 var rect = self.container.getBoundingClientRect();
@@ -366,14 +395,25 @@
                 for (var i = 0; i < e.changedTouches.length; i++) {
                     var touch = e.changedTouches[i];
                     var target = document.elementFromPoint(touch.clientX, touch.clientY);
+                    var tx = touch.clientX - rect.left;
+                    var ty = touch.clientY - rect.top;
 
-                    // If touching an interactive button or active weapon wheel, don't trigger joysticks!
-                    if (target && target.closest('.hud-btn, .hud-weapon-wheel')) {
+                    // Allow dragging directly from Fire button to aim while shooting (COD Mobile style)
+                    if (target && target.closest('.hud-btn-fire, .hud-btn-claw-fire')) {
+                        if (self.lookTouchId === null) {
+                            self.fireAimTouchId = touch.identifier;
+                            self.lastLookPos.x = tx;
+                            self.lastLookPos.y = ty;
+                            self.lookOriginPos.x = tx;
+                            self.lookOriginPos.y = ty;
+                        }
                         continue;
                     }
 
-                    var tx = touch.clientX - rect.left;
-                    var ty = touch.clientY - rect.top;
+                    // If touching another interactive button or active weapon wheel, don't trigger sticks
+                    if (target && target.closest('.hud-btn, .hud-weapon-wheel')) {
+                        continue;
+                    }
 
                     // Left Screen Half: Movement Joystick (Anchored)
                     if (tx < rect.width * 0.5 && self.moveTouchId === null) {
@@ -382,12 +422,15 @@
                         self.updateMoveTouch(tx, ty);
                         self.vibrate(8);
                     }
-                    // Right Screen Half: Direction Joystick (Anchored)
+                    // Right Screen Half: 1:1 Relative Touch-Swipe Aiming
                     else if (tx >= rect.width * 0.5 && self.lookTouchId === null) {
                         self.lookTouchId = touch.identifier;
+                        self.lastLookPos.x = tx;
+                        self.lastLookPos.y = ty;
+                        self.lookOriginPos.x = tx;
+                        self.lookOriginPos.y = ty;
                         self.rightBase.classList.add('active');
-                        self.updateLookTouch(tx, ty);
-                        self.vibrate(8);
+                        self.vibrate(6);
                     }
                 }
             };
@@ -403,8 +446,8 @@
 
                     if (touch.identifier === self.moveTouchId) {
                         self.updateMoveTouch(tx, ty);
-                    } else if (touch.identifier === self.lookTouchId) {
-                        self.updateLookTouch(tx, ty);
+                    } else if (touch.identifier === self.lookTouchId || touch.identifier === self.fireAimTouchId) {
+                        self.updateLookTouch(tx, ty, touch.identifier === self.lookTouchId);
                     } else if (window.WeaponWheel && window.WeaponWheel.visible && touch.identifier === window.WeaponWheel.touchId) {
                         window.WeaponWheel.updateTouch(tx, ty);
                     }
@@ -427,6 +470,8 @@
                         self.lookVec.y = 0;
                         self.rightKnob.style.transform = 'translate(-50%, -50%)';
                         self.rightBase.classList.remove('active');
+                    } else if (touch.identifier === self.fireAimTouchId) {
+                        self.fireAimTouchId = null;
                     } else if (window.WeaponWheel && window.WeaponWheel.visible && touch.identifier === window.WeaponWheel.touchId) {
                         window.WeaponWheel.close(true);
                     }
@@ -464,37 +509,34 @@
                 } else {
                     self.sendKey(27);
                 }
+                self.syncMenuNavVisibility();
                 self.vibrate(10);
             };
             this.btnPause.addEventListener('touchstart', handlePause, { passive: false });
             this.btnPause.addEventListener('mousedown', handlePause);
 
-            // Up Button (Menu navigation Up)
-            var handleUp = function (e) {
-                e.preventDefault();
-                e.stopPropagation();
-                self.sendKey(128); // Key.k.uparrow
+            // Context-Aware Menu Navigation Strip (◀ ▲ ▼ ▶ ↵ START)
+            var bindNavKey = function (btn, keyCode) {
+                if (!btn) return;
+                var handler = function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    self.sendKey(keyCode);
+                };
+                btn.addEventListener('touchstart', handler, { passive: false });
+                btn.addEventListener('mousedown', handler);
             };
-            this.btnUp.addEventListener('touchstart', handleUp, { passive: false });
-            this.btnUp.addEventListener('mousedown', handleUp);
+            bindNavKey(this.btnLeft, 130);  // Key.k.leftarrow
+            bindNavKey(this.btnUp, 128);    // Key.k.uparrow
+            bindNavKey(this.btnDown, 129);  // Key.k.downarrow
+            bindNavKey(this.btnRight, 131); // Key.k.rightarrow
+            bindNavKey(this.btnStart, 13);  // Key.k.enter
 
-            // Down Button (Menu navigation Down)
-            var handleDown = function (e) {
-                e.preventDefault();
-                e.stopPropagation();
-                self.sendKey(129); // Key.k.downarrow
-            };
-            this.btnDown.addEventListener('touchstart', handleDown, { passive: false });
-            this.btnDown.addEventListener('mousedown', handleDown);
-
-            // Start / Enter Button (Select / Confirm)
-            var handleStart = function (e) {
-                e.preventDefault();
-                e.stopPropagation();
-                self.sendKey(13); // Key.k.enter
-            };
-            this.btnStart.addEventListener('touchstart', handleStart, { passive: false });
-            this.btnStart.addEventListener('mousedown', handleStart);
+            // Sync menu navigation strip visibility with Quake menu state
+            this.syncMenuNavVisibility();
+            setInterval(function () {
+                if (self.active) self.syncMenuNavVisibility();
+            }, 250);
 
             // Settings / Customizer Button
             var handleSettings = function (e) {
@@ -656,26 +698,38 @@
             }
         },
 
-        updateLookTouch: function (tx, ty) {
-            var dx = tx - this.rightStickCenter.x;
-            var dy = ty - this.rightStickCenter.y;
-            var dist = Math.sqrt(dx * dx + dy * dy);
-
-            var angle = Math.atan2(dy, dx);
-            var clampedDist = Math.min(dist, this.maxRadius);
-            var kx = Math.cos(angle) * clampedDist;
-            var ky = Math.sin(angle) * clampedDist;
-
-            this.rightKnob.style.transform = 'translate(calc(-50% + ' + kx.toFixed(1) + 'px), calc(-50% + ' + ky.toFixed(1) + 'px))';
-
-            var normDist = clampedDist / this.maxRadius;
-            if (normDist < this.deadzone) {
-                this.lookVec.x = 0;
-                this.lookVec.y = 0;
+        syncMenuNavVisibility: function () {
+            if (!this.menuNav) return;
+            var inMenu = true;
+            if (window.M && window.M.state && typeof window.M.state.value === 'number') {
+                inMenu = window.M.state.value !== window.M.state.none;
+            }
+            if (inMenu) {
+                this.menuNav.classList.remove('is-hidden');
             } else {
-                var remapped = (normDist - this.deadzone) / (1 - this.deadzone);
-                this.lookVec.x = Math.cos(angle) * remapped;
-                this.lookVec.y = Math.sin(angle) * remapped;
+                this.menuNav.classList.add('is-hidden');
+            }
+        },
+
+        updateLookTouch: function (tx, ty, showKnobFeedback) {
+            var dx = tx - this.lastLookPos.x;
+            var dy = ty - this.lastLookPos.y;
+            this.lastLookPos.x = tx;
+            this.lastLookPos.y = ty;
+
+            // Accumulate 1:1 pixel swipe deltas to be consumed on the next engine frame
+            this.lookDelta.x += dx;
+            this.lookDelta.y += dy;
+
+            if (showKnobFeedback && this.rightKnob) {
+                var odx = tx - this.lookOriginPos.x;
+                var ody = ty - this.lookOriginPos.y;
+                var dist = Math.sqrt(odx * odx + ody * ody);
+                var angle = Math.atan2(ody, odx);
+                var clamped = Math.min(dist, this.maxRadius);
+                var kx = Math.cos(angle) * clamped;
+                var ky = Math.sin(angle) * clamped;
+                this.rightKnob.style.transform = 'translate(calc(-50% + ' + kx.toFixed(1) + 'px), calc(-50% + ' + ky.toFixed(1) + 'px))';
             }
         },
 
@@ -686,11 +740,14 @@
 
         // Engine Hook: Called by IN.Move in IN.js
         getLookDelta: function () {
-            if (this.lookVec.x === 0 && this.lookVec.y === 0) {
+            if (this.lookDelta.x === 0 && this.lookDelta.y === 0) {
                 return null;
             }
-            var yawDelta = this.lookVec.x * this.sensitivityX * 9.0;
-            var pitchDelta = (this.invertY ? -1 : 1) * this.lookVec.y * this.sensitivityY * 7.5;
+            var yawDelta = this.lookDelta.x * this.sensitivityX * 0.45;
+            var pitchDelta = (this.invertY ? -1 : 1) * this.lookDelta.y * this.sensitivityY * 0.45;
+
+            this.lookDelta.x = 0;
+            this.lookDelta.y = 0;
 
             return {
                 x: yawDelta,
