@@ -1,0 +1,227 @@
+{
+  "generatedAt": "2026-12-01T22:05:42.684Z",
+  "username": "KhannaSparsh0001",
+  "user": {
+    "name": "Sparsh Khanna",
+    "login": "KhannaSparsh0001",
+    "bio": "Dynamic and results-driven professional currently serving as Placement Head, GNDU. Proficient at web dev, and python and eager to learn about AI,ML and fintech",
+    "publicRepos": 88,
+    "followers": 4,
+    "htmlUrl": "https://github.com/KhannaSparsh0001"
+  },
+  "stats": {
+    "recentEventsCount": 15,
+    "activeDaysInWindow": 7,
+    "totalCommitsInFeed": 15,
+    "topLanguage": "C"
+  },
+  "wireItems": [
+    "[me] Pushed updates to games",
+    "[me] Pushed updates to main",
+    "[me] Pushed updates to main",
+    "[me] Pushed updates to main",
+    "[me] Pushed updates to main",
+    "[social-detective] Pushed updates to main"
+  ],
+  "dispatches": [
+    {
+      "id": "28830422870",
+      "type": "PUSH",
+      "repo": "me",
+      "repoUrl": "https://github.com/KhannaSparsh0001/me",
+      "branch": "games",
+      "headline": "Pushed updates to games",
+      "commitCount": 1,
+      "sha": "",
+      "createdAt": "2026-11-30T14:15:45Z"
+    },
+    {
+      "id": "28799945284",
+      "type": "PUSH",
+      "repo": "me",
+      "repoUrl": "https://github.com/KhannaSparsh0001/me",
+      "branch": "main",
+      "headline": "Pushed updates to main",
+      "commitCount": 1,
+      "sha": "",
+      "createdAt": "2026-11-29T23:37:42Z"
+    },
+    {
+      "id": "28783491489",
+      "type": "PUSH",
+      "repo": "me",
+      "repoUrl": "https://github.com/KhannaSparsh0001/me",
+      "branch": "main",
+      "headline": "Pushed updates to main",
+      "commitCount": 1,
+      "sha": "",
+      "createdAt": "2026-11-30T18:07:48Z"
+    },
+    {
+      "id": "28772306911",
+      "type": "PUSH",
+      "repo": "me",
+      "repoUrl": "https://github.com/KhannaSparsh0001/me",
+      "branch": "main",
+      "headline": "Pushed updates to main",
+      "commitCount": 1,
+      "sha": "",
+      "createdAt": "2026-11-29T20:12:06Z"
+    },
+    {
+      "id": "28761549051",
+      "type": "PUSH",
+      "repo": "me",
+      "repoUrl": "https://github.com/KhannaSparsh0001/me",
+      "branch": "main",
+      "headline": "Pushed updates to main",
+      "commitCount": 1,
+      "sha": "",
+      "createdAt": "2026-11-30T14:58:45Z"
+    },
+    {
+      "id": "28720432668",
+      "type": "PUSH",
+      "repo": "social-detective",
+      "repoUrl": "https://github.com/KhannaSparsh0001/social-detective",
+      "branch": "main",
+      "headline": "Pushed updates to main",
+      "commitCount": 1,
+      "sha": "",
+      "createdAt": "2026-11-28T00:49:07Z"
+    },
+    {
+      "id": "28710786979",
+      "type": "PUSH",
+      "repo": "me",
+      "repoUrl": "https://github.com/KhannaSparsh0001/me",
+      "branch": "main",
+      "headline": "Pushed updates to main",
+      "commitCount": 1,
+      "sha": "",
+      "createdAt": "2026-11-27T19:30:52Z"
+    },
+    {
+      "id": "28577221342",
+      "type": "PUSH",
+      "repo": "me",
+      "repoUrl": "https://github.com/KhannaSparsh0001/me",
+      "branch": "games",
+      "headline": "Pushed updates to games",
+      "commitCount": 1,
+      "sha": "",
+      "createdAt": "2026-11-26T22:13:25Z"
+    },
+    {
+      "id": "28547829881",
+      "type": "PUSH",
+      "repo": "me",
+      "repoUrl": "https://github.com/KhannaSparsh0001/me",
+      "branch": "themes",
+      "headline": "Pushed updates to themes",
+      "commitCount": 1,
+      "sha": "",
+      "createdAt": "2026-11-26T22:21:04Z"
+    },
+    {
+      "id": "28544851657",
+      "type": "PUSH",
+      "repo": "me",
+      "repoUrl": "https://github.com/KhannaSparsh0001/me",
+      "branch": "main",
+      "headline": "Pushed updates to main",
+      "commitCount": 1,
+      "sha": "",
+      "createdAt": "2026-11-27T21:45:58Z"
+    },
+    {
+      "id": "28526027721",
+      "type": "PUSH",
+      "repo": "me",
+      "repoUrl": "https://github.com/KhannaSparsh0001/me",
+      "branch": "main",
+      "headline": "Pushed updates to main",
+      "commitCount": 1,
+      "sha": "",
+      "createdAt": "2026-11-26T22:47:03Z"
+    },
+    {
+      "id": "28494166930",
+      "type": "PUSH",
+      "repo": "me",
+      "repoUrl": "https://github.com/KhannaSparsh0001/me",
+      "branch": "themes",
+      "headline": "Pushed updates to themes",
+      "commitCount": 1,
+      "sha": "",
+      "createdAt": "2026-11-26T17:35:46Z"
+    },
+    {
+      "id": "28438896862",
+      "type": "PUSH",
+      "repo": "me",
+      "repoUrl": "https://github.com/KhannaSparsh0001/me",
+      "branch": "games",
+      "headline": "Pushed updates to games",
+      "commitCount": 1,
+      "sha": "",
+      "createdAt": "2026-11-25T20:35:20Z"
+    },
+    {
+      "id": "28430606634",
+      "type": "PUSH",
+      "repo": "me",
+      "repoUrl": "https://github.com/KhannaSparsh0001/me",
+      "branch": "games",
+      "headline": "Pushed updates to games",
+      "commitCount": 1,
+      "sha": "",
+      "createdAt": "2026-11-25T19:29:54Z"
+    },
+    {
+      "id": "28428148707",
+      "type": "PUSH",
+      "repo": "me",
+      "repoUrl": "https://github.com/KhannaSparsh0001/me",
+      "branch": "themes",
+      "headline": "Pushed updates to themes",
+      "commitCount": 1,
+      "sha": "",
+      "createdAt": "2026-11-25T22:55:30Z"
+    }
+  ],
+  "topRepos": [
+    {
+      "name": "me",
+      "url": "https://github.com/KhannaSparsh0001/me",
+      "description": "portfolio website",
+      "language": "C",
+      "stars": 1,
+      "pushedAt": "2026-12-01T19:51:34Z"
+    },
+    {
+      "name": "OSC-India",
+      "url": "https://github.com/KhannaSparsh0001/OSC-India",
+      "description": "Systems & software engineering repository.",
+      "language": "TypeScript",
+      "stars": 0,
+      "pushedAt": "2026-11-15T19:01:25Z"
+    },
+    {
+      "name": "task5_hhgoa",
+      "url": "https://github.com/KhannaSparsh0001/task5_hhgoa",
+      "description": "Systems & software engineering repository.",
+      "language": "JavaScript",
+      "stars": 0,
+      "pushedAt": "2026-10-10T18:26:35Z"
+    },
+    {
+      "name": "HayMagnet",
+      "url": "https://github.com/KhannaSparsh0001/HayMagnet",
+      "description": "HHGoa task 4 repo. ",
+      "language": "Python",
+      "stars": 1,
+      "pushedAt": "2026-09-25T04:40:24Z"
+    }
+  ]
+}

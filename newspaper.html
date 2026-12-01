@@ -360,6 +360,79 @@
             text-align: left;
         }
 
+        /* ── GitHub Dispatch Ledger Styles ── */
+        .gh-sync-badge {
+            font-family: var(--font-typewriter);
+            font-size: 10px;
+            padding: 2px 6px;
+            border: 1px solid var(--paper-border);
+            background: var(--sepia-tint);
+            color: var(--ink-black);
+        }
+        .gh-sync-badge.live {
+            background: #dcfce7;
+            border-color: #166534;
+            color: #166534;
+        }
+        .gh-dispatch-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px 20px;
+            margin-top: 12px;
+        }
+        @media (max-width: 720px) {
+            .gh-dispatch-grid { grid-template-columns: 1fr; }
+        }
+        .gh-dispatch-item {
+            border-bottom: 1px dashed #b5a895;
+            padding-bottom: 8px;
+            break-inside: avoid;
+        }
+        .gh-dispatch-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-typewriter);
+            font-size: 10.5px;
+            color: var(--ink-muted);
+            margin-bottom: 3px;
+        }
+        .gh-type-tag {
+            background: var(--ink-black);
+            color: var(--paper-bg);
+            padding: 1px 5px;
+            font-weight: bold;
+            letter-spacing: 0.4px;
+        }
+        .gh-dispatch-repo {
+            font-family: var(--font-head);
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--ink-black);
+            text-decoration: none;
+        }
+        .gh-dispatch-repo:hover {
+            color: var(--highlight-amber);
+            text-decoration: underline;
+        }
+        .gh-dispatch-msg {
+            font-size: 13.5px;
+            line-height: 1.4;
+            color: var(--ink-charcoal);
+            margin-top: 2px;
+            word-break: break-word;
+        }
+        .gh-repo-link {
+            color: var(--ink-black);
+            font-weight: bold;
+            text-decoration: none;
+        }
+        .gh-repo-link:hover {
+            color: var(--highlight-amber);
+            text-decoration: underline;
+        }
+
         /* ── Print Specific Stylesheet ── */
         @media print {
             body { background: #fff; padding: 0; }
@@ -375,6 +448,8 @@
         <div class="aux-bar">
             <span>VOL. IV · NO. 22 · AMRITSAR / CHANDIGARH</span>
             <div class="aux-actions">
+                <span id="gh-sync-badge" class="gh-sync-badge">LOADING EDITION...</span>
+                <button class="paper-btn" id="gh-refresh-btn" onclick="refreshLiveGitHub(true)">↻ SYNC LIVE GITHUB</button>
                 <button class="paper-btn" onclick="window.print()">⎙ PRINT BROADSHEET</button>
             </div>
             <span>DAILY CIRCULATION: WORLDWIDE</span>
@@ -393,72 +468,68 @@
 
         <!-- Live AP-style Wire Marquee -->
         <div class="wire-ticker">
-            <span class="wire-tag">WIRE DISPATCH</span>
-            <div class="ticker-marquee">
-                BREAKING: LangGraph Directed Acyclic Graph passes 12-stage self-correcting validation with zero drift. ++ India Skill Competition crowns Khanna State Winner in Software Systems. ++ ESP32 microcontroller clocking 94ms UART sensor response under load. ++ University placement throughput surges +200% under Khanna leadership. ++
+            <span class="wire-tag">GITHUB WIRE</span>
+            <div class="ticker-marquee" id="gh-wire-ticker">
+                DISPATCH: Connecting to KhannaSparsh0001 engineering wire... ++ Loading latest repository commits, pushes, and releases... ++
             </div>
         </div>
 
         <!-- Master Newspaper 12-Column Grid -->
         <main class="newspaper-grid">
             
-            <!-- LEFT 8 COLS: Front Page Lead Story -->
+            <!-- LEFT 8 COLS: Front Page Live GitHub Dispatch -->
             <section class="col-8">
-                <article>
-                    <h2 class="headline-lead">SYSTEMS ENGINEER ARCHITECTS AUTONOMOUS AGENT THAT THINKS</h2>
-                    <h3 class="headline-sub">Landmark Multi-Agent State Machine Completes Complex Multi-Step Desktop Tasks with Bounded Local Inference</h3>
+                <article id="gh-lead-story">
+                    <h2 class="headline-lead" id="gh-lead-headline">DAILY GITHUB DISPATCH: LOADING LATEST COMMITS</h2>
+                    <h3 class="headline-sub" id="gh-lead-sub">Hybrid Broadsheet Synchronizes Daily Snapshot with Live Repository Telemetry</h3>
                     
                     <div class="byline">
-                        <span>By SPECIAL DISPATCH CORRESPONDENT</span>
-                        <span>CHANDIGARH BUREAU · NOV 2024</span>
+                        <span id="gh-lead-byline">By GITHUB WIRE BUREAU · @KhannaSparsh0001</span>
+                        <span id="gh-lead-time">SYNCING...</span>
                     </div>
 
-                    <div class="story-body">
+                    <div class="story-body" id="gh-lead-body">
                         <p>
-                            <span class="drop-cap">S</span>PARSH KHANNA, an honors computer systems engineer at Guru Nanak Dev University (GNDU), has officially demonstrated a resilient multi-agent architecture capable of autonomous desktop tutor operations without unconstrained cloud hallucination.
-                        </p>
-                        <p>
-                            Dubbed <em>Blinky</em>, the system orchestrates vision inference, local screen optical recognition, and voice synthesized feedback loops. Utilizing <strong>LangGraph DAG state machines</strong> with memory checkpointing, the system isolates discrete task execution from planning, preventing typical infinite-loop regressions common to first-generation agentic frameworks.
-                        </p>
-                        
-                        <div class="quote-box">
-                            "True engineering rigor isn't about chaining prompt wrappers; it's about finite state machines with deterministic bounds and graceful rollbacks."
-                        </div>
-
-                        <p>
-                            "Rather than relying on naive single-shot prompts, the agent constructs a deterministic graph," Khanna explained from his lab station. "If an action fails validation, the state rollbacks to the preceding node with contextual memory retained, ensuring zero destructive execution on production interfaces."
-                        </p>
-                        <p>
-                            The architecture forms part of Khanna’s broader research into <strong>Stateful Retrieval-Augmented Generation (RAG)</strong> and hybrid dense-sparse vector re-ranking, addressing high-throughput enterprise knowledge ingestion.
+                            <span class="drop-cap">T</span>he Daily Khanna is fetching the latest engineering dispatches from <strong>github.com/KhannaSparsh0001</strong>. Cached snapshots ensure instant broadsheet delivery even offline, while live API checks pull breaking commits as they ship.
                         </p>
                     </div>
                 </article>
 
+                <hr class="rule-divider">
+
+                <!-- Daily Commit & Activity Ledger -->
+                <section aria-labelledby="ledger-heading">
+                    <h3 id="ledger-heading" class="headline-medium" style="text-transform: uppercase; letter-spacing: 0.5px;">
+                        TODAY'S COMMIT &amp; ACTIVITY LEDGER
+                    </h3>
+                    <div id="gh-dispatch-list" class="gh-dispatch-grid">
+                        <div class="gh-dispatch-item">Loading recent commits...</div>
+                    </div>
+                </section>
+
                 <hr class="double-divider">
 
-                <!-- Secondary Front Page Story: Physical Computing -->
+                <!-- Featured Archive Column -->
                 <article>
-                    <h3 class="headline-medium">EDGE HARDWARE: SMART HELMET DELIVERS LIFE-SAVING TELEMETRY</h3>
+                    <h3 class="headline-medium">ARCHIVE FEATURE: BOUNDED MULTI-AGENT SYSTEMS &amp; EDGE TELEMETRY</h3>
                     <div class="story-body">
                         <p>
-                            In parallel with his artificial intelligence research, Khanna has developed an emergency vehicular response system mounted directly on safety helmets. Powered by an <strong>ESP32 microcontroller</strong> running real-time interrupt routines, the device processes MPU6050 accelerometer and gyroscope vectors at millisecond intervals.
-                        </p>
-                        <p>
-                            Upon threshold shock detection indicating a collision, the system automatically correlates NEO-6M GPS coordinates and transmits an automated SOS packet via cellular radio before the rider loses consciousness.
+                            Beyond daily repository dispatches, Sparsh Khanna's ongoing systems research spans deterministic <strong>LangGraph DAG state machines</strong> for autonomous desktop agents and real-time <strong>ESP32</strong> edge telemetry hardware with millisecond interrupt handling.
                         </p>
                     </div>
                 </article>
             </section>
 
-            <!-- RIGHT 4 COLS: Weather, Breaking News, Market Report, Classifieds -->
+            <!-- RIGHT 4 COLS: GitHub Telemetry, Repo Exchange, Classifieds -->
             <aside class="col-4 side-column">
                 
-                <!-- Weather Almanac -->
-                <div class="weather-box">
-                    <div class="weather-title">LOCAL METEOROLOGICAL DISPATCH</div>
-                    <div>AMRITSAR: 21°C · Clear Sky · Visibility 8km</div>
-                    <div>WIND: NW at 6 km/h · Barometer: 1014 hPa</div>
-                    <div>FORECAST: High productive output expected throughout the quarter.</div>
+                <!-- GitHub Telemetry Almanac -->
+                <div class="weather-box" id="gh-telemetry-box">
+                    <div class="weather-title">GITHUB TELEMETRY DISPATCH</div>
+                    <div>HANDLE: @KhannaSparsh0001</div>
+                    <div id="gh-stat-repos">PUBLIC REPOS: -- · FOLLOWERS: --</div>
+                    <div id="gh-stat-activity">RECENT COMMITS: -- · ACTIVE DAYS: --</div>
+                    <div id="gh-stat-lang">PRIMARY STACK: --</div>
                 </div>
 
                 <!-- Competition Award Story -->
@@ -475,43 +546,19 @@
 
                 <hr class="rule-divider">
 
-                <!-- Tech Stack Market / Commodities Exchange -->
+                <!-- Active Repositories Exchange -->
                 <div>
-                    <h4 style="font-family: var(--font-head); font-size: 14px; text-transform: uppercase;">TECH STACK MARKET CLOSE</h4>
+                    <h4 style="font-family: var(--font-head); font-size: 14px; text-transform: uppercase;">ACTIVE REPOSITORY EXCHANGE</h4>
                     <table class="market-table">
                         <thead>
                             <tr>
-                                <th>ASSET</th>
-                                <th>INDEX</th>
-                                <th>DELTA</th>
+                                <th>REPOSITORY</th>
+                                <th>STACK</th>
+                                <th>PUSHED / ★</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            <tr>
-                                <td>LANGGRAPH [AI]</td>
-                                <td>99.40</td>
-                                <td class="gain">▲ +4.2%</td>
-                            </tr>
-                            <tr>
-                                <td>PYTHON / FASTAPI</td>
-                                <td>98.20</td>
-                                <td class="gain">▲ +2.8%</td>
-                            </tr>
-                            <tr>
-                                <td>ESP32 / C++ RTOS</td>
-                                <td>94.80</td>
-                                <td class="gain">▲ +3.1%</td>
-                            </tr>
-                            <tr>
-                                <td>REACT &amp; NEXT.JS</td>
-                                <td>92.10</td>
-                                <td class="gain">▲ +1.5%</td>
-                            </tr>
-                            <tr>
-                                <td>LEGACY MONOLITHS</td>
-                                <td>38.40</td>
-                                <td class="loss">▼ -12.4%</td>
-                            </tr>
+                        <tbody id="gh-repo-table">
+                            <tr><td colspan="3">Loading active repositories...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -547,6 +594,197 @@
         const now = new Date();
         const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
         dateElem.innerText = now.toLocaleDateString('en-US', options).toUpperCase();
+
+        const GH_USERNAME = 'KhannaSparsh0001';
+
+        function escapePaperHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatRelativeTime(iso) {
+            if (!iso) return 'RECENT';
+            const diffMs = Date.now() - new Date(iso).getTime();
+            const mins = Math.floor(diffMs / 60000);
+            if (mins < 60) return `${Math.max(1, mins)}M AGO`;
+            const hrs = Math.floor(mins / 60);
+            if (hrs < 24) return `${hrs}H AGO`;
+            const days = Math.floor(hrs / 24);
+            if (days < 14) return `${days}D AGO`;
+            return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase();
+        }
+
+        function summarizeLiveEvent(ev) {
+            const repo = ev.repo ? ev.repo.name.replace(`${GH_USERNAME}/`, '') : 'unknown-repo';
+            const repoUrl = ev.repo ? `https://github.com/${ev.repo.name}` : `https://github.com/${GH_USERNAME}`;
+            const createdAt = ev.created_at;
+            if (ev.type === 'PushEvent') {
+                const commits = (ev.payload && Array.isArray(ev.payload.commits)) ? ev.payload.commits : [];
+                const branch = (ev.payload && ev.payload.ref) ? ev.payload.ref.replace('refs/heads/', '') : 'main';
+                const latestMsg = commits.length ? commits[commits.length - 1].message.split('\n')[0] : `Pushed updates to ${branch}`;
+                const sha = commits.length ? commits[commits.length - 1].sha.slice(0, 7) : '';
+                return { id: ev.id, type: 'PUSH', repo, repoUrl, branch, headline: latestMsg, commitCount: commits.length || 1, sha, createdAt };
+            }
+            if (ev.type === 'CreateEvent') {
+                const refType = (ev.payload && ev.payload.ref_type) || 'repository';
+                const ref = (ev.payload && ev.payload.ref) || '';
+                return { id: ev.id, type: 'CREATE', repo, repoUrl, headline: ref ? `Created ${refType} "${ref}" in ${repo}` : `Initialized repository ${repo}`, commitCount: 0, sha: '', createdAt };
+            }
+            if (ev.type === 'PullRequestEvent') {
+                const action = (ev.payload && ev.payload.action) || 'updated';
+                const prTitle = (ev.payload && ev.payload.pull_request && ev.payload.pull_request.title) || 'Pull request';
+                return { id: ev.id, type: 'PR', repo, repoUrl, headline: `PR ${action}: ${prTitle}`, commitCount: 0, sha: '', createdAt };
+            }
+            if (ev.type === 'ReleaseEvent') {
+                const tag = (ev.payload && ev.payload.release && ev.payload.release.tag_name) || 'release';
+                return { id: ev.id, type: 'RELEASE', repo, repoUrl, headline: `Published release ${tag} for ${repo}`, commitCount: 0, sha: '', createdAt };
+            }
+            return { id: ev.id, type: ev.type.replace('Event', '').toUpperCase(), repo, repoUrl, headline: `${ev.type.replace('Event', '')} activity on ${repo}`, commitCount: 0, sha: '', createdAt };
+        }
+
+        function renderNewspaperData(data, sourceLabel, isLive) {
+            const badge = document.getElementById('gh-sync-badge');
+            if (badge) {
+                badge.textContent = sourceLabel;
+                badge.classList.toggle('live', !!isLive);
+            }
+
+            const dispatches = Array.isArray(data.dispatches) ? data.dispatches : [];
+            const topRepos = Array.isArray(data.topRepos) ? data.topRepos : [];
+            const stats = data.stats || {};
+            const user = data.user || {};
+
+            // 1. Wire Ticker
+            const tickerEl = document.getElementById('gh-wire-ticker');
+            const wireList = (data.wireItems && data.wireItems.length)
+                ? data.wireItems
+                : dispatches.slice(0, 6).map(d => `[${d.repo}] ${d.headline}`);
+            if (tickerEl && wireList.length) {
+                tickerEl.textContent = wireList.join(' ++ ') + ' ++';
+            }
+
+            // 2. Lead Story (latest dispatch + top repo context)
+            const lead = dispatches[0];
+            const leadRepo = topRepos[0];
+            if (lead) {
+                document.getElementById('gh-lead-headline').textContent = `${lead.repo.toUpperCase()}: ${lead.headline.toUpperCase()}`;
+                document.getElementById('gh-lead-sub').textContent = leadRepo && leadRepo.description
+                    ? leadRepo.description
+                    : `Latest ${lead.type} dispatch recorded on branch ${lead.branch || 'main'}`;
+                document.getElementById('gh-lead-byline').textContent = `By GITHUB WIRE BUREAU · ${lead.type} DISPATCH`;
+                document.getElementById('gh-lead-time').textContent = `SYNCED ${formatRelativeTime(lead.createdAt)}`;
+
+                const firstChar = escapePaperHtml((lead.repo || 'S').charAt(0).toUpperCase());
+                const restRepo = escapePaperHtml((lead.repo || '').slice(1));
+                document.getElementById('gh-lead-body').innerHTML = `
+                    <p>
+                        <span class="drop-cap">${firstChar}</span>${restRepo} logged fresh engineering activity (${escapePaperHtml(lead.type)}) ${formatRelativeTime(lead.createdAt).toLowerCase()}:
+                        <strong>"${escapePaperHtml(lead.headline)}"</strong>${lead.sha ? ` (commit <code>${escapePaperHtml(lead.sha)}</code>)` : ''}.
+                    </p>
+                    <p>
+                        Across the current ${stats.activeDaysInWindow || 1}-day active window, <strong>@${escapePaperHtml(GH_USERNAME)}</strong> has recorded
+                        <strong>${stats.recentEventsCount || dispatches.length}</strong> public repository dispatches spanning
+                        <strong>${stats.totalCommitsInFeed || 0}</strong> commits, with primary focus in <strong>${escapePaperHtml(stats.topLanguage || 'Systems & AI')}</strong>.
+                        <a href="${escapePaperHtml(lead.repoUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--highlight-amber); font-weight:bold;">Inspect Repository &rarr;</a>
+                    </p>
+                `;
+            }
+
+            // 3. Daily Commit & Activity Ledger
+            const listEl = document.getElementById('gh-dispatch-list');
+            if (listEl) {
+                if (!dispatches.length) {
+                    listEl.innerHTML = '<div class="gh-dispatch-item">No recent public GitHub events found in the last 30 days.</div>';
+                } else {
+                    listEl.innerHTML = dispatches.slice(0, 10).map(d => `
+                        <div class="gh-dispatch-item">
+                            <div class="gh-dispatch-meta">
+                                <span><span class="gh-type-tag">${escapePaperHtml(d.type)}</span> ${d.sha ? `· #${escapePaperHtml(d.sha)}` : ''}</span>
+                                <span>${formatRelativeTime(d.createdAt)}</span>
+                            </div>
+                            <a class="gh-dispatch-repo" href="${escapePaperHtml(d.repoUrl)}" target="_blank" rel="noopener noreferrer">${escapePaperHtml(d.repo)}</a>
+                            <div class="gh-dispatch-msg">${escapePaperHtml(d.headline)}</div>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            // 4. Telemetry Almanac
+            document.getElementById('gh-stat-repos').textContent = `PUBLIC REPOS: ${user.publicRepos ?? '--'} · FOLLOWERS: ${user.followers ?? '--'}`;
+            document.getElementById('gh-stat-activity').textContent = `COMMITS IN FEED: ${stats.totalCommitsInFeed ?? '--'} · ACTIVE DAYS: ${stats.activeDaysInWindow ?? '--'}`;
+            document.getElementById('gh-stat-lang').textContent = `PRIMARY STACK: ${stats.topLanguage || 'Code'} · UPDATED: ${formatRelativeTime(data.generatedAt)}`;
+
+            // 5. Active Repository Exchange Table
+            const tableEl = document.getElementById('gh-repo-table');
+            if (tableEl && topRepos.length) {
+                tableEl.innerHTML = topRepos.map(r => `
+                    <tr>
+                        <td><a class="gh-repo-link" href="${escapePaperHtml(r.url)}" target="_blank" rel="noopener noreferrer">${escapePaperHtml(r.name)}</a></td>
+                        <td>${escapePaperHtml(r.language || 'Code')}</td>
+                        <td class="gain">${formatRelativeTime(r.pushedAt)} · ★${r.stars || 0}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        async function refreshLiveGitHub(manual = false) {
+            const btn = document.getElementById('gh-refresh-btn');
+            if (manual && btn) btn.textContent = '↻ SYNCING...';
+            try {
+                const [uRes, eRes, rRes] = await Promise.all([
+                    fetch(`https://api.github.com/users/${GH_USERNAME}`),
+                    fetch(`https://api.github.com/users/${GH_USERNAME}/events/public?per_page=20`),
+                    fetch(`https://api.github.com/users/${GH_USERNAME}/repos?sort=pushed&per_page=8`)
+                ]);
+                if (!uRes.ok || !eRes.ok || !rRes.ok) throw new Error('GitHub API rate limit or network error');
+                const [user, events, repos] = await Promise.all([uRes.json(), eRes.json(), rRes.json()]);
+
+                const dispatches = (Array.isArray(events) ? events : []).slice(0, 15).map(summarizeLiveEvent);
+                const activeDaysInWindow = new Set((events || []).map(e => e.created_at && e.created_at.slice(0, 10)).filter(Boolean)).size;
+                const totalCommitsInFeed = dispatches.reduce((sum, d) => sum + (d.commitCount || 0), 0);
+                const langCounts = {};
+                const topRepos = (Array.isArray(repos) ? repos : []).filter(r => !r.fork).slice(0, 6).map(r => {
+                    if (r.language) langCounts[r.language] = (langCounts[r.language] || 0) + 1;
+                    return { name: r.name, url: r.html_url, description: r.description || '', language: r.language || 'Code', stars: r.stargazers_count || 0, pushedAt: r.pushed_at };
+                });
+                const topLanguage = Object.entries(langCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Code';
+
+                renderNewspaperData({
+                    generatedAt: new Date().toISOString(),
+                    user: { publicRepos: user.public_repos, followers: user.followers },
+                    stats: { recentEventsCount: dispatches.length, activeDaysInWindow, totalCommitsInFeed, topLanguage },
+                    wireItems: dispatches.slice(0, 6).map(d => `[${d.repo}] ${d.headline}`),
+                    dispatches,
+                    topRepos
+                }, 'LIVE GITHUB EDITION', true);
+            } catch (err) {
+                if (manual) {
+                    const badge = document.getElementById('gh-sync-badge');
+                    if (badge) badge.textContent = 'CACHED EDITION (RATE LIMITED)';
+                }
+            } finally {
+                if (manual && btn) btn.textContent = '↻ SYNC LIVE GITHUB';
+            }
+        }
+
+        async function loadHybridNewspaper() {
+            // Step 1: Load cached daily snapshot immediately (zero rate-limit)
+            try {
+                const res = await fetch('data/github-activity.json?t=' + Date.now());
+                if (res.ok) {
+                    const cached = await res.json();
+                    renderNewspaperData(cached, 'DAILY SNAPSHOT EDITION', false);
+                }
+            } catch (e) { /* ignore if snapshot missing */ }
+
+            // Step 2: Quietly check live GitHub API for fresher commits
+            refreshLiveGitHub(false);
+        }
+
+        loadHybridNewspaper();
     </script>
     <!-- SPARSH Multiverse // Chameleon Realm Switcher (Option 3) -->
     <script src="shared/realm-switcher.js"></script>
