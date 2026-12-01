@@ -408,14 +408,38 @@
 
             itemsEl.innerHTML = "";
             windows.forEach((w) => {
-                const btn = document.createElement("button");
-                btn.type = "button";
+                const tab = document.createElement("div");
+                tab.setAttribute("role", "button");
+                tab.tabIndex = 0;
                 const isMin = w.dataset.minimized === "true";
                 const isActive = !isMin && w === topVisible;
-                btn.className = "win95-taskbar-btn" + (isActive ? " active" : "") + (isMin ? " minimized" : "");
-                btn.textContent = w.dataset.gameTitle || "Window";
-                btn.title = btn.textContent;
-                btn.onclick = () => {
+                const titleText = w.dataset.gameTitle || "Window";
+                tab.className = "win95-taskbar-btn" + (isActive ? " active" : "") + (isMin ? " minimized" : "");
+                tab.title = titleText;
+
+                const labelEl = document.createElement("span");
+                labelEl.className = "win95-taskbar-label";
+                labelEl.textContent = titleText;
+
+                const closeEl = document.createElement("button");
+                closeEl.type = "button";
+                closeEl.className = "win95-taskbar-close";
+                closeEl.textContent = "✕";
+                closeEl.title = "Close " + titleText;
+                closeEl.onclick = (e) => {
+                    e.stopPropagation();
+                    const winCloseBtn = w.querySelector(".close-btn, #hh-close");
+                    if (winCloseBtn && typeof winCloseBtn.onclick === "function") {
+                        winCloseBtn.onclick();
+                    } else {
+                        if (window.SystemAPI) window.SystemAPI.playSound("close");
+                        if (window.WindowManager) window.WindowManager.close(titleText);
+                        w.remove();
+                        window.syncDesktopTaskbar();
+                    }
+                };
+
+                tab.onclick = () => {
                     if (w.dataset.minimized === "true") {
                         w.style.display = "";
                         w.dataset.minimized = "false";
@@ -429,7 +453,10 @@
                     if (window.SystemAPI) window.SystemAPI.playSound("click");
                     window.syncDesktopTaskbar();
                 };
-                itemsEl.appendChild(btn);
+
+                tab.appendChild(labelEl);
+                tab.appendChild(closeEl);
+                itemsEl.appendChild(tab);
             });
         };
 
