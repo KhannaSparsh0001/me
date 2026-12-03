@@ -41,7 +41,9 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@react95/sans-serif/index.min.css">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@react95/sans-serif/index.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@react95/sans-serif/index.min.css"></noscript>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Netscape - [Resume - Systems Engineer]</title>
     <link rel="stylesheet" href="css/win95.css?v=1">
@@ -194,23 +196,23 @@
         <hr class="chrome-divider">
 
         <div id="quick-launch">
-            <img src="icons/notepad.png" onclick="openApp('notepad')"
+            <img src="icons/notepad.png" loading="lazy" decoding="async" onclick="openApp('notepad')"
                 title="Notepad">
-            <img src="icons/paint.png" onclick="openApp('paint')"
+            <img src="icons/paint.png" loading="lazy" decoding="async" onclick="openApp('paint')"
                 title="Paint">
-            <img src="icons/terminal.svg" onclick="openApp('terminal')"
+            <img src="icons/terminal.svg" loading="lazy" decoding="async" onclick="openApp('terminal')"
                 title="Linux Terminal (Bash Shell)" style="cursor:pointer;">
-            <img src="icons/winamp.png" onclick="openApp('winamp')"
+            <img src="icons/winamp.png" loading="lazy" decoding="async" onclick="openApp('winamp')"
                 title="Winamp">
-            <img src="icons/system-monitor.png"
+            <img src="icons/system-monitor.png" loading="lazy" decoding="async"
                 onclick="openApp('monitor')" title="System Monitor">
-            <img src="icons/guestbook.png" onclick="openApp('guestbook')"
+            <img src="icons/guestbook.png" loading="lazy" decoding="async" onclick="openApp('guestbook')"
                 title="Guest Book">
-            <img src="icons/doom.png" onclick="openApp('doom')"
+            <img src="icons/doom.png" loading="lazy" decoding="async" onclick="openApp('doom')"
                 title="Play DOOM" onerror="this.src='https://win98icons.alexmeub.com/icons/png/msdos-0.png'">
-            <img src="icons/librequake.png" onclick="openApp('quake')"
+            <img src="icons/librequake.png" loading="lazy" decoding="async" onclick="openApp('quake')"
                 title="Play LibreQuake (FOSS 3D FPS)" onerror="this.src='icons/quake.png'">
-            <img src="icons/send_msg.png" style="width: 48px; height: 48px; margin-left: -8px;"
+            <img src="icons/send_msg.png" loading="lazy" decoding="async" style="width: 48px; height: 48px; margin-left: -8px;"
                 onclick="document.getElementById('message-dialog').showModal();" title="Send Message">
         </div>
 
@@ -219,7 +221,7 @@
             <div class="resume-container">
 
                 <div class="header-section">
-                    <img src="pfp.png" class="pfp" alt="Profile Picture">
+                    <img src="pfp.png" class="pfp" alt="Profile Picture" fetchpriority="high" decoding="async">
                     <div class="identity-block">
                         <div class="identity-kicker">Personal Resume File</div>
                         <h2 data-profile="name">Sparsh Khanna</h2>
@@ -711,13 +713,13 @@
         </form>
     </dialog>
 
-    <script src="js/win95-desktop.js?v=1"></script>
+    <script defer src="js/win95-desktop.js?v=1"></script>
 
-    <script src="shared/appRegistry.js"></script>
-    <script src="shared/processManager.js"></script>
-    <script src="shared/windowManager.js"></script>
-    <script src="shared/dimensionalAudio.js"></script>
-    <script src="shared/system.js?v=2"></script>
+    <script defer src="shared/appRegistry.js"></script>
+    <script defer src="shared/processManager.js"></script>
+    <script defer src="shared/windowManager.js"></script>
+    <script defer src="shared/dimensionalAudio.js"></script>
+    <script defer src="shared/system.js?v=2"></script>
     <script>
         window.SPARSH_THEME_RENDERER = {
             renderProject(proj, { links, escapeHtml, renderRichMarkdown }) {
@@ -737,7 +739,7 @@
             }
         };
     </script>
-    <script src="shared/hydrator.js"></script>
+    <script defer src="shared/hydrator.js"></script>
 </body>
 
 </html>

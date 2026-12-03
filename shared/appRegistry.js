@@ -1,10 +1,10 @@
 /**
- * Unified App & Game Launcher Registry ("Layer of Thought")
- *
- * Single source of truth for resolving app/game IDs, entry URLs, engine types,
- * desktop window dimensions, mobile orientation gates, and control adapters
- * across index.html, arcade.html, and terminal.html.
- */
+* Unified App & Game Launcher Registry ("Layer of Thought")
+*
+* Single source of truth for resolving app/game IDs, entry URLs, engine types,
+* desktop window dimensions, mobile orientation gates, and control adapters
+* across index.html, arcade.html, and terminal.html.
+*/
 (function (global) {
     'use strict';
 
