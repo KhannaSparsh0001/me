@@ -625,6 +625,7 @@
                             btn.classList.add('active');
                         };
                         const endEvt = (e) => {
+                            if (!btn.classList.contains('active')) return;
                             e.preventDefault();
                             dispatchKey(key, 'keyup');
                             btn.classList.remove('active');
