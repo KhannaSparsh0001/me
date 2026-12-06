@@ -433,17 +433,55 @@
             text-decoration: underline;
         }
 
+        /* ── Free-Flow Daily Repo Shell ── */
+        #daily-freeflow-shell {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            background: var(--paper-bg);
+        }
+        #daily-freeflow-frame {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            display: block;
+        }
+        .freeflow-controls {
+            position: fixed;
+            top: 10px;
+            right: 14px;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(246, 241, 230, 0.92);
+            border: 1px solid var(--paper-border);
+            padding: 4px 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+            backdrop-filter: blur(4px);
+        }
+
         /* ── Print Specific Stylesheet ── */
         @media print {
             body { background: #fff; padding: 0; }
             .broadsheet-wrapper { box-shadow: none; border: none; padding: 0; max-width: 100%; }
-            .aux-bar, .wire-ticker { display: none; }
+            .aux-bar, .wire-ticker, .freeflow-controls { display: none; }
         }
     </style>
 </head>
 <body>
 
-    <div class="broadsheet-wrapper">
+    <div id="daily-freeflow-shell">
+        <div class="freeflow-controls">
+            <span id="ff-sync-badge" class="gh-sync-badge live">DAILY FREE-FLOW</span>
+            <button class="paper-btn" id="ff-refresh-btn" onclick="refreshLiveGitHub(true)">↻ SYNC</button>
+            <button class="paper-btn" onclick="printFreeFlow()">⎙ PRINT</button>
+        </div>
+        <iframe id="daily-freeflow-frame" title="The Daily Khanna Free-Flow Edition" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
+    </div>
+
+    <div class="broadsheet-wrapper" id="fallback-broadsheet">
         <!-- Top Toolbar: Print & Alternate Universes -->
         <div class="aux-bar">
             <span>VOL. IV · NO. 22 · AMRITSAR / CHANDIGARH</span>
@@ -596,9 +634,50 @@
         dateElem.innerText = now.toLocaleDateString('en-US', options).toUpperCase();
 
         const GH_USERNAME = 'KhannaSparsh0001';
+        const DAILY_HTML_URL = 'https://raw.githubusercontent.com/KhannaSparsh0001/daily/main/dist/index.html';
         const DAILY_EDITION_URL = 'https://raw.githubusercontent.com/KhannaSparsh0001/daily/main/dist/edition.json';
+        const DAILY_HTML_CACHE_KEY = 'daily_khanna_freeflow_html_v1';
         const GH_CACHE_KEY = 'daily_khanna_edition_cache_v2';
         const GH_CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
+
+        function renderFreeFlowHtml(rawHtml, badgeText) {
+            const shell = document.getElementById('daily-freeflow-shell');
+            const frame = document.getElementById('daily-freeflow-frame');
+            const fallback = document.getElementById('fallback-broadsheet');
+            const badge = document.getElementById('ff-sync-badge');
+            if (!shell || !frame) return false;
+
+            const baseTag = '<base href="https://raw.githubusercontent.com/KhannaSparsh0001/daily/main/dist/" target="_blank">';
+            let prepared = String(rawHtml || '');
+            if (/<head[^>]*>/i.test(prepared)) {
+                prepared = prepared.replace(/<head([^>]*)>/i, `<head$1>${baseTag}`);
+            } else {
+                prepared = baseTag + prepared;
+            }
+
+            frame.srcdoc = prepared;
+            if (badge && badgeText) badge.textContent = badgeText;
+            if (fallback) fallback.style.display = 'none';
+            shell.style.display = 'block';
+            return true;
+        }
+
+        function showFallbackBroadsheet() {
+            const shell = document.getElementById('daily-freeflow-shell');
+            const fallback = document.getElementById('fallback-broadsheet');
+            if (shell) shell.style.display = 'none';
+            if (fallback) fallback.style.display = 'block';
+        }
+
+        function printFreeFlow() {
+            const frame = document.getElementById('daily-freeflow-frame');
+            if (frame && frame.contentWindow) {
+                frame.contentWindow.focus();
+                frame.contentWindow.print();
+            } else {
+                window.print();
+            }
+        }
 
         function escapePaperHtml(str) {
             return String(str || '')
@@ -801,6 +880,18 @@
             };
         }
 
+        async function fetchDailyFreeFlowHtml() {
+            const res = await fetch(DAILY_HTML_URL + '?t=' + Date.now(), { cache: 'no-cache' });
+            if (!res.ok) throw new Error('daily/dist/index.html HTTP ' + res.status);
+            const html = await res.text();
+            if (!html || html.length < 100) throw new Error('Empty daily HTML');
+            try {
+                localStorage.setItem(DAILY_HTML_CACHE_KEY, JSON.stringify({ cachedAt: Date.now(), html }));
+            } catch (e) { /* ignore quota */ }
+            renderFreeFlowHtml(html, 'DAILY FREE-FLOW');
+            return true;
+        }
+
         async function fetchDailyRepoEdition() {
             const res = await fetch(DAILY_EDITION_URL + '?t=' + Date.now(), { cache: 'no-cache' });
             if (!res.ok) throw new Error('daily/dist/edition.json HTTP ' + res.status);
@@ -816,9 +907,19 @@
 
         async function refreshLiveGitHub(manual = false) {
             const btn = document.getElementById('gh-refresh-btn');
+            const ffBtn = document.getElementById('ff-refresh-btn');
             if (manual && btn) btn.textContent = '↻ SYNCING...';
+            if (manual && ffBtn) ffBtn.textContent = '↻ SYNCING...';
             try {
-                // Prefer daily repo's dist/edition.json first
+                // 1. Prefer free-flow HTML from daily/dist/index.html
+                try {
+                    await fetchDailyFreeFlowHtml();
+                    return;
+                } catch (ffErr) {
+                    showFallbackBroadsheet();
+                }
+
+                // 2. Fallback to daily/dist/edition.json
                 try {
                     await fetchDailyRepoEdition();
                     return;
@@ -863,18 +964,38 @@
                 }
             } finally {
                 if (manual && btn) btn.textContent = '↻ SYNC LIVE GITHUB';
+                if (manual && ffBtn) ffBtn.textContent = '↻ SYNC';
             }
         }
 
         async function loadHybridNewspaper() {
-            // 1. Check 15-minute localStorage cache first
+            // 1. Check 15-minute localStorage cache for free-flow HTML first
+            try {
+                const rawHtmlCache = localStorage.getItem(DAILY_HTML_CACHE_KEY);
+                if (rawHtmlCache) {
+                    const parsedHtml = JSON.parse(rawHtmlCache);
+                    if (parsedHtml && parsedHtml.html && (Date.now() - parsedHtml.cachedAt) < GH_CACHE_TTL_MS) {
+                        renderFreeFlowHtml(parsedHtml.html, 'DAILY FREE-FLOW (CACHED)');
+                        return;
+                    }
+                }
+            } catch (e) { /* ignore corrupt cache */ }
+
+            // 2. Check 15-minute localStorage cache for JSON fallback
             try {
                 const raw = localStorage.getItem(GH_CACHE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed && parsed.payload && (Date.now() - parsed.cachedAt) < GH_CACHE_TTL_MS) {
-                        renderNewspaperData(parsed.payload, parsed.label || 'CACHED EDITION (15M)', !!parsed.isLive);
-                        return;
+                        // Still try free-flow in case it was just pushed; only use JSON cache if free-flow fails
+                        try {
+                            await fetchDailyFreeFlowHtml();
+                            return;
+                        } catch (e) {
+                            showFallbackBroadsheet();
+                            renderNewspaperData(parsed.payload, parsed.label || 'CACHED EDITION (15M)', !!parsed.isLive);
+                            return;
+                        }
                     }
                 }
             } catch (e) { /* ignore corrupt cache */ }
