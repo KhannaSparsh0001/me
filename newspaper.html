@@ -188,6 +188,25 @@
             .broadsheet-wrapper { padding: 18px; }
         }
 
+        @media (max-width: 640px) {
+            body { padding: 8px 6px; }
+            .broadsheet-wrapper { padding: 14px 12px; overflow-x: hidden; }
+            .aux-bar { flex-wrap: wrap; justify-content: center; text-align: center; gap: 6px; }
+            .aux-actions { flex-wrap: wrap; justify-content: center; gap: 6px; }
+            .masthead-title { font-size: clamp(26px, 8vw, 42px); letter-spacing: 1px; }
+            .masthead-dateline { flex-wrap: wrap; justify-content: center; gap: 4px 12px; font-size: 10.5px; }
+            .byline { flex-wrap: wrap; gap: 4px 10px; }
+            .market-table { font-size: 10.5px; word-break: break-word; }
+            .freeflow-controls {
+                top: auto;
+                right: auto;
+                bottom: max(12px, env(safe-area-inset-bottom));
+                left: 12px;
+                padding: 4px 6px;
+                gap: 4px;
+            }
+        }
+
         /* ── Typography & Layout Elements ── */
         .headline-lead {
             font-family: var(--font-head);
@@ -648,11 +667,12 @@
             if (!shell || !frame) return false;
 
             const baseTag = '<base href="https://raw.githubusercontent.com/KhannaSparsh0001/daily/main/dist/" target="_blank">';
+            const mobileFixStyle = '<style id="me-freeflow-mobile-fix">html,body{max-width:100%!important;overflow-x:hidden!important;box-sizing:border-box;}@media(max-width:720px){body{padding:14px 12px 64px 12px!important;}table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;}[class*="grid"],[style*="grid-template-columns"]{grid-template-columns:1fr!important;}}</style>';
             let prepared = String(rawHtml || '');
             if (/<head[^>]*>/i.test(prepared)) {
-                prepared = prepared.replace(/<head([^>]*)>/i, `<head$1>${baseTag}`);
+                prepared = prepared.replace(/<head([^>]*)>/i, `<head$1>${baseTag}${mobileFixStyle}`);
             } else {
-                prepared = baseTag + prepared;
+                prepared = baseTag + mobileFixStyle + prepared;
             }
 
             frame.srcdoc = prepared;
