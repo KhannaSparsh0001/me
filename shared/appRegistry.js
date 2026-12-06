@@ -196,6 +196,20 @@ a/**
                 mobileControls: 'none',
                 requiresOverlay: false,
                 aliases: []
+            },
+            newspaper: {
+                id: 'newspaper',
+                category: 'app',
+                title: 'The Daily Khanna',
+                url: 'newspaper.html',
+                engine: 'app',
+                width: '920px',
+                height: '620px',
+                mobileOrientation: 'any',
+                mobileShell: 'retro-fullscreen',
+                mobileControls: 'none',
+                requiresOverlay: false,
+                aliases: ['daily', 'news', 'daily-khanna']
             }
         };
 
