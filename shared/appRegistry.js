@@ -1,4 +1,4 @@
-a/**
+/**
 * Unified App & Game Launcher Registry ("Layer of Thought")
 *
 * Single source of truth for resolving app/game IDs, entry URLs, engine types,
