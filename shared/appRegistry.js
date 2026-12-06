@@ -200,7 +200,7 @@
             newspaper: {
                 id: 'newspaper',
                 category: 'app',
-                title: 'The Daily Khanna',
+                title: 'Daily Commit',
                 url: 'newspaper.html',
                 engine: 'app',
                 width: '920px',

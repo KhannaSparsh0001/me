@@ -427,7 +427,7 @@ const THEME_MAP = {
     terminal: { name: '$ Linux Shell', file: 'theme/terminal.html' },
     fintech: { name: '▲ HFT Fintech', file: 'theme/modern-fintech.html' },
     space: { name: '✦ Space HUD', file: 'theme/space-theme.html' },
-    newspaper: { name: '📰 The Daily Khanna', file: 'newspaper.html' },
+    newspaper: { name: '📰 Daily Commit', file: 'newspaper.html' },
     neural: { name: '🧠 Neural Brain', file: 'theme/neural.html' },
     arcade: { name: '🕹 1986 Arcade', file: 'theme/arcade.html' },
     hn: { name: 'Y Ask HN', file: 'theme/hacker-news.html' },

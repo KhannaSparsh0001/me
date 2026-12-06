@@ -506,7 +506,7 @@
       },
       {
         "id": "newspaper",
-        "name": "📰 The Daily Khanna",
+        "name": "📰 Daily Commit",
         "file": "newspaper.html",
         "enabled": true
       },

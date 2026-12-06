@@ -12,7 +12,7 @@ const MultiverseRadio = (function () {
         { id: 'win95', freq: '95.4 MHz', name: 'Windows 95 OS', file: 'index.html', icon: '⊞' },
         { id: 'terminal', freq: '101.3 MHz', name: 'Linux Bash Shell', file: 'theme/terminal.html', icon: '$' },
         { id: 'arcade', freq: '86.0 MHz', name: '1986 Arcade Cabinet', file: 'theme/arcade.html', icon: '🕹' },
-        { id: 'newspaper', freq: '19.24 MHz', name: 'The Daily Khanna', file: 'newspaper.html', icon: '📰' },
+        { id: 'newspaper', freq: '19.24 MHz', name: 'Daily Commit', file: 'newspaper.html', icon: '📰' },
         { id: 'neural', freq: '432.0 MHz', name: 'Neural Latent Space', file: 'theme/neural.html', icon: '🧠' },
         { id: 'hn', freq: '133.7 MHz', name: 'Ask HN Community', file: 'theme/hacker-news.html', icon: 'Y' },
         { id: 'fintech', freq: '500.0 MHz', name: 'HFT Trading Terminal', file: 'theme/modern-fintech.html', icon: '▲' },

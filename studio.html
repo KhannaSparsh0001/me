@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,11 +9,15 @@
     <!-- Google Fonts & Material Symbols for Material Design 3 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto+Flex:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto+Flex:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
 
     <link rel="stylesheet" href="css/studio.css?v=1">
 </head>
+
 <body>
 
     <div class="m3-app-shell">
@@ -95,11 +100,13 @@
 
             <!-- Sidebar Footer Actions -->
             <div class="m3-sidebar-footer">
-                <button class="m3-btn m3-btn-filled" onclick="openImplementModal()" title="Review changes and selectively deploy to theme pages">
+                <button class="m3-btn m3-btn-filled" onclick="openImplementModal()"
+                    title="Review changes and selectively deploy to theme pages">
                     <span class="material-symbols-outlined">rocket_launch</span>
                     <span>Implement Changes</span>
                 </button>
-                <button class="m3-btn m3-btn-tonal" onclick="runThemeScan()" title="Scans real HTML theme files and ingests content">
+                <button class="m3-btn m3-btn-tonal" onclick="runThemeScan()"
+                    title="Scans real HTML theme files and ingests content">
                     <span class="material-symbols-outlined">radar</span>
                     <span>Re-Scan Themes</span>
                 </button>
@@ -122,7 +129,8 @@
                                 <span class="material-symbols-outlined">rocket_launch</span>
                                 <span>Portfolio Technical Projects</span>
                             </h2>
-                            <p class="m3-card-subtitle">Select which themes each project is deployed to. Lock a project once finalized so its content and theme targets cannot be accidentally changed.</p>
+                            <p class="m3-card-subtitle">Select which themes each project is deployed to. Lock a project
+                                once finalized so its content and theme targets cannot be accidentally changed.</p>
                         </div>
                         <button class="m3-btn m3-btn-tonal" onclick="addProject()">
                             <span class="material-symbols-outlined">add</span>
@@ -145,7 +153,8 @@
                                 <span class="material-symbols-outlined">psychology</span>
                                 <span>Skills Stash Manager</span>
                             </h2>
-                            <p class="m3-card-subtitle">Add skills to show what you do best. Active skills show on your live profile; click any active skill to move it to your Available Stash below.</p>
+                            <p class="m3-card-subtitle">Add skills to show what you do best. Active skills show on your
+                                live profile; click any active skill to move it to your Available Stash below.</p>
                         </div>
                     </div>
 
@@ -157,7 +166,8 @@
                             <span class="m3-status-chip online" id="active-skills-count">0 Active</span>
                         </div>
                     </div>
-                    <p class="skills-bucket-desc">Click any active skill chip to remove it from your live resume and move it into your Available Stash.</p>
+                    <p class="skills-bucket-desc">Click any active skill chip to remove it from your live resume and
+                        move it into your Available Stash.</p>
 
                     <div class="skills-active-box" id="active-skills-box">
                         <!-- Injected by renderTwoBucketSkills() -->
@@ -169,33 +179,44 @@
                             <span class="material-symbols-outlined">add</span>
                             <span>Add skill</span>
                         </button>
-                        <span style="font-size:12px; color:#64748b;">💡 Click any green chip above to remove it into the available bank.</span>
+                        <span style="font-size:12px; color:#64748b;">💡 Click any green chip above to remove it into the
+                            available bank.</span>
                     </div>
 
-                    <div id="inline-skill-adder" style="display:none; margin-bottom:24px; align-items:center; gap:10px; flex-wrap:wrap; background:#f0f4f9; padding:14px; border-radius:12px;">
-                        <input type="text" class="m3-input" id="new-skill-input" placeholder="Type new skill (e.g. PyTorch, MicroPython, Kafka)..." style="max-width:340px;" onkeydown="if(event.key==='Enter') addCustomSkill()">
+                    <div id="inline-skill-adder"
+                        style="display:none; margin-bottom:24px; align-items:center; gap:10px; flex-wrap:wrap; background:#f0f4f9; padding:14px; border-radius:12px;">
+                        <input type="text" class="m3-input" id="new-skill-input"
+                            placeholder="Type new skill (e.g. PyTorch, MicroPython, Kafka)..." style="max-width:340px;"
+                            onkeydown="if(event.key==='Enter') addCustomSkill()">
                         <button class="m3-btn m3-btn-filled" onclick="addCustomSkill()">Add Skill</button>
                         <button class="m3-btn m3-btn-outlined" onclick="toggleInlineSkillInput(false)">Cancel</button>
                     </div>
 
                     <!-- 2. STASHED / AVAILABLE SKILLS BANK -->
-                    <div style="border-top:1px solid var(--md-sys-color-outline-variant); padding-top:20px; margin-top:10px;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+                    <div
+                        style="border-top:1px solid var(--md-sys-color-outline-variant); padding-top:20px; margin-top:10px;">
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
                             <div class="skills-bucket-title">
                                 <span style="color:#0b57d0;">+</span>
                                 <span style="font-weight:700;">Available / Stashed Skills Bank</span>
                                 <span class="m3-status-chip" id="stashed-skills-count">0 Stashed</span>
                             </div>
                             <div style="display:flex; gap:8px;">
-                                <button class="m3-btn m3-btn-outlined" style="padding:4px 12px; font-size:12px;" onclick="restoreAllSkills()">
-                                    <span class="material-symbols-outlined" style="font-size:16px;">unarchive</span> Activate All
+                                <button class="m3-btn m3-btn-outlined" style="padding:4px 12px; font-size:12px;"
+                                    onclick="restoreAllSkills()">
+                                    <span class="material-symbols-outlined" style="font-size:16px;">unarchive</span>
+                                    Activate All
                                 </button>
-                                <button class="m3-btn m3-btn-outlined" style="padding:4px 12px; font-size:12px;" onclick="stashAllSkills()">
-                                    <span class="material-symbols-outlined" style="font-size:16px;">archive</span> Stash All
+                                <button class="m3-btn m3-btn-outlined" style="padding:4px 12px; font-size:12px;"
+                                    onclick="stashAllSkills()">
+                                    <span class="material-symbols-outlined" style="font-size:16px;">archive</span> Stash
+                                    All
                                 </button>
                             </div>
                         </div>
-                        <p class="skills-bucket-desc">Click any stashed skill below to immediately restore it back to your active profile with one click — no retyping!</p>
+                        <p class="skills-bucket-desc">Click any stashed skill below to immediately restore it back to
+                            your active profile with one click — no retyping!</p>
 
                         <div class="skills-bucket-box" id="stashed-skills-box">
                             <!-- Stashed outline pills injected here -->
@@ -213,7 +234,8 @@
                                 <span class="material-symbols-outlined">work</span>
                                 <span>Work Experience & Leadership</span>
                             </h2>
-                            <p class="m3-card-subtitle">Manage candidate roles, companies, dates, and accomplishments. Deploy each experience role to specific portfolio themes.</p>
+                            <p class="m3-card-subtitle">Manage candidate roles, companies, dates, and accomplishments.
+                                Deploy each experience role to specific portfolio themes.</p>
                         </div>
                         <button class="m3-btn m3-btn-tonal" onclick="addExperience()">
                             <span class="material-symbols-outlined">add</span>
@@ -227,449 +249,551 @@
                 </div>
             </section>
 
-        <!-- ── TAB 3: TARGET ROLE RESUME GENERATOR (NEW FEATURE) ── -->
-        <section id="tab-content-generator" class="tab-page" style="display:none;">
-            <div class="m3-card">
-                <div class="m3-card-header">
-                    <div>
-                        <h2 class="m3-card-title">
-                            <span class="material-symbols-outlined">post_add</span>
-                            <span>Target Role Resume Generator</span>
-                        </h2>
-                        <p class="m3-card-subtitle">Generate dedicated, tailored HTML resumes customized for specific job roles (AI Engineer, Embedded IoT, Full-Stack Lead) without redesigning from scratch.</p>
-                    </div>
-                </div>
-
-                <div class="m3-form-grid">
-                    <div class="m3-field-box">
-                        <label class="m3-field-label">Target Page Filename</label>
-                        <input type="text" class="m3-input" id="gen-filename" value="resume-ai.html" placeholder="e.g. resume-ai.html or resume-embedded.html">
-                        <span style="font-size:11px; color:#64748b;">File will be generated in your project root with css/resume.css styling.</span>
-                    </div>
-
-                    <div class="m3-field-box">
-                        <label class="m3-field-label">Job Role Title</label>
-                        <input type="text" class="m3-input" id="gen-role-title" value="AI Systems & Agentic Workflows Engineer" placeholder="e.g. AI Systems & Agentic Workflows Engineer">
-                    </div>
-
-                    <div class="m3-field-box full">
-                        <label class="m3-field-label">Target Role Meta / Tagline</label>
-                        <input type="text" class="m3-input" id="gen-role-meta" value="LangGraph • Stateful RAG • Autonomous Desktop Loops • Amritsar, Punjab, India">
-                    </div>
-
-                    <div class="m3-field-box full">
-                        <label class="m3-field-label">Custom Role Professional Summary</label>
-                        <textarea class="m3-textarea" id="gen-summary" rows="3">Systems & Software Engineer specializing in production-grade Agentic AI architectures (LangGraph, Stateful RAG) and real-time physical edge computing (ESP32). Proven track record executing autonomous desktop loops and stateful vector similarity search.</textarea>
-                    </div>
-                </div>
-
-                <!-- Select Projects for this Role -->
-                <div style="margin-top:24px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                        <label class="m3-field-label" style="font-size:13px; font-weight:700;">
-                            Select Projects to Feature on this Role Resume (<span id="role-proj-count">0</span> Selected):
-                        </label>
-                        <div style="display:flex; gap:6px;">
-                            <button class="m3-btn m3-btn-outlined" style="padding:4px 10px; font-size:11px;" onclick="selectRoleProjectsPreset('all')">Select All</button>
-                            <button class="m3-btn m3-btn-outlined" style="padding:4px 10px; font-size:11px;" onclick="selectRoleProjectsPreset('top3')">Top 3 Projects</button>
-                            <button class="m3-btn m3-btn-outlined" style="padding:4px 10px; font-size:11px;" onclick="selectRoleProjectsPreset('none')">Clear</button>
-                            <button class="m3-btn m3-btn-tonal" style="padding:4px 10px; font-size:11px;" onclick="promptAddRoleCustomProject()">+ Add Role Project</button>
-                        </div>
-                    </div>
-                    <div class="role-project-select-list" id="role-project-selector">
-                        <!-- Populated with checkboxes -->
-                    </div>
-                </div>
-
-                <!-- Select Skills for this Role -->
-                <div style="margin-top:24px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                        <label class="m3-field-label" style="font-size:13px; font-weight:700;">
-                            Select Skills to Feature on this Role Resume (<span id="role-skills-count">0</span> Selected):
-                        </label>
-                        <div style="display:flex; gap:6px;">
-                            <button class="m3-btn m3-btn-outlined" style="padding:4px 10px; font-size:11px;" onclick="selectRoleSkillsPreset('all')">Select All</button>
-                            <button class="m3-btn m3-btn-outlined" style="padding:4px 10px; font-size:11px;" onclick="selectRoleSkillsPreset('core')">Top 10 Core Stack</button>
-                            <button class="m3-btn m3-btn-outlined" style="padding:4px 10px; font-size:11px;" onclick="selectRoleSkillsPreset('none')">Clear</button>
-                        </div>
-                    </div>
-                    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;" id="role-skills-selector">
-                        <!-- Clickable chips -->
-                    </div>
-                </div>
-
-                <div style="margin-top:30px; display:flex; justify-content:flex-end;">
-                    <button class="m3-btn m3-btn-filled" onclick="generateTargetedResumePage()" style="padding:12px 28px; font-size:14px;">
-                        <span class="material-symbols-outlined">auto_fix_high</span>
-                        <span>Generate Targeted Resume Page</span>
-                    </button>
-                </div>
-
-                <!-- Generated Result Card -->
-                <div id="gen-result-card" style="display:none; margin-top:20px; background:#e6f4ea; border:1px solid #ceead6; border-radius:12px; padding:18px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <!-- ── TAB 3: TARGET ROLE RESUME GENERATOR (NEW FEATURE) ── -->
+            <section id="tab-content-generator" class="tab-page" style="display:none;">
+                <div class="m3-card">
+                    <div class="m3-card-header">
                         <div>
-                            <strong style="color:#137333; font-size:15px;">✔ Targeted Resume Page Generated Successfully!</strong>
-                            <p style="font-size:12px; color:#1e4620; margin-top:4px;" id="gen-result-msg"></p>
+                            <h2 class="m3-card-title">
+                                <span class="material-symbols-outlined">post_add</span>
+                                <span>Target Role Resume Generator</span>
+                            </h2>
+                            <p class="m3-card-subtitle">Generate dedicated, tailored HTML resumes customized for
+                                specific job roles (AI Engineer, Embedded IoT, Full-Stack Lead) without redesigning from
+                                scratch.</p>
+                        </div>
+                    </div>
+
+                    <div class="m3-form-grid">
+                        <div class="m3-field-box">
+                            <label class="m3-field-label">Target Page Filename</label>
+                            <input type="text" class="m3-input" id="gen-filename" value="resume-ai.html"
+                                placeholder="e.g. resume-ai.html or resume-embedded.html">
+                            <span style="font-size:11px; color:#64748b;">File will be generated in your project root
+                                with css/resume.css styling.</span>
+                        </div>
+
+                        <div class="m3-field-box">
+                            <label class="m3-field-label">Job Role Title</label>
+                            <input type="text" class="m3-input" id="gen-role-title"
+                                value="AI Systems & Agentic Workflows Engineer"
+                                placeholder="e.g. AI Systems & Agentic Workflows Engineer">
+                        </div>
+
+                        <div class="m3-field-box full">
+                            <label class="m3-field-label">Target Role Meta / Tagline</label>
+                            <input type="text" class="m3-input" id="gen-role-meta"
+                                value="LangGraph • Stateful RAG • Autonomous Desktop Loops • Amritsar, Punjab, India">
+                        </div>
+
+                        <div class="m3-field-box full">
+                            <label class="m3-field-label">Custom Role Professional Summary</label>
+                            <textarea class="m3-textarea" id="gen-summary"
+                                rows="3">Systems & Software Engineer specializing in production-grade Agentic AI architectures (LangGraph, Stateful RAG) and real-time physical edge computing (ESP32). Proven track record executing autonomous desktop loops and stateful vector similarity search.</textarea>
+                        </div>
+                    </div>
+
+                    <!-- Select Projects for this Role -->
+                    <div style="margin-top:24px;">
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                            <label class="m3-field-label" style="font-size:13px; font-weight:700;">
+                                Select Projects to Feature on this Role Resume (<span id="role-proj-count">0</span>
+                                Selected):
+                            </label>
+                            <div style="display:flex; gap:6px;">
+                                <button class="m3-btn m3-btn-outlined" style="padding:4px 10px; font-size:11px;"
+                                    onclick="selectRoleProjectsPreset('all')">Select All</button>
+                                <button class="m3-btn m3-btn-outlined" style="padding:4px 10px; font-size:11px;"
+                                    onclick="selectRoleProjectsPreset('top3')">Top 3 Projects</button>
+                                <button class="m3-btn m3-btn-outlined" style="padding:4px 10px; font-size:11px;"
+                                    onclick="selectRoleProjectsPreset('none')">Clear</button>
+                                <button class="m3-btn m3-btn-tonal" style="padding:4px 10px; font-size:11px;"
+                                    onclick="promptAddRoleCustomProject()">+ Add Role Project</button>
+                            </div>
+                        </div>
+                        <div class="role-project-select-list" id="role-project-selector">
+                            <!-- Populated with checkboxes -->
+                        </div>
+                    </div>
+
+                    <!-- Select Skills for this Role -->
+                    <div style="margin-top:24px;">
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                            <label class="m3-field-label" style="font-size:13px; font-weight:700;">
+                                Select Skills to Feature on this Role Resume (<span id="role-skills-count">0</span>
+                                Selected):
+                            </label>
+                            <div style="display:flex; gap:6px;">
+                                <button class="m3-btn m3-btn-outlined" style="padding:4px 10px; font-size:11px;"
+                                    onclick="selectRoleSkillsPreset('all')">Select All</button>
+                                <button class="m3-btn m3-btn-outlined" style="padding:4px 10px; font-size:11px;"
+                                    onclick="selectRoleSkillsPreset('core')">Top 10 Core Stack</button>
+                                <button class="m3-btn m3-btn-outlined" style="padding:4px 10px; font-size:11px;"
+                                    onclick="selectRoleSkillsPreset('none')">Clear</button>
+                            </div>
+                        </div>
+                        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;" id="role-skills-selector">
+                            <!-- Clickable chips -->
+                        </div>
+                    </div>
+
+                    <div style="margin-top:30px; display:flex; justify-content:flex-end;">
+                        <button class="m3-btn m3-btn-filled" onclick="generateTargetedResumePage()"
+                            style="padding:12px 28px; font-size:14px;">
+                            <span class="material-symbols-outlined">auto_fix_high</span>
+                            <span>Generate Targeted Resume Page</span>
+                        </button>
+                    </div>
+
+                    <!-- Generated Result Card -->
+                    <div id="gen-result-card"
+                        style="display:none; margin-top:20px; background:#e6f4ea; border:1px solid #ceead6; border-radius:12px; padding:18px;">
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                            <div>
+                                <strong style="color:#137333; font-size:15px;">✔ Targeted Resume Page Generated
+                                    Successfully!</strong>
+                                <p style="font-size:12px; color:#1e4620; margin-top:4px;" id="gen-result-msg"></p>
+                            </div>
+                            <div style="display:flex; gap:8px;">
+                                <a id="gen-result-link" href="#" target="_blank" class="m3-btn m3-btn-filled"
+                                    style="background:#137333;">
+                                    <span class="material-symbols-outlined">open_in_new</span>
+                                    <span>Preview Live Page</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Existing Generated Resumes Browser Card -->
+                <div class="m3-card" style="margin-top:24px;">
+                    <div class="m3-card-header">
+                        <div>
+                            <h3 class="m3-card-title">
+                                <span class="material-symbols-outlined">library_books</span>
+                                <span>Existing Tailored Resumes in Workspace</span>
+                            </h3>
+                            <p class="m3-card-subtitle">All standalone resume HTML files available to send to recruiters
+                                or view in browser.</p>
+                        </div>
+                        <button class="m3-btn m3-btn-outlined" onclick="loadExistingResumePages()">
+                            <span class="material-symbols-outlined">refresh</span> Refresh List
+                        </button>
+                    </div>
+                    <div id="existing-resumes-container" style="display:flex; flex-direction:column; gap:8px;">
+                        <!-- Injected here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── TAB 4: TARGET THEMES CHECKLIST ── -->
+            <section id="tab-content-themes" class="tab-page" style="display:none;">
+                <div class="m3-card">
+                    <div class="m3-card-header">
+                        <div>
+                            <h2 class="m3-card-title">
+                                <span class="material-symbols-outlined">checklist</span>
+                                <span>Global Theme Sync Allowlist</span>
+                            </h2>
+                            <p class="m3-card-subtitle">Select which themes will receive dynamic updates. Unchecked
+                                themes preserve their own static content.</p>
                         </div>
                         <div style="display:flex; gap:8px;">
-                            <a id="gen-result-link" href="#" target="_blank" class="m3-btn m3-btn-filled" style="background:#137333;">
-                                <span class="material-symbols-outlined">open_in_new</span>
-                                <span>Preview Live Page</span>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Existing Generated Resumes Browser Card -->
-            <div class="m3-card" style="margin-top:24px;">
-                <div class="m3-card-header">
-                    <div>
-                        <h3 class="m3-card-title">
-                            <span class="material-symbols-outlined">library_books</span>
-                            <span>Existing Tailored Resumes in Workspace</span>
-                        </h3>
-                        <p class="m3-card-subtitle">All standalone resume HTML files available to send to recruiters or view in browser.</p>
-                    </div>
-                    <button class="m3-btn m3-btn-outlined" onclick="loadExistingResumePages()">
-                        <span class="material-symbols-outlined">refresh</span> Refresh List
-                    </button>
-                </div>
-                <div id="existing-resumes-container" style="display:flex; flex-direction:column; gap:8px;">
-                    <!-- Injected here -->
-                </div>
-            </div>
-        </section>
-
-        <!-- ── TAB 4: TARGET THEMES CHECKLIST ── -->
-        <section id="tab-content-themes" class="tab-page" style="display:none;">
-            <div class="m3-card">
-                <div class="m3-card-header">
-                    <div>
-                        <h2 class="m3-card-title">
-                            <span class="material-symbols-outlined">checklist</span>
-                            <span>Global Theme Sync Allowlist</span>
-                        </h2>
-                        <p class="m3-card-subtitle">Select which themes will receive dynamic updates. Unchecked themes preserve their own static content.</p>
-                    </div>
-                    <div style="display:flex; gap:8px;">
-                        <button class="m3-btn m3-btn-outlined" onclick="toggleAllThemes(true)">Select All</button>
-                        <button class="m3-btn m3-btn-outlined" onclick="toggleAllThemes(false)">Clear All</button>
-                    </div>
-                </div>
-
-                <div class="m3-theme-grid" id="themes-container">
-                    <!-- Theme Checkbox Cards Injected Here -->
-                </div>
-            </div>
-
-            <!-- ── THEME SECTION HIERARCHY & REORDERING DECK (PHASE 1) ── -->
-            <div class="m3-card" id="card-section-reorder">
-                <div class="m3-card-header">
-                    <div>
-                        <h3 class="m3-card-title">
-                            <span class="material-symbols-outlined">reorder</span>
-                            <span>Theme Section Hierarchy &amp; Layout Reordering Deck</span>
-                        </h3>
-                        <p class="m3-card-subtitle">Inspect semantic sections and customize the layout order of sections per theme.</p>
-                    </div>
-                    <div style="display:flex; align-items:center; gap:8px;">
-                        <label for="theme-reorder-select" style="font-size:12px; font-weight:600; color:#475569;">Target Theme:</label>
-                        <select id="theme-reorder-select" class="m3-input" style="padding:4px 10px; font-size:12px; width:auto;" onchange="onSelectThemeForReorder(this.value)">
-                            <!-- Populated with AVAILABLE_THEMES -->
-                        </select>
-                    </div>
-                </div>
-
-                <div id="theme-sections-container" style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
-                    <!-- Injected by renderThemeSectionReorder() -->
-                </div>
-            </div>
-
-            <!-- Quick Multiverse Preview -->
-            <div class="m3-card">
-                <div class="m3-card-header">
-                    <h3 class="m3-card-title">
-                        <span class="material-symbols-outlined">open_in_new</span>
-                        <span>Quick Multiverse Preview</span>
-                    </h3>
-                </div>
-                <div style="display:flex; flex-wrap:wrap; gap:10px;">
-                    <a href="index.html" target="_blank" class="m3-btn m3-btn-outlined">⊞ Win95 OS</a>
-                    <a href="theme/terminal.html" target="_blank" class="m3-btn m3-btn-outlined">$ Linux Shell</a>
-                    <a href="theme/modern-fintech.html" target="_blank" class="m3-btn m3-btn-outlined">▲ HFT Fintech</a>
-                    <a href="theme/space-theme.html" target="_blank" class="m3-btn m3-btn-outlined">✦ Space HUD</a>
-                    <a href="newspaper.html" target="_blank" class="m3-btn m3-btn-outlined">📰 The Daily Khanna</a>
-                    <a href="theme/neural.html" target="_blank" class="m3-btn m3-btn-outlined">🧠 Neural Brain</a>
-                    <a href="theme/arcade.html" target="_blank" class="m3-btn m3-btn-outlined">🕹 Synthwave Arcade</a>
-                    <a href="resume.html" target="_blank" class="m3-btn m3-btn-outlined">≡ Normal Resume</a>
-                    <a href="theme/false-theme.html" target="_blank" class="m3-btn m3-btn-danger">🧪 False Test Realm</a>
-                </div>
-            </div>
-        </section>
-
-        <!-- ── TAB: SINGLE THEME EDITOR ── -->
-        <section id="tab-content-theme-editor" class="tab-page" style="display:none;">
-            <div class="m3-card">
-                <div class="m3-card-header" style="flex-wrap:wrap; gap:12px;">
-                    <div>
-                        <h2 class="m3-card-title">
-                            <span class="material-symbols-outlined">tune</span>
-                            <span>Single Theme Editor</span>
-                        </h2>
-                        <p class="m3-card-subtitle">Select any single theme to edit its title, CSS design tokens, assigned projects, and HTML with live preview.</p>
-                    </div>
-                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                        <select id="single-theme-select" class="m3-input" style="padding:6px 12px; font-size:13px; min-width:210px;" onchange="loadSingleThemeEditor(this.value)">
-                            <!-- Populated by initSingleThemeEditor() -->
-                        </select>
-                        <button type="button" class="m3-btn m3-btn-outlined" onclick="loadSingleThemeEditor(document.getElementById('single-theme-select').value)" title="Reload from disk">
-                            <span class="material-symbols-outlined" style="font-size:16px;">refresh</span>
-                            <span>Reload</span>
-                        </button>
-                        <a id="single-theme-open-link" href="theme/modern-fintech.html" target="_blank" class="m3-btn m3-btn-outlined" title="Open theme in new tab">
-                            <span class="material-symbols-outlined" style="font-size:16px;">open_in_new</span>
-                            <span>Open</span>
-                        </a>
-                        <button type="button" class="m3-btn m3-btn-filled" onclick="saveSingleThemeEditor()">
-                            <span class="material-symbols-outlined" style="font-size:16px;">save</span>
-                            <span>Save Theme</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="ste-workspace">
-                    <!-- Left: Controls + Raw HTML -->
-                    <div class="ste-controls">
-                        <div class="ste-panel">
-                            <div class="ste-panel-title">Page Metadata &amp; Sync</div>
-                            <div class="m3-field-box" style="margin-bottom:10px;">
-                                <label class="m3-field-label" for="ste-page-title">Document &lt;title&gt;</label>
-                                <input type="text" id="ste-page-title" class="m3-input" oninput="onSingleThemeTitleInput(this.value)">
-                            </div>
-                            <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600; color:#334155; cursor:pointer;">
-                                <input type="checkbox" id="ste-sync-toggle" onchange="toggleSingleThemeSync(this.checked)" style="accent-color:#0b57d0; width:16px; height:16px;">
-                                <span>Include this theme in Global Profile Sync (<code>activeThemes</code>)</span>
-                            </label>
-                        </div>
-
-                        <div class="ste-panel">
-                            <div class="ste-panel-title">CSS Design Tokens (<code>:root</code>)</div>
-                            <div id="ste-css-vars" class="ste-vars-grid">
-                                <div style="font-size:12px; color:#64748b;">Select a theme to inspect CSS variables...</div>
-                            </div>
-                        </div>
-
-                        <div class="ste-panel">
-                            <div class="ste-panel-title">Projects Visible in This Theme</div>
-                            <div id="ste-theme-projects" class="ste-projects-list"></div>
-                        </div>
-
-                        <div class="ste-panel">
-                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                                <div class="ste-panel-title" style="margin-bottom:0;">Source HTML</div>
-                                <button type="button" class="m3-btn m3-btn-outlined" style="padding:3px 10px; font-size:11px;" onclick="refreshSingleThemePreview()">Refresh Preview</button>
-                            </div>
-                            <textarea id="ste-html-source" class="ste-html-textarea" spellcheck="false"></textarea>
+                            <button class="m3-btn m3-btn-outlined" onclick="toggleAllThemes(true)">Select All</button>
+                            <button class="m3-btn m3-btn-outlined" onclick="toggleAllThemes(false)">Clear All</button>
                         </div>
                     </div>
 
-                    <!-- Right: Live Preview -->
-                    <div class="ste-preview-pane">
-                        <div class="ste-preview-bar">
-                            <span style="font-size:12px; font-weight:700; color:#334155;">Live Theme Preview</span>
-                            <div style="display:flex; gap:6px;">
-                                <button type="button" class="m3-btn m3-btn-outlined ste-vp-btn active" data-vp="desktop" onclick="setSingleThemeViewport('desktop', this)" style="padding:3px 10px; font-size:11px;">Desktop</button>
-                                <button type="button" class="m3-btn m3-btn-outlined ste-vp-btn" data-vp="mobile" onclick="setSingleThemeViewport('mobile', this)" style="padding:3px 10px; font-size:11px;">Mobile (390px)</button>
-                            </div>
-                        </div>
-                        <div class="ste-preview-stage" id="ste-preview-stage">
-                            <iframe id="ste-preview-frame" title="Single Theme Live Preview"></iframe>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ── TAB: UNIVERSAL REALM SWITCHER DECK (PHASE 2) ── -->
-        <section id="tab-content-switcher" class="tab-page" style="display:none;">
-            <div class="m3-card">
-                <div class="m3-card-header">
-                    <div>
-                        <h2 class="m3-card-title">
-                            <span class="material-symbols-outlined">explore</span>
-                            <span>Universal Realm Switcher Deck</span>
-                        </h2>
-                        <p class="m3-card-subtitle">
-                            Configure which multiverse themes appear in the global floating navigation switcher.
-                            Unchecked themes are commented out in templates (never deleted).
-                        </p>
-                    </div>
-                    <div style="display:flex; align-items:center; gap:12px;">
-                        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; font-weight:600; color:#0f172a;">
-                            <input type="checkbox" id="switcher-master-toggle" checked onchange="toggleMasterSwitcher(this.checked)" style="accent-color:#0b57d0; width:16px; height:16px;">
-                            <span>Master Switcher Enabled</span>
-                        </label>
+                    <div class="m3-theme-grid" id="themes-container">
+                        <!-- Theme Checkbox Cards Injected Here -->
                     </div>
                 </div>
 
-                <!-- Live Chameleon Switcher Preview Widget (Option 3) -->
-                <div style="background:#0f172a; border-radius:12px; padding:18px 22px; margin-bottom:20px; color:#f8fafc; position:relative;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+                <!-- ── THEME SECTION HIERARCHY & REORDERING DECK (PHASE 1) ── -->
+                <div class="m3-card" id="card-section-reorder">
+                    <div class="m3-card-header">
                         <div>
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <span style="font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:#38bdf8; font-weight:700;">Option 3: Chameleon HUD Live Preview</span>
-                                <span style="font-size:10px; background:#0284c7; color:#fff; padding:1px 6px; border-radius:9999px; font-weight:700;">ACTIVE IN TEMPLATES</span>
-                            </div>
-                            <div style="font-size:13px; color:#cbd5e1; margin-top:2px;">Auto-skins itself to match each theme's dialect. Test theme skins below:</div>
+                            <h3 class="m3-card-title">
+                                <span class="material-symbols-outlined">reorder</span>
+                                <span>Theme Section Hierarchy &amp; Layout Reordering Deck</span>
+                            </h3>
+                            <p class="m3-card-subtitle">Inspect semantic sections and customize the layout order of
+                                sections per theme.</p>
                         </div>
-
-                        <!-- Live Interactive Chameleon Dock Preview -->
-                        <div id="studio-chameleon-preview-dock" style="position:relative; z-index:10;">
-                            <!-- Injected by renderSwitcherDeck() -->
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <label for="theme-reorder-select"
+                                style="font-size:12px; font-weight:600; color:#475569;">Target Theme:</label>
+                            <select id="theme-reorder-select" class="m3-input"
+                                style="padding:4px 10px; font-size:12px; width:auto;"
+                                onchange="onSelectThemeForReorder(this.value)">
+                                <!-- Populated with AVAILABLE_THEMES -->
+                            </select>
                         </div>
                     </div>
 
-                    <!-- Theme Skin Switcher Buttons for Studio Preview -->
-                    <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; border-top:1px solid rgba(255,255,255,0.1); padding-top:10px;">
-                        <span style="font-size:11px; color:#94a3b8; font-weight:600; margin-right:4px;">Preview Skin:</span>
-                        <button type="button" class="m3-btn" style="padding:2px 8px; font-size:11px; background:#1e293b; color:#f59e0b; border:1px solid #d97706;" onclick="setStudioChameleonSkin('fintech')">▲ Fintech</button>
-                        <button type="button" class="m3-btn" style="padding:2px 8px; font-size:11px; background:#1e293b; color:#00f0ff; border:1px solid #00f0ff;" onclick="setStudioChameleonSkin('space')">✦ Space HUD</button>
-                        <button type="button" class="m3-btn" style="padding:2px 8px; font-size:11px; background:#1e293b; color:#22c55e; border:1px solid #15803d;" onclick="setStudioChameleonSkin('terminal')">$ Terminal</button>
-                        <button type="button" class="m3-btn" style="padding:2px 8px; font-size:11px; background:#fcf8f2; color:#1c1917; border:1px solid #44403c;" onclick="setStudioChameleonSkin('newspaper')">📰 Newspaper</button>
-                        <button type="button" class="m3-btn" style="padding:2px 8px; font-size:11px; background:#1e293b; color:#ff007f; border:1px solid #ff007f;" onclick="setStudioChameleonSkin('arcade')">🕹 Arcade</button>
-                        <button type="button" class="m3-btn" style="padding:2px 8px; font-size:11px; background:#1e293b; color:#ff6600; border:1px solid #ff6600;" onclick="setStudioChameleonSkin('hn')">Y Ask HN</button>
-                        <button type="button" class="m3-btn" style="padding:2px 8px; font-size:11px; background:#1e293b; color:#38bdf8; border:1px solid rgba(255,255,255,0.2);" onclick="setStudioChameleonSkin('glass')">🌐 Glass</button>
+                    <div id="theme-sections-container"
+                        style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
+                        <!-- Injected by renderThemeSectionReorder() -->
                     </div>
                 </div>
 
-                <!-- Realm Switcher Items Manager -->
-                <div style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
-                    <span style="font-size:13px; font-weight:700; color:#0f172a;">Configured Realms &amp; Dropdown Sequence:</span>
-                    <div style="display:flex; gap:8px;">
-                        <button class="m3-btn m3-btn-outlined" style="padding:3px 10px; font-size:11px;" onclick="setAllSwitcherItems(true)">Enable All</button>
-                        <button class="m3-btn m3-btn-outlined" style="padding:3px 10px; font-size:11px;" onclick="setAllSwitcherItems(false)">Disable All</button>
+                <!-- Quick Multiverse Preview -->
+                <div class="m3-card">
+                    <div class="m3-card-header">
+                        <h3 class="m3-card-title">
+                            <span class="material-symbols-outlined">open_in_new</span>
+                            <span>Quick Multiverse Preview</span>
+                        </h3>
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                        <a href="index.html" target="_blank" class="m3-btn m3-btn-outlined">⊞ Win95 OS</a>
+                        <a href="theme/terminal.html" target="_blank" class="m3-btn m3-btn-outlined">$ Linux Shell</a>
+                        <a href="theme/modern-fintech.html" target="_blank" class="m3-btn m3-btn-outlined">▲ HFT
+                            Fintech</a>
+                        <a href="theme/space-theme.html" target="_blank" class="m3-btn m3-btn-outlined">✦ Space HUD</a>
+                        <a href="newspaper.html" target="_blank" class="m3-btn m3-btn-outlined">📰 Daily Commit</a>
+                        <a href="theme/neural.html" target="_blank" class="m3-btn m3-btn-outlined">🧠 Neural Brain</a>
+                        <a href="theme/arcade.html" target="_blank" class="m3-btn m3-btn-outlined">🕹 Synthwave
+                            Arcade</a>
+                        <a href="resume.html" target="_blank" class="m3-btn m3-btn-outlined">≡ Normal Resume</a>
+                        <a href="theme/false-theme.html" target="_blank" class="m3-btn m3-btn-danger">🧪 False Test
+                            Realm</a>
                     </div>
                 </div>
+            </section>
 
-                <div id="switcher-items-container" style="display:flex; flex-direction:column; gap:8px;">
-                    <!-- Injected by renderSwitcherDeck() -->
-                </div>
-
-                <div style="margin-top:16px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:12px 14px; font-size:12px; color:#1e40af; line-height:1.5;">
-                    💡 <strong>Smart Commenting Mechanism:</strong> <code>index.html</code> (Win95) and <code>resume.html</code> (Print Resume) keep their native navigation untouched. For all other themes, any theme disabled above will be baked as an HTML comment (e.g. <code>&lt;!-- &lt;option value="jyotish-ephemeris.html"&gt;... (Disabled in Studio)&lt;/option&gt; --&gt;</code>) instead of being deleted.
-                </div>
-            </div>
-        </section>
-
-        <!-- ── TAB 5: IDENTITY & CONTACT ── -->
-        <section id="tab-content-identity" class="tab-page" style="display:none;">
-            <div class="m3-card">
-                <div class="m3-card-header">
-                    <div>
-                        <h2 class="m3-card-title">
-                            <span class="material-symbols-outlined">badge</span>
-                            <span>Candidate Identity & Contact Channels</span>
-                        </h2>
-                        <p class="m3-card-subtitle">Global developer metadata synced across header bars and profile footers.</p>
-                    </div>
-                </div>
-
-                <div class="m3-form-grid">
-                    <div class="m3-field-box">
-                        <label class="m3-field-label">Full Name</label>
-                        <input type="text" class="m3-input" id="prof-name">
-                    </div>
-                    <div class="m3-field-box">
-                        <label class="m3-field-label">Professional Title</label>
-                        <input type="text" class="m3-input" id="prof-title">
-                    </div>
-                    <div class="m3-field-box full">
-                        <label class="m3-field-label">Tagline / Identity Kicker</label>
-                        <input type="text" class="m3-input" id="prof-tagline">
-                    </div>
-                    <div class="m3-field-box">
-                        <label class="m3-field-label">Email Address</label>
-                        <input type="email" class="m3-input" id="prof-email">
-                    </div>
-                    <div class="m3-field-box">
-                        <label class="m3-field-label">Location</label>
-                        <input type="text" class="m3-input" id="prof-location">
-                    </div>
-                    <div class="m3-field-box">
-                        <label class="m3-field-label">GitHub URL</label>
-                        <input type="url" class="m3-input" id="prof-github">
-                    </div>
-                    <div class="m3-field-box">
-                        <label class="m3-field-label">LinkedIn URL</label>
-                        <input type="url" class="m3-input" id="prof-linkedin">
-                    </div>
-                    <div class="m3-field-box full">
-                        <label class="m3-field-label">Official Placement Letter of Recommendation (LOR) Drive Link</label>
-                        <input type="url" class="m3-input" id="prof-lor" oninput="syncLorWithExtraLinks(this.value)">
-                    </div>
-
-                    <!-- Custom Links & Supporting Documents Repeater (Image 5 + Extra Links) -->
-                    <div class="m3-field-box full" style="border-top:1px solid #e2e8f0; padding-top:16px; margin-top:8px;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                            <div>
-                                <label class="m3-field-label" style="font-size:13.5px; font-weight:700; color:var(--md-sys-color-primary); display:flex; align-items:center; gap:6px;">
-                                    <span class="material-symbols-outlined" style="font-size:18px;">link</span>
-                                    <span>Custom Links &amp; Supporting Documents (LOR, LeetCode, Twitter, Drive, Medium)</span>
-                                </label>
-                                <p style="font-size:12px; color:#64748b; margin-top:2px;">Add open-ended links and documents to your profile that deploy across all connected themes.</p>
-                            </div>
-                            <button type="button" class="m3-btn m3-btn-tonal" style="padding:6px 14px; font-size:12px;" onclick="addExtraContactLink()">
-                                <span class="material-symbols-outlined" style="font-size:16px;">add</span> Add Link / Doc
+            <!-- ── TAB: SINGLE THEME EDITOR ── -->
+            <section id="tab-content-theme-editor" class="tab-page" style="display:none;">
+                <div class="m3-card">
+                    <div class="m3-card-header" style="flex-wrap:wrap; gap:12px;">
+                        <div>
+                            <h2 class="m3-card-title">
+                                <span class="material-symbols-outlined">tune</span>
+                                <span>Single Theme Editor</span>
+                            </h2>
+                            <p class="m3-card-subtitle">Select any single theme to edit its title, CSS design tokens,
+                                assigned projects, and HTML with live preview.</p>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <select id="single-theme-select" class="m3-input"
+                                style="padding:6px 12px; font-size:13px; min-width:210px;"
+                                onchange="loadSingleThemeEditor(this.value)">
+                                <!-- Populated by initSingleThemeEditor() -->
+                            </select>
+                            <button type="button" class="m3-btn m3-btn-outlined"
+                                onclick="loadSingleThemeEditor(document.getElementById('single-theme-select').value)"
+                                title="Reload from disk">
+                                <span class="material-symbols-outlined" style="font-size:16px;">refresh</span>
+                                <span>Reload</span>
+                            </button>
+                            <a id="single-theme-open-link" href="theme/modern-fintech.html" target="_blank"
+                                class="m3-btn m3-btn-outlined" title="Open theme in new tab">
+                                <span class="material-symbols-outlined" style="font-size:16px;">open_in_new</span>
+                                <span>Open</span>
+                            </a>
+                            <button type="button" class="m3-btn m3-btn-filled" onclick="saveSingleThemeEditor()">
+                                <span class="material-symbols-outlined" style="font-size:16px;">save</span>
+                                <span>Save Theme</span>
                             </button>
                         </div>
-                        <div id="extra-contact-links-container" style="display:flex; flex-direction:column; gap:8px;">
-                            <!-- Injected by renderExtraContactLinks() -->
+                    </div>
+
+                    <div class="ste-workspace">
+                        <!-- Left: Controls + Raw HTML -->
+                        <div class="ste-controls">
+                            <div class="ste-panel">
+                                <div class="ste-panel-title">Page Metadata &amp; Sync</div>
+                                <div class="m3-field-box" style="margin-bottom:10px;">
+                                    <label class="m3-field-label" for="ste-page-title">Document &lt;title&gt;</label>
+                                    <input type="text" id="ste-page-title" class="m3-input"
+                                        oninput="onSingleThemeTitleInput(this.value)">
+                                </div>
+                                <label
+                                    style="display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600; color:#334155; cursor:pointer;">
+                                    <input type="checkbox" id="ste-sync-toggle"
+                                        onchange="toggleSingleThemeSync(this.checked)"
+                                        style="accent-color:#0b57d0; width:16px; height:16px;">
+                                    <span>Include this theme in Global Profile Sync (<code>activeThemes</code>)</span>
+                                </label>
+                            </div>
+
+                            <div class="ste-panel">
+                                <div class="ste-panel-title">CSS Design Tokens (<code>:root</code>)</div>
+                                <div id="ste-css-vars" class="ste-vars-grid">
+                                    <div style="font-size:12px; color:#64748b;">Select a theme to inspect CSS
+                                        variables...</div>
+                                </div>
+                            </div>
+
+                            <div class="ste-panel">
+                                <div class="ste-panel-title">Projects Visible in This Theme</div>
+                                <div id="ste-theme-projects" class="ste-projects-list"></div>
+                            </div>
+
+                            <div class="ste-panel">
+                                <div
+                                    style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                                    <div class="ste-panel-title" style="margin-bottom:0;">Source HTML</div>
+                                    <button type="button" class="m3-btn m3-btn-outlined"
+                                        style="padding:3px 10px; font-size:11px;"
+                                        onclick="refreshSingleThemePreview()">Refresh Preview</button>
+                                </div>
+                                <textarea id="ste-html-source" class="ste-html-textarea" spellcheck="false"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Right: Live Preview -->
+                        <div class="ste-preview-pane">
+                            <div class="ste-preview-bar">
+                                <span style="font-size:12px; font-weight:700; color:#334155;">Live Theme Preview</span>
+                                <div style="display:flex; gap:6px;">
+                                    <button type="button" class="m3-btn m3-btn-outlined ste-vp-btn active"
+                                        data-vp="desktop" onclick="setSingleThemeViewport('desktop', this)"
+                                        style="padding:3px 10px; font-size:11px;">Desktop</button>
+                                    <button type="button" class="m3-btn m3-btn-outlined ste-vp-btn" data-vp="mobile"
+                                        onclick="setSingleThemeViewport('mobile', this)"
+                                        style="padding:3px 10px; font-size:11px;">Mobile (390px)</button>
+                                </div>
+                            </div>
+                            <div class="ste-preview-stage" id="ste-preview-stage">
+                                <iframe id="ste-preview-frame" title="Single Theme Live Preview"></iframe>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── TAB: UNIVERSAL REALM SWITCHER DECK (PHASE 2) ── -->
+            <section id="tab-content-switcher" class="tab-page" style="display:none;">
+                <div class="m3-card">
+                    <div class="m3-card-header">
+                        <div>
+                            <h2 class="m3-card-title">
+                                <span class="material-symbols-outlined">explore</span>
+                                <span>Universal Realm Switcher Deck</span>
+                            </h2>
+                            <p class="m3-card-subtitle">
+                                Configure which multiverse themes appear in the global floating navigation switcher.
+                                Unchecked themes are commented out in templates (never deleted).
+                            </p>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <label
+                                style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; font-weight:600; color:#0f172a;">
+                                <input type="checkbox" id="switcher-master-toggle" checked
+                                    onchange="toggleMasterSwitcher(this.checked)"
+                                    style="accent-color:#0b57d0; width:16px; height:16px;">
+                                <span>Master Switcher Enabled</span>
+                            </label>
                         </div>
                     </div>
 
-                    <div class="m3-field-box full">
-                        <label class="m3-field-label">Professional Summary</label>
-                        <textarea class="m3-textarea" id="prof-summary" rows="3"></textarea>
+                    <!-- Live Chameleon Switcher Preview Widget (Option 3) -->
+                    <div
+                        style="background:#0f172a; border-radius:12px; padding:18px 22px; margin-bottom:20px; color:#f8fafc; position:relative;">
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+                            <div>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span
+                                        style="font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:#38bdf8; font-weight:700;">Option
+                                        3: Chameleon HUD Live Preview</span>
+                                    <span
+                                        style="font-size:10px; background:#0284c7; color:#fff; padding:1px 6px; border-radius:9999px; font-weight:700;">ACTIVE
+                                        IN TEMPLATES</span>
+                                </div>
+                                <div style="font-size:13px; color:#cbd5e1; margin-top:2px;">Auto-skins itself to match
+                                    each theme's dialect. Test theme skins below:</div>
+                            </div>
+
+                            <!-- Live Interactive Chameleon Dock Preview -->
+                            <div id="studio-chameleon-preview-dock" style="position:relative; z-index:10;">
+                                <!-- Injected by renderSwitcherDeck() -->
+                            </div>
+                        </div>
+
+                        <!-- Theme Skin Switcher Buttons for Studio Preview -->
+                        <div
+                            style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; border-top:1px solid rgba(255,255,255,0.1); padding-top:10px;">
+                            <span style="font-size:11px; color:#94a3b8; font-weight:600; margin-right:4px;">Preview
+                                Skin:</span>
+                            <button type="button" class="m3-btn"
+                                style="padding:2px 8px; font-size:11px; background:#1e293b; color:#f59e0b; border:1px solid #d97706;"
+                                onclick="setStudioChameleonSkin('fintech')">▲ Fintech</button>
+                            <button type="button" class="m3-btn"
+                                style="padding:2px 8px; font-size:11px; background:#1e293b; color:#00f0ff; border:1px solid #00f0ff;"
+                                onclick="setStudioChameleonSkin('space')">✦ Space HUD</button>
+                            <button type="button" class="m3-btn"
+                                style="padding:2px 8px; font-size:11px; background:#1e293b; color:#22c55e; border:1px solid #15803d;"
+                                onclick="setStudioChameleonSkin('terminal')">$ Terminal</button>
+                            <button type="button" class="m3-btn"
+                                style="padding:2px 8px; font-size:11px; background:#fcf8f2; color:#1c1917; border:1px solid #44403c;"
+                                onclick="setStudioChameleonSkin('newspaper')">📰 Newspaper</button>
+                            <button type="button" class="m3-btn"
+                                style="padding:2px 8px; font-size:11px; background:#1e293b; color:#ff007f; border:1px solid #ff007f;"
+                                onclick="setStudioChameleonSkin('arcade')">🕹 Arcade</button>
+                            <button type="button" class="m3-btn"
+                                style="padding:2px 8px; font-size:11px; background:#1e293b; color:#ff6600; border:1px solid #ff6600;"
+                                onclick="setStudioChameleonSkin('hn')">Y Ask HN</button>
+                            <button type="button" class="m3-btn"
+                                style="padding:2px 8px; font-size:11px; background:#1e293b; color:#38bdf8; border:1px solid rgba(255,255,255,0.2);"
+                                onclick="setStudioChameleonSkin('glass')">🌐 Glass</button>
+                        </div>
+                    </div>
+
+                    <!-- Realm Switcher Items Manager -->
+                    <div style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:13px; font-weight:700; color:#0f172a;">Configured Realms &amp; Dropdown
+                            Sequence:</span>
+                        <div style="display:flex; gap:8px;">
+                            <button class="m3-btn m3-btn-outlined" style="padding:3px 10px; font-size:11px;"
+                                onclick="setAllSwitcherItems(true)">Enable All</button>
+                            <button class="m3-btn m3-btn-outlined" style="padding:3px 10px; font-size:11px;"
+                                onclick="setAllSwitcherItems(false)">Disable All</button>
+                        </div>
+                    </div>
+
+                    <div id="switcher-items-container" style="display:flex; flex-direction:column; gap:8px;">
+                        <!-- Injected by renderSwitcherDeck() -->
+                    </div>
+
+                    <div
+                        style="margin-top:16px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:12px 14px; font-size:12px; color:#1e40af; line-height:1.5;">
+                        💡 <strong>Smart Commenting Mechanism:</strong> <code>index.html</code> (Win95) and
+                        <code>resume.html</code> (Print Resume) keep their native navigation untouched. For all other
+                        themes, any theme disabled above will be baked as an HTML comment (e.g.
+                        <code>&lt;!-- &lt;option value="jyotish-ephemeris.html"&gt;... (Disabled in Studio)&lt;/option&gt; --&gt;</code>)
+                        instead of being deleted.
                     </div>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <!-- ── TAB 6: HOW THIS ARCHITECTURE WORKS ── -->
-        <section id="tab-content-howitworks" class="tab-page" style="display:none;">
-            <div class="api-guide-card">
-                <h4>
-                    <span class="material-symbols-outlined">info</span>
-                    <span>How This Local System & API Works (In Plain English)</span>
-                </h4>
-                <p style="font-size:13px; color:#334155; line-height:1.6;">
-                    You asked: <em>"i really dont know how the fck does this api work which u built..."</em> — here is the straightforward breakdown:
-                </p>
+            <!-- ── TAB 5: IDENTITY & CONTACT ── -->
+            <section id="tab-content-identity" class="tab-page" style="display:none;">
+                <div class="m3-card">
+                    <div class="m3-card-header">
+                        <div>
+                            <h2 class="m3-card-title">
+                                <span class="material-symbols-outlined">badge</span>
+                                <span>Candidate Identity & Contact Channels</span>
+                            </h2>
+                            <p class="m3-card-subtitle">Global developer metadata synced across header bars and profile
+                                footers.</p>
+                        </div>
+                    </div>
 
-                <div class="api-guide-steps">
-                    <div class="guide-step">
-                        <strong>1. The Database File</strong><br>
-                        <code>data/profile.json</code> is just a plain text file on your computer storing your resume, projects, and skills.
-                    </div>
-                    <div class="guide-step">
-                        <strong>2. The Local Server API</strong><br>
-                        <code>studio-server.js</code> runs locally on your machine. When you click <em>Save & Sync</em>, it writes your changes to <code>data/profile.json</code> on disk.
-                    </div>
-                    <div class="guide-step">
-                        <strong>3. The Hydrator Script</strong><br>
-                        <code>shared/hydrator.js</code> is included in your HTML pages. When someone opens <code>index.html</code>, it reads <code>profile.json</code> and populates the text.
-                    </div>
-                    <div class="guide-step">
-                        <strong>4. Zero Vercel Backend</strong><br>
-                        When you push to GitHub/Vercel, <code>profile.json</code> is deployed as a static file. No server or database is needed online!
+                    <div class="m3-form-grid">
+                        <div class="m3-field-box">
+                            <label class="m3-field-label">Full Name</label>
+                            <input type="text" class="m3-input" id="prof-name">
+                        </div>
+                        <div class="m3-field-box">
+                            <label class="m3-field-label">Professional Title</label>
+                            <input type="text" class="m3-input" id="prof-title">
+                        </div>
+                        <div class="m3-field-box full">
+                            <label class="m3-field-label">Tagline / Identity Kicker</label>
+                            <input type="text" class="m3-input" id="prof-tagline">
+                        </div>
+                        <div class="m3-field-box">
+                            <label class="m3-field-label">Email Address</label>
+                            <input type="email" class="m3-input" id="prof-email">
+                        </div>
+                        <div class="m3-field-box">
+                            <label class="m3-field-label">Location</label>
+                            <input type="text" class="m3-input" id="prof-location">
+                        </div>
+                        <div class="m3-field-box">
+                            <label class="m3-field-label">GitHub URL</label>
+                            <input type="url" class="m3-input" id="prof-github">
+                        </div>
+                        <div class="m3-field-box">
+                            <label class="m3-field-label">LinkedIn URL</label>
+                            <input type="url" class="m3-input" id="prof-linkedin">
+                        </div>
+                        <div class="m3-field-box full">
+                            <label class="m3-field-label">Official Placement Letter of Recommendation (LOR) Drive
+                                Link</label>
+                            <input type="url" class="m3-input" id="prof-lor"
+                                oninput="syncLorWithExtraLinks(this.value)">
+                        </div>
+
+                        <!-- Custom Links & Supporting Documents Repeater (Image 5 + Extra Links) -->
+                        <div class="m3-field-box full"
+                            style="border-top:1px solid #e2e8f0; padding-top:16px; margin-top:8px;">
+                            <div
+                                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                                <div>
+                                    <label class="m3-field-label"
+                                        style="font-size:13.5px; font-weight:700; color:var(--md-sys-color-primary); display:flex; align-items:center; gap:6px;">
+                                        <span class="material-symbols-outlined" style="font-size:18px;">link</span>
+                                        <span>Custom Links &amp; Supporting Documents (LOR, LeetCode, Twitter, Drive,
+                                            Medium)</span>
+                                    </label>
+                                    <p style="font-size:12px; color:#64748b; margin-top:2px;">Add open-ended links and
+                                        documents to your profile that deploy across all connected themes.</p>
+                                </div>
+                                <button type="button" class="m3-btn m3-btn-tonal"
+                                    style="padding:6px 14px; font-size:12px;" onclick="addExtraContactLink()">
+                                    <span class="material-symbols-outlined" style="font-size:16px;">add</span> Add Link
+                                    / Doc
+                                </button>
+                            </div>
+                            <div id="extra-contact-links-container"
+                                style="display:flex; flex-direction:column; gap:8px;">
+                                <!-- Injected by renderExtraContactLinks() -->
+                            </div>
+                        </div>
+
+                        <div class="m3-field-box full">
+                            <label class="m3-field-label">Professional Summary</label>
+                            <textarea class="m3-textarea" id="prof-summary" rows="3"></textarea>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </section>
+            </section>
 
-    </main>
+            <!-- ── TAB 6: HOW THIS ARCHITECTURE WORKS ── -->
+            <section id="tab-content-howitworks" class="tab-page" style="display:none;">
+                <div class="api-guide-card">
+                    <h4>
+                        <span class="material-symbols-outlined">info</span>
+                        <span>How This Local System & API Works (In Plain English)</span>
+                    </h4>
+                    <p style="font-size:13px; color:#334155; line-height:1.6;">
+                        You asked: <em>"i really dont know how the fck does this api work which u built..."</em> — here
+                        is the straightforward breakdown:
+                    </p>
+
+                    <div class="api-guide-steps">
+                        <div class="guide-step">
+                            <strong>1. The Database File</strong><br>
+                            <code>data/profile.json</code> is just a plain text file on your computer storing your
+                            resume, projects, and skills.
+                        </div>
+                        <div class="guide-step">
+                            <strong>2. The Local Server API</strong><br>
+                            <code>studio-server.js</code> runs locally on your machine. When you click <em>Save &
+                                Sync</em>, it writes your changes to <code>data/profile.json</code> on disk.
+                        </div>
+                        <div class="guide-step">
+                            <strong>3. The Hydrator Script</strong><br>
+                            <code>shared/hydrator.js</code> is included in your HTML pages. When someone opens
+                            <code>index.html</code>, it reads <code>profile.json</code> and populates the text.
+                        </div>
+                        <div class="guide-step">
+                            <strong>4. Zero Vercel Backend</strong><br>
+                            When you push to GitHub/Vercel, <code>profile.json</code> is deployed as a static file. No
+                            server or database is needed online!
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
     </div> <!-- /.m3-app-shell -->
 
     <!-- M3 SnackBar Notification -->
@@ -682,7 +806,8 @@
     <div class="m3-dialog-scrim" id="json-modal" onclick="closeJsonModal(event)">
         <div class="m3-dialog" onclick="event.stopPropagation()">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-                <h3 style="font-family:'Google Sans',sans-serif; color:var(--md-sys-color-primary);">data/profile.json Inspector</h3>
+                <h3 style="font-family:'Google Sans',sans-serif; color:var(--md-sys-color-primary);">data/profile.json
+                    Inspector</h3>
                 <button class="m3-btn m3-btn-outlined" onclick="closeJsonModal()">✕ Close</button>
             </div>
             <pre class="m3-json-view" id="json-preview"></pre>
@@ -691,26 +816,34 @@
 
     <!-- ── M3 IMPLEMENTATION & THEME DEPLOYMENT REVIEW MODAL ── -->
     <div class="m3-dialog-scrim" id="implement-modal" onclick="if(event.target===this) closeImplementModal()">
-        <div class="m3-dialog" onclick="event.stopPropagation()" style="max-width:780px; max-height:90vh; display:flex; flex-direction:column;">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; padding-bottom:14px; border-bottom:1px solid #e2e8f0;">
+        <div class="m3-dialog" onclick="event.stopPropagation()"
+            style="max-width:780px; max-height:90vh; display:flex; flex-direction:column;">
+            <div
+                style="display:flex; justify-content:space-between; align-items:flex-start; padding-bottom:14px; border-bottom:1px solid #e2e8f0;">
                 <div>
-                    <h3 style="font-family:'Google Sans',sans-serif; color:var(--md-sys-color-primary); font-size:18px; display:flex; align-items:center; gap:8px;">
-                        <span class="material-symbols-outlined" style="color:var(--md-sys-color-primary);">rocket_launch</span>
+                    <h3
+                        style="font-family:'Google Sans',sans-serif; color:var(--md-sys-color-primary); font-size:18px; display:flex; align-items:center; gap:8px;">
+                        <span class="material-symbols-outlined"
+                            style="color:var(--md-sys-color-primary);">rocket_launch</span>
                         <span>Review &amp; Implement Changes</span>
                     </h3>
                     <p style="font-size:12.5px; color:#64748b; margin-top:2px;">
                         Review modifications, choose target themes, and bake changes directly into theme HTML files.
                     </p>
                 </div>
-                <button type="button" class="m3-btn m3-btn-outlined" style="padding:4px 10px; font-size:12px;" onclick="closeImplementModal()">✕ Close</button>
+                <button type="button" class="m3-btn m3-btn-outlined" style="padding:4px 10px; font-size:12px;"
+                    onclick="closeImplementModal()">✕ Close</button>
             </div>
 
             <div style="overflow-y:auto; padding:16px 4px; flex:1;">
                 <!-- 1. LIVE CHANGE SUMMARY / DIFF PREVIEW -->
-                <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 16px; margin-bottom:18px;">
+                <div
+                    style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 16px; margin-bottom:18px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                        <span style="font-size:13px; font-weight:700; color:#0f172a; display:flex; align-items:center; gap:6px;">
-                            <span class="material-symbols-outlined" style="font-size:18px; color:#0b57d0;">difference</span>
+                        <span
+                            style="font-size:13px; font-weight:700; color:#0f172a; display:flex; align-items:center; gap:6px;">
+                            <span class="material-symbols-outlined"
+                                style="font-size:18px; color:#0b57d0;">difference</span>
                             Changes &amp; Profile Summary Preview
                         </span>
                         <span class="m3-status-chip online" id="diff-status-badge">Ready to Apply</span>
@@ -726,41 +859,55 @@
                 <!-- 2. THEME TARGET SELECTION (WHERE IT WILL BE IMPLEMENTED) -->
                 <div style="margin-bottom:18px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                        <span style="font-size:13px; font-weight:700; color:#0f172a; display:flex; align-items:center; gap:6px;">
-                            <span class="material-symbols-outlined" style="font-size:18px; color:#0b57d0;">checklist</span>
+                        <span
+                            style="font-size:13px; font-weight:700; color:#0f172a; display:flex; align-items:center; gap:6px;">
+                            <span class="material-symbols-outlined"
+                                style="font-size:18px; color:#0b57d0;">checklist</span>
                             Select Target Themes (Where changes shall be applied)
                         </span>
                         <div style="display:flex; gap:6px;">
-                            <button type="button" class="m3-btn m3-btn-outlined" style="padding:3px 10px; font-size:11px;" onclick="toggleImplementAllThemes(true)">Select All</button>
-                            <button type="button" class="m3-btn m3-btn-outlined" style="padding:3px 10px; font-size:11px;" onclick="toggleImplementAllThemes(false)">Clear All</button>
+                            <button type="button" class="m3-btn m3-btn-outlined"
+                                style="padding:3px 10px; font-size:11px;"
+                                onclick="toggleImplementAllThemes(true)">Select All</button>
+                            <button type="button" class="m3-btn m3-btn-outlined"
+                                style="padding:3px 10px; font-size:11px;"
+                                onclick="toggleImplementAllThemes(false)">Clear All</button>
                         </div>
                     </div>
                     <p style="font-size:12px; color:#64748b; margin-bottom:12px;">
-                        Changes will ONLY apply to checked themes. Unchecked themes (e.g. Jyotish or False Test) will NOT be altered and preserve their original state.
+                        Changes will ONLY apply to checked themes. Unchecked themes (e.g. Jyotish or False Test) will
+                        NOT be altered and preserve their original state.
                     </p>
 
-                    <div id="implement-themes-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:8px;">
+                    <div id="implement-themes-grid"
+                        style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:8px;">
                         <!-- Injected by renderImplementThemeCheckboxes() -->
                     </div>
                 </div>
 
                 <!-- 3. DIRECT HTML FILE ALTERATION / BAKING OPTION -->
-                <div style="background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; padding:12px 14px; display:flex; align-items:flex-start; gap:10px;">
-                    <input type="checkbox" id="chk-bake-html" checked style="margin-top:3px; accent-color:#0b57d0; width:16px; height:16px;">
+                <div
+                    style="background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; padding:12px 14px; display:flex; align-items:flex-start; gap:10px;">
+                    <input type="checkbox" id="chk-bake-html" checked
+                        style="margin-top:3px; accent-color:#0b57d0; width:16px; height:16px;">
                     <div>
-                        <label for="chk-bake-html" style="font-size:13px; font-weight:600; color:#1e1b4b; cursor:pointer;">
+                        <label for="chk-bake-html"
+                            style="font-size:13px; font-weight:600; color:#1e1b4b; cursor:pointer;">
                             Alter Theme HTML Files on Disk (Static Baking)
                         </label>
                         <p style="font-size:11.5px; color:#4338ca; margin-top:2px;">
-                            Directly updates <code>resume.html</code>, <code>index.html</code>, and selected theme HTML files on disk so changes persist statically even without client-side JavaScript.
+                            Directly updates <code>resume.html</code>, <code>index.html</code>, and selected theme HTML
+                            files on disk so changes persist statically even without client-side JavaScript.
                         </p>
                     </div>
                 </div>
             </div>
 
-            <div style="padding-top:14px; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
+            <div
+                style="padding-top:14px; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
                 <button type="button" class="m3-btn m3-btn-outlined" onclick="closeImplementModal()">Cancel</button>
-                <button type="button" class="m3-btn m3-btn-filled" id="btn-confirm-implement" onclick="executeImplementation()">
+                <button type="button" class="m3-btn m3-btn-filled" id="btn-confirm-implement"
+                    onclick="executeImplementation()">
                     <span class="material-symbols-outlined">rocket_launch</span>
                     <span>Confirm &amp; Implement</span>
                 </button>
@@ -770,4 +917,5 @@
 
     <script src="js/studio-app.js?v=1"></script>
 </body>
+
 </html>

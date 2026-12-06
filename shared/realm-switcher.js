@@ -40,7 +40,7 @@
         { id: 'fintech', name: 'HFT Fintech', file: 'theme/modern-fintech.html', icon: '▲', tag: 'NASDAQ: KHN', enabled: true },
         { id: 'space', name: 'Space HUD', file: 'theme/space-theme.html', icon: '✦', tag: 'SECTOR-04', enabled: true },
         { id: 'terminal', name: 'Linux Shell', file: 'theme/terminal.html', icon: '$', tag: 'TTY / BASH', enabled: true },
-        { id: 'newspaper', name: 'The Daily Khanna', file: 'newspaper.html', icon: '📰', tag: 'EVENING ED.', enabled: true },
+        { id: 'newspaper', name: 'Daily Commit', file: 'newspaper.html', icon: '📰', tag: 'EVENING ED.', enabled: true },
         { id: 'resume', name: 'Normal Resume', file: 'resume.html', icon: '≡', tag: 'EXECUTIVE', enabled: true },
         { id: 'arcade', name: 'Synthwave Arcade', file: 'theme/arcade.html', icon: '🕹', tag: 'STAGE 1-1', enabled: true },
         { id: 'hn', name: 'Ask HN', file: 'theme/hacker-news.html', icon: 'Y', tag: 'YC THREAD', enabled: true },
@@ -155,7 +155,7 @@
             `
         },
         newspaper: {
-            title: 'The Daily Khanna Broadsheet',
+            title: 'Daily Commit Broadsheet',
             category: 'PRINT EDITORIAL',
             vibe: 'Late 19th century vintage broadsheet newspaper with multi-column typography, classic woodcuts, and editorial dispatches.',
             accent: '#78350f',
@@ -164,7 +164,7 @@
             mockup: `
                 <div style="background:#fcf8f2; height:95px; border-radius:2px; padding:5px; display:flex; flex-direction:column; justify-content:space-between; border:2px double #292524; font-family:serif; color:#1c1917;">
                     <div style="text-align:center; border-bottom:1px solid #292524; padding-bottom:1px;">
-                        <div style="font-size:11px; font-weight:800; letter-spacing:0.5px; text-transform:uppercase;">The Daily Khanna</div>
+                        <div style="font-size:11px; font-weight:800; letter-spacing:0.5px; text-transform:uppercase;">Daily Commit</div>
                         <div style="font-size:7.5px; font-style:italic; color:#78716c;">Special Multiverse Edition · Est. 2026</div>
                     </div>
                     <div style="display:flex; gap:4px; font-size:7.5px; line-height:1.2;">
