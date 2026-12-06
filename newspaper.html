@@ -596,7 +596,8 @@
         dateElem.innerText = now.toLocaleDateString('en-US', options).toUpperCase();
 
         const GH_USERNAME = 'KhannaSparsh0001';
-        const GH_CACHE_KEY = 'daily_khanna_gh_cache_v1';
+        const DAILY_EDITION_URL = 'https://raw.githubusercontent.com/KhannaSparsh0001/daily/main/dist/edition.json';
+        const GH_CACHE_KEY = 'daily_khanna_edition_cache_v2';
         const GH_CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
 
         function escapePaperHtml(str) {
@@ -668,10 +669,39 @@
                 tickerEl.textContent = wireList.join(' ++ ') + ' ++';
             }
 
-            // 2. Lead Story (latest dispatch + top repo context)
+            // 2. Lead Story (supports rich daily/dist/edition.json leadStory OR raw dispatch fallback)
+            const leadStory = data.leadStory;
             const lead = dispatches[0];
             const leadRepo = topRepos[0];
-            if (lead) {
+            if (leadStory && leadStory.headline) {
+                document.getElementById('gh-lead-headline').textContent = leadStory.headline.toUpperCase();
+                document.getElementById('gh-lead-sub').textContent = leadStory.subhead || 'Daily Engineering Broadsheet Dispatch';
+                const lsStats = leadStory.stats || {};
+                const diffTag = (lsStats.additions !== undefined || lsStats.deletions !== undefined)
+                    ? ` · +${lsStats.additions || 0}/-${lsStats.deletions || 0}`
+                    : '';
+                document.getElementById('gh-lead-byline').textContent = `By DAILY BOT BUREAU · ${(leadStory.repo || GH_USERNAME).toUpperCase()}${diffTag}`;
+                document.getElementById('gh-lead-time').textContent = `EDITION ${formatRelativeTime(data.generatedAt)}`;
+
+                const paras = Array.isArray(leadStory.paragraphs) && leadStory.paragraphs.length
+                    ? leadStory.paragraphs
+                    : [leadStory.summary || ''];
+                const parasHtml = paras.filter(Boolean).map((p, idx) => {
+                    const txt = String(p).trim();
+                    if (idx === 0 && txt.length > 1) {
+                        return `<p><span class="drop-cap">${escapePaperHtml(txt.charAt(0).toUpperCase())}</span>${escapePaperHtml(txt.slice(1))}</p>`;
+                    }
+                    return `<p>${escapePaperHtml(txt)}</p>`;
+                }).join('');
+                const editorBox = data.editorNote
+                    ? `<div class="quote-box">"${escapePaperHtml(data.editorNote)}"</div>`
+                    : '';
+                const repoLinkHtml = leadStory.repoUrl
+                    ? `<p><a href="${escapePaperHtml(leadStory.repoUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--highlight-amber); font-weight:bold;">Inspect ${escapePaperHtml(leadStory.repo || 'Repository')} &rarr;</a></p>`
+                    : '';
+
+                document.getElementById('gh-lead-body').innerHTML = parasHtml + editorBox + repoLinkHtml;
+            } else if (lead) {
                 document.getElementById('gh-lead-headline').textContent = `${lead.repo.toUpperCase()}: ${lead.headline.toUpperCase()}`;
                 document.getElementById('gh-lead-sub').textContent = leadRepo && leadRepo.description
                     ? leadRepo.description
@@ -732,10 +762,68 @@
             }
         }
 
+        function normalizeDailyEdition(raw) {
+            const t = raw.telemetry || {};
+            const ledger = Array.isArray(raw.ledger) ? raw.ledger : (Array.isArray(raw.dispatches) ? raw.dispatches : []);
+            const dispatches = ledger.map(item => ({
+                type: (item.type || item.category || 'COMMIT').toUpperCase(),
+                repo: item.repo || GH_USERNAME,
+                repoUrl: item.repoUrl || `https://github.com/${GH_USERNAME}/${item.repo || ''}`,
+                headline: item.headline || item.message || item.summary || 'Repository update',
+                sha: item.sha ? String(item.sha).slice(0, 7) : '',
+                createdAt: item.createdAt || item.date || raw.generatedAt
+            }));
+            const topRepos = (Array.isArray(raw.topRepos) ? raw.topRepos : []).map(r => ({
+                name: r.name,
+                url: r.url || `https://github.com/${GH_USERNAME}/${r.name}`,
+                language: r.language || 'Code',
+                stars: r.stars || 0,
+                pushedAt: r.pushedAt || r.updatedAt
+            }));
+            return {
+                generatedAt: raw.generatedAt || new Date().toISOString(),
+                mode: raw.mode || 'deterministic',
+                editorNote: raw.editorNote || '',
+                leadStory: raw.leadStory || null,
+                user: {
+                    publicRepos: t.publicRepos ?? raw.user?.publicRepos ?? '--',
+                    followers: t.followers ?? raw.user?.followers ?? '--'
+                },
+                stats: {
+                    recentEventsCount: dispatches.length,
+                    activeDaysInWindow: t.activeDays ?? raw.stats?.activeDaysInWindow ?? '--',
+                    totalCommitsInFeed: t.commits ?? raw.stats?.totalCommitsInFeed ?? dispatches.length,
+                    topLanguage: t.topLanguage ?? raw.stats?.topLanguage ?? 'Code'
+                },
+                wireItems: Array.isArray(raw.wireItems) ? raw.wireItems : [],
+                dispatches,
+                topRepos
+            };
+        }
+
+        async function fetchDailyRepoEdition() {
+            const res = await fetch(DAILY_EDITION_URL + '?t=' + Date.now(), { cache: 'no-cache' });
+            if (!res.ok) throw new Error('daily/dist/edition.json HTTP ' + res.status);
+            const raw = await res.json();
+            const payload = normalizeDailyEdition(raw);
+            const label = payload.mode === 'deterministic+ai' ? 'DAILY EDITION (AI)' : 'DAILY EDITION (DETERMINISTIC)';
+            try {
+                localStorage.setItem(GH_CACHE_KEY, JSON.stringify({ cachedAt: Date.now(), label, isLive: true, payload }));
+            } catch (e) { /* ignore quota */ }
+            renderNewspaperData(payload, label, true);
+            return true;
+        }
+
         async function refreshLiveGitHub(manual = false) {
             const btn = document.getElementById('gh-refresh-btn');
             if (manual && btn) btn.textContent = '↻ SYNCING...';
             try {
+                // Prefer daily repo's dist/edition.json first
+                try {
+                    await fetchDailyRepoEdition();
+                    return;
+                } catch (dailyErr) { /* fall back to live GitHub API */ }
+
                 const [uRes, eRes, rRes] = await Promise.all([
                     fetch(`https://api.github.com/users/${GH_USERNAME}`),
                     fetch(`https://api.github.com/users/${GH_USERNAME}/events/public?per_page=20`),
@@ -763,9 +851,9 @@
                     topRepos
                 };
                 try {
-                    localStorage.setItem(GH_CACHE_KEY, JSON.stringify({ cachedAt: Date.now(), payload }));
+                    localStorage.setItem(GH_CACHE_KEY, JSON.stringify({ cachedAt: Date.now(), label: 'LIVE GITHUB FALLBACK', isLive: true, payload }));
                 } catch (e) { /* ignore storage quota errors */ }
-                renderNewspaperData(payload, 'LIVE GITHUB EDITION', true);
+                renderNewspaperData(payload, 'LIVE GITHUB FALLBACK', true);
             } catch (err) {
                 if (manual) {
                     const badge = document.getElementById('gh-sync-badge');
@@ -779,19 +867,19 @@
         }
 
         async function loadHybridNewspaper() {
-            // 1. Check 15-minute localStorage cache first (saves IP rate limit on refreshes)
+            // 1. Check 15-minute localStorage cache first
             try {
                 const raw = localStorage.getItem(GH_CACHE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed && parsed.payload && (Date.now() - parsed.cachedAt) < GH_CACHE_TTL_MS) {
-                        renderNewspaperData(parsed.payload, 'LIVE CACHED (15M)', true);
+                        renderNewspaperData(parsed.payload, parsed.label || 'CACHED EDITION (15M)', !!parsed.isLive);
                         return;
                     }
                 }
             } catch (e) { /* ignore corrupt cache */ }
 
-            // 2. Fetch live public GitHub API
+            // 2. Try daily/dist/edition.json -> live GitHub API fallback
             try {
                 await refreshLiveGitHub(false);
                 return;
