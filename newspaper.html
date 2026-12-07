@@ -453,18 +453,24 @@
         }
 
         /* ── Free-Flow Daily Repo Shell ── */
+        body.freeflow-active {
+            padding: 0 !important;
+            display: block !important;
+            background: #f7f3e9 !important;
+        }
         #daily-freeflow-shell {
             display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 10;
-            background: var(--paper-bg);
+            position: relative;
+            width: 100%;
+            height: 100dvh;
+            background: #f7f3e9;
         }
         #daily-freeflow-frame {
             width: 100%;
             height: 100%;
             border: 0;
             display: block;
+            background: #f7f3e9;
         }
         .freeflow-controls {
             position: fixed;
@@ -474,11 +480,10 @@
             display: flex;
             align-items: center;
             gap: 6px;
-            background: rgba(246, 241, 230, 0.92);
+            background: #f6f1e6;
             border: 1px solid var(--paper-border);
             padding: 4px 8px;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
-            backdrop-filter: blur(4px);
         }
 
         /* ── Print Specific Stylesheet ── */
@@ -677,6 +682,7 @@
 
             frame.srcdoc = prepared;
             if (badge && badgeText) badge.textContent = badgeText;
+            document.body.classList.add('freeflow-active');
             if (fallback) fallback.style.display = 'none';
             shell.style.display = 'block';
             return true;
@@ -685,6 +691,7 @@
         function showFallbackBroadsheet() {
             const shell = document.getElementById('daily-freeflow-shell');
             const fallback = document.getElementById('fallback-broadsheet');
+            document.body.classList.remove('freeflow-active');
             if (shell) shell.style.display = 'none';
             if (fallback) fallback.style.display = 'block';
         }
