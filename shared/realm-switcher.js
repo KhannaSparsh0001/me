@@ -851,6 +851,44 @@
             .chm-skin-hn .chm-item-current { background: #ff6600; color: #fff; }
             .chm-skin-hn .chm-preview-cat { color: #c2410c; }
             .chm-skin-hn .chm-preview-col { background: #f0f0e6; border-left: 1px solid #dcdcd0; }
+
+            /* ── MOBILE RESPONSIVE REALM MODAL ── */
+            @media (max-width: 720px) {
+                .chm-modal {
+                    width: 96vw;
+                    max-height: 86vh;
+                    border-radius: 12px;
+                }
+                .chm-header {
+                    padding: 10px 12px;
+                }
+                .chm-header-hint,
+                .chm-header-count {
+                    display: none;
+                }
+                .chm-split-body {
+                    flex-direction: column;
+                    overflow-y: auto;
+                }
+                .chm-grid-col {
+                    flex: none;
+                    max-height: 44vh;
+                    padding: 8px 10px;
+                    gap: 4px;
+                    overflow-y: auto;
+                }
+                .chm-item {
+                    padding: 9px 10px;
+                }
+                .chm-preview-col {
+                    flex: none;
+                    min-width: 0;
+                    width: 100%;
+                    border-left: none !important;
+                    border-top: 1px solid rgba(148, 163, 184, 0.3);
+                    padding: 12px;
+                }
+            }
         `;
 
         const style = document.createElement('style');
