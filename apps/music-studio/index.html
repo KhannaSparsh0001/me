@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPARSH OS Music Studio</title>
+    <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+    <div class="daw-shell">
+        <header class="transport-bar">
+            <div class="t-group">
+                <strong style="color:var(--amber);">🎛️ SPARSH MUSIC STUDIO</strong>
+                <button type="button" class="daw-btn" id="btn-play">▶ Play</button>
+                <button type="button" class="daw-btn" id="btn-pause">⏸ Pause</button>
+                <button type="button" class="daw-btn" id="btn-stop">⏹ Stop</button>
+                <button type="button" class="daw-btn warn active" id="btn-loop">🔁 Loop</button>
+            </div>
+            <div class="t-group">
+                <label>BPM <input type="number" id="bpm-input" class="daw-input" value="124" min="60" max="200" style="width:58px;"></label>
+                <select id="timesig-select" class="daw-select" aria-label="Time Signature">
+                    <option value="4/4" selected>4/4</option>
+                    <option value="3/4">3/4</option>
+                    <option value="6/8">6/8</option>
+                </select>
+                <canvas id="scope-canvas" class="scope-canvas" width="140" height="28"></canvas>
+            </div>
+        </header>
+
+        <main class="workspace">
+            <section class="channel-rack" aria-label="Instrument Channels">
+                <div class="pane-title">
+                    <span>Instrument Rack</span>
+                    <span>ADSR · FX</span>
+                </div>
+                <div class="channels-list" id="channels-list"></div>
+            </section>
+
+            <section class="sequencer-pane" aria-label="Step Sequencer">
+                <div class="pane-title">
+                    <span id="grid-title">4-Channel Tracker Grid (Click cells to toggle notes)</span>
+                    <button type="button" class="daw-btn" id="btn-clear" style="padding:2px 8px;">Clear Pattern</button>
+                </div>
+                <div class="grid-scroll" id="grid-scroll"></div>
+            </section>
+        </main>
+
+        <footer class="daw-footer">
+            <span id="daw-status">Ready · Press Play or Spacebar</span>
+            <span>Phase 1 Audio Engine · Web Audio Lookahead</span>
+        </footer>
+    </div>
+
+    <script src="audio-engine.js"></script>
+    <script src="sequencer.js"></script>
+    <script>
+    (function () {
+        'use strict';
+
+        var NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+        function midiLabel(m, waveform) {
+            if (waveform === 'noise') return m <= 40 ? 'KCK' : (m <= 44 ? 'SNR' : 'HAT');
+            return NOTE_NAMES[m % 12] + (Math.floor(m / 12) - 1);
+        }
+
+        var channels = [
+            { id: 'lead', name: 'Lead Synth', color: '#38bdf8', waveform: 'square', volume: 0.55, attack: 0.01, decay: 0.14, sustain: 0.45, release: 0.08, delaySend: 0.25, reverbSend: 0.2, mute: false, solo: false, defaultNote: 72 },
+            { id: 'bass', name: 'Bassline', color: '#10b981', waveform: 'sawtooth', volume: 0.6, attack: 0.01, decay: 0.12, sustain: 0.5, release: 0.06, delaySend: 0.0, reverbSend: 0.08, mute: false, solo: false, defaultNote: 48 },
+            { id: 'arp',  name: 'Arp / Pad', color: '#f59e0b', waveform: 'triangle', volume: 0.5, attack: 0.02, decay: 0.18, sustain: 0.4, release: 0.12, delaySend: 0.35, reverbSend: 0.35, mute: false, solo: false, defaultNote: 67 },
+            { id: 'drm',  name: 'Noise Drums', color: '#f43f5e', waveform: 'noise', volume: 0.75, attack: 0.005, decay: 0.1, sustain: 0.1, release: 0.05, delaySend: 0.0, reverbSend: 0.12, mute: false, solo: false, defaultNote: 36 }
+        ];
+
+        // Starter 16-step chiptune groove
+        var pattern = {
+            lead: { 0: 72, 2: 75, 4: 79, 7: 75, 8: 72, 10: 74, 12: 75, 14: 79 },
+            bass: { 0: 48, 3: 48, 4: 51, 7: 51, 8: 46, 11: 46, 12: 43, 14: 46 },
+            arp:  { 0: 60, 4: 63, 8: 67, 12: 70 },
+            drm:  { 0: 36, 2: 46, 4: 42, 6: 46, 8: 36, 10: 46, 12: 42, 14: 46 }
+        };
+
+        var selectedCh = 'lead';
+        var currentPlayStep = -1;
+        var audio = new MusicAudioEngine();
+
+        function anySolo() {
+            return channels.some(function (c) { return c.solo; });
+        }
+
+        function onScheduleStep(step, when, stepDur) {
+            var soloActive = anySolo();
+            channels.forEach(function (ch) {
+                if (ch.mute) return;
+                if (soloActive && !ch.solo) return;
+                var note = pattern[ch.id] && pattern[ch.id][step];
+                if (typeof note === 'number') {
+                    audio.triggerNote(ch, note, stepDur * 0.85, when);
+                }
+            });
+        }
+
+        function onStepChange(step) {
+            currentPlayStep = step;
+            document.querySelectorAll('.step-num, .step-cell').forEach(function (el) {
+                el.classList.toggle('now', Number(el.dataset.step) === step);
+            });
+        }
+
+        var seq = new MusicSequencer(audio, onScheduleStep, onStepChange);
+
+        function renderChannels() {
+            var list = document.getElementById('channels-list');
+            list.innerHTML = channels.map(function (ch) {
+                return '<div class="ch-card ' + (ch.id === selectedCh ? 'selected' : '') + '" style="--ch-color:' + ch.color + '" data-ch="' + ch.id + '">' +
+                    '<div class="ch-head">' +
+                        '<strong>' + ch.name + '</strong>' +
+                        '<div class="t-group">' +
+                            '<button type="button" class="daw-btn mute ' + (ch.mute ? 'active' : '') + '" data-act="mute" data-ch="' + ch.id + '" style="padding:2px 6px;">M</button>' +
+                            '<button type="button" class="daw-btn solo ' + (ch.solo ? 'active' : '') + '" data-act="solo" data-ch="' + ch.id + '" style="padding:2px 6px;">S</button>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="ch-controls">' +
+                        '<label>Wave <select class="daw-select" data-prop="waveform" data-ch="' + ch.id + '">' +
+                            ['square','triangle','sawtooth','sine','noise'].map(function (w) {
+                                return '<option value="' + w + '" ' + (ch.waveform === w ? 'selected' : '') + '>' + w + '</option>';
+                            }).join('') +
+                        '</select></label>' +
+                        '<label>Vol <input type="range" min="0" max="1" step="0.05" value="' + ch.volume + '" data-prop="volume" data-ch="' + ch.id + '"></label>' +
+                        '<label>Atk <input type="range" min="0.005" max="0.25" step="0.005" value="' + ch.attack + '" data-prop="attack" data-ch="' + ch.id + '"></label>' +
+                        '<label>Dec <input type="range" min="0.03" max="0.5" step="0.01" value="' + ch.decay + '" data-prop="decay" data-ch="' + ch.id + '"></label>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+
+            list.querySelectorAll('.ch-card').forEach(function (card) {
+                card.onclick = function () { selectedCh = card.dataset.ch; renderChannels(); };
+            });
+            list.querySelectorAll('[data-act]').forEach(function (btn) {
+                btn.onclick = function (e) {
+                    e.stopPropagation();
+                    var ch = channels.find(function (c) { return c.id === btn.dataset.ch; });
+                    if (ch) { ch[btn.dataset.act] = !ch[btn.dataset.act]; renderChannels(); }
+                };
+            });
+            list.querySelectorAll('[data-prop]').forEach(function (inp) {
+                inp.onclick = function (e) { e.stopPropagation(); };
+                inp.oninput = function () {
+                    var ch = channels.find(function (c) { return c.id === inp.dataset.ch; });
+                    if (!ch) return;
+                    ch[inp.dataset.prop] = inp.tagName === 'SELECT' ? inp.value : parseFloat(inp.value);
+                    if (inp.tagName === 'SELECT') renderGrid();
+                };
+            });
+        }
+
+        function renderGrid() {
+            var total = seq.getTotalSteps();
+            var scroll = document.getElementById('grid-scroll');
+            var colsStyle = '100px repeat(' + total + ', minmax(30px, 1fr))';
+
+            var headHtml = '<div class="step-header" style="grid-template-columns:' + colsStyle + ';"><div></div>';
+            for (var s = 0; s < total; s++) {
+                headHtml += '<div class="step-num ' + (s === currentPlayStep ? 'now' : '') + '" data-step="' + s + '">' + (s + 1) + '</div>';
+            }
+            headHtml += '</div>';
+
+            var rowsHtml = channels.map(function (ch) {
+                var row = '<div class="track-row" style="grid-template-columns:' + colsStyle + '; --ch-color:' + ch.color + ';">';
+                row += '<div style="font-weight:bold; color:' + ch.color + '; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + ch.name + '</div>';
+                for (var s = 0; s < total; s++) {
+                    var note = pattern[ch.id][s];
+                    var isOn = typeof note === 'number';
+                    var beatStart = (s % 4 === 0) ? ' beat-start' : '';
+                    row += '<button type="button" class="step-cell' + beatStart + (isOn ? ' on' : '') + (s === currentPlayStep ? ' now' : '') + '" data-ch="' + ch.id + '" data-step="' + s + '">' +
+                        (isOn ? midiLabel(note, ch.waveform) : '·') + '</button>';
+                }
+                row += '</div>';
+                return row;
+            }).join('');
+
+            scroll.innerHTML = headHtml + rowsHtml;
+            scroll.querySelectorAll('.step-cell').forEach(function (btn) {
+                btn.onclick = function () {
+                    var cid = btn.dataset.ch;
+                    var st = parseInt(btn.dataset.step, 10);
+                    var ch = channels.find(function (c) { return c.id === cid; });
+                    if (typeof pattern[cid][st] === 'number') {
+                        delete pattern[cid][st];
+                    } else {
+                        var cycleNotes = ch.waveform === 'noise' ? [36, 42, 46] : [ch.defaultNote, ch.defaultNote + 3, ch.defaultNote + 7];
+                        var pick = cycleNotes[st % cycleNotes.length];
+                        pattern[cid][st] = pick;
+                        audio.triggerNote(ch, pick, 0.14);
+                    }
+                    renderGrid();
+                };
+            });
+        }
+
+        function drawScope() {
+            var canvas = document.getElementById('scope-canvas');
+            if (canvas && audio.analyser) {
+                var c2d = canvas.getContext('2d');
+                var buf = new Uint8Array(audio.analyser.frequencyBinCount);
+                audio.analyser.getByteTimeDomainData(buf);
+                c2d.fillStyle = '#090b10';
+                c2d.fillRect(0, 0, canvas.width, canvas.height);
+                c2d.strokeStyle = '#10b981';
+                c2d.lineWidth = 1.5;
+                c2d.beginPath();
+                for (var i = 0; i < buf.length; i++) {
+                    var x = (i / buf.length) * canvas.width;
+                    var y = (buf[i] / 255) * canvas.height;
+                    if (i === 0) c2d.moveTo(x, y); else c2d.lineTo(x, y);
+                }
+                c2d.stroke();
+            }
+            requestAnimationFrame(drawScope);
+        }
+
+        document.getElementById('btn-play').onclick = function () {
+            seq.play();
+            document.getElementById('btn-play').classList.add('active');
+            document.getElementById('daw-status').textContent = 'Playing @ ' + seq.bpm + ' BPM (' + seq.timeSig + ')';
+        };
+        document.getElementById('btn-pause').onclick = function () {
+            seq.pause();
+            document.getElementById('btn-play').classList.remove('active');
+            document.getElementById('daw-status').textContent = 'Paused';
+        };
+        document.getElementById('btn-stop').onclick = function () {
+            seq.stop();
+            document.getElementById('btn-play').classList.remove('active');
+            document.getElementById('daw-status').textContent = 'Stopped';
+        };
+        document.getElementById('btn-loop').onclick = function () {
+            seq.loop = !seq.loop;
+            this.classList.toggle('active', seq.loop);
+        };
+        document.getElementById('bpm-input').oninput = function () {
+            seq.bpm = Math.max(60, Math.min(200, parseInt(this.value, 10) || 124));
+            if (seq.isPlaying) document.getElementById('daw-status').textContent = 'Playing @ ' + seq.bpm + ' BPM (' + seq.timeSig + ')';
+        };
+        document.getElementById('timesig-select').onchange = function () {
+            seq.timeSig = this.value;
+            renderGrid();
+        };
+        document.getElementById('btn-clear').onclick = function () {
+            channels.forEach(function (c) { pattern[c.id] = {}; });
+            renderGrid();
+        };
+        document.addEventListener('keydown', function (e) {
+            if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT') {
+                e.preventDefault();
+                if (seq.isPlaying) document.getElementById('btn-pause').click();
+                else document.getElementById('btn-play').click();
+            }
+        });
+
+        renderChannels();
+        renderGrid();
+        drawScope();
+    })();
+    </script>
+</body>
+</html>

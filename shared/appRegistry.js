@@ -308,6 +308,20 @@
                 mobileControls: 'none',
                 requiresOverlay: false,
                 aliases: ['museum', 'os-history']
+            },
+            'music-studio': {
+                id: 'music-studio',
+                category: 'app',
+                title: 'SPARSH OS Music Studio',
+                url: 'apps/music-studio/index.html',
+                engine: 'app',
+                width: '860px',
+                height: '580px',
+                mobileOrientation: 'any',
+                mobileShell: 'retro-fullscreen',
+                mobileControls: 'none',
+                requiresOverlay: false,
+                aliases: ['daw', 'tracker', 'synth', 'chiptune', 'music']
             }
         };
 
