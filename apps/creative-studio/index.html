@@ -17,7 +17,14 @@
                         <button type="button" id="m-new-32">New 32×32 Pixel Art</button>
                         <button type="button" id="m-new-64">New 64×64 Sprite</button>
                         <button type="button" id="m-new-320">New 320×240 Canvas</button>
-                        <button type="button" id="m-export-png">Export PNG</button>
+                        <button type="button" id="m-new-custom">New Custom Size...</button>
+                        <button type="button" id="m-import-img">Import Image (PNG/JPG/WebP)...</button>
+                        <button type="button" id="m-open-proj">Open Project (.json)...</button>
+                        <button type="button" id="m-save-proj">Save Project (.json)</button>
+                        <button type="button" id="m-export-png">Export PNG (1×)</button>
+                        <button type="button" id="m-export-4x">Export PNG (4× Pixel)</button>
+                        <button type="button" id="m-export-8x">Export PNG (8× Pixel)</button>
+                        <button type="button" id="m-export-layer">Export Active Layer PNG</button>
                     </div>
                 </div>
                 <div class="cs-menu-item">
@@ -33,6 +40,10 @@
                 <div class="cs-menu-item">
                     <button type="button" class="cs-btn" data-menu="image">Image</button>
                     <div class="cs-dropdown">
+                        <button type="button" id="m-resize-canvas">Resize Canvas...</button>
+                        <button type="button" id="m-crop-sel">Crop to Selection</button>
+                        <button type="button" id="m-rotate-90">Rotate 90° CW</button>
+                        <button type="button" id="m-toggle-bg">Toggle Solid/Transparent BG</button>
                         <button type="button" id="m-clear-layer">Clear Active Layer</button>
                     </div>
                 </div>
@@ -40,6 +51,10 @@
                     <button type="button" class="cs-btn" data-menu="layer">Layer</button>
                     <div class="cs-dropdown">
                         <button type="button" id="m-add-layer">New Layer</button>
+                        <button type="button" id="m-rename-layer">Rename Active Layer...</button>
+                        <button type="button" id="m-move-up">Move Layer Up</button>
+                        <button type="button" id="m-move-down">Move Layer Down</button>
+                        <button type="button" id="m-merge-down">Merge Down</button>
                         <button type="button" id="m-del-layer">Delete Active Layer</button>
                     </div>
                 </div>
@@ -87,10 +102,11 @@
 
             <aside class="cs-right">
                 <div class="cs-sec">
-                    <div class="cs-sec-title"><span>Color &amp; Tool</span><span id="hex-label">#38bdf8</span></div>
+                    <div class="cs-sec-title"><span>Color &amp; Palette</span><span id="rgb-label">41,173,255</span></div>
                     <div class="cs-prop-row">
-                        <span>Primary</span>
-                        <input type="color" id="color-picker" value="#38bdf8">
+                        <input type="color" id="color-picker" value="#29adff">
+                        <input type="text" id="hex-input" class="cs-input" value="#29adff" maxlength="7" aria-label="HEX Color">
+                        <button type="button" class="cs-btn" id="btn-add-custom" title="Add to Custom Palette">+Pal</button>
                     </div>
                     <div class="cs-prop-row">
                         <span>Size (<b id="size-val">1</b>px)</span>
@@ -100,16 +116,28 @@
                         <span>Opacity (<b id="op-val">100</b>%)</span>
                         <input type="range" id="op-range" min="10" max="100" value="100">
                     </div>
+                    <div class="cs-prop-row">
+                        <span>Palette</span>
+                        <select id="palette-select" class="cs-select" aria-label="Palette"></select>
+                    </div>
                     <div class="swatches" id="swatches"></div>
+                    <div class="recent-swatches" id="recent-swatches" title="Recent Colors"></div>
                 </div>
 
                 <div class="cs-sec" style="flex:1;">
                     <div class="cs-sec-title">
                         <span>Layers</span>
-                        <div>
-                            <button type="button" class="cs-btn" id="btn-layer-add" style="padding:1px 6px;">+</button>
-                            <button type="button" class="cs-btn" id="btn-layer-del" style="padding:1px 6px;">-</button>
+                        <div class="layer-actions">
+                            <button type="button" class="cs-btn" id="btn-layer-add" style="padding:1px 5px;" title="Add Layer">+</button>
+                            <button type="button" class="cs-btn" id="btn-layer-del" style="padding:1px 5px;" title="Delete Layer">-</button>
+                            <button type="button" class="cs-btn" id="btn-layer-up" style="padding:1px 5px;" title="Move Up">↑</button>
+                            <button type="button" class="cs-btn" id="btn-layer-down" style="padding:1px 5px;" title="Move Down">↓</button>
+                            <button type="button" class="cs-btn" id="btn-layer-merge" style="padding:1px 5px;" title="Merge Down">⤵</button>
                         </div>
+                    </div>
+                    <div class="cs-prop-row">
+                        <span>Layer Op (<b id="layer-op-val">100</b>%)</span>
+                        <input type="range" id="layer-op-range" min="0" max="100" value="100">
                     </div>
                     <div class="layers-list" id="layers-list"></div>
                 </div>
@@ -120,20 +148,22 @@
             <span id="status-tool">Tool: pencil</span>
             <span id="status-pos">X: 0, Y: 0</span>
             <span id="status-dim">Canvas: 64×64</span>
+            <span id="status-save" style="color:var(--accent);">Saved</span>
         </footer>
     </div>
 
+    <input type="file" id="import-image-input" accept="image/png,image/jpeg,image/webp" hidden>
+    <input type="file" id="open-project-input" accept=".json,application/json" hidden>
+
     <script src="layers.js"></script>
     <script src="tools.js"></script>
+    <script src="palette.js"></script>
+    <script src="project-io.js"></script>
     <script>
     (function () {
         'use strict';
 
-        var RETRO_SWATCHES = [
-            '#000000','#1d2b53','#7e2553','#008751','#ab5236','#5f574f','#c2c3c7','#fff1e8',
-            '#ff004d','#ffa300','#ffec27','#00e436','#29adff','#83769c','#ff77a8','#ffccaa'
-        ];
-
+        var palette = new CreativePalette();
         var lm = new LayerManager(64, 64);
         var zoom = 6;
         var showGrid = true;
@@ -178,9 +208,21 @@
             renderComposite();
         }
 
+        var autosaveTimer = null;
+        function scheduleAutosave() {
+            clearTimeout(autosaveTimer);
+            var st = document.getElementById('status-save');
+            if (st) st.textContent = 'Saving...';
+            autosaveTimer = setTimeout(function () {
+                CreativeProjectIO.saveAutosave(lm);
+                if (st) st.textContent = 'Autosaved';
+            }, 350);
+        }
+
         function renderComposite() {
             lm.composite(mainCtx);
             renderSelectionBox();
+            scheduleAutosave();
         }
 
         function renderSelectionBox() {
@@ -214,6 +256,11 @@
                     lm.activeIndex = parseInt(row.dataset.idx, 10);
                     renderLayersUI();
                 };
+                row.ondblclick = function () {
+                    var idx = parseInt(row.dataset.idx, 10);
+                    var next = window.prompt('Rename layer:', lm.layers[idx].name);
+                    if (next && lm.renameLayer(idx, next)) renderLayersUI();
+                };
             });
             list.querySelectorAll('[data-vis]').forEach(function (btn) {
                 btn.onclick = function (e) {
@@ -224,22 +271,48 @@
                     renderLayersUI();
                 };
             });
+            var activeL = lm.getActiveLayer();
+            if (activeL) {
+                var pct = Math.round(activeL.opacity * 100);
+                document.getElementById('layer-op-range').value = pct;
+                document.getElementById('layer-op-val').textContent = pct;
+            }
+        }
+
+        function renderPaletteSelect() {
+            var sel = document.getElementById('palette-select');
+            sel.innerHTML = palette.getPaletteKeys().map(function (k) {
+                return '<option value="' + k + '" ' + (k === palette.activeKey ? 'selected' : '') + '>' + palette.getPaletteLabel(k) + '</option>';
+            }).join('');
         }
 
         function renderSwatches() {
             var el = document.getElementById('swatches');
-            el.innerHTML = RETRO_SWATCHES.map(function (hex) {
-                return '<button type="button" class="swatch ' + (hex.toLowerCase() === primaryColor.toLowerCase() ? 'active' : '') + '" style="background:' + hex + ';" data-hex="' + hex + '"></button>';
+            var colors = palette.getColors(palette.activeKey);
+            el.innerHTML = colors.map(function (hex) {
+                return '<button type="button" class="swatch ' + (hex.toLowerCase() === primaryColor.toLowerCase() ? 'active' : '') + '" style="background:' + hex + ';" data-hex="' + hex + '" title="' + hex + '"></button>';
             }).join('');
             el.querySelectorAll('.swatch').forEach(function (b) {
+                b.onclick = function () { setColor(b.dataset.hex); };
+            });
+
+            var rec = document.getElementById('recent-swatches');
+            rec.innerHTML = palette.recent.map(function (hex) {
+                return '<button type="button" class="swatch" style="background:' + hex + ';" data-hex="' + hex + '" title="Recent: ' + hex + '"></button>';
+            }).join('');
+            rec.querySelectorAll('.swatch').forEach(function (b) {
                 b.onclick = function () { setColor(b.dataset.hex); };
             });
         }
 
         function setColor(hex) {
-            primaryColor = hex;
-            document.getElementById('color-picker').value = hex;
-            document.getElementById('hex-label').textContent = hex;
+            var norm = CreativeColor.normalizeHex(hex);
+            primaryColor = norm;
+            var rgb = CreativeColor.hexToRgb(norm);
+            document.getElementById('color-picker').value = norm;
+            document.getElementById('hex-input').value = norm;
+            document.getElementById('rgb-label').textContent = rgb.r + ',' + rgb.g + ',' + rgb.b;
+            palette.pushRecent(norm);
             renderSwatches();
         }
 
@@ -445,11 +518,31 @@
             renderLayersUI();
         }
 
+        function exportPngScaled(scale) {
+            commitFloatingPaste();
+            var url = CreativeProjectIO.exportFlattenedPngDataUrl(lm, scale);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'sparsh-creative-' + (lm.width * scale) + 'x' + (lm.height * scale) + '.png';
+            a.click();
+        }
+
         document.getElementById('toolbar').onclick = function (e) {
             var btn = e.target.closest('.tool-btn');
             if (btn) setTool(btn.dataset.tool);
         };
         document.getElementById('color-picker').oninput = function () { setColor(this.value); };
+        document.getElementById('hex-input').onchange = function () { setColor(this.value); };
+        document.getElementById('palette-select').onchange = function () {
+            palette.activeKey = this.value;
+            renderSwatches();
+        };
+        document.getElementById('btn-add-custom').onclick = function () {
+            palette.addCustomColor(primaryColor);
+            palette.activeKey = 'custom';
+            renderPaletteSelect();
+            renderSwatches();
+        };
         document.getElementById('size-range').oninput = function () {
             brushSize = parseInt(this.value, 10);
             document.getElementById('size-val').textContent = brushSize;
@@ -457,6 +550,16 @@
         document.getElementById('op-range').oninput = function () {
             brushOpacity = parseInt(this.value, 10) / 100;
             document.getElementById('op-val').textContent = this.value;
+        };
+        document.getElementById('layer-op-range').oninput = function () {
+            var val = parseInt(this.value, 10);
+            document.getElementById('layer-op-val').textContent = val;
+            lm.setLayerOpacity(lm.activeIndex, val / 100);
+            renderComposite();
+            renderLayersUI();
+        };
+        document.getElementById('layer-op-range').onchange = function () {
+            lm.pushHistory();
         };
         document.getElementById('btn-undo').onclick = doUndo;
         document.getElementById('m-undo').onclick = doUndo;
@@ -472,27 +575,127 @@
         document.getElementById('m-new-32').onclick = function () { newCanvas(32, 32); };
         document.getElementById('m-new-64').onclick = function () { newCanvas(64, 64); };
         document.getElementById('m-new-320').onclick = function () { newCanvas(320, 240); };
+        document.getElementById('m-new-custom').onclick = function () {
+            var raw = window.prompt('Enter canvas dimensions (WxH):', lm.width + 'x' + lm.height);
+            if (!raw) return;
+            var m = raw.match(/(\d+)\s*[xX×,]\s*(\d+)/);
+            if (m) newCanvas(Math.max(1, Math.min(1024, parseInt(m[1], 10))), Math.max(1, Math.min(1024, parseInt(m[2], 10))));
+        };
+        document.getElementById('m-resize-canvas').onclick = function () {
+            var raw = window.prompt('Resize canvas to (WxH):', lm.width + 'x' + lm.height);
+            if (!raw) return;
+            var m = raw.match(/(\d+)\s*[xX×,]\s*(\d+)/);
+            if (m) {
+                lm.resizeAll(Math.max(1, Math.min(1024, parseInt(m[1], 10))), Math.max(1, Math.min(1024, parseInt(m[2], 10))));
+                selection = null; floatingPaste = null;
+                syncStageSize();
+            }
+        };
+        document.getElementById('m-crop-sel').onclick = function () {
+            if (!selection) return;
+            lm.cropTo(selection.x, selection.y, selection.w, selection.h);
+            selection = null; floatingPaste = null;
+            syncStageSize();
+        };
+        document.getElementById('m-rotate-90').onclick = function () {
+            commitFloatingPaste();
+            selection = null;
+            lm.rotate90CW();
+            syncStageSize();
+        };
+        document.getElementById('m-toggle-bg').onclick = function () {
+            lm.backgroundColor = lm.backgroundColor ? null : '#ffffff';
+            lm.pushHistory();
+            renderComposite();
+        };
         document.getElementById('m-clear-layer').onclick = function () { lm.clearActiveLayer(); renderComposite(); };
+
         document.getElementById('btn-layer-add').onclick = function () { lm.addLayer(); lm.pushHistory(); renderLayersUI(); renderComposite(); };
         document.getElementById('m-add-layer').onclick = document.getElementById('btn-layer-add').onclick;
         document.getElementById('btn-layer-del').onclick = function () { if (lm.deleteActiveLayer()) { renderLayersUI(); renderComposite(); } };
         document.getElementById('m-del-layer').onclick = document.getElementById('btn-layer-del').onclick;
+        document.getElementById('btn-layer-up').onclick = function () { if (lm.moveLayer(lm.activeIndex, 1)) { renderLayersUI(); renderComposite(); } };
+        document.getElementById('m-move-up').onclick = document.getElementById('btn-layer-up').onclick;
+        document.getElementById('btn-layer-down').onclick = function () { if (lm.moveLayer(lm.activeIndex, -1)) { renderLayersUI(); renderComposite(); } };
+        document.getElementById('m-move-down').onclick = document.getElementById('btn-layer-down').onclick;
+        document.getElementById('btn-layer-merge').onclick = function () { if (lm.mergeDown(lm.activeIndex)) { renderLayersUI(); renderComposite(); } };
+        document.getElementById('m-merge-down').onclick = document.getElementById('btn-layer-merge').onclick;
+        document.getElementById('m-rename-layer').onclick = function () {
+            var l = lm.getActiveLayer();
+            var next = window.prompt('Rename layer:', l ? l.name : '');
+            if (next && lm.renameLayer(lm.activeIndex, next)) renderLayersUI();
+        };
+
         document.getElementById('btn-grid').onclick = function () { showGrid = !showGrid; syncStageSize(); };
         document.getElementById('m-toggle-grid').onclick = document.getElementById('btn-grid').onclick;
         document.getElementById('btn-zoom-in').onclick = function () { zoom = Math.min(16, zoom + 1); syncStageSize(); };
         document.getElementById('m-zoom-in').onclick = document.getElementById('btn-zoom-in').onclick;
         document.getElementById('btn-zoom-out').onclick = function () { zoom = Math.max(1, zoom - 1); syncStageSize(); };
         document.getElementById('m-zoom-out').onclick = document.getElementById('btn-zoom-out').onclick;
-        document.getElementById('m-export-png').onclick = function () {
-            commitFloatingPaste();
+
+        document.getElementById('m-export-png').onclick = function () { exportPngScaled(1); };
+        document.getElementById('m-export-4x').onclick = function () { exportPngScaled(4); };
+        document.getElementById('m-export-8x').onclick = function () { exportPngScaled(8); };
+        document.getElementById('m-export-layer').onclick = function () {
+            var l = lm.getActiveLayer();
+            var url = CreativeProjectIO.exportLayerPngDataUrl(l);
+            if (!url) return;
             var a = document.createElement('a');
-            a.href = mainCanvas.toDataURL('image/png');
-            a.download = 'sparsh-creative-' + lm.width + 'x' + lm.height + '.png';
+            a.href = url;
+            a.download = (l.name || 'layer').toLowerCase().replace(/[^a-z0-9_-]+/g, '-') + '.png';
             a.click();
+        };
+        document.getElementById('m-save-proj').onclick = function () {
+            commitFloatingPaste();
+            var data = JSON.stringify(CreativeProjectIO.serializeProject(lm), null, 2);
+            var blob = new Blob([data], { type: 'application/json' });
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'sparsh-creative-project.json';
+            a.click();
+        };
+        document.getElementById('m-open-proj').onclick = function () {
+            document.getElementById('open-project-input').click();
+        };
+        document.getElementById('open-project-input').onchange = function () {
+            var file = this.files && this.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function () {
+                try {
+                    CreativeProjectIO.deserializeProject(lm, JSON.parse(reader.result), function (err) {
+                        if (!err) {
+                            zoom = lm.width <= 32 ? 10 : (lm.width <= 64 ? 6 : 2);
+                            syncStageSize();
+                            renderLayersUI();
+                        }
+                    });
+                } catch (_) {}
+            };
+            reader.readAsText(file);
+            this.value = '';
+        };
+        document.getElementById('m-import-img').onclick = function () {
+            document.getElementById('import-image-input').click();
+        };
+        document.getElementById('import-image-input').onchange = function () {
+            var file = this.files && this.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function () {
+                CreativeProjectIO.importImageToLayer(lm, reader.result, file.name.replace(/\.[^.]+$/, ''), function (err) {
+                    if (!err) {
+                        renderLayersUI();
+                        renderComposite();
+                    }
+                });
+            };
+            reader.readAsDataURL(file);
+            this.value = '';
         };
 
         document.addEventListener('keydown', function (e) {
-            if (e.target.tagName === 'INPUT') return;
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
             var k = e.key.toLowerCase();
             if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); doUndo(); }
             else if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); doRedo(); }
@@ -517,9 +720,17 @@
             else if (k === 'g') { showGrid = !showGrid; syncStageSize(); }
         });
 
-        renderSwatches();
+        renderPaletteSelect();
+        setColor(primaryColor);
         syncStageSize();
         renderLayersUI();
+        CreativeProjectIO.loadAutosave(lm, function (err) {
+            if (!err) {
+                zoom = lm.width <= 32 ? 10 : (lm.width <= 64 ? 6 : 2);
+                syncStageSize();
+                renderLayersUI();
+            }
+        });
     })();
     </script>
 </body>

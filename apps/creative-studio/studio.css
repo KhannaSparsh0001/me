@@ -255,6 +255,32 @@ html, body {
 
 .swatch.active { outline: 2px solid #ffffff; }
 
+.cs-select, .cs-input {
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 3px 5px;
+    font-family: inherit;
+    font-size: 11px;
+}
+
+.cs-select { max-width: 120px; }
+.cs-input { width: 72px; }
+
+.recent-swatches {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 3px;
+    margin-top: 5px;
+}
+
+.layer-actions {
+    display: flex;
+    gap: 3px;
+    flex-wrap: wrap;
+}
+
 .layers-list {
     display: flex;
     flex-direction: column;
