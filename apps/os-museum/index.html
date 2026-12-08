@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OS History Museum</title>
+    <link rel="stylesheet" href="museum.css">
+</head>
+<body>
+    <div class="museum-shell">
+        <div class="museum-topbar">
+            <strong>🏛️ OPERATING SYSTEM HISTORY MUSEUM (1971–2001)</strong>
+            <div class="filter-row" id="filter-row">
+                <button type="button" class="m-btn active" data-cat="all">All</button>
+                <button type="button" class="m-btn" data-cat="cli">CLI / Kernel</button>
+                <button type="button" class="m-btn" data-cat="early-gui">Early GUI</button>
+                <button type="button" class="m-btn" data-cat="workstation">Workstation</button>
+                <button type="button" class="m-btn" data-cat="consumer">Consumer OS</button>
+            </div>
+        </div>
+
+        <div class="timeline-rail" id="timeline-rail" role="tablist" aria-label="OS Timeline"></div>
+
+        <main class="exhibit-stage">
+            <section class="sandbox-pane" aria-label="Interactive OS Preview">
+                <div class="pane-head">
+                    <span id="sandbox-title">EXHIBIT VIEWPORT</span>
+                    <span id="sandbox-phase">PHASE 1 PREVIEW</span>
+                </div>
+                <div class="sandbox-viewport" id="sandbox-viewport"></div>
+            </section>
+
+            <aside class="placard-pane" aria-label="Curator Placard">
+                <div class="pane-head">
+                    <span>CURATOR PLACARD</span>
+                    <span id="placard-index">1 / 8</span>
+                </div>
+                <div class="placard-body" id="placard-body"></div>
+            </aside>
+        </main>
+
+        <footer class="museum-footer">
+            <button type="button" class="m-btn" id="btn-prev">← Previous Era</button>
+            <span id="tour-progress" style="font-weight:bold;">Guided Tour</span>
+            <button type="button" class="m-btn" id="btn-next">Next Era →</button>
+        </footer>
+    </div>
+
+    <script src="exhibits.js"></script>
+    <script>
+    (function () {
+        'use strict';
+
+        var exhibits = window.OS_MUSEUM_EXHIBITS || [];
+        var activeCat = 'all';
+        var activeId = exhibits[0] ? exhibits[0].id : null;
+
+        var railEl = document.getElementById('timeline-rail');
+        var sandboxEl = document.getElementById('sandbox-viewport');
+        var sandboxTitleEl = document.getElementById('sandbox-title');
+        var placardEl = document.getElementById('placard-body');
+        var indexEl = document.getElementById('placard-index');
+        var tourEl = document.getElementById('tour-progress');
+
+        function getFiltered() {
+            if (activeCat === 'all') return exhibits;
+            return exhibits.filter(function (e) { return e.category === activeCat; });
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function render() {
+            var list = getFiltered();
+            if (!list.length) return;
+            var idx = list.findIndex(function (e) { return e.id === activeId; });
+            if (idx === -1) { idx = 0; activeId = list[0].id; }
+            var ex = list[idx];
+
+            railEl.innerHTML = list.map(function (item) {
+                return '<button type="button" class="era-pill ' + (item.id === ex.id ? 'active' : '') + '" data-id="' + item.id + '">' +
+                    '<span class="era-year">' + escapeHtml(item.year) + '</span>' +
+                    '<span class="era-title">' + escapeHtml(item.name) + '</span>' +
+                    '</button>';
+            }).join('');
+
+            railEl.querySelectorAll('.era-pill').forEach(function (btn) {
+                btn.onclick = function () {
+                    activeId = btn.dataset.id;
+                    render();
+                };
+            });
+
+            sandboxTitleEl.textContent = ex.previewTitle || ex.name;
+            sandboxEl.className = 'sandbox-viewport ' + (ex.skinClass || '');
+            sandboxEl.innerHTML =
+                '<div class="era-window-mock">' +
+                    '<div style="font-weight:bold; margin-bottom:6px; border-bottom:1px solid currentColor; padding-bottom:4px;">' + escapeHtml(ex.name) + ' (' + escapeHtml(ex.year) + ')</div>' +
+                    '<pre style="margin:0; white-space:pre-wrap; font-family:inherit; font-size:12px; line-height:1.45;">' + escapeHtml(ex.previewSample) + '</pre>' +
+                '</div>' +
+                '<div style="margin-top:10px; font-size:11px; opacity:0.9;">' +
+                    '<strong>Tagline:</strong> ' + escapeHtml(ex.tagline) +
+                '</div>';
+
+            placardEl.innerHTML =
+                '<h2>' + escapeHtml(ex.name) + ' (' + escapeHtml(ex.year) + ')</h2>' +
+                '<div class="placard-sub">Created by ' + escapeHtml(ex.creator) + '</div>' +
+                '<div class="spec-grid">' +
+                    '<div class="spec-box"><span class="spec-label">Kernel</span>' + escapeHtml(ex.kernel) + '</div>' +
+                    '<div class="spec-box"><span class="spec-label">Min Hardware</span>' + escapeHtml(ex.minSpec) + '</div>' +
+                '</div>' +
+                '<strong>Key Innovations</strong>' +
+                '<ul class="placard-list">' +
+                    ex.innovations.map(function (pt) { return '<li>' + escapeHtml(pt) + '</li>'; }).join('') +
+                '</ul>' +
+                '<div><strong>Historical Legacy:</strong> ' + escapeHtml(ex.legacy) + '</div>';
+
+            indexEl.textContent = (idx + 1) + ' / ' + list.length;
+            tourEl.textContent = ex.year + ' · ' + ex.name;
+        }
+
+        document.getElementById('filter-row').addEventListener('click', function (e) {
+            var btn = e.target.closest('.m-btn[data-cat]');
+            if (!btn) return;
+            activeCat = btn.dataset.cat;
+            document.querySelectorAll('#filter-row .m-btn').forEach(function (b) {
+                b.classList.toggle('active', b === btn);
+            });
+            render();
+        });
+
+        function stepExhibit(delta) {
+            var list = getFiltered();
+            if (!list.length) return;
+            var idx = list.findIndex(function (e) { return e.id === activeId; });
+            var nextIdx = (idx + delta + list.length) % list.length;
+            activeId = list[nextIdx].id;
+            render();
+        }
+
+        document.getElementById('btn-prev').onclick = function () { stepExhibit(-1); };
+        document.getElementById('btn-next').onclick = function () { stepExhibit(1); };
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowLeft') stepExhibit(-1);
+            else if (e.key === 'ArrowRight') stepExhibit(1);
+        });
+
+        render();
+    })();
+    </script>
+</body>
+</html>

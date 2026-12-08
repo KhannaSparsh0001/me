@@ -294,6 +294,20 @@
                 mobileControls: 'native-touch',
                 requiresOverlay: false,
                 aliases: []
+            },
+            'os-museum': {
+                id: 'os-museum',
+                category: 'app',
+                title: 'OS History Museum',
+                url: 'apps/os-museum/index.html',
+                engine: 'app',
+                width: '780px',
+                height: '560px',
+                mobileOrientation: 'any',
+                mobileShell: 'retro-fullscreen',
+                mobileControls: 'none',
+                requiresOverlay: false,
+                aliases: ['museum', 'os-history']
             }
         };
 
