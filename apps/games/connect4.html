@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Win95 Connect Four</title>
+    <link rel="stylesheet" href="shared-game.css">
+    <style>
+        .c4-board {
+            width: min(92vw, 440px);
+            aspect-ratio: 7 / 6;
+            background: #1d4ed8;
+            border: 3px solid #1e3a8a;
+            border-radius: 10px;
+            padding: 8px;
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            grid-template-rows: repeat(6, 1fr);
+            gap: 6px;
+            box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
+        }
+        .c4-cell {
+            background: #dcdcdc;
+            border-radius: 50%;
+            border: 2px solid #1e40af;
+            cursor: pointer;
+            transition: transform 0.12s ease;
+        }
+        .c4-cell.r {
+            background: radial-gradient(circle at 35% 30%, #f87171, #dc2626);
+            border-color: #991b1b;
+        }
+        .c4-cell.y {
+            background: radial-gradient(circle at 35% 30%, #fef08a, #eab308);
+            border-color: #a16207;
+        }
+        .c4-cell.win {
+            box-shadow: 0 0 0 3px #ffffff, 0 0 12px #ffffff;
+            transform: scale(1.06);
+        }
+    </style>
+</head>
+<body>
+    <div class="win-game-shell">
+        <div class="win-toolbar">
+            <div class="win-toolbar-group">
+                <button type="button" class="win-btn" id="btn-new">New</button>
+                <button type="button" class="win-btn" id="btn-undo">Undo</button>
+            </div>
+            <div class="win-toolbar-group">
+                <select id="mode-select" class="win-select" aria-label="Game Mode">
+                    <option value="ai-3">vs AI (Easy)</option>
+                    <option value="ai-5" selected>vs AI (Medium)</option>
+                    <option value="2p">2-Player</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="win-stage">
+            <div id="c4-board" class="c4-board" role="grid" aria-label="Connect Four Board"></div>
+        </div>
+
+        <div class="win-statusbar">
+            <span id="c4-status" class="win-status-pill">Red to move</span>
+            <span id="c4-moves">Moves: 0</span>
+        </div>
+    </div>
+
+    <script src="game-bridge.js"></script>
+    <script>
+    (function () {
+        'use strict';
+
+        var ROWS = 6, COLS = 7;
+
+        function createInitialState() {
+            return {
+                board: Array.from({ length: ROWS }, function () { return Array(COLS).fill(null); }),
+                turn: 'r',
+                moves: 0,
+                history: []
+            };
+        }
+
+        function cloneBoard(b) {
+            return b.map(function (r) { return r.slice(); });
+        }
+
+        function getLegalCols(b) {
+            var cols = [];
+            [3, 2, 4, 1, 5, 0, 6].forEach(function (c) {
+                if (!b[0][c]) cols.push(c);
+            });
+            return cols;
+        }
+
+        function dropDisc(s, col) {
+            var b = cloneBoard(s.board);
+            for (var r = ROWS - 1; r >= 0; r--) {
+                if (!b[r][col]) {
+                    b[r][col] = s.turn;
+                    return {
+                        board: b,
+                        turn: s.turn === 'r' ? 'y' : 'r',
+                        moves: s.moves + 1,
+                        lastRow: r,
+                        lastCol: col
+                    };
+                }
+            }
+            return null;
+        }
+
+        function checkWinner(b) {
+            var dirs = [[0,1],[1,0],[1,1],[1,-1]];
+            for (var r = 0; r < ROWS; r++) {
+                for (var c = 0; c < COLS; c++) {
+                    var p = b[r][c];
+                    if (!p) continue;
+                    for (var d = 0; d < dirs.length; d++) {
+                        var dr = dirs[d][0], dc = dirs[d][1];
+                        var cells = [[r, c]];
+                        for (var k = 1; k < 4; k++) {
+                            var nr = r + dr * k, nc = c + dc * k;
+                            if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS || b[nr][nc] !== p) break;
+                            cells.push([nr, nc]);
+                        }
+                        if (cells.length === 4) return { winner: p, cells: cells };
+                    }
+                }
+            }
+            return null;
+        }
+
+        function scoreWindow(win, aiColor) {
+            var opp = aiColor === 'r' ? 'y' : 'r';
+            var aiCount = 0, oppCount = 0, empty = 0;
+            for (var i = 0; i < 4; i++) {
+                if (win[i] === aiColor) aiCount++;
+                else if (win[i] === opp) oppCount++;
+                else empty++;
+            }
+            if (aiCount === 4) return 10000;
+            if (oppCount === 4) return -10000;
+            if (aiCount === 3 && empty === 1) return 12;
+            if (aiCount === 2 && empty === 2) return 3;
+            if (oppCount === 3 && empty === 1) return -15;
+            return 0;
+        }
+
+        function evaluateBoard(b, aiColor) {
+            var score = 0;
+            for (var r = 0; r < ROWS; r++) {
+                if (b[r][3] === aiColor) score += 4;
+            }
+            for (var r = 0; r < ROWS; r++) {
+                for (var c = 0; c <= COLS - 4; c++) {
+                    score += scoreWindow([b[r][c], b[r][c+1], b[r][c+2], b[r][c+3]], aiColor);
+                }
+            }
+            for (var c = 0; c < COLS; c++) {
+                for (var r = 0; r <= ROWS - 4; r++) {
+                    score += scoreWindow([b[r][c], b[r+1][c], b[r+2][c], b[r+3][c]], aiColor);
+                }
+            }
+            for (var r = 0; r <= ROWS - 4; r++) {
+                for (var c = 0; c <= COLS - 4; c++) {
+                    score += scoreWindow([b[r][c], b[r+1][c+1], b[r+2][c+2], b[r+3][c+3]], aiColor);
+                    score += scoreWindow([b[r+3][c], b[r+2][c+1], b[r+1][c+2], b[r][c+3]], aiColor);
+                }
+            }
+            return score;
+        }
+
+        function alphabeta(s, depth, alpha, beta, maximizing, aiColor) {
+            var win = checkWinner(s.board);
+            if (win) return win.winner === aiColor ? (100000 + depth) : (-100000 - depth);
+            var cols = getLegalCols(s.board);
+            if (!cols.length) return 0;
+            if (depth === 0) return evaluateBoard(s.board, aiColor);
+
+            if (maximizing) {
+                var best = -Infinity;
+                for (var i = 0; i < cols.length; i++) {
+                    var next = dropDisc(s, cols[i]);
+                    var val = alphabeta(next, depth - 1, alpha, beta, false, aiColor);
+                    if (val > best) best = val;
+                    if (best > alpha) alpha = best;
+                    if (beta <= alpha) break;
+                }
+                return best;
+            } else {
+                var best = Infinity;
+                for (var i = 0; i < cols.length; i++) {
+                    var next = dropDisc(s, cols[i]);
+                    var val = alphabeta(next, depth - 1, alpha, beta, true, aiColor);
+                    if (val < best) best = val;
+                    if (best < beta) beta = best;
+                    if (beta <= alpha) break;
+                }
+                return best;
+            }
+        }
+
+        function pickBestAiMove(s, depth) {
+            var cols = getLegalCols(s.board);
+            if (!cols.length) return null;
+            var aiColor = s.turn;
+            var bestCol = cols[0], bestScore = -Infinity;
+            for (var i = 0; i < cols.length; i++) {
+                var next = dropDisc(s, cols[i]);
+                var score = alphabeta(next, depth - 1, -Infinity, Infinity, false, aiColor);
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestCol = cols[i];
+                }
+            }
+            return bestCol;
+        }
+
+        if (typeof window !== 'undefined') {
+            window.Connect4Engine = {
+                createInitialState: createInitialState,
+                getLegalCols: getLegalCols,
+                dropDisc: dropDisc,
+                checkWinner: checkWinner,
+                pickBestAiMove: pickBestAiMove
+            };
+        }
+
+        if (typeof document === 'undefined') return;
+
+        var boardEl = document.getElementById('c4-board');
+        var statusEl = document.getElementById('c4-status');
+        var movesEl = document.getElementById('c4-moves');
+        var modeSel = document.getElementById('mode-select');
+
+        var state = createInitialState();
+        var aiBusy = false;
+
+        function persist() {
+            GameBridge.saveState('connect4', {
+                board: state.board,
+                turn: state.turn,
+                moves: state.moves,
+                history: state.history.slice(-30),
+                mode: modeSel.value
+            });
+        }
+
+        function restore() {
+            var saved = GameBridge.loadState('connect4');
+            if (saved && Array.isArray(saved.board) && saved.board.length === ROWS) {
+                state = {
+                    board: saved.board,
+                    turn: saved.turn || 'r',
+                    moves: saved.moves || 0,
+                    history: Array.isArray(saved.history) ? saved.history : []
+                };
+                if (saved.mode) modeSel.value = saved.mode;
+            }
+        }
+
+        function playCol(col) {
+            if (aiBusy || checkWinner(state.board)) return;
+            var next = dropDisc(state, col);
+            if (!next) return;
+            state.history.push({ board: cloneBoard(state.board), turn: state.turn, moves: state.moves });
+            state.board = next.board;
+            state.turn = next.turn;
+            state.moves = next.moves;
+            GameBridge.playSound('click');
+            persist();
+            render();
+            maybeTriggerAi();
+        }
+
+        function maybeTriggerAi() {
+            var mode = modeSel.value;
+            if (!mode.startsWith('ai-') || state.turn !== 'y') return;
+            if (checkWinner(state.board) || !getLegalCols(state.board).length) return;
+            aiBusy = true;
+            statusEl.textContent = 'AI thinking...';
+            var depth = parseInt(mode.split('-')[1], 10) || 4;
+            setTimeout(function () {
+                var col = pickBestAiMove(state, depth);
+                aiBusy = false;
+                if (col !== null) playCol(col);
+            }, 80);
+        }
+
+        function render() {
+            var win = checkWinner(state.board);
+            var legal = getLegalCols(state.board);
+            var winSet = {};
+            if (win) {
+                win.cells.forEach(function (rc) { winSet[rc[0] + ',' + rc[1]] = true; });
+                statusEl.textContent = (win.winner === 'r' ? 'Red' : 'Yellow') + ' Wins!';
+            } else if (!legal.length) {
+                statusEl.textContent = 'Draw Game!';
+            } else {
+                statusEl.textContent = (state.turn === 'r' ? 'Red' : 'Yellow') + ' to move';
+            }
+            movesEl.textContent = 'Moves: ' + state.moves;
+
+            boardEl.innerHTML = '';
+            for (var r = 0; r < ROWS; r++) {
+                for (var c = 0; c < COLS; c++) {
+                    var cell = document.createElement('div');
+                    var v = state.board[r][c];
+                    cell.className = 'c4-cell' + (v ? (' ' + v) : '') + (winSet[r + ',' + c] ? ' win' : '');
+                    (function (cc) {
+                        cell.onclick = function () { playCol(cc); };
+                    })(c);
+                    boardEl.appendChild(cell);
+                }
+            }
+        }
+
+        document.getElementById('btn-new').onclick = function () {
+            if (aiBusy) return;
+            state = createInitialState();
+            persist();
+            render();
+        };
+
+        document.getElementById('btn-undo').onclick = function () {
+            if (aiBusy || !state.history.length) return;
+            var prev = state.history.pop();
+            while (modeSel.value.startsWith('ai-') && prev.turn === 'y' && state.history.length) {
+                prev = state.history.pop();
+            }
+            state = Object.assign(prev, { history: state.history });
+            persist();
+            render();
+        };
+
+        modeSel.onchange = persist;
+
+        restore();
+        render();
+    })();
+    </script>
+</body>
+</html>
