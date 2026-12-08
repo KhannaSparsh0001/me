@@ -41,7 +41,10 @@
 
         <footer class="museum-footer">
             <button type="button" class="m-btn" id="btn-prev">← Previous Era</button>
-            <span id="tour-progress" style="font-weight:bold;">Guided Tour</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+                <span id="tour-progress" style="font-weight:bold;">Guided Tour</span>
+                <button type="button" class="m-btn" id="btn-sound" title="Toggle Web Audio Era Synth">🔊 Synth: ON</button>
+            </div>
             <button type="button" class="m-btn" id="btn-next">Next Era →</button>
         </footer>
     </div>
@@ -55,6 +58,34 @@
         var exhibits = window.OS_MUSEUM_EXHIBITS || [];
         var activeCat = 'all';
         var activeId = exhibits[0] ? exhibits[0].id : null;
+        var soundOn = true;
+        var audioCtx = null;
+
+        function playEraSynth(id) {
+            if (!soundOn) return;
+            try {
+                var AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return;
+                if (!audioCtx) audioCtx = new AC();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                var now = audioCtx.currentTime;
+                var freqs = (id === 'unix' || id === 'linux') ? [880]
+                    : (id === 'msdos') ? [520]
+                    : (id === 'mac1' || id === 'win95' || id === 'aqua') ? [392, 523.25, 659.25]
+                    : [440, 554.37];
+                freqs.forEach(function (f, idx) {
+                    var osc = audioCtx.createOscillator();
+                    var g = audioCtx.createGain();
+                    osc.type = (id === 'msdos') ? 'square' : 'sine';
+                    osc.frequency.setValueAtTime(f, now + idx * 0.04);
+                    g.gain.setValueAtTime(0.03, now + idx * 0.04);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.04 + 0.14);
+                    osc.connect(g); g.connect(audioCtx.destination);
+                    osc.start(now + idx * 0.04);
+                    osc.stop(now + idx * 0.04 + 0.15);
+                });
+            } catch (e) { /* ignore audio errors */ }
+        }
 
         var railEl = document.getElementById('timeline-rail');
         var sandboxEl = document.getElementById('sandbox-viewport');
@@ -144,8 +175,12 @@
             render();
         }
 
-        document.getElementById('btn-prev').onclick = function () { stepExhibit(-1); };
-        document.getElementById('btn-next').onclick = function () { stepExhibit(1); };
+        document.getElementById('btn-prev').onclick = function () { stepExhibit(-1); playEraSynth(activeId); };
+        document.getElementById('btn-next').onclick = function () { stepExhibit(1); playEraSynth(activeId); };
+        document.getElementById('btn-sound').onclick = function () {
+            soundOn = !soundOn;
+            this.textContent = soundOn ? '🔊 Synth: ON' : '🔇 Synth: OFF';
+        };
 
         document.addEventListener('keydown', function (e) {
             if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;

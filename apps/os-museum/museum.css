@@ -370,6 +370,45 @@ html, body {
 }
 .mac1-key:active { background: #000; color: #fff; }
 
+/* Phase 3 Sandboxes: NeXTSTEP, Win95, BeOS, Aqua */
+.next-stage { display: flex; gap: 10px; height: 100%; align-items: stretch; }
+.next-dock { display: flex; flex-direction: column; gap: 6px; }
+.next-tile {
+    background: #27272a; color: #f4f4f5; border: 2px outset #71717a;
+    padding: 6px 8px; font-size: 10.5px; cursor: pointer; text-align: left;
+}
+.next-tile.active { background: #18181b; border-style: inset; color: #facc15; }
+.next-inspector { flex: 1; background: #d4d4d8; color: #111; border: 2px outset #fafafa; display: flex; flex-direction: column; }
+.next-head { background: #18181b; color: #fff; padding: 4px 8px; font-weight: bold; font-size: 11px; }
+.next-body { padding: 10px; font-size: 12px; line-height: 1.5; }
+
+.win31-box, .win95-box { display: flex; flex-direction: column; gap: 8px; height: 100%; }
+.win95-switch-bar { display: flex; gap: 6px; }
+.win31-progman { flex: 1; background: #fff; border: 2px solid #000080; }
+.win31-bar { background: #000080; color: #fff; padding: 3px 8px; font-weight: bold; text-align: center; }
+.win31-groups { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px; }
+.win31-grp { border: 1px solid #808080; padding: 8px 10px; background: #f3f4f6; font-weight: bold; }
+.win95-desk { flex: 1; background: #008080; border: 2px inset #808080; padding: 8px; display: flex; flex-direction: column; justify-content: flex-end; position: relative; }
+.win95-startmenu { background: #c0c0c0; border: 2px outset #fff; width: 150px; padding: 4px; margin-bottom: 4px; display: flex; flex-direction: column; gap: 4px; font-size: 11px; }
+.win95-bar { background: #c0c0c0; border-top: 2px solid #fff; padding: 3px 4px; display: flex; align-items: center; gap: 8px; }
+.win95-task { background: #dfdfdf; border: 2px inset #fff; padding: 2px 8px; font-size: 11px; font-weight: bold; }
+
+.beos-box { background: #1e293b; color: #f8fafc; padding: 10px; border: 2px solid #facc15; }
+.beos-row { margin-bottom: 8px; font-size: 11px; }
+.beos-meter { height: 10px; background: #0f172a; border: 1px solid #94a3b8; margin-top: 2px; }
+.beos-meter > div { height: 100%; background: linear-gradient(90deg, #22c55e, #eab308); transition: width 0.2s; }
+
+.aqua-stage { display: flex; flex-direction: column; justify-content: space-between; height: 100%; gap: 10px; }
+.aqua-win { background: rgba(255,255,255,0.95); border-radius: 8px; border: 1px solid #64748b; box-shadow: 0 8px 20px rgba(0,0,0,0.25); overflow: hidden; }
+.aqua-title { background: linear-gradient(180deg, #f1f5f9, #cbd5e1); padding: 6px 10px; display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 11px; border-bottom: 1px solid #94a3b8; }
+.aqua-lights { display: flex; gap: 6px; }
+.aq-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.3); cursor: pointer; padding: 0; }
+.aq-dot.r { background: #ef4444; } .aq-dot.y { background: #f59e0b; } .aq-dot.g { background: #22c55e; }
+.aqua-body { padding: 12px; font-size: 12px; color: #0f172a; }
+.aqua-dock { align-self: center; background: rgba(255,255,255,0.45); border: 1px solid rgba(255,255,255,0.7); border-radius: 10px; padding: 4px 12px; display: flex; gap: 12px; font-size: 20px; }
+.aq-ico { transition: transform 0.12s; cursor: pointer; }
+.aq-ico:hover { transform: scale(1.35) translateY(-3px); }
+
 @media (max-width: 720px) {
     .exhibit-stage {
         grid-template-columns: 1fr;

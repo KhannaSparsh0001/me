@@ -67,6 +67,20 @@
         return 'Bad command or file name (try: HELP)';
     }
 
+    function runLinuxCommand(rawCmd) {
+        var cmd = String(rawCmd || '').trim();
+        if (!cmd) return '';
+        if (cmd === 'help') return 'Commands: dmesg, uname -r, cat /proc/cpuinfo, lsmod, free -m, clear';
+        if (cmd === 'dmesg') {
+            return '[    0.000] Linux version 2.4.18 (gcc 2.95.3)\n[    0.112] Initializing POSIX threads & VFS...\n[    0.240] ext2-fs: mounted root (ext2 filesystem) readonly.\n[    0.310] eth0: 3Com 3c59x Vortex at 0xec00, IRQ 11';
+        }
+        if (cmd === 'uname -r') return '2.4.18-i386';
+        if (cmd === 'cat /proc/cpuinfo') return 'processor : 0\nvendor_id : GenuineIntel\nmodel name: Pentium III (Coppermine)\ncpu MHz   : 733.000';
+        if (cmd === 'lsmod') return 'Module                  Size  Used by\n3c59x                  24912   1\nsoundcore               3236   0';
+        if (cmd === 'free -m') return '             total       used       free\nMem:           128         44         84';
+        return cmd + ': command not found (try: help)';
+    }
+
     function mountCliSandbox(container, cfg) {
         container.innerHTML =
             '<div class="cli-box">' +
@@ -173,6 +187,122 @@
         });
     }
 
+    function mountNextStepSandbox(container) {
+        var apps = {
+            Workspace: 'NeXT Workspace Manager: Spatial file browser + 2-bit grayscale Mach UI.',
+            WorldWideWeb: 'Tim Berners-Lee built the first Web Browser & WYSIWYG HTML editor here (1990).',
+            Terminal: 'Mach + BSD 4.3 Unix shell running alongside Display PostScript.',
+            InterfaceBuilder: 'Drag-and-drop Objective-C AppKit UI builder (direct ancestor of Xcode).'
+        };
+        container.innerHTML =
+            '<div class="next-stage">' +
+                '<div class="next-dock">' +
+                    Object.keys(apps).map(function (k, i) {
+                        return '<button type="button" class="next-tile ' + (i === 0 ? 'active' : '') + '" data-app="' + k + '">' + k + '</button>';
+                    }).join('') +
+                '</div>' +
+                '<div class="next-inspector">' +
+                    '<div class="next-head">NeXTSTEP Inspector</div>' +
+                    '<div class="next-body" id="next-body">' + apps.Workspace + '</div>' +
+                '</div>' +
+            '</div>';
+        container.querySelectorAll('.next-tile').forEach(function (btn) {
+            btn.onclick = function () {
+                container.querySelectorAll('.next-tile').forEach(function (b) { b.classList.remove('active'); });
+                btn.classList.add('active');
+                container.querySelector('#next-body').textContent = apps[btn.dataset.app];
+            };
+        });
+    }
+
+    function mountWin95Sandbox(container) {
+        var mode = 'win95';
+        var startOpen = false;
+        function draw() {
+            if (mode === 'win31') {
+                container.innerHTML =
+                    '<div class="win31-box">' +
+                        '<div class="win95-switch-bar">' +
+                            '<button type="button" class="m-btn active" id="w-31">Win 3.1 (1992)</button>' +
+                            '<button type="button" class="m-btn" id="w-95">Win 95 (1995)</button>' +
+                        '</div>' +
+                        '<div class="win31-progman">' +
+                            '<div class="win31-bar">Program Manager</div>' +
+                            '<div class="win31-groups">' +
+                                '<div class="win31-grp">📁 Main</div><div class="win31-grp">📁 Accessories</div><div class="win31-grp">🎮 Games</div>' +
+                            '</div>' +
+                        '</div>' +
+                    '</div>';
+            } else {
+                container.innerHTML =
+                    '<div class="win95-box">' +
+                        '<div class="win95-switch-bar">' +
+                            '<button type="button" class="m-btn" id="w-31">Win 3.1 (1992)</button>' +
+                            '<button type="button" class="m-btn active" id="w-95">Win 95 (1995)</button>' +
+                        '</div>' +
+                        '<div class="win95-desk">' +
+                            (startOpen ? '<div class="win95-startmenu"><div>📁 Programs</div><div>📄 Documents</div><div>⚙️ Settings</div><div>🔍 Find</div></div>' : '<div style="color:#fff;font-size:11px;">Click Start to inspect the 1995 Taskbar revolution!</div>') +
+                            '<div class="win95-bar"><button type="button" class="m-btn" id="w-start">⊞ Start</button><span class="win95-task">📁 Explorer</span></div>' +
+                        '</div>' +
+                    '</div>';
+            }
+            var b31 = container.querySelector('#w-31'), b95 = container.querySelector('#w-95'), st = container.querySelector('#w-start');
+            if (b31) b31.onclick = function () { mode = 'win31'; startOpen = false; draw(); };
+            if (b95) b95.onclick = function () { mode = 'win95'; draw(); };
+            if (st) st.onclick = function () { startOpen = !startOpen; draw(); };
+        }
+        draw();
+    }
+
+    function mountBeosSandbox(container) {
+        var threads = [
+            { name: 'Audio Mixer (RT)', load: 68 },
+            { name: 'Tracker BFS Indexer', load: 42 },
+            { name: 'Video Decoder #1', load: 81 }
+        ];
+        function draw() {
+            container.innerHTML =
+                '<div class="beos-box">' +
+                    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+                        '<strong>BeOS SMP Thread Monitor</strong>' +
+                        '<button type="button" class="m-btn" id="beos-spawn">+ Spawn Thread</button>' +
+                    '</div>' +
+                    threads.map(function (t) {
+                        return '<div class="beos-row"><span>' + t.name + '</span><div class="beos-meter"><div style="width:' + t.load + '%"></div></div></div>';
+                    }).join('') +
+                '</div>';
+            container.querySelector('#beos-spawn').onclick = function () {
+                if (threads.length >= 6) threads.pop();
+                threads.push({ name: 'Media Stream #' + (threads.length + 1), load: 35 + Math.floor(Math.random() * 55) });
+                draw();
+            };
+        }
+        draw();
+    }
+
+    function mountAquaSandbox(container) {
+        var stateText = 'Quartz 2D PDF Compositor · Protected Memory Active';
+        function draw() {
+            container.innerHTML =
+                '<div class="aqua-stage">' +
+                    '<div class="aqua-win" id="aqua-win">' +
+                        '<div class="aqua-title">' +
+                            '<div class="aqua-lights"><button type="button" class="aq-dot r" id="aq-r"></button><button type="button" class="aq-dot y" id="aq-y"></button><button type="button" class="aq-dot g" id="aq-g"></button></div>' +
+                            '<span>Finder — Mac OS X 10.0</span>' +
+                        '</div>' +
+                        '<div class="aqua-body">' + stateText + '</div>' +
+                    '</div>' +
+                    '<div class="aqua-dock">' +
+                        '<span class="aq-ico">🧭</span><span class="aq-ico">✉️</span><span class="aq-ico">>_</span><span class="aq-ico">🎵</span>' +
+                    '</div>' +
+                '</div>';
+            container.querySelector('#aq-r').onclick = function () { stateText = 'Window closed (Mach process still protected)'; draw(); };
+            container.querySelector('#aq-y').onclick = function () { stateText = 'Minimized to Aqua Dock with Genie effect!'; draw(); };
+            container.querySelector('#aq-g').onclick = function () { stateText = 'Zoomed! Protected memory prevents system-wide crashes.'; draw(); };
+        }
+        draw();
+    }
+
     function mount(exhibit, container) {
         if (!exhibit || !container) return false;
         if (exhibit.id === 'unix') {
@@ -197,12 +327,26 @@
             mountMac1Sandbox(container);
             return true;
         }
+        if (exhibit.id === 'nextstep') { mountNextStepSandbox(container); return true; }
+        if (exhibit.id === 'linux') {
+            mountCliSandbox(container, {
+                prompt: 'torvalds@linux:~$ ',
+                welcome: 'Linux 2.4.18 (tty1) — Type "help" or tap a command above.',
+                chips: ['dmesg', 'uname -r', 'cat /proc/cpuinfo', 'lsmod', 'free -m', 'clear'],
+                runner: runLinuxCommand
+            });
+            return true;
+        }
+        if (exhibit.id === 'win95') { mountWin95Sandbox(container); return true; }
+        if (exhibit.id === 'beos') { mountBeosSandbox(container); return true; }
+        if (exhibit.id === 'aqua') { mountAquaSandbox(container); return true; }
         return false;
     }
 
     global.OSMuseumSandboxes = {
         mount: mount,
         runUnixCommand: runUnixCommand,
-        runDosCommand: runDosCommand
+        runDosCommand: runDosCommand,
+        runLinuxCommand: runLinuxCommand
     };
 })(typeof window !== 'undefined' ? window : globalThis);
