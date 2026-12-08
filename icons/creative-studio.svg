@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <rect x="2" y="4" width="28" height="24" fill="#181d27" stroke="#000" stroke-width="2"/>
+  <rect x="5" y="7" width="22" height="18" fill="#e2e8f0"/>
+  <!-- Pixel Art Mountain/Sun -->
+  <rect x="5" y="7" width="22" height="10" fill="#38bdf8"/>
+  <rect x="20" y="9" width="4" height="4" fill="#facc15"/>
+  <rect x="5" y="17" width="22" height="8" fill="#10b981"/>
+  <!-- Paintbrush diagonal -->
+  <rect x="10" y="18" width="4" height="4" fill="#f43f5e" stroke="#000" stroke-width="1"/>
+  <rect x="14" y="14" width="4" height="4" fill="#f59e0b" stroke="#000" stroke-width="1"/>
+  <rect x="18" y="10" width="4" height="4" fill="#94a3b8" stroke="#000" stroke-width="1"/>
+</svg>

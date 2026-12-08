@@ -322,6 +322,19 @@
                 mobileControls: 'none',
                 requiresOverlay: false,
                 aliases: ['daw', 'tracker', 'synth', 'chiptune', 'music']
+            },
+            'creative-studio': {
+                id: 'creative-studio',
+                title: 'SPARSH OS Creative Studio',
+                url: 'apps/creative-studio/index.html',
+                icon: 'icons/creative-studio.svg',
+                width: '920px',
+                height: '620px',
+                resizable: true,
+                mobileShell: 'retro-fullscreen',
+                mobileControls: 'none',
+                requiresOverlay: false,
+                aliases: ['paint-pro', 'pixel', 'aseprite', 'draw']
             }
         };
 
