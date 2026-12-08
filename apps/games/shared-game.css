@@ -1,0 +1,151 @@
+/* Shared Win95 Chrome & Responsive Board Styles for apps/games/ */
+:root {
+    --win-gray: #c0c0c0;
+    --win-light: #ffffff;
+    --win-dark: #808080;
+    --win-black: #000000;
+    --win-navy: #000080;
+    --win-text: #111111;
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--win-gray);
+    color: var(--win-text);
+    font-family: "MS Sans Serif", Tahoma, Arial, sans-serif;
+    font-size: 12px;
+    overflow: hidden;
+    user-select: none;
+}
+
+.win-game-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100dvh;
+    padding: 4px;
+    gap: 4px;
+}
+
+.win-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 4px 6px;
+    background: var(--win-gray);
+    border: 2px solid;
+    border-color: var(--win-light) var(--win-dark) var(--win-dark) var(--win-light);
+    flex-shrink: 0;
+}
+
+.win-toolbar-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.win-btn {
+    background: var(--win-gray);
+    color: var(--win-text);
+    border: 2px solid;
+    border-color: var(--win-light) var(--win-black) var(--win-black) var(--win-light);
+    padding: 4px 10px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    min-height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.win-btn:active:not(:disabled) {
+    border-color: var(--win-black) var(--win-light) var(--win-light) var(--win-black);
+    padding: 5px 9px 3px 11px;
+}
+
+.win-btn:disabled {
+    color: var(--win-dark);
+    cursor: not-allowed;
+}
+
+.win-btn.active {
+    background: #dfdfdf;
+    border-color: var(--win-black) var(--win-light) var(--win-light) var(--win-black);
+}
+
+.win-select {
+    background: #ffffff;
+    color: var(--win-text);
+    border: 2px solid;
+    border-color: var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);
+    padding: 3px 6px;
+    font-family: inherit;
+    font-size: 11px;
+    min-height: 28px;
+}
+
+.win-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #dcdcdc;
+    border: 2px solid;
+    border-color: var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);
+    padding: 8px;
+    overflow: auto;
+}
+
+.win-board-square {
+    width: min(92vw, 72vh, 460px);
+    height: min(92vw, 72vh, 460px);
+    border: 2px solid var(--win-black);
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.25);
+}
+
+.win-statusbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 6px;
+    background: var(--win-gray);
+    border: 2px solid;
+    border-color: var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);
+    font-size: 11px;
+    flex-shrink: 0;
+}
+
+.win-status-pill {
+    padding: 1px 6px;
+    border: 1px solid var(--win-dark);
+    background: #efefef;
+    font-weight: bold;
+}
+
+@media (pointer: coarse), (max-width: 640px) {
+    .win-btn, .win-select {
+        min-height: 36px;
+        font-size: 12px;
+        padding: 6px 10px;
+    }
+    .win-stage {
+        padding: 6px;
+    }
+}

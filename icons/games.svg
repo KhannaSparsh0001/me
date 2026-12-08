@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <rect x="2" y="8" width="28" height="17" rx="3" fill="#c0c0c0" stroke="#000" stroke-width="2"/>
+  <rect x="4" y="10" width="24" height="13" fill="#dcdcdc"/>
+  <!-- D-Pad -->
+  <rect x="7" y="15" width="7" height="3" fill="#222"/>
+  <rect x="9" y="13" width="3" height="7" fill="#222"/>
+  <!-- Action Buttons -->
+  <rect x="20" y="14" width="3" height="3" fill="#dc2626"/>
+  <rect x="24" y="16" width="3" height="3" fill="#2563eb"/>
+  <!-- Cord -->
+  <rect x="15" y="4" width="2" height="4" fill="#444"/>
+  <rect x="15" y="2" width="6" height="2" fill="#444"/>
+</svg>

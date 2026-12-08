@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Win95 Games Pack</title>
+    <link rel="stylesheet" href="shared-game.css">
+    <style>
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+            gap: 10px;
+            width: 100%;
+            align-content: start;
+        }
+        .game-tile {
+            background: #ffffff;
+            border: 2px solid;
+            border-color: var(--win-light) var(--win-black) var(--win-black) var(--win-light);
+            padding: 10px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: background 0.1s;
+        }
+        .game-tile:hover {
+            background: #eef2ff;
+        }
+        .game-tile:active {
+            border-color: var(--win-black) var(--win-light) var(--win-light) var(--win-black);
+        }
+        .game-icon {
+            font-size: 26px;
+            line-height: 1;
+        }
+        .game-name {
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .game-meta {
+            font-size: 10px;
+            color: #4b5563;
+        }
+        .game-badge {
+            font-size: 9px;
+            padding: 1px 5px;
+            border: 1px solid #000080;
+            color: #000080;
+            background: #e0e7ff;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .game-badge.soon {
+            border-color: #6b7280;
+            color: #4b5563;
+            background: #f3f4f6;
+        }
+        .win-stage {
+            justify-content: flex-start;
+            align-items: stretch;
+        }
+    </style>
+</head>
+<body>
+    <div class="win-game-shell">
+        <div class="win-toolbar">
+            <div class="win-toolbar-group">
+                <strong>🎮 C:\WINDOWS\GAMES</strong>
+            </div>
+            <div class="win-toolbar-group">
+                <span class="win-status-pill" id="games-count-pill">8 Titles</span>
+            </div>
+        </div>
+
+        <div class="win-stage">
+            <div class="games-grid" id="games-grid"></div>
+        </div>
+
+        <div class="win-statusbar">
+            <span id="games-status">Select a game to launch</span>
+            <span>Entertainment Pack</span>
+        </div>
+    </div>
+
+    <script src="game-bridge.js"></script>
+    <script>
+        const GAMES_CATALOG = [
+            { id: 'chess', icon: '♟️', name: 'Chess', meta: '2P / Minimax AI', file: 'chess.html' },
+            { id: 'checkers', icon: '🔴', name: 'Checkers', meta: '2P / Multi-Jump AI', file: 'checkers.html' },
+            { id: 'solitaire', icon: '🃏', name: 'Klondike Solitaire', meta: 'Draw 1 & Draw 3', file: 'solitaire.html' },
+            { id: 'connect4', icon: '🟡', name: 'Connect Four', meta: '7x6 vs AI', file: 'connect4.html' },
+            { id: 'sudoku', icon: '🔢', name: 'Sudoku', meta: 'Easy / Med / Hard', file: 'sudoku.html' },
+            { id: '2048', icon: '🧩', name: '2048', meta: 'Slide & Merge', ready: true },
+            { id: 'mahjong', icon: '🀄', name: 'Mahjong Solitaire', meta: 'Tile Matching', ready: true },
+            { id: 'penny-farthing', icon: '🚲', name: 'Penny Farthing', meta: 'Arcade Runner', ready: true }
+        ];
+
+        async function checkAvailability() {
+            const grid = document.getElementById('games-grid');
+            const status = document.getElementById('games-status');
+            const countPill = document.getElementById('games-count-pill');
+
+            const entries = await Promise.all(GAMES_CATALOG.map(async g => {
+                if (g.ready) return Object.assign({ available: true }, g);
+                try {
+                    const res = await fetch(g.file, { method: 'HEAD' });
+                    return Object.assign({ available: res.ok }, g);
+                } catch (e) {
+                    return Object.assign({ available: false }, g);
+                }
+            }));
+
+            const readyCount = entries.filter(e => e.available).length;
+            countPill.textContent = `${readyCount} Ready / ${entries.length} Total`;
+
+            grid.innerHTML = entries.map(g => `
+                <button type="button" class="game-tile" data-id="${g.id}" data-ready="${g.available}">
+                    <span class="game-icon">${g.icon}</span>
+                    <span class="game-name">${g.name}</span>
+                    <span class="game-meta">${g.meta}</span>
+                    <span class="game-badge ${g.available ? '' : 'soon'}">${g.available ? 'Play' : 'Coming Soon'}</span>
+                </button>
+            `).join('');
+
+            grid.querySelectorAll('.game-tile').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.id;
+                    const ready = btn.dataset.ready === 'true';
+                    if (!ready) {
+                        status.textContent = `${id.toUpperCase()} is scheduled in the next build phase.`;
+                        GameBridge.playSound('error');
+                        return;
+                    }
+                    GameBridge.playSound('click');
+                    if (window.parent && typeof window.parent.openApp === 'function') {
+                        window.parent.openApp(id);
+                    } else {
+                        const match = entries.find(e => e.id === id);
+                        if (match && match.file) window.location.href = match.file;
+                    }
+                });
+            });
+        }
+
+        checkAvailability();
+    </script>
+</body>
+</html>
