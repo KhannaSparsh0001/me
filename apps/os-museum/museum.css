@@ -229,6 +229,147 @@ html, body {
     border-color: #111827;
 }
 
+/* Phase 2 Interactive Sandboxes */
+.cli-box {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 180px;
+    gap: 6px;
+}
+.cli-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+.cli-chip {
+    background: rgba(255, 255, 255, 0.1);
+    color: inherit;
+    border: 1px solid currentColor;
+    font-family: inherit;
+    font-size: 10px;
+    padding: 2px 6px;
+    cursor: pointer;
+}
+.cli-output {
+    flex: 1 1 auto;
+    margin: 0;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    font-family: inherit;
+    font-size: 11.5px;
+    line-height: 1.4;
+}
+.cli-form {
+    display: flex;
+    align-items: center;
+    border-top: 1px dashed currentColor;
+    padding-top: 5px;
+}
+.cli-prompt { font-weight: bold; }
+.cli-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: inherit;
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+}
+
+.mac1-desktop {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border: 2px solid #000;
+    background: #ffffff;
+    color: #000;
+    font-family: Geneva, Tahoma, sans-serif;
+}
+.mac1-menubar {
+    display: flex;
+    gap: 12px;
+    padding: 3px 8px;
+    border-bottom: 2px solid #000;
+    background: #fff;
+    font-weight: bold;
+    font-size: 11px;
+}
+.mac1-workspace {
+    flex: 1;
+    position: relative;
+    padding: 10px;
+    background: repeating-conic-gradient(#d4d4d4 0% 25%, #ffffff 0% 50%) 50% / 4px 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.mac1-icons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.mac1-icon {
+    background: #fff;
+    border: 1px solid #000;
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    font-size: 10px;
+}
+.mac1-win, .mac1-calc {
+    background: #fff;
+    border: 2px solid #000;
+    box-shadow: 2px 2px 0 #000;
+    min-width: 170px;
+}
+.mac1-titlebar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 6px;
+    border-bottom: 1.5px solid #000;
+    font-weight: bold;
+    font-size: 11px;
+    background: repeating-linear-gradient(0deg, #000 0 1px, #fff 1px 3px);
+}
+.mac1-titlebar span:last-child { background: #fff; padding: 0 4px; }
+.mac1-close {
+    width: 10px;
+    height: 10px;
+    border: 1px solid #000;
+    background: #fff;
+    cursor: pointer;
+    display: inline-block;
+}
+.mac1-win-body { padding: 8px; font-size: 11px; }
+.mac1-calc-screen {
+    margin: 6px;
+    padding: 4px 6px;
+    border: 1px solid #000;
+    text-align: right;
+    font-family: monospace;
+    font-size: 13px;
+}
+.mac1-calc-keys {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3px;
+    padding: 0 6px 6px;
+}
+.mac1-key {
+    background: #fff;
+    border: 1px solid #000;
+    padding: 4px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.mac1-key:active { background: #000; color: #fff; }
+
 @media (max-width: 720px) {
     .exhibit-stage {
         grid-template-columns: 1fr;

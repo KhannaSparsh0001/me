@@ -47,6 +47,7 @@
     </div>
 
     <script src="exhibits.js"></script>
+    <script src="sandboxes.js"></script>
     <script>
     (function () {
         'use strict';
@@ -94,14 +95,18 @@
 
             sandboxTitleEl.textContent = ex.previewTitle || ex.name;
             sandboxEl.className = 'sandbox-viewport ' + (ex.skinClass || '');
-            sandboxEl.innerHTML =
-                '<div class="era-window-mock">' +
-                    '<div style="font-weight:bold; margin-bottom:6px; border-bottom:1px solid currentColor; padding-bottom:4px;">' + escapeHtml(ex.name) + ' (' + escapeHtml(ex.year) + ')</div>' +
-                    '<pre style="margin:0; white-space:pre-wrap; font-family:inherit; font-size:12px; line-height:1.45;">' + escapeHtml(ex.previewSample) + '</pre>' +
-                '</div>' +
-                '<div style="margin-top:10px; font-size:11px; opacity:0.9;">' +
-                    '<strong>Tagline:</strong> ' + escapeHtml(ex.tagline) +
-                '</div>';
+            var mounted = window.OSMuseumSandboxes && window.OSMuseumSandboxes.mount(ex, sandboxEl);
+            document.getElementById('sandbox-phase').textContent = mounted ? 'INTERACTIVE SANDBOX' : 'PREVIEW';
+            if (!mounted) {
+                sandboxEl.innerHTML =
+                    '<div class="era-window-mock">' +
+                        '<div style="font-weight:bold; margin-bottom:6px; border-bottom:1px solid currentColor; padding-bottom:4px;">' + escapeHtml(ex.name) + ' (' + escapeHtml(ex.year) + ')</div>' +
+                        '<pre style="margin:0; white-space:pre-wrap; font-family:inherit; font-size:12px; line-height:1.45;">' + escapeHtml(ex.previewSample) + '</pre>' +
+                    '</div>' +
+                    '<div style="margin-top:10px; font-size:11px; opacity:0.9;">' +
+                        '<strong>Tagline:</strong> ' + escapeHtml(ex.tagline) +
+                    '</div>';
+            }
 
             placardEl.innerHTML =
                 '<h2>' + escapeHtml(ex.name) + ' (' + escapeHtml(ex.year) + ')</h2>' +
@@ -143,6 +148,7 @@
         document.getElementById('btn-next').onclick = function () { stepExhibit(1); };
 
         document.addEventListener('keydown', function (e) {
+            if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
             if (e.key === 'ArrowLeft') stepExhibit(-1);
             else if (e.key === 'ArrowRight') stepExhibit(1);
         });
