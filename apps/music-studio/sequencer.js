@@ -17,10 +17,11 @@
         return 60 / safeBpm / spb;
     }
 
-    function MusicSequencer(audioEngine, onScheduleStep, onStepChange) {
+    function MusicSequencer(audioEngine, onScheduleStep, onStepChange, onBarWrap) {
         this.audioEngine = audioEngine;
         this.onScheduleStep = onScheduleStep || function () {};
         this.onStepChange = onStepChange || function () {};
+        this.onBarWrap = onBarWrap || function () {};
 
         this.bpm = 124;
         this.timeSig = '4/4';
@@ -89,6 +90,7 @@
             if (this.currentStep >= total) {
                 if (this.loop) {
                     this.currentStep = 0;
+                    this.onBarWrap();
                 } else {
                     this.stop();
                     break;

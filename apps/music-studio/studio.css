@@ -297,6 +297,42 @@ html, body {
     background: rgba(0, 0, 0, 0.25);
 }
 
+/* Phase 3 & 4: Pattern & Song Arranger Bar */
+.arranger-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+.song-slots {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    max-width: 100%;
+}
+.song-slot {
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.song-slot.active-bar {
+    border-color: var(--amber);
+    color: var(--amber);
+}
+
 .daw-footer {
     display: flex;
     justify-content: space-between;

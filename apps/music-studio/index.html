@@ -27,6 +27,28 @@
             </div>
         </header>
 
+        <section class="arranger-bar" aria-label="Patterns, Song Arrangement & Project">
+            <div class="t-group">
+                <select id="pattern-select" class="daw-select" aria-label="Active Pattern"></select>
+                <button type="button" class="daw-btn" id="btn-pat-new" title="New Pattern">+ Pat</button>
+                <button type="button" class="daw-btn" id="btn-pat-dup" title="Duplicate Pattern">Dup</button>
+                <button type="button" class="daw-btn" id="btn-pat-del" title="Delete Pattern">Del</button>
+                <button type="button" class="daw-btn warn" id="btn-song-mode" title="Toggle Pattern vs Song Arrangement Playback">Mode: Pattern</button>
+                <div class="song-slots" id="song-slots"></div>
+                <button type="button" class="daw-btn" id="btn-bar-add" title="Append active pattern to Song">+ Bar</button>
+            </div>
+            <div class="t-group">
+                <button type="button" class="daw-btn" id="btn-proj-new">New</button>
+                <button type="button" class="daw-btn" id="btn-proj-save">Save</button>
+                <button type="button" class="daw-btn" id="btn-proj-open">Open</button>
+                <button type="button" class="daw-btn" id="btn-exp-json">JSON</button>
+                <button type="button" class="daw-btn" id="btn-imp-json">Import</button>
+                <input type="file" id="imp-json-file" accept=".json,application/json" style="display:none;">
+                <button type="button" class="daw-btn" id="btn-exp-wav" style="color:var(--emerald);">WAV</button>
+                <button type="button" class="daw-btn" id="btn-exp-mid" style="color:var(--cyan);">MIDI</button>
+            </div>
+        </section>
+
         <main class="workspace">
             <section class="channel-rack" aria-label="Instrument Channels">
                 <div class="pane-title">
@@ -62,6 +84,7 @@
     <script src="audio-engine.js"></script>
     <script src="sequencer.js"></script>
     <script src="piano-roll.js"></script>
+    <script src="project-store.js"></script>
     <script>
     (function () {
         'use strict';
@@ -72,26 +95,36 @@
             return NOTE_NAMES[m % 12] + (Math.floor(m / 12) - 1);
         }
 
-        var channels = [
-            { id: 'lead', name: 'Lead Synth', color: '#38bdf8', waveform: 'square', volume: 0.55, attack: 0.01, decay: 0.14, sustain: 0.45, release: 0.08, delaySend: 0.25, reverbSend: 0.2, mute: false, solo: false, defaultNote: 72 },
-            { id: 'bass', name: 'Bassline', color: '#10b981', waveform: 'sawtooth', volume: 0.6, attack: 0.01, decay: 0.12, sustain: 0.5, release: 0.06, delaySend: 0.0, reverbSend: 0.08, mute: false, solo: false, defaultNote: 48 },
-            { id: 'arp',  name: 'Arp / Pad', color: '#f59e0b', waveform: 'triangle', volume: 0.5, attack: 0.02, decay: 0.18, sustain: 0.4, release: 0.12, delaySend: 0.35, reverbSend: 0.35, mute: false, solo: false, defaultNote: 67 },
-            { id: 'drm',  name: 'Noise Drums', color: '#f43f5e', waveform: 'noise', volume: 0.75, attack: 0.005, decay: 0.1, sustain: 0.1, release: 0.05, delaySend: 0.0, reverbSend: 0.12, mute: false, solo: false, defaultNote: 36 }
-        ];
+        var project = MusicProjectStore.loadAutosave() || MusicProjectStore.createDefaultProject();
+        var channels = project.channels;
+        var activePatId = project.patterns[0].id;
+        var nextNoteId = project.nextNoteId || 100;
+        var songMode = false;
+        var songBarIndex = 0;
 
-        // Starter 16-step chiptune groove (array of { id, midi, step, duration } per channel)
-        var nextNoteId = 1;
-        function mkNotes(map) {
-            return Object.keys(map).map(function (st) {
-                return { id: 'n' + (nextNoteId++), midi: map[st], step: Number(st), duration: 1 };
-            });
+        function getActivePattern() {
+            return project.patterns.find(function (p) { return p.id === activePatId; }) || project.patterns[0];
         }
-        var pattern = {
-            lead: mkNotes({ 0: 72, 2: 75, 4: 79, 7: 75, 8: 72, 10: 74, 12: 75, 14: 79 }),
-            bass: mkNotes({ 0: 48, 3: 48, 4: 51, 7: 51, 8: 46, 11: 46, 12: 43, 14: 46 }),
-            arp:  mkNotes({ 0: 60, 4: 63, 8: 67, 12: 70 }),
-            drm:  mkNotes({ 0: 36, 2: 46, 4: 42, 6: 46, 8: 36, 10: 46, 12: 42, 14: 46 })
-        };
+        var pattern = getActivePattern().tracks;
+
+        function syncProjectRefs() {
+            channels = project.channels;
+            if (!project.patterns.some(function (p) { return p.id === activePatId; })) {
+                activePatId = project.patterns[0].id;
+            }
+            pattern = getActivePattern().tracks;
+            seq.bpm = project.bpm || 124;
+            seq.timeSig = project.timeSig || '4/4';
+            document.getElementById('bpm-input').value = seq.bpm;
+            document.getElementById('timesig-select').value = seq.timeSig;
+        }
+
+        function saveAuto() {
+            project.bpm = seq.bpm;
+            project.timeSig = seq.timeSig;
+            project.nextNoteId = nextNoteId;
+            MusicProjectStore.autosave(project);
+        }
 
         var selectedCh = 'lead';
         var viewMode = 'piano-roll'; // 'piano-roll' | 'grid'
@@ -102,12 +135,20 @@
             return channels.some(function (c) { return c.solo; });
         }
 
+        function getPlaybackTracks() {
+            if (!songMode || !project.arrangement.length) return pattern;
+            var pid = project.arrangement[songBarIndex % project.arrangement.length];
+            var pat = project.patterns.find(function (p) { return p.id === pid; });
+            return pat ? pat.tracks : pattern;
+        }
+
         function onScheduleStep(step, when, stepDur) {
             var soloActive = anySolo();
+            var tracks = getPlaybackTracks();
             channels.forEach(function (ch) {
                 if (ch.mute) return;
                 if (soloActive && !ch.solo) return;
-                (pattern[ch.id] || []).forEach(function (n) {
+                (tracks[ch.id] || []).forEach(function (n) {
                     if (n.step === step) {
                         audio.triggerNote(ch, n.midi, stepDur * (n.duration || 1) * 0.9, when);
                     }
@@ -128,7 +169,13 @@
             }
         }
 
-        var seq = new MusicSequencer(audio, onScheduleStep, onStepChange);
+        function onBarWrap() {
+            if (!songMode || !project.arrangement.length) return;
+            songBarIndex = (songBarIndex + 1) % project.arrangement.length;
+            renderArranger();
+        }
+
+        var seq = new MusicSequencer(audio, onScheduleStep, onStepChange, onBarWrap);
         var pianoRoll = new MusicPianoRoll(document.getElementById('grid-scroll'), {
             onAudition: function (midi) {
                 var ch = channels.find(function (c) { return c.id === selectedCh; });
@@ -209,6 +256,7 @@
         }
 
         function renderEditor() {
+            saveAuto();
             if (viewMode === 'piano-roll') {
                 var ch = channels.find(function (c) { return c.id === selectedCh; });
                 pianoRoll.render(ch, pattern[selectedCh] || [], seq.getTotalSteps(), currentPlayStep);
@@ -378,7 +426,198 @@
             }
         });
 
+        function renderArranger() {
+            var patSel = document.getElementById('pattern-select');
+            patSel.innerHTML = project.patterns.map(function (p) {
+                return '<option value="' + p.id + '" ' + (p.id === activePatId ? 'selected' : '') + '>' + p.name + '</option>';
+            }).join('');
+
+            var slotsEl = document.getElementById('song-slots');
+            slotsEl.innerHTML = project.arrangement.map(function (pid, idx) {
+                var pat = project.patterns.find(function (p) { return p.id === pid; });
+                var label = pat ? pat.name.replace('Pattern ', 'P').slice(0, 8) : pid;
+                var isCur = songMode && idx === (songBarIndex % project.arrangement.length);
+                return '<button type="button" class="song-slot ' + (isCur ? 'active-bar' : '') + '" data-bar="' + idx + '" title="Click to cycle pattern, right-click to remove">B' + (idx + 1) + ':' + label + '</button>';
+            }).join('');
+
+            slotsEl.querySelectorAll('.song-slot').forEach(function (btn) {
+                var bIdx = parseInt(btn.dataset.bar, 10);
+                btn.onclick = function () {
+                    var curId = project.arrangement[bIdx];
+                    var pIdx = project.patterns.findIndex(function (p) { return p.id === curId; });
+                    var nextPat = project.patterns[(pIdx + 1) % project.patterns.length];
+                    project.arrangement[bIdx] = nextPat.id;
+                    saveAuto();
+                    renderArranger();
+                };
+                btn.oncontextmenu = function (e) {
+                    e.preventDefault();
+                    if (project.arrangement.length > 1) {
+                        project.arrangement.splice(bIdx, 1);
+                        saveAuto();
+                        renderArranger();
+                    }
+                };
+            });
+        }
+
+        function downloadBlob(blob, filename) {
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+        }
+
+        document.getElementById('pattern-select').onchange = function () {
+            activePatId = this.value;
+            pattern = getActivePattern().tracks;
+            pianoRoll.selectedId = null;
+            renderEditor();
+        };
+        document.getElementById('btn-pat-new').onclick = function () {
+            var newId = 'pat-' + Date.now().toString(36);
+            var tracks = {};
+            channels.forEach(function (c) { tracks[c.id] = []; });
+            project.patterns.push({ id: newId, name: 'Pattern ' + (project.patterns.length + 1), tracks: tracks });
+            activePatId = newId;
+            pattern = tracks;
+            saveAuto();
+            renderArranger();
+            renderEditor();
+        };
+        document.getElementById('btn-pat-dup').onclick = function () {
+            var src = getActivePattern();
+            var newId = 'pat-' + Date.now().toString(36);
+            var clonedTracks = JSON.parse(JSON.stringify(src.tracks));
+            project.patterns.push({ id: newId, name: src.name + ' Copy', tracks: clonedTracks });
+            activePatId = newId;
+            pattern = clonedTracks;
+            saveAuto();
+            renderArranger();
+            renderEditor();
+        };
+        document.getElementById('btn-pat-del').onclick = function () {
+            if (project.patterns.length <= 1) return;
+            var delId = activePatId;
+            project.patterns = project.patterns.filter(function (p) { return p.id !== delId; });
+            project.arrangement = project.arrangement.filter(function (id) { return id !== delId; });
+            if (!project.arrangement.length) project.arrangement.push(project.patterns[0].id);
+            activePatId = project.patterns[0].id;
+            pattern = getActivePattern().tracks;
+            saveAuto();
+            renderArranger();
+            renderEditor();
+        };
+        document.getElementById('btn-song-mode').onclick = function () {
+            songMode = !songMode;
+            songBarIndex = 0;
+            this.textContent = songMode ? 'Mode: Song' : 'Mode: Pattern';
+            this.classList.toggle('active', songMode);
+            renderArranger();
+        };
+        document.getElementById('btn-bar-add').onclick = function () {
+            project.arrangement.push(activePatId);
+            saveAuto();
+            renderArranger();
+        };
+
+        document.getElementById('btn-proj-new').onclick = function () {
+            project = MusicProjectStore.createDefaultProject();
+            activePatId = project.patterns[0].id;
+            syncProjectRefs();
+            saveAuto();
+            renderChannels();
+            renderArranger();
+            renderEditor();
+            document.getElementById('daw-status').textContent = 'Created new project';
+        };
+        document.getElementById('btn-proj-save').onclick = function () {
+            var name = prompt('Save project as:', project.name || 'Neon Chiptune');
+            if (!name) return;
+            var savedName = MusicProjectStore.saveNamed(name, project);
+            saveAuto();
+            document.getElementById('daw-status').textContent = 'Saved "' + savedName + '"';
+        };
+        document.getElementById('btn-proj-open').onclick = function () {
+            var lib = MusicProjectStore.listSaved();
+            var names = Object.keys(lib);
+            if (!names.length) {
+                alert('No saved projects in browser storage yet.');
+                return;
+            }
+            var pick = prompt('Enter project name to open:\n' + names.join(', '), names[0]);
+            if (!pick) return;
+            var loaded = MusicProjectStore.loadNamed(pick);
+            if (!loaded) { alert('Project not found.'); return; }
+            project = loaded;
+            activePatId = project.patterns[0].id;
+            syncProjectRefs();
+            saveAuto();
+            renderChannels();
+            renderArranger();
+            renderEditor();
+            document.getElementById('daw-status').textContent = 'Opened "' + project.name + '"';
+        };
+        document.getElementById('btn-exp-json').onclick = function () {
+            saveAuto();
+            var slug = (project.name || 'project').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+            downloadBlob(new Blob([JSON.stringify(project, null, 2)], { type: 'application/json' }), slug + '.json');
+        };
+        document.getElementById('btn-imp-json').onclick = function () {
+            document.getElementById('imp-json-file').click();
+        };
+        document.getElementById('imp-json-file').onchange = function (e) {
+            var file = e.target.files && e.target.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function () {
+                try {
+                    var parsed = JSON.parse(reader.result);
+                    if (!parsed || !Array.isArray(parsed.patterns) || !Array.isArray(parsed.channels)) {
+                        throw new Error('Invalid project JSON');
+                    }
+                    project = parsed;
+                    activePatId = project.patterns[0].id;
+                    syncProjectRefs();
+                    saveAuto();
+                    renderChannels();
+                    renderArranger();
+                    renderEditor();
+                    document.getElementById('daw-status').textContent = 'Imported "' + (project.name || file.name) + '"';
+                } catch (err) {
+                    alert('Failed to import JSON: ' + err.message);
+                }
+            };
+            reader.readAsText(file);
+        };
+        document.getElementById('btn-exp-wav').onclick = async function () {
+            var btn = this;
+            btn.disabled = true;
+            document.getElementById('daw-status').textContent = 'Rendering WAV offline...';
+            try {
+                var wavBytes = await MusicProjectStore.renderProjectToWav(project, seq.getTotalSteps(), seq.getStepDuration());
+                var slug = (project.name || 'track').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+                downloadBlob(new Blob([wavBytes], { type: 'audio/wav' }), slug + '.wav');
+                document.getElementById('daw-status').textContent = 'Exported WAV!';
+            } catch (err) {
+                document.getElementById('daw-status').textContent = 'WAV export failed: ' + err.message;
+            } finally {
+                btn.disabled = false;
+            }
+        };
+        document.getElementById('btn-exp-mid').onclick = function () {
+            var cfg = MusicSequencerUtils.TIME_SIGNATURES[seq.timeSig] || MusicSequencerUtils.TIME_SIGNATURES['4/4'];
+            var midBytes = MusicProjectStore.exportMidiBytes(project, cfg.totalSteps, cfg.stepsPerBeat);
+            var slug = (project.name || 'track').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+            downloadBlob(new Blob([midBytes], { type: 'audio/midi' }), slug + '.mid');
+            document.getElementById('daw-status').textContent = 'Exported MIDI (.mid)!';
+        };
+
+        syncProjectRefs();
         renderChannels();
+        renderArranger();
         renderEditor();
         drawScope();
     })();
