@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Win95 Checkers</title>
+    <link rel="stylesheet" href="shared-game.css">
+    <style>
+        .checkers-board {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+        }
+        .csq {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .csq.light { background: #f3e4c8; }
+        .csq.dark  { background: #5c4033; }
+        .csq.selected { background: #eab308 !important; }
+        .csq.legal-target::after {
+            content: '';
+            width: 34%;
+            height: 34%;
+            border-radius: 50%;
+            background: rgba(56, 189, 248, 0.78);
+            border: 2px solid #ffffff;
+            position: absolute;
+            pointer-events: none;
+        }
+        .checker-piece {
+            width: 76%;
+            height: 76%;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: clamp(14px, 3.5vw, 22px);
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.35);
+            border: 2px solid rgba(0, 0, 0, 0.55);
+            pointer-events: none;
+        }
+        .checker-piece.r { background: radial-gradient(circle at 35% 30%, #f87171, #b91c1c); color: #fef08a; }
+        .checker-piece.b { background: radial-gradient(circle at 35% 30%, #4b5563, #111827); color: #fde047; }
+    </style>
+</head>
+<body>
+    <div class="win-game-shell">
+        <div class="win-toolbar">
+            <div class="win-toolbar-group">
+                <button type="button" class="win-btn" id="btn-new">New</button>
+                <button type="button" class="win-btn" id="btn-undo">Undo</button>
+            </div>
+            <div class="win-toolbar-group">
+                <select id="mode-select" class="win-select" aria-label="Game Mode">
+                    <option value="ai-3">vs AI (Easy)</option>
+                    <option value="ai-5" selected>vs AI (Medium)</option>
+                    <option value="2p">2-Player</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="win-stage">
+            <div id="checkers-board" class="win-board-square checkers-board" role="grid" aria-label="Checkers Board"></div>
+        </div>
+
+        <div class="win-statusbar">
+            <span id="checkers-status" class="win-status-pill">Red to move</span>
+            <span id="checkers-counts">Red: 12 · Black: 12</span>
+        </div>
+    </div>
+
+    <script src="game-bridge.js"></script>
+    <script>
+    (function () {
+        'use strict';
+
+        function createInitialState() {
+            var b = Array.from({ length: 8 }, function () { return Array(8).fill(null); });
+            for (var r = 0; r < 8; r++) {
+                for (var c = 0; c < 8; c++) {
+                    if ((r + c) % 2 === 1) {
+                        if (r < 3) b[r][c] = 'b';
+                        else if (r > 4) b[r][c] = 'r';
+                    }
+                }
+            }
+            return { board: b, turn: 'r', chainPiece: null, history: [] };
+        }
+
+        function cloneBoard(b) {
+            return b.map(function (row) { return row.slice(); });
+        }
+
+        function owner(p) { return p ? p.toLowerCase() : null; }
+        function isKing(p) { return p === 'R' || p === 'B'; }
+        function inBounds(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+
+        function pieceDirs(p) {
+            if (isKing(p)) return [[-1,-1],[-1,1],[1,-1],[1,1]];
+            return p === 'r' ? [[-1,-1],[-1,1]] : [[1,-1],[1,1]];
+        }
+
+        function getCapturesForPiece(b, r, c) {
+            var p = b[r][c];
+            if (!p) return [];
+            var me = owner(p);
+            var caps = [];
+            pieceDirs(p).forEach(function (d) {
+                var mr = r + d[0], mc = c + d[1];
+                var lr = r + 2 * d[0], lc = c + 2 * d[1];
+                if (inBounds(lr, lc) && b[mr][mc] && owner(b[mr][mc]) !== me && !b[lr][lc]) {
+                    caps.push({ fr: r, fc: c, tr: lr, tc: lc, capR: mr, capC: mc });
+                }
+            });
+            return caps;
+        }
+
+        function getLegalMoves(s) {
+            var b = s.board;
+            if (s.chainPiece) {
+                return getCapturesForPiece(b, s.chainPiece[0], s.chainPiece[1]);
+            }
+            var captures = [];
+            var quiets = [];
+            for (var r = 0; r < 8; r++) {
+                for (var c = 0; c < 8; c++) {
+                    var p = b[r][c];
+                    if (!p || owner(p) !== s.turn) continue;
+                    var pc = getCapturesForPiece(b, r, c);
+                    if (pc.length) {
+                        captures.push.apply(captures, pc);
+                    } else if (!captures.length) {
+                        pieceDirs(p).forEach(function (d) {
+                            var nr = r + d[0], nc = c + d[1];
+                            if (inBounds(nr, nc) && !b[nr][nc]) {
+                                quiets.push({ fr: r, fc: c, tr: nr, tc: nc });
+                            }
+                        });
+                    }
+                }
+            }
+            return captures.length ? captures : quiets;
+        }
+
+        function applyMove(s, m) {
+            var nb = cloneBoard(s.board);
+            var p = nb[m.fr][m.fc];
+            nb[m.fr][m.fc] = null;
+            if (m.capR !== undefined) {
+                nb[m.capR][m.capC] = null;
+            }
+            var promoted = false;
+            if (p === 'r' && m.tr === 0) { p = 'R'; promoted = true; }
+            if (p === 'b' && m.tr === 7) { p = 'B'; promoted = true; }
+            nb[m.tr][m.tc] = p;
+
+            if (m.capR !== undefined && !promoted) {
+                var followUps = getCapturesForPiece(nb, m.tr, m.tc);
+                if (followUps.length > 0) {
+                    return { board: nb, turn: s.turn, chainPiece: [m.tr, m.tc] };
+                }
+            }
+            return { board: nb, turn: s.turn === 'r' ? 'b' : 'r', chainPiece: null };
+        }
+
+        function evaluateBoard(b) {
+            var score = 0;
+            for (var r = 0; r < 8; r++) {
+                for (var c = 0; c < 8; c++) {
+                    var p = b[r][c];
+                    if (!p) continue;
+                    var val = isKing(p) ? 180 : (100 + (owner(p) === 'r' ? (7 - r) * 4 : r * 4));
+                    if (c >= 2 && c <= 5) val += 6;
+                    score += owner(p) === 'r' ? val : -val;
+                }
+            }
+            return score;
+        }
+
+        function alphabeta(s, depth, alpha, beta, maximizing) {
+            var moves = getLegalMoves(s);
+            if (!moves.length) {
+                return maximizing ? (-10000 - depth) : (10000 + depth);
+            }
+            if (depth === 0) return evaluateBoard(s.board);
+
+            if (maximizing) {
+                var best = -Infinity;
+                for (var i = 0; i < moves.length; i++) {
+                    var next = applyMove(s, moves[i]);
+                    var val = alphabeta(next, depth - 1, alpha, beta, next.turn === 'r');
+                    if (val > best) best = val;
+                    if (best > alpha) alpha = best;
+                    if (beta <= alpha) break;
+                }
+                return best;
+            } else {
+                var best = Infinity;
+                for (var i = 0; i < moves.length; i++) {
+                    var next = applyMove(s, moves[i]);
+                    var val = alphabeta(next, depth - 1, alpha, beta, next.turn === 'r');
+                    if (val < best) best = val;
+                    if (best < beta) beta = best;
+                    if (beta <= alpha) break;
+                }
+                return best;
+            }
+        }
+
+        function pickBestAiMove(s, depth) {
+            var moves = getLegalMoves(s);
+            if (!moves.length) return null;
+            var maximizing = s.turn === 'r';
+            var bestMove = moves[0];
+            var bestScore = maximizing ? -Infinity : Infinity;
+            for (var i = 0; i < moves.length; i++) {
+                var next = applyMove(s, moves[i]);
+                var score = alphabeta(next, depth - 1, -Infinity, Infinity, next.turn === 'r');
+                if (maximizing ? (score > bestScore) : (score < bestScore)) {
+                    bestScore = score;
+                    bestMove = moves[i];
+                }
+            }
+            return bestMove;
+        }
+
+        if (typeof window !== 'undefined') {
+            window.CheckersEngine = {
+                createInitialState: createInitialState,
+                getLegalMoves: getLegalMoves,
+                applyMove: applyMove,
+                pickBestAiMove: pickBestAiMove
+            };
+        }
+
+        if (typeof document === 'undefined') return;
+
+        var boardEl = document.getElementById('checkers-board');
+        var statusEl = document.getElementById('checkers-status');
+        var countsEl = document.getElementById('checkers-counts');
+        var modeSel = document.getElementById('mode-select');
+
+        var state = createInitialState();
+        var selected = null;
+        var aiBusy = false;
+
+        function persist() {
+            GameBridge.saveState('checkers', {
+                board: state.board,
+                turn: state.turn,
+                chainPiece: state.chainPiece,
+                history: state.history.slice(-30),
+                mode: modeSel.value
+            });
+        }
+
+        function restore() {
+            var saved = GameBridge.loadState('checkers');
+            if (saved && Array.isArray(saved.board) && saved.board.length === 8) {
+                state = {
+                    board: saved.board,
+                    turn: saved.turn || 'r',
+                    chainPiece: saved.chainPiece || null,
+                    history: Array.isArray(saved.history) ? saved.history : []
+                };
+                if (saved.mode) modeSel.value = saved.mode;
+                if (state.chainPiece) selected = state.chainPiece;
+            }
+        }
+
+        function commitMove(move) {
+            state.history.push({ board: cloneBoard(state.board), turn: state.turn, chainPiece: state.chainPiece });
+            var next = applyMove(state, move);
+            state.board = next.board;
+            state.turn = next.turn;
+            state.chainPiece = next.chainPiece;
+            selected = state.chainPiece ? state.chainPiece.slice() : null;
+            GameBridge.playSound('click');
+            persist();
+            render();
+            maybeTriggerAi();
+        }
+
+        function maybeTriggerAi() {
+            var mode = modeSel.value;
+            if (!mode.startsWith('ai-') || state.turn !== 'b') return;
+            var moves = getLegalMoves(state);
+            if (!moves.length) return;
+            aiBusy = true;
+            statusEl.textContent = 'AI thinking...';
+            var depth = parseInt(mode.split('-')[1], 10) || 4;
+            setTimeout(function () {
+                var mv = pickBestAiMove(state, depth);
+                aiBusy = false;
+                if (mv) commitMove(mv);
+            }, 90);
+        }
+
+        function onSquareClick(r, c) {
+            if (aiBusy) return;
+            var moves = getLegalMoves(state);
+            if (!moves.length) return;
+
+            if (selected) {
+                var mv = moves.find(function (m) {
+                    return m.fr === selected[0] && m.fc === selected[1] && m.tr === r && m.tc === c;
+                });
+                if (mv) {
+                    commitMove(mv);
+                    return;
+                }
+            }
+
+            if (state.chainPiece) {
+                selected = state.chainPiece.slice();
+            } else if (state.board[r][c] && owner(state.board[r][c]) === state.turn) {
+                selected = [r, c];
+            } else {
+                selected = null;
+            }
+            render();
+        }
+
+        function render() {
+            var moves = getLegalMoves(state);
+            var rCount = 0, bCount = 0;
+            for (var r = 0; r < 8; r++) {
+                for (var c = 0; c < 8; c++) {
+                    var p = state.board[r][c];
+                    if (owner(p) === 'r') rCount++;
+                    else if (owner(p) === 'b') bCount++;
+                }
+            }
+            countsEl.textContent = 'Red: ' + rCount + ' · Black: ' + bCount;
+
+            if (!moves.length) {
+                statusEl.textContent = (state.turn === 'r' ? 'Black' : 'Red') + ' Wins!';
+            } else {
+                var mustJump = moves[0].capR !== undefined;
+                statusEl.textContent = (state.turn === 'r' ? 'Red' : 'Black') + ' to move' + (mustJump ? ' (Jump!)' : '');
+            }
+
+            var targetMap = {};
+            if (selected) {
+                moves.forEach(function (m) {
+                    if (m.fr === selected[0] && m.fc === selected[1]) {
+                        targetMap[m.tr + ',' + m.tc] = true;
+                    }
+                });
+            }
+
+            boardEl.innerHTML = '';
+            for (var r = 0; r < 8; r++) {
+                for (var c = 0; c < 8; c++) {
+                    var sq = document.createElement('div');
+                    var isDark = (r + c) % 2 === 1;
+                    sq.className = 'csq ' + (isDark ? 'dark' : 'light');
+                    if (selected && selected[0] === r && selected[1] === c) sq.classList.add('selected');
+                    if (targetMap[r + ',' + c]) sq.classList.add('legal-target');
+
+                    var p = state.board[r][c];
+                    if (p) {
+                        var piece = document.createElement('div');
+                        piece.className = 'checker-piece ' + owner(p);
+                        if (isKing(p)) piece.textContent = '♛';
+                        sq.appendChild(piece);
+                    }
+                    (function (rr, cc) {
+                        sq.addEventListener('click', function () { onSquareClick(rr, cc); });
+                    })(r, c);
+                    boardEl.appendChild(sq);
+                }
+            }
+        }
+
+        document.getElementById('btn-new').onclick = function () {
+            if (aiBusy) return;
+            state = createInitialState();
+            selected = null;
+            persist();
+            render();
+        };
+
+        document.getElementById('btn-undo').onclick = function () {
+            if (aiBusy || !state.history.length) return;
+            var prev = state.history.pop();
+            while (modeSel.value.startsWith('ai-') && prev.turn === 'b' && state.history.length) {
+                prev = state.history.pop();
+            }
+            state = Object.assign(prev, { history: state.history });
+            selected = state.chainPiece ? state.chainPiece.slice() : null;
+            persist();
+            render();
+        };
+
+        modeSel.onchange = persist;
+
+        restore();
+        render();
+    })();
+    </script>
+</body>
+</html>
