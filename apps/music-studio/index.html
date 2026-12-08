@@ -38,7 +38,15 @@
 
             <section class="sequencer-pane" aria-label="Step Sequencer">
                 <div class="pane-title">
-                    <span id="grid-title">4-Channel Tracker Grid (Click cells to toggle notes)</span>
+                    <div class="t-group">
+                        <button type="button" class="daw-btn active" id="view-pr" style="padding:2px 8px;">Piano Roll</button>
+                        <button type="button" class="daw-btn" id="view-grid" style="padding:2px 8px;">Step Grid</button>
+                        <select id="snap-select" class="daw-select" style="padding:2px 4px;" aria-label="Snap to Grid">
+                            <option value="1" selected>Snap 1/16</option>
+                            <option value="2">Snap 1/8</option>
+                            <option value="4">Snap 1/4</option>
+                        </select>
+                    </div>
                     <button type="button" class="daw-btn" id="btn-clear" style="padding:2px 8px;">Clear Pattern</button>
                 </div>
                 <div class="grid-scroll" id="grid-scroll"></div>
@@ -53,6 +61,7 @@
 
     <script src="audio-engine.js"></script>
     <script src="sequencer.js"></script>
+    <script src="piano-roll.js"></script>
     <script>
     (function () {
         'use strict';
@@ -70,15 +79,22 @@
             { id: 'drm',  name: 'Noise Drums', color: '#f43f5e', waveform: 'noise', volume: 0.75, attack: 0.005, decay: 0.1, sustain: 0.1, release: 0.05, delaySend: 0.0, reverbSend: 0.12, mute: false, solo: false, defaultNote: 36 }
         ];
 
-        // Starter 16-step chiptune groove
+        // Starter 16-step chiptune groove (array of { id, midi, step, duration } per channel)
+        var nextNoteId = 1;
+        function mkNotes(map) {
+            return Object.keys(map).map(function (st) {
+                return { id: 'n' + (nextNoteId++), midi: map[st], step: Number(st), duration: 1 };
+            });
+        }
         var pattern = {
-            lead: { 0: 72, 2: 75, 4: 79, 7: 75, 8: 72, 10: 74, 12: 75, 14: 79 },
-            bass: { 0: 48, 3: 48, 4: 51, 7: 51, 8: 46, 11: 46, 12: 43, 14: 46 },
-            arp:  { 0: 60, 4: 63, 8: 67, 12: 70 },
-            drm:  { 0: 36, 2: 46, 4: 42, 6: 46, 8: 36, 10: 46, 12: 42, 14: 46 }
+            lead: mkNotes({ 0: 72, 2: 75, 4: 79, 7: 75, 8: 72, 10: 74, 12: 75, 14: 79 }),
+            bass: mkNotes({ 0: 48, 3: 48, 4: 51, 7: 51, 8: 46, 11: 46, 12: 43, 14: 46 }),
+            arp:  mkNotes({ 0: 60, 4: 63, 8: 67, 12: 70 }),
+            drm:  mkNotes({ 0: 36, 2: 46, 4: 42, 6: 46, 8: 36, 10: 46, 12: 42, 14: 46 })
         };
 
         var selectedCh = 'lead';
+        var viewMode = 'piano-roll'; // 'piano-roll' | 'grid'
         var currentPlayStep = -1;
         var audio = new MusicAudioEngine();
 
@@ -91,21 +107,61 @@
             channels.forEach(function (ch) {
                 if (ch.mute) return;
                 if (soloActive && !ch.solo) return;
-                var note = pattern[ch.id] && pattern[ch.id][step];
-                if (typeof note === 'number') {
-                    audio.triggerNote(ch, note, stepDur * 0.85, when);
-                }
+                (pattern[ch.id] || []).forEach(function (n) {
+                    if (n.step === step) {
+                        audio.triggerNote(ch, n.midi, stepDur * (n.duration || 1) * 0.9, when);
+                    }
+                });
             });
         }
 
         function onStepChange(step) {
             currentPlayStep = step;
-            document.querySelectorAll('.step-num, .step-cell').forEach(function (el) {
-                el.classList.toggle('now', Number(el.dataset.step) === step);
-            });
+            if (viewMode === 'grid') {
+                document.querySelectorAll('.step-num, .step-cell').forEach(function (el) {
+                    el.classList.toggle('now', Number(el.dataset.step) === step);
+                });
+            } else {
+                var ph = document.querySelector('.pr-playhead');
+                if (ph) ph.style.left = (Math.max(0, step) * pianoRoll.cellW) + 'px';
+                else if (step >= 0) renderEditor();
+            }
         }
 
         var seq = new MusicSequencer(audio, onScheduleStep, onStepChange);
+        var pianoRoll = new MusicPianoRoll(document.getElementById('grid-scroll'), {
+            onAudition: function (midi) {
+                var ch = channels.find(function (c) { return c.id === selectedCh; });
+                if (ch) audio.triggerNote(ch, midi, 0.16);
+            },
+            onAddNote: function (midi, step, dur) {
+                var arr = pattern[selectedCh];
+                var existing = arr.find(function (n) { return n.midi === midi && n.step === step; });
+                if (existing) {
+                    pattern[selectedCh] = arr.filter(function (n) { return n.id !== existing.id; });
+                    renderEditor();
+                    return null;
+                }
+                var created = { id: 'n' + (nextNoteId++), midi: midi, step: step, duration: dur || 1 };
+                arr.push(created);
+                var ch = channels.find(function (c) { return c.id === selectedCh; });
+                if (ch) audio.triggerNote(ch, midi, 0.14);
+                renderEditor();
+                return created;
+            },
+            onDeleteNote: function (id) {
+                pattern[selectedCh] = pattern[selectedCh].filter(function (n) { return n.id !== id; });
+                renderEditor();
+            },
+            onUpdateNote: function (id, patch) {
+                var n = pattern[selectedCh].find(function (x) { return x.id === id; });
+                if (n) {
+                    Object.assign(n, patch);
+                    renderEditor();
+                }
+            },
+            onSelectChange: function () { renderEditor(); }
+        });
 
         function renderChannels() {
             var list = document.getElementById('channels-list');
@@ -132,7 +188,7 @@
             }).join('');
 
             list.querySelectorAll('.ch-card').forEach(function (card) {
-                card.onclick = function () { selectedCh = card.dataset.ch; renderChannels(); };
+                card.onclick = function () { selectedCh = card.dataset.ch; renderChannels(); renderEditor(); };
             });
             list.querySelectorAll('[data-act]').forEach(function (btn) {
                 btn.onclick = function (e) {
@@ -147,9 +203,18 @@
                     var ch = channels.find(function (c) { return c.id === inp.dataset.ch; });
                     if (!ch) return;
                     ch[inp.dataset.prop] = inp.tagName === 'SELECT' ? inp.value : parseFloat(inp.value);
-                    if (inp.tagName === 'SELECT') renderGrid();
+                    if (inp.tagName === 'SELECT') renderEditor();
                 };
             });
+        }
+
+        function renderEditor() {
+            if (viewMode === 'piano-roll') {
+                var ch = channels.find(function (c) { return c.id === selectedCh; });
+                pianoRoll.render(ch, pattern[selectedCh] || [], seq.getTotalSteps(), currentPlayStep);
+            } else {
+                renderGrid();
+            }
         }
 
         function renderGrid() {
@@ -167,11 +232,11 @@
                 var row = '<div class="track-row" style="grid-template-columns:' + colsStyle + '; --ch-color:' + ch.color + ';">';
                 row += '<div style="font-weight:bold; color:' + ch.color + '; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + ch.name + '</div>';
                 for (var s = 0; s < total; s++) {
-                    var note = pattern[ch.id][s];
-                    var isOn = typeof note === 'number';
+                    var noteObj = (pattern[ch.id] || []).find(function (n) { return n.step === s; });
+                    var isOn = !!noteObj;
                     var beatStart = (s % 4 === 0) ? ' beat-start' : '';
                     row += '<button type="button" class="step-cell' + beatStart + (isOn ? ' on' : '') + (s === currentPlayStep ? ' now' : '') + '" data-ch="' + ch.id + '" data-step="' + s + '">' +
-                        (isOn ? midiLabel(note, ch.waveform) : '·') + '</button>';
+                        (isOn ? midiLabel(noteObj.midi, ch.waveform) : '·') + '</button>';
                 }
                 row += '</div>';
                 return row;
@@ -183,15 +248,16 @@
                     var cid = btn.dataset.ch;
                     var st = parseInt(btn.dataset.step, 10);
                     var ch = channels.find(function (c) { return c.id === cid; });
-                    if (typeof pattern[cid][st] === 'number') {
-                        delete pattern[cid][st];
+                    var existing = pattern[cid].find(function (n) { return n.step === st; });
+                    if (existing) {
+                        pattern[cid] = pattern[cid].filter(function (n) { return n.id !== existing.id; });
                     } else {
                         var cycleNotes = ch.waveform === 'noise' ? [36, 42, 46] : [ch.defaultNote, ch.defaultNote + 3, ch.defaultNote + 7];
                         var pick = cycleNotes[st % cycleNotes.length];
-                        pattern[cid][st] = pick;
+                        pattern[cid].push({ id: 'n' + (nextNoteId++), midi: pick, step: st, duration: 1 });
                         audio.triggerNote(ch, pick, 0.14);
                     }
-                    renderGrid();
+                    renderEditor();
                 };
             });
         }
@@ -242,22 +308,78 @@
         };
         document.getElementById('timesig-select').onchange = function () {
             seq.timeSig = this.value;
-            renderGrid();
+            renderEditor();
+        };
+        document.getElementById('view-pr').onclick = function () {
+            viewMode = 'piano-roll';
+            this.classList.add('active');
+            document.getElementById('view-grid').classList.remove('active');
+            renderEditor();
+        };
+        document.getElementById('view-grid').onclick = function () {
+            viewMode = 'grid';
+            this.classList.add('active');
+            document.getElementById('view-pr').classList.remove('active');
+            renderEditor();
+        };
+        document.getElementById('snap-select').onchange = function () {
+            pianoRoll.snap = parseInt(this.value, 10) || 1;
         };
         document.getElementById('btn-clear').onclick = function () {
-            channels.forEach(function (c) { pattern[c.id] = {}; });
-            renderGrid();
+            channels.forEach(function (c) { pattern[c.id] = []; });
+            renderEditor();
         };
         document.addEventListener('keydown', function (e) {
-            if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT') {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+            if (e.code === 'Space') {
                 e.preventDefault();
                 if (seq.isPlaying) document.getElementById('btn-pause').click();
                 else document.getElementById('btn-play').click();
+                return;
+            }
+            if (viewMode !== 'piano-roll' || !pianoRoll.selectedId) return;
+            var arr = pattern[selectedCh];
+            var sel = arr.find(function (n) { return n.id === pianoRoll.selectedId; });
+            if (!sel) return;
+            if (e.key === 'Delete' || e.key === 'Backspace') {
+                e.preventDefault();
+                pattern[selectedCh] = arr.filter(function (n) { return n.id !== sel.id; });
+                pianoRoll.selectedId = null;
+                renderEditor();
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                sel.midi = Math.min(pianoRoll.maxMidi, sel.midi + 1);
+                var chU = channels.find(function (c) { return c.id === selectedCh; });
+                if (chU) audio.triggerNote(chU, sel.midi, 0.14);
+                renderEditor();
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                sel.midi = Math.max(pianoRoll.minMidi, sel.midi - 1);
+                var chD = channels.find(function (c) { return c.id === selectedCh; });
+                if (chD) audio.triggerNote(chD, sel.midi, 0.14);
+                renderEditor();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                sel.step = Math.max(0, sel.step - pianoRoll.snap);
+                renderEditor();
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                sel.step = Math.min(seq.getTotalSteps() - 1, sel.step + pianoRoll.snap);
+                renderEditor();
+            } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
+                e.preventDefault();
+                var nextStep = sel.step + (sel.duration || 1);
+                if (nextStep < seq.getTotalSteps()) {
+                    var dup = { id: 'n' + (nextNoteId++), midi: sel.midi, step: nextStep, duration: sel.duration || 1 };
+                    arr.push(dup);
+                    pianoRoll.selectedId = dup.id;
+                    renderEditor();
+                }
             }
         });
 
         renderChannels();
-        renderGrid();
+        renderEditor();
         drawScope();
     })();
     </script>

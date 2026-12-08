@@ -216,6 +216,87 @@ html, body {
     outline: 2px solid var(--amber);
 }
 
+/* Phase 2: Piano Roll */
+.pr-wrap {
+    display: flex;
+    border: 1px solid var(--border);
+    background: #0b0f17;
+    overflow: auto;
+    max-height: 100%;
+    position: relative;
+}
+.pr-keys {
+    position: sticky;
+    left: 0;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    border-right: 2px solid var(--border);
+}
+.pr-key {
+    width: 46px;
+    height: 20px;
+    border: none;
+    border-bottom: 1px solid #334155;
+    font-family: inherit;
+    font-size: 9px;
+    font-weight: 700;
+    text-align: right;
+    padding-right: 4px;
+    cursor: pointer;
+}
+.pr-key.white { background: #e2e8f0; color: #0f172a; }
+.pr-key.black { background: #1e293b; color: #94a3b8; }
+.pr-canvas {
+    position: relative;
+    flex-shrink: 0;
+}
+.pr-cell {
+    position: absolute;
+    border-right: 1px solid #1e293b;
+    border-bottom: 1px solid #1e293b;
+}
+.pr-cell.dark-row { background: rgba(0, 0, 0, 0.28); }
+.pr-cell.beat { border-left: 1px solid #475569; }
+.pr-playhead {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: rgba(245, 158, 11, 0.16);
+    border-left: 2px solid var(--amber);
+    pointer-events: none;
+    z-index: 3;
+}
+.pr-note {
+    position: absolute;
+    z-index: 4;
+    border-radius: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: #090d16;
+    font-size: 9px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    padding-left: 4px;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+.pr-note.selected {
+    outline: 2px solid #ffffff;
+    z-index: 5;
+}
+.pr-resize {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 7px;
+    cursor: ew-resize;
+    background: rgba(0, 0, 0, 0.25);
+}
+
 .daw-footer {
     display: flex;
     justify-content: space-between;
