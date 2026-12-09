@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Win95 Sudoku</title>
+    <link rel="stylesheet" href="shared-game.css">
+    <style>
+        .sdk-layout {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+        }
+        .sdk-grid {
+            width: min(90vw, 56vh, 380px);
+            height: min(90vw, 56vh, 380px);
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            grid-template-rows: repeat(9, 1fr);
+            border: 2.5px solid #000000;
+            background: #ffffff;
+            box-shadow: 2px 2px 0 rgba(0,0,0,0.25);
+        }
+        .sdk-cell {
+            border-right: 1px solid #9ca3af;
+            border-bottom: 1px solid #9ca3af;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(14px, 3.8vw, 20px);
+            font-weight: bold;
+            cursor: pointer;
+            position: relative;
+            background: #ffffff;
+        }
+        .sdk-cell:nth-child(9n) { border-right: none; }
+        .sdk-cell:nth-child(n+73) { border-bottom: none; }
+        .sdk-cell.box-right { border-right: 2px solid #000000; }
+        .sdk-cell.box-bottom { border-bottom: 2px solid #000000; }
+        .sdk-cell.given { color: #111827; background: #f3f4f6; }
+        .sdk-cell.user { color: #000080; }
+        .sdk-cell.peer { background: #eff6ff; }
+        .sdk-cell.same-num { background: #dbeafe; }
+        .sdk-cell.selected { background: #fef08a !important; outline: 2px solid #000080; z-index: 2; }
+        .sdk-cell.conflict { background: #fee2e2 !important; color: #dc2626 !important; }
+        .sdk-notes {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            width: 100%;
+            height: 100%;
+            font-size: clamp(7px, 1.6vw, 9px);
+            font-weight: normal;
+            color: #4b5563;
+            line-height: 1;
+            padding: 1px;
+        }
+        .sdk-notes span {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sdk-pad {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+            width: min(90vw, 380px);
+        }
+        .sdk-pad .win-btn {
+            min-height: 34px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="win-game-shell">
+        <div class="win-toolbar">
+            <div class="win-toolbar-group">
+                <button type="button" class="win-btn" id="btn-new">New</button>
+                <button type="button" class="win-btn" id="btn-notes">Notes: OFF</button>
+                <button type="button" class="win-btn" id="btn-hint">Hint</button>
+            </div>
+            <div class="win-toolbar-group">
+                <select id="diff-select" class="win-select" aria-label="Difficulty">
+                    <option value="easy">Easy</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="hard">Hard</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="win-stage">
+            <div class="sdk-layout">
+                <div id="sdk-grid" class="sdk-grid" role="grid" aria-label="Sudoku Grid"></div>
+                <div id="sdk-pad" class="sdk-pad"></div>
+            </div>
+        </div>
+
+        <div class="win-statusbar">
+            <span id="sdk-status" class="win-status-pill">Select a cell</span>
+            <span id="sdk-meta">Clues left: --</span>
+        </div>
+    </div>
+
+    <script src="game-bridge.js"></script>
+    <script>
+    (function () {
+        'use strict';
+
+        function shuffle(arr) {
+            var a = arr.slice();
+            for (var i = a.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var t = a[i]; a[i] = a[j]; a[j] = t;
+            }
+            return a;
+        }
+
+        function isValidPlacement(board, r, c, num) {
+            for (var i = 0; i < 9; i++) {
+                if (i !== c && board[r][i] === num) return false;
+                if (i !== r && board[i][c] === num) return false;
+            }
+            var br = Math.floor(r / 3) * 3, bc = Math.floor(c / 3) * 3;
+            for (var dr = 0; dr < 3; dr++) {
+                for (var dc = 0; dc < 3; dc++) {
+                    var rr = br + dr, cc = bc + dc;
+                    if ((rr !== r || cc !== c) && board[rr][cc] === num) return false;
+                }
+            }
+            return true;
+        }
+
+        function solveBoard(board) {
+            for (var r = 0; r < 9; r++) {
+                for (var c = 0; c < 9; c++) {
+                    if (board[r][c] === 0) {
+                        var nums = shuffle([1,2,3,4,5,6,7,8,9]);
+                        for (var i = 0; i < nums.length; i++) {
+                            if (isValidPlacement(board, r, c, nums[i])) {
+                                board[r][c] = nums[i];
+                                if (solveBoard(board)) return true;
+                                board[r][c] = 0;
+                            }
+                        }
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        function countSolutions(board, limit) {
+            limit = limit || 2;
+            var bestR = -1, bestC = -1, bestCands = null;
+            for (var r = 0; r < 9; r++) {
+                for (var c = 0; c < 9; c++) {
+                    if (board[r][c] === 0) {
+                        var cands = [];
+                        for (var n = 1; n <= 9; n++) {
+                            if (isValidPlacement(board, r, c, n)) cands.push(n);
+                        }
+                        if (!cands.length) return 0;
+                        if (!bestCands || cands.length < bestCands.length) {
+                            bestR = r; bestC = c; bestCands = cands;
+                            if (cands.length === 1) break;
+                        }
+                    }
+                }
+                if (bestCands && bestCands.length === 1) break;
+            }
+            if (bestR === -1) return 1;
+
+            var total = 0;
+            for (var i = 0; i < bestCands.length; i++) {
+                board[bestR][bestC] = bestCands[i];
+                total += countSolutions(board, limit - total);
+                board[bestR][bestC] = 0;
+                if (total >= limit) return total;
+            }
+            return total;
+        }
+
+        function cloneBoard(b) {
+            return b.map(function (row) { return row.slice(); });
+        }
+
+        function generatePuzzle(difficulty) {
+            var solution = Array.from({ length: 9 }, function () { return Array(9).fill(0); });
+            // Fill 3 independent diagonal 3x3 boxes first
+            for (var box = 0; box < 9; box += 3) {
+                var nums = shuffle([1,2,3,4,5,6,7,8,9]);
+                var idx = 0;
+                for (var dr = 0; dr < 3; dr++) {
+                    for (var dc = 0; dc < 3; dc++) {
+                        solution[box + dr][box + dc] = nums[idx++];
+                    }
+                }
+            }
+            solveBoard(solution);
+
+            var targetRemovals = difficulty === 'easy' ? 36 : (difficulty === 'hard' ? 52 : 45);
+            var puzzle = cloneBoard(solution);
+            var positions = shuffle(Array.from({ length: 81 }, function (_, i) { return i; }));
+            var removed = 0;
+
+            for (var i = 0; i < positions.length && removed < targetRemovals; i++) {
+                var pos = positions[i];
+                var r = Math.floor(pos / 9), c = pos % 9;
+                var backup = puzzle[r][c];
+                puzzle[r][c] = 0;
+                var test = cloneBoard(puzzle);
+                if (countSolutions(test, 2) === 1) {
+                    removed++;
+                } else {
+                    puzzle[r][c] = backup;
+                }
+            }
+
+            return {
+                puzzle: puzzle,
+                board: cloneBoard(puzzle),
+                solution: solution,
+                notes: Array.from({ length: 9 }, function () {
+                    return Array.from({ length: 9 }, function () { return []; });
+                }),
+                difficulty: difficulty || 'medium'
+            };
+        }
+
+        function isSolved(board) {
+            for (var r = 0; r < 9; r++) {
+                for (var c = 0; c < 9; c++) {
+                    var v = board[r][c];
+                    if (v < 1 || v > 9 || !isValidPlacement(board, r, c, v)) return false;
+                }
+            }
+            return true;
+        }
+
+        if (typeof window !== 'undefined') {
+            window.SudokuEngine = {
+                isValidPlacement: isValidPlacement,
+                countSolutions: countSolutions,
+                generatePuzzle: generatePuzzle,
+                isSolved: isSolved
+            };
+        }
+
+        if (typeof document === 'undefined') return;
+
+        var gridEl = document.getElementById('sdk-grid');
+        var padEl = document.getElementById('sdk-pad');
+        var statusEl = document.getElementById('sdk-status');
+        var metaEl = document.getElementById('sdk-meta');
+        var diffSel = document.getElementById('diff-select');
+        var notesBtn = document.getElementById('btn-notes');
+
+        var state = generatePuzzle('medium');
+        var selected = null;
+        var notesMode = false;
+
+        function persist() {
+            GameBridge.saveState('sudoku', state);
+        }
+
+        function restore() {
+            var saved = GameBridge.loadState('sudoku');
+            if (saved && Array.isArray(saved.board) && saved.board.length === 9 && Array.isArray(saved.puzzle)) {
+                state = saved;
+                if (state.difficulty) diffSel.value = state.difficulty;
+            }
+        }
+
+        function inputDigit(num) {
+            if (!selected) return;
+            var r = selected[0], c = selected[1];
+            if (state.puzzle[r][c] !== 0) return;
+
+            if (num === 0) {
+                state.board[r][c] = 0;
+                state.notes[r][c] = [];
+            } else if (notesMode) {
+                if (state.board[r][c] !== 0) return;
+                var arr = state.notes[r][c];
+                var idx = arr.indexOf(num);
+                if (idx >= 0) arr.splice(idx, 1);
+                else arr.push(num);
+                arr.sort();
+            } else {
+                state.board[r][c] = num;
+                state.notes[r][c] = [];
+            }
+            GameBridge.playSound('click');
+            persist();
+            render();
+        }
+
+        function renderPad() {
+            padEl.innerHTML = '';
+            for (var n = 1; n <= 9; n++) {
+                (function (digit) {
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'win-btn';
+                    btn.textContent = String(digit);
+                    btn.onclick = function () { inputDigit(digit); };
+                    padEl.appendChild(btn);
+                })(n);
+            }
+            var clr = document.createElement('button');
+            clr.type = 'button';
+            clr.className = 'win-btn';
+            clr.textContent = 'CLR';
+            clr.onclick = function () { inputDigit(0); };
+            padEl.appendChild(clr);
+        }
+
+        function render() {
+            var emptyCount = 0;
+            for (var r = 0; r < 9; r++) {
+                for (var c = 0; c < 9; c++) {
+                    if (state.board[r][c] === 0) emptyCount++;
+                }
+            }
+            metaEl.textContent = 'Empty: ' + emptyCount;
+
+            if (isSolved(state.board)) {
+                statusEl.textContent = 'Solved! Puzzle Complete!';
+            } else if (selected) {
+                statusEl.textContent = notesMode ? 'Notes Mode: Tap 1–9' : 'Tap 1–9 to fill';
+            } else {
+                statusEl.textContent = 'Select a cell';
+            }
+
+            var selVal = selected ? state.board[selected[0]][selected[1]] : 0;
+            gridEl.innerHTML = '';
+
+            for (var r = 0; r < 9; r++) {
+                for (var c = 0; c < 9; c++) {
+                    var cell = document.createElement('div');
+                    var val = state.board[r][c];
+                    var isGiven = state.puzzle[r][c] !== 0;
+                    cell.className = 'sdk-cell ' + (isGiven ? 'given' : 'user');
+                    if (c === 2 || c === 5) cell.classList.add('box-right');
+                    if (r === 2 || r === 5) cell.classList.add('box-bottom');
+
+                    if (selected) {
+                        var sr = selected[0], sc = selected[1];
+                        if (sr === r && sc === c) {
+                            cell.classList.add('selected');
+                        } else if (sr === r || sc === c || (Math.floor(sr/3) === Math.floor(r/3) && Math.floor(sc/3) === Math.floor(c/3))) {
+                            cell.classList.add('peer');
+                        }
+                        if (selVal && val === selVal) cell.classList.add('same-num');
+                    }
+
+                    if (val !== 0 && !isValidPlacement(state.board, r, c, val)) {
+                        cell.classList.add('conflict');
+                    }
+
+                    if (val !== 0) {
+                        cell.textContent = String(val);
+                    } else if (state.notes[r] && state.notes[r][c] && state.notes[r][c].length) {
+                        var notesDiv = document.createElement('div');
+                        notesDiv.className = 'sdk-notes';
+                        var set = {};
+                        state.notes[r][c].forEach(function (d) { set[d] = true; });
+                        for (var d = 1; d <= 9; d++) {
+                            var sp = document.createElement('span');
+                            sp.textContent = set[d] ? String(d) : '';
+                            notesDiv.appendChild(sp);
+                        }
+                        cell.appendChild(notesDiv);
+                    }
+
+                    (function (rr, cc) {
+                        cell.onclick = function () {
+                            selected = [rr, cc];
+                            render();
+                        };
+                    })(r, c);
+                    gridEl.appendChild(cell);
+                }
+            }
+        }
+
+        document.getElementById('btn-new').onclick = function () {
+            state = generatePuzzle(diffSel.value);
+            selected = null;
+            persist();
+            render();
+        };
+
+        notesBtn.onclick = function () {
+            notesMode = !notesMode;
+            notesBtn.textContent = 'Notes: ' + (notesMode ? 'ON' : 'OFF');
+            notesBtn.classList.toggle('active', notesMode);
+            render();
+        };
+
+        document.getElementById('btn-hint').onclick = function () {
+            var empties = [];
+            for (var r = 0; r < 9; r++) {
+                for (var c = 0; c < 9; c++) {
+                    if (state.board[r][c] === 0) empties.push([r, c]);
+                }
+            }
+            if (!empties.length) return;
+            var pick = (selected && state.board[selected[0]][selected[1]] === 0)
+                ? selected
+                : empties[Math.floor(Math.random() * empties.length)];
+            state.board[pick[0]][pick[1]] = state.solution[pick[0]][pick[1]];
+            state.notes[pick[0]][pick[1]] = [];
+            selected = pick;
+            GameBridge.playSound('click');
+            persist();
+            render();
+        };
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key >= '1' && e.key <= '9') {
+                inputDigit(parseInt(e.key, 10));
+            } else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') {
+                inputDigit(0);
+            } else if (e.key.toLowerCase() === 'n') {
+                notesBtn.click();
+            } else if (selected && e.key.startsWith('Arrow')) {
+                e.preventDefault();
+                var r = selected[0], c = selected[1];
+                if (e.key === 'ArrowUp') r = (r + 8) % 9;
+                if (e.key === 'ArrowDown') r = (r + 1) % 9;
+                if (e.key === 'ArrowLeft') c = (c + 8) % 9;
+                if (e.key === 'ArrowRight') c = (c + 1) % 9;
+                selected = [r, c];
+                render();
+            }
+        });
+
+        restore();
+        renderPad();
+        render();
+    })();
+    </script>
+</body>
+</html>

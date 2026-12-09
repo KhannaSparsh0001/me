@@ -196,26 +196,70 @@
         <hr class="chrome-divider">
 
         <div id="quick-launch">
-            <img src="icons/notepad.png" loading="lazy" decoding="async" onclick="openApp('notepad')"
-                title="Notepad">
-            <img src="icons/paint.png" loading="lazy" decoding="async" onclick="openApp('paint')"
-                title="Paint">
+            <img src="icons/programs.svg" loading="lazy" decoding="async" onclick="toggleAppLauncher(event)"
+                title="All Apps &amp; Programs (14)" style="cursor:pointer;">
             <img src="icons/terminal.svg" loading="lazy" decoding="async" onclick="openApp('terminal')"
                 title="Linux Terminal (Bash Shell)" style="cursor:pointer;">
-            <img src="icons/winamp.png" loading="lazy" decoding="async" onclick="openApp('winamp')"
-                title="Winamp">
-            <img src="icons/system-monitor.png" loading="lazy" decoding="async"
-                onclick="openApp('monitor')" title="System Monitor">
-            <img src="icons/guestbook.png" loading="lazy" decoding="async" onclick="openApp('guestbook')"
-                title="Guest Book">
+            <img src="icons/creative-studio.svg" loading="lazy" decoding="async" onclick="openApp('creative-studio')"
+                title="SPARSH OS Creative Studio" style="cursor:pointer;">
+            <img src="icons/music-studio.svg" loading="lazy" decoding="async" onclick="openApp('music-studio')"
+                title="SPARSH OS Music Studio" style="cursor:pointer;">
+            <img src="icons/games.svg" loading="lazy" decoding="async" onclick="openApp('games')"
+                title="Win95 Games Pack" style="cursor:pointer;">
+            <img src="icons/doom.png" loading="lazy" decoding="async" onclick="openApp('doom')"
+                title="Play DOOM" onerror="this.src='https://win98icons.alexmeub.com/icons/png/msdos-0.png'" style="cursor:pointer;">
+            <img src="icons/librequake.png" loading="lazy" decoding="async" onclick="openApp('quake')"
+                title="Play LibreQuake (FOSS 3D FPS)" onerror="this.src='icons/quake.png'" style="cursor:pointer;">
             <img src="icons/newspaper.svg" loading="lazy" decoding="async" onclick="openApp('newspaper')"
                 title="Daily Commit (Newspaper)" style="cursor:pointer;">
-            <img src="icons/doom.png" loading="lazy" decoding="async" onclick="openApp('doom')"
-                title="Play DOOM" onerror="this.src='https://win98icons.alexmeub.com/icons/png/msdos-0.png'">
-            <img src="icons/librequake.png" loading="lazy" decoding="async" onclick="openApp('quake')"
-                title="Play LibreQuake (FOSS 3D FPS)" onerror="this.src='icons/quake.png'">
-            <img src="icons/send_msg.png" loading="lazy" decoding="async" style="width: 48px; height: 48px; margin-left: -8px;"
-                onclick="document.getElementById('message-dialog').showModal();" title="Send Message">
+            <img src="icons/send_msg.png" loading="lazy" decoding="async"
+                onclick="document.getElementById('message-dialog').showModal();" title="Send Message" style="cursor:pointer;">
+        </div>
+
+        <div id="app-launcher" role="dialog" aria-label="Program Manager — All Apps">
+            <div class="launcher-titlebar">
+                <span>Program Manager — All Apps (14)</span>
+                <button type="button" class="launcher-close" onclick="closeAppLauncher()" aria-label="Close">×</button>
+            </div>
+            <div class="launcher-search-wrap">
+                <input type="text" id="launcher-search" class="launcher-search" placeholder="Filter apps..." autocomplete="off">
+            </div>
+            <div class="launcher-body" id="launcher-body">
+                <div class="launcher-cat">
+                    <div class="launcher-cat-title">Creative</div>
+                    <div class="launcher-grid">
+                        <button type="button" class="launcher-item" data-launch="creative-studio"><img src="icons/creative-studio.svg" alt=""><span>Creative Studio</span></button>
+                        <button type="button" class="launcher-item" data-launch="music-studio"><img src="icons/music-studio.svg" alt=""><span>Music Studio</span></button>
+                        <button type="button" class="launcher-item" data-launch="paint"><img src="icons/paint.png" alt=""><span>Paint</span></button>
+                        <button type="button" class="launcher-item" data-launch="notepad"><img src="icons/notepad.png" alt=""><span>Notepad</span></button>
+                    </div>
+                </div>
+                <div class="launcher-cat">
+                    <div class="launcher-cat-title">Games</div>
+                    <div class="launcher-grid">
+                        <button type="button" class="launcher-item" data-launch="games"><img src="icons/games.svg" alt=""><span>Win95 Games Pack</span></button>
+                        <button type="button" class="launcher-item" data-launch="doom"><img src="icons/doom.png" alt="" onerror="this.src='https://win98icons.alexmeub.com/icons/png/msdos-0.png'"><span>DOOM</span></button>
+                        <button type="button" class="launcher-item" data-launch="quake"><img src="icons/librequake.png" alt="" onerror="this.src='icons/quake.png'"><span>LibreQuake</span></button>
+                    </div>
+                </div>
+                <div class="launcher-cat">
+                    <div class="launcher-cat-title">System &amp; Media</div>
+                    <div class="launcher-grid">
+                        <button type="button" class="launcher-item" data-launch="terminal"><img src="icons/terminal.svg" alt=""><span>Linux Terminal</span></button>
+                        <button type="button" class="launcher-item" data-launch="monitor"><img src="icons/system-monitor.png" alt=""><span>System Monitor</span></button>
+                        <button type="button" class="launcher-item" data-launch="winamp"><img src="icons/winamp.png" alt=""><span>Winamp</span></button>
+                    </div>
+                </div>
+                <div class="launcher-cat">
+                    <div class="launcher-cat-title">Explore &amp; Social</div>
+                    <div class="launcher-grid">
+                        <button type="button" class="launcher-item" data-launch="newspaper"><img src="icons/newspaper.svg" alt=""><span>Daily Commit</span></button>
+                        <button type="button" class="launcher-item" data-launch="os-museum"><img src="icons/museum.svg" alt=""><span>OS History Museum</span></button>
+                        <button type="button" class="launcher-item" data-launch="guestbook"><img src="icons/guestbook.png" alt=""><span>Guest Book</span></button>
+                        <button type="button" class="launcher-item" data-launch="message"><img src="icons/send_msg.png" alt=""><span>Send Message</span></button>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- Document Area -->
@@ -742,6 +786,74 @@
         };
     </script>
     <script defer src="shared/hydrator.js"></script>
+    <script>
+        (function () {
+            var launcher = document.getElementById('app-launcher');
+            var search = document.getElementById('launcher-search');
+            if (!launcher) return;
+
+            window.closeAppLauncher = function () {
+                launcher.classList.remove('open');
+            };
+
+            window.toggleAppLauncher = function (e) {
+                if (e) e.stopPropagation();
+                var willOpen = !launcher.classList.contains('open');
+                launcher.classList.toggle('open', willOpen);
+                if (willOpen && search) {
+                    search.value = '';
+                    filterLauncher('');
+                    search.focus();
+                }
+            };
+
+            function filterLauncher(q) {
+                var term = String(q || '').trim().toLowerCase();
+                launcher.querySelectorAll('.launcher-cat').forEach(function (cat) {
+                    var visibleCount = 0;
+                    cat.querySelectorAll('.launcher-item').forEach(function (item) {
+                        var match = !term || item.textContent.toLowerCase().indexOf(term) !== -1;
+                        item.style.display = match ? 'flex' : 'none';
+                        if (match) visibleCount++;
+                    });
+                    cat.style.display = visibleCount > 0 ? '' : 'none';
+                });
+            }
+
+            if (search) {
+                search.addEventListener('input', function () {
+                    filterLauncher(this.value);
+                });
+            }
+
+            launcher.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var btn = e.target.closest('.launcher-item');
+                if (!btn) return;
+                var appId = btn.dataset.launch;
+                window.closeAppLauncher();
+                if (appId === 'message') {
+                    var dlg = document.getElementById('message-dialog');
+                    if (dlg && dlg.showModal) dlg.showModal();
+                } else if (typeof openApp === 'function') {
+                    openApp(appId);
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!launcher.classList.contains('open')) return;
+                if (!launcher.contains(e.target) && !e.target.closest('#quick-launch')) {
+                    window.closeAppLauncher();
+                }
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && launcher.classList.contains('open')) {
+                    window.closeAppLauncher();
+                }
+            });
+        })();
+    </script>
 </body>
 
 </html>

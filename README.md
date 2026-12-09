@@ -52,7 +52,7 @@ The project did not emerge all at once. It evolved across distinct architectural
 The journey started with a commitment to pure signal over noise. For recruiters, engineering leadership, and automated tracking systems (ATS), an ultra-fast, print-optimized, distraction-free technical resume was authored. It remains one of the core four flagship experiences of the multiverse.
 
 ### Act II: The 1995 Time Capsule (`index.html`)
-What if an engineering resume was experienced as the operating system that shaped personal computing? The flagship experience was born: a pixel-accurate Windows 95 web desktop written in vanilla JavaScript. It includes a custom window manager with z-index stacking, active process registration, drag-and-drop window physics, a classic Start menu, and authentic retro productivity tools (Terminal, Notepad, Paint, Winamp, System Monitor, and a serverless Guestbook backed by the GitHub Issues REST API).
+What if an engineering resume was experienced as the operating system that shaped personal computing? The flagship experience was born: a pixel-accurate Windows 95 web desktop written in vanilla JavaScript. It includes a custom window manager with z-index stacking, active process registration, drag-and-drop window physics, a classic Start menu, a searchable **Program Manager / All Apps Launcher** paired with a pinned quick-launch tray, and native productivity/creative tools (Terminal, Creative Studio, Music Studio, Notepad, Paint, Winamp, System Monitor, OS History Museum, and a serverless Guestbook backed by the GitHub Issues REST API).
 
 ### Act III: Retro Gaming in the Browser
 To push web performance beyond simple UI widgets, classic 90s gaming was ported directly into the browser:
@@ -143,6 +143,15 @@ The portfolio doubles as an in-browser retro arcade running fully authentic 90s 
 
 ---
 
+## 🎨 SPARSH OS Creative & Utility Suite
+
+Built directly into the desktop as native zero-dependency HTML5/Web Audio applications:
+- **SPARSH OS Creative Studio (`apps/creative-studio/`):** Layer-based pixel-art and graphics workstation combining Paint simplicity with Aseprite-style precision — offscreen layer stack (`rename`, `reorder`, `merge down`, `opacity`), undo/redo history, Bresenham pixel-perfect pencil/brush/shapes, scanline flood fill, marquee selection & clipboard, retro palettes (PICO-8, Game Boy, Classic Paint, Endesga 32, Custom), `1×–8×` nearest-neighbor PNG export, `.json` project save/open, and `localStorage` autosave.
+- **SPARSH OS Music Studio (`apps/music-studio/`):** Web Audio API chiptune tracker and mini-DAW featuring a multi-track pattern sequencer, visual piano roll, waveform synthesis + noise percussion, track mute/solo, `.json` project persistence, and WAV export.
+- **OS History Museum (`apps/os-museum/`):** Interactive computing history exhibit inside SPARSH OS.
+
+---
+
 ## 🛠️ Deep Technical Architecture
 
 ### 1. Zero-Framework Philosophy
@@ -188,18 +197,23 @@ The floating navigation orb features custom spring and momentum physics:
 │   └── studio.html                 # SPARSH Studio (Backstage Theme CMS)
 │
 ├── apps/                           # Desktop & Retro Applications
+│   ├── creative-studio/            # Layer-Based Pixel-Art & Graphics Workstation
+│   ├── music-studio/               # Web Audio API Chiptune Tracker & Mini-DAW
 │   ├── quake/                      # WebGL LibreQuake 3D Engine & Assets
 │   │   ├── id1/                    # Game PAKs (pak0.pak & pak1.pak) & FOSS Docs
 │   │   └── WebQuake/               # WebGL Quake Source Engine (COM, Sys, PR, ED)
 │   ├── doom/                       # JS-DOS DOOM WASM Runner
 │   ├── wolf3d/                     # JS-DOS Wolfenstein 3D Runner
+│   ├── games/                      # Win95 Mini-Games Pack (Minesweeper, 2048, Mahjong)
+│   ├── os-museum/                  # Interactive OS History Museum
 │   ├── notepad/                    # Retro Text Editor
-│   ├── paint/                      # In-Browser Canvas Paint App
+│   ├── paint/                      # Classic In-Browser Canvas Paint App
 │   ├── winamp/                     # Nostalgic Music Player
 │   ├── monitor/                    # Simulated Win95 System Monitor
 │   └── guestbook/                  # GitHub Issues-Powered Serverless Guestbook
 │
 ├── shared/                         # Cross-Theme Infrastructure
+│   ├── appRegistry.js              # Central App Metadata, Aliases & Window Sizing
 │   ├── realm-switcher.js           # Universal Magnetic Draggable Switcher Orb & Modal
 │   ├── windowManager.js            # Win95 Window Lifecycle & Z-Stacking
 │   ├── processManager.js           # Simulated Process Lifecycle
@@ -209,6 +223,9 @@ The floating navigation orb features custom spring and momentum physics:
 ├── data/
 │   └── profile.json                # Single Source of Truth Profile & Realm Config
 └── docs/
+    ├── creative-studio-plan.md     # Creative Studio 5-Phase Implementation Plan
+    ├── music-studio-plan.md        # Music Studio Implementation Plan
+    ├── os-museum-plan.md           # OS History Museum Plan
     └── librequake_implementation_plan.md  # LibreQuake Technical Migration Plan
 ```
 

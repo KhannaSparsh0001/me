@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Win95 Klondike Solitaire</title>
+    <link rel="stylesheet" href="shared-game.css">
+    <style>
+        .felt-stage {
+            background: #007848 !important;
+            justify-content: flex-start !important;
+            align-items: stretch !important;
+            padding: 8px !important;
+        }
+        .sol-board {
+            width: 100%;
+            max-width: 680px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .sol-top-row {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+        .sol-tableau {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            min-height: 290px;
+        }
+        .pile-slot {
+            position: relative;
+            aspect-ratio: 5 / 7;
+            border: 1.5px dashed rgba(255, 255, 255, 0.4);
+            border-radius: 5px;
+            background: rgba(0, 0, 0, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.55);
+            font-size: 18px;
+            cursor: pointer;
+        }
+        .tableau-col {
+            position: relative;
+            min-height: 240px;
+        }
+        .card {
+            position: absolute;
+            left: 0;
+            right: 0;
+            aspect-ratio: 5 / 7;
+            border-radius: 5px;
+            border: 1.5px solid #111;
+            background: #ffffff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.35);
+            padding: 3px 4px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: clamp(10px, 2.2vw, 14px);
+            line-height: 1;
+        }
+        .card.red { color: #dc2626; }
+        .card.black { color: #111827; }
+        .card.back {
+            background: repeating-linear-gradient(45deg, #1e3a8a, #1e3a8a 4px, #1d4ed8 4px, #1d4ed8 8px);
+            border-color: #ffffff;
+            color: transparent;
+        }
+        .card.selected {
+            outline: 2.5px solid #facc15;
+            transform: translateY(-2px);
+            z-index: 40 !important;
+        }
+        .card-center {
+            align-self: center;
+            font-size: clamp(14px, 3.6vw, 24px);
+        }
+        .card-bot {
+            align-self: flex-end;
+            transform: rotate(180deg);
+        }
+        .pile-slot .card {
+            top: 0;
+        }
+        @media (max-width: 520px) {
+            .sol-top-row, .sol-tableau { gap: 4px; }
+            .card { padding: 2px; border-radius: 4px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="win-game-shell">
+        <div class="win-toolbar">
+            <div class="win-toolbar-group">
+                <button type="button" class="win-btn" id="btn-new">New Deal</button>
+                <button type="button" class="win-btn" id="btn-undo">Undo</button>
+                <button type="button" class="win-btn" id="btn-auto" style="display:none; background:#fef08a;">Auto-Complete</button>
+            </div>
+            <div class="win-toolbar-group">
+                <select id="draw-select" class="win-select" aria-label="Draw Mode">
+                    <option value="1" selected>Draw 1</option>
+                    <option value="3">Draw 3</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="win-stage felt-stage">
+            <div class="sol-board">
+                <div class="sol-top-row" id="sol-top"></div>
+                <div class="sol-tableau" id="sol-tableau"></div>
+            </div>
+        </div>
+
+        <div class="win-statusbar">
+            <span id="sol-status" class="win-status-pill">Tap a card or Stock</span>
+            <span id="sol-score">Score: 0 · Moves: 0</span>
+        </div>
+    </div>
+
+    <script src="game-bridge.js"></script>
+    <script>
+    (function () {
+        'use strict';
+
+        var SUITS = ['♠', '♥', '♣', '♦'];
+        var RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+
+        function isRed(suit) { return suit === '♥' || suit === '♦'; }
+
+        function createDeck() {
+            var deck = [];
+            for (var s = 0; s < 4; s++) {
+                for (var r = 0; r < 13; r++) {
+                    deck.push({ suit: SUITS[s], rank: r + 1, label: RANKS[r], up: false });
+                }
+            }
+            for (var i = deck.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var tmp = deck[i]; deck[i] = deck[j]; deck[j] = tmp;
+            }
+            return deck;
+        }
+
+        function dealGame(drawCount) {
+            var deck = createDeck();
+            var tableau = [[],[],[],[],[],[],[]];
+            for (var col = 0; col < 7; col++) {
+                for (var row = 0; row <= col; row++) {
+                    var c = deck.pop();
+                    c.up = (row === col);
+                    tableau[col].push(c);
+                }
+            }
+            return {
+                stock: deck,
+                waste: [],
+                foundations: [[],[],[],[]],
+                tableau: tableau,
+                drawCount: drawCount || 1,
+                score: 0,
+                moves: 0
+            };
+        }
+
+        function canPlaceOnFoundation(card, pile) {
+            if (!card) return false;
+            if (!pile.length) return card.rank === 1;
+            var top = pile[pile.length - 1];
+            return card.suit === top.suit && card.rank === top.rank + 1;
+        }
+
+        function canPlaceOnTableau(card, col) {
+            if (!card) return false;
+            if (!col.length) return card.rank === 13;
+            var top = col[col.length - 1];
+            if (!top.up) return false;
+            return isRed(card.suit) !== isRed(top.suit) && card.rank === top.rank - 1;
+        }
+
+        function cloneState(s) {
+            return JSON.parse(JSON.stringify(s));
+        }
+
+        function drawFromStock(s) {
+            var next = cloneState(s);
+            if (next.stock.length > 0) {
+                var count = Math.min(next.drawCount || 1, next.stock.length);
+                for (var i = 0; i < count; i++) {
+                    var c = next.stock.pop();
+                    c.up = true;
+                    next.waste.push(c);
+                }
+            } else if (next.waste.length > 0) {
+                while (next.waste.length) {
+                    var wc = next.waste.pop();
+                    wc.up = false;
+                    next.stock.push(wc);
+                }
+                next.score = Math.max(0, next.score - 20);
+            }
+            next.moves += 1;
+            return next;
+        }
+
+        function isWon(s) {
+            return s.foundations.every(function (f) { return f.length === 13; });
+        }
+
+        function canAutoComplete(s) {
+            if (s.stock.length > 0 || s.waste.length > 0) return false;
+            return s.tableau.every(function (col) {
+                return col.every(function (c) { return c.up; });
+            }) && !isWon(s);
+        }
+
+        if (typeof window !== 'undefined') {
+            window.SolitaireEngine = {
+                dealGame: dealGame,
+                canPlaceOnFoundation: canPlaceOnFoundation,
+                canPlaceOnTableau: canPlaceOnTableau,
+                drawFromStock: drawFromStock,
+                isWon: isWon,
+                canAutoComplete: canAutoComplete
+            };
+        }
+
+        if (typeof document === 'undefined') return;
+
+        var topEl = document.getElementById('sol-top');
+        var tabEl = document.getElementById('sol-tableau');
+        var statusEl = document.getElementById('sol-status');
+        var scoreEl = document.getElementById('sol-score');
+        var drawSel = document.getElementById('draw-select');
+        var autoBtn = document.getElementById('btn-auto');
+
+        var state = dealGame(1);
+        var history = [];
+        var selected = null; // { zone: 'waste'|'tableau'|'foundation', col: idx, index: idx }
+
+        function persist() {
+            GameBridge.saveState('solitaire', { state: state, history: history.slice(-25) });
+        }
+
+        function restore() {
+            var saved = GameBridge.loadState('solitaire');
+            if (saved && saved.state && Array.isArray(saved.state.tableau)) {
+                state = saved.state;
+                history = Array.isArray(saved.history) ? saved.history : [];
+                drawSel.value = String(state.drawCount || 1);
+            }
+        }
+
+        function pushHistory() {
+            history.push(cloneState(state));
+        }
+
+        function tryAutoMoveToFoundation(zone, col, idx) {
+            var card = null;
+            if (zone === 'waste' && state.waste.length) {
+                card = state.waste[state.waste.length - 1];
+            } else if (zone === 'tableau' && idx === state.tableau[col].length - 1) {
+                card = state.tableau[col][idx];
+            }
+            if (!card) return false;
+
+            for (var f = 0; f < 4; f++) {
+                if (canPlaceOnFoundation(card, state.foundations[f])) {
+                    pushHistory();
+                    if (zone === 'waste') state.waste.pop();
+                    else {
+                        state.tableau[col].pop();
+                        if (state.tableau[col].length && !state.tableau[col][state.tableau[col].length - 1].up) {
+                            state.tableau[col][state.tableau[col].length - 1].up = true;
+                            state.score += 5;
+                        }
+                    }
+                    state.foundations[f].push(card);
+                    state.score += 10;
+                    state.moves += 1;
+                    selected = null;
+                    GameBridge.playSound('click');
+                    persist();
+                    render();
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function moveSelectedTo(targetZone, targetCol) {
+            if (!selected) return false;
+            var movingCards = [];
+            if (selected.zone === 'waste') {
+                movingCards = [state.waste[state.waste.length - 1]];
+            } else if (selected.zone === 'tableau') {
+                movingCards = state.tableau[selected.col].slice(selected.index);
+            } else if (selected.zone === 'foundation') {
+                movingCards = [state.foundations[selected.col][state.foundations[selected.col].length - 1]];
+            }
+            if (!movingCards.length) return false;
+
+            if (targetZone === 'foundation') {
+                if (movingCards.length !== 1) return false;
+                if (!canPlaceOnFoundation(movingCards[0], state.foundations[targetCol])) return false;
+                pushHistory();
+                removeSelectedFromSource();
+                state.foundations[targetCol].push(movingCards[0]);
+                state.score += 10;
+                state.moves += 1;
+                selected = null;
+                GameBridge.playSound('click');
+                persist();
+                render();
+                return true;
+            }
+
+            if (targetZone === 'tableau') {
+                if (selected.zone === 'tableau' && selected.col === targetCol) return false;
+                if (!canPlaceOnTableau(movingCards[0], state.tableau[targetCol])) return false;
+                pushHistory();
+                removeSelectedFromSource();
+                state.tableau[targetCol].push.apply(state.tableau[targetCol], movingCards);
+                state.score += (selected.zone === 'waste' ? 5 : 0);
+                state.moves += 1;
+                selected = null;
+                GameBridge.playSound('click');
+                persist();
+                render();
+                return true;
+            }
+            return false;
+        }
+
+        function removeSelectedFromSource() {
+            if (selected.zone === 'waste') {
+                state.waste.pop();
+            } else if (selected.zone === 'foundation') {
+                state.foundations[selected.col].pop();
+            } else if (selected.zone === 'tableau') {
+                state.tableau[selected.col].splice(selected.index);
+                var colArr = state.tableau[selected.col];
+                if (colArr.length && !colArr[colArr.length - 1].up) {
+                    colArr[colArr.length - 1].up = true;
+                    state.score += 5;
+                }
+            }
+        }
+
+        function makeCardEl(c, isSel) {
+            var el = document.createElement('div');
+            el.className = 'card ' + (c.up ? (isRed(c.suit) ? 'red' : 'black') : 'back') + (isSel ? ' selected' : '');
+            if (c.up) {
+                el.innerHTML = '<span>' + c.label + c.suit + '</span><span class="card-center">' + c.suit + '</span><span class="card-bot">' + c.label + c.suit + '</span>';
+            }
+            return el;
+        }
+
+        function render() {
+            if (isWon(state)) {
+                statusEl.textContent = 'You Win! All 4 Foundations Complete!';
+            } else {
+                statusEl.textContent = selected ? 'Tap destination pile (or tap again to auto-stack)' : 'Tap a card or Stock';
+            }
+            scoreEl.textContent = 'Score: ' + state.score + ' · Moves: ' + state.moves;
+            autoBtn.style.display = canAutoComplete(state) ? 'inline-flex' : 'none';
+
+            topEl.innerHTML = '';
+            // 0: Stock
+            var stockSlot = document.createElement('div');
+            stockSlot.className = 'pile-slot';
+            stockSlot.innerHTML = state.stock.length ? '' : '↻';
+            if (state.stock.length) {
+                var back = makeCardEl({ up: false }, false);
+                stockSlot.appendChild(back);
+            }
+            stockSlot.onclick = function () {
+                pushHistory();
+                selected = null;
+                state = drawFromStock(state);
+                GameBridge.playSound('click');
+                persist();
+                render();
+            };
+            topEl.appendChild(stockSlot);
+
+            // 1: Waste
+            var wasteSlot = document.createElement('div');
+            wasteSlot.className = 'pile-slot';
+            if (state.waste.length) {
+                var topW = state.waste[state.waste.length - 1];
+                var wSel = selected && selected.zone === 'waste';
+                var wCard = makeCardEl(topW, wSel);
+                wCard.onclick = function (e) {
+                    e.stopPropagation();
+                    if (wSel) {
+                        if (!tryAutoMoveToFoundation('waste', 0, 0)) { selected = null; render(); }
+                    } else {
+                        selected = { zone: 'waste', col: 0, index: state.waste.length - 1 };
+                        render();
+                    }
+                };
+                wasteSlot.appendChild(wCard);
+            }
+            topEl.appendChild(wasteSlot);
+
+            // 2: Spacer
+            var spacer = document.createElement('div');
+            topEl.appendChild(spacer);
+
+            // 3..6: 4 Foundations
+            for (var f = 0; f < 4; f++) {
+                (function (fIdx) {
+                    var fSlot = document.createElement('div');
+                    fSlot.className = 'pile-slot';
+                    fSlot.textContent = SUITS[fIdx];
+                    var pile = state.foundations[fIdx];
+                    if (pile.length) {
+                        var fSel = selected && selected.zone === 'foundation' && selected.col === fIdx;
+                        var fCard = makeCardEl(pile[pile.length - 1], fSel);
+                        fSlot.appendChild(fCard);
+                    }
+                    fSlot.onclick = function () {
+                        if (selected) {
+                            if (!moveSelectedTo('foundation', fIdx)) {
+                                selected = pile.length ? { zone: 'foundation', col: fIdx, index: pile.length - 1 } : null;
+                                render();
+                            }
+                        } else if (pile.length) {
+                            selected = { zone: 'foundation', col: fIdx, index: pile.length - 1 };
+                            render();
+                        }
+                    };
+                    topEl.appendChild(fSlot);
+                })(f);
+            }
+
+            // Tableau
+            tabEl.innerHTML = '';
+            for (var col = 0; col < 7; col++) {
+                (function (cIdx) {
+                    var colEl = document.createElement('div');
+                    colEl.className = 'tableau-col';
+                    var cards = state.tableau[cIdx];
+                    if (!cards.length) {
+                        var emptySlot = document.createElement('div');
+                        emptySlot.className = 'pile-slot';
+                        emptySlot.textContent = 'K';
+                        emptySlot.onclick = function () {
+                            if (selected) moveSelectedTo('tableau', cIdx);
+                        };
+                        colEl.appendChild(emptySlot);
+                    } else {
+                        var offset = 0;
+                        cards.forEach(function (c, idx) {
+                            var isSel = selected && selected.zone === 'tableau' && selected.col === cIdx && idx >= selected.index;
+                            var cardEl = makeCardEl(c, isSel);
+                            cardEl.style.top = offset + 'px';
+                            cardEl.style.zIndex = idx + 1;
+                            offset += c.up ? 20 : 9;
+                            cardEl.onclick = function (e) {
+                                e.stopPropagation();
+                                if (!c.up) return;
+                                if (selected && selected.zone === 'tableau' && selected.col === cIdx && selected.index === idx) {
+                                    if (!tryAutoMoveToFoundation('tableau', cIdx, idx)) { selected = null; render(); }
+                                    return;
+                                }
+                                if (selected && moveSelectedTo('tableau', cIdx)) return;
+                                selected = { zone: 'tableau', col: cIdx, index: idx };
+                                render();
+                            };
+                            colEl.appendChild(cardEl);
+                        });
+                    }
+                    tabEl.appendChild(colEl);
+                })(col);
+            }
+        }
+
+        document.getElementById('btn-new').onclick = function () {
+            history = [];
+            selected = null;
+            state = dealGame(parseInt(drawSel.value, 10) || 1);
+            persist();
+            render();
+        };
+
+        document.getElementById('btn-undo').onclick = function () {
+            if (!history.length) return;
+            state = history.pop();
+            selected = null;
+            persist();
+            render();
+        };
+
+        autoBtn.onclick = function () {
+            var step = function () {
+                if (isWon(state)) return;
+                for (var c = 0; c < 7; c++) {
+                    if (state.tableau[c].length && tryAutoMoveToFoundation('tableau', c, state.tableau[c].length - 1)) {
+                        setTimeout(step, 55);
+                        return;
+                    }
+                }
+            };
+            step();
+        };
+
+        drawSel.onchange = function () {
+            state.drawCount = parseInt(drawSel.value, 10) || 1;
+            persist();
+        };
+
+        restore();
+        render();
+    })();
+    </script>
+</body>
+</html>

@@ -830,18 +830,26 @@ const server = http.createServer((req, res) => {
         return;
     }
 
+    function resolveThemeFilePath(reqFile) {
+        const normalized = String(reqFile || '').replace(/\\/g, '/').trim();
+        if (!/^([a-z0-9_-]+\.html|theme\/[a-z0-9_-]+\.html)$/i.test(normalized)) return null;
+        const fullPath = path.resolve(ROOT_DIR, normalized);
+        if (!fullPath.startsWith(path.resolve(ROOT_DIR) + path.sep)) return null;
+        if (!fs.existsSync(fullPath)) return null;
+        return { safeRel: normalized, fullPath };
+    }
+
     // API: GET /api/theme-file?file=<name>.html (Read single theme file + extracted CSS tokens)
     if (pathname === '/api/theme-file' && req.method === 'GET') {
         try {
             const reqFile = parsedUrl.searchParams.get('file') || '';
-            const safeName = path.basename(reqFile);
-            const fullPath = path.join(ROOT_DIR, safeName);
-            if (!safeName || safeName !== reqFile || !safeName.endsWith('.html') || !fs.existsSync(fullPath)) {
+            const resolved = resolveThemeFilePath(reqFile);
+            if (!resolved) {
                 res.writeHead(400, { 'Content-Type': 'application/json' });
                 res.end(JSON.stringify({ error: 'Invalid or missing theme HTML file.' }));
                 return;
             }
-            const html = fs.readFileSync(fullPath, 'utf8');
+            const html = fs.readFileSync(resolved.fullPath, 'utf8');
             const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
             const title = titleMatch ? titleMatch[1].trim() : '';
 
@@ -856,7 +864,7 @@ const server = http.createServer((req, res) => {
             }
 
             res.writeHead(200, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({ file: safeName, title, html, cssVars }));
+            res.end(JSON.stringify({ file: resolved.safeRel, title, html, cssVars }));
         } catch (err) {
             res.writeHead(500, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ error: err.message }));
@@ -871,9 +879,8 @@ const server = http.createServer((req, res) => {
         req.on('end', () => {
             try {
                 const payload = JSON.parse(body || '{}');
-                const safeName = path.basename(payload.file || '');
-                const fullPath = path.join(ROOT_DIR, safeName);
-                if (!safeName || safeName !== payload.file || !safeName.endsWith('.html') || !fs.existsSync(fullPath)) {
+                const resolved = resolveThemeFilePath(payload.file || '');
+                if (!resolved) {
                     res.writeHead(400, { 'Content-Type': 'application/json' });
                     res.end(JSON.stringify({ error: 'Invalid or missing target theme HTML file.' }));
                     return;
@@ -883,9 +890,9 @@ const server = http.createServer((req, res) => {
                     res.end(JSON.stringify({ error: 'Missing HTML content.' }));
                     return;
                 }
-                fs.writeFileSync(fullPath, payload.html, 'utf8');
+                fs.writeFileSync(resolved.fullPath, payload.html, 'utf8');
                 res.writeHead(200, { 'Content-Type': 'application/json' });
-                res.end(JSON.stringify({ ok: true, file: safeName, bytes: Buffer.byteLength(payload.html, 'utf8') }));
+                res.end(JSON.stringify({ ok: true, file: resolved.safeRel, bytes: Buffer.byteLength(payload.html, 'utf8') }));
             } catch (err) {
                 res.writeHead(500, { 'Content-Type': 'application/json' });
                 res.end(JSON.stringify({ error: err.message }));

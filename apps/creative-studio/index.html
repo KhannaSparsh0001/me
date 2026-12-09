@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPARSH OS Creative Studio</title>
+    <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+    <div class="cs-shell">
+        <header class="cs-menubar">
+            <div class="cs-menu-group" id="menu-bar">
+                <strong style="color:var(--amber); margin-right:6px;">🎨 CREATIVE STUDIO</strong>
+                <div class="cs-menu-item">
+                    <button type="button" class="cs-btn" data-menu="file">File</button>
+                    <div class="cs-dropdown">
+                        <button type="button" id="m-new-32">New 32×32 Pixel Art</button>
+                        <button type="button" id="m-new-64">New 64×64 Sprite</button>
+                        <button type="button" id="m-new-320">New 320×240 Canvas</button>
+                        <button type="button" id="m-new-custom">New Custom Size...</button>
+                        <button type="button" id="m-import-img">Import Image (PNG/JPG/WebP)...</button>
+                        <button type="button" id="m-open-proj">Open Project (.json)...</button>
+                        <button type="button" id="m-save-proj">Save Project (.json)</button>
+                        <button type="button" id="m-export-png">Export PNG (1×)</button>
+                        <button type="button" id="m-export-4x">Export PNG (4× Pixel)</button>
+                        <button type="button" id="m-export-8x">Export PNG (8× Pixel)</button>
+                        <button type="button" id="m-export-layer">Export Active Layer PNG</button>
+                    </div>
+                </div>
+                <div class="cs-menu-item">
+                    <button type="button" class="cs-btn" data-menu="edit">Edit</button>
+                    <div class="cs-dropdown">
+                        <button type="button" id="m-undo">Undo (Ctrl+Z)</button>
+                        <button type="button" id="m-redo">Redo (Ctrl+Y)</button>
+                        <button type="button" id="m-copy">Copy Selection (Ctrl+C)</button>
+                        <button type="button" id="m-paste">Paste (Ctrl+V)</button>
+                        <button type="button" id="m-sel-all">Select All (Ctrl+A)</button>
+                    </div>
+                </div>
+                <div class="cs-menu-item">
+                    <button type="button" class="cs-btn" data-menu="image">Image</button>
+                    <div class="cs-dropdown">
+                        <button type="button" id="m-resize-canvas">Resize Canvas...</button>
+                        <button type="button" id="m-crop-sel">Crop to Selection</button>
+                        <button type="button" id="m-rotate-90">Rotate 90° CW</button>
+                        <button type="button" id="m-toggle-bg">Toggle Solid/Transparent BG</button>
+                        <button type="button" id="m-clear-layer">Clear Active Layer</button>
+                    </div>
+                </div>
+                <div class="cs-menu-item">
+                    <button type="button" class="cs-btn" data-menu="layer">Layer</button>
+                    <div class="cs-dropdown">
+                        <button type="button" id="m-add-layer">New Layer</button>
+                        <button type="button" id="m-rename-layer">Rename Active Layer...</button>
+                        <button type="button" id="m-move-up">Move Layer Up</button>
+                        <button type="button" id="m-move-down">Move Layer Down</button>
+                        <button type="button" id="m-merge-down">Merge Down</button>
+                        <button type="button" id="m-del-layer">Delete Active Layer</button>
+                    </div>
+                </div>
+                <div class="cs-menu-item">
+                    <button type="button" class="cs-btn" data-menu="view">View</button>
+                    <div class="cs-dropdown">
+                        <button type="button" id="m-zoom-in">Zoom In (+)</button>
+                        <button type="button" id="m-zoom-out">Zoom Out (-)</button>
+                        <button type="button" id="m-toggle-grid">Toggle Pixel Grid (G)</button>
+                    </div>
+                </div>
+            </div>
+            <div class="cs-menu-group">
+                <button type="button" class="cs-btn" id="btn-undo" title="Undo">↩</button>
+                <button type="button" class="cs-btn" id="btn-redo" title="Redo">↪</button>
+                <button type="button" class="cs-btn" id="btn-grid" title="Toggle Pixel Grid"># Grid</button>
+                <button type="button" class="cs-btn" id="btn-zoom-out">-</button>
+                <span id="zoom-label" style="min-width:44px; text-align:center;">600%</span>
+                <button type="button" class="cs-btn" id="btn-zoom-in">+</button>
+            </div>
+        </header>
+
+        <main class="cs-main">
+            <aside class="cs-toolbar" id="toolbar" aria-label="Drawing Tools">
+                <button type="button" class="tool-btn active" data-tool="pencil" title="Pencil (P)">✏️</button>
+                <button type="button" class="tool-btn" data-tool="brush" title="Brush (B)">🖌️</button>
+                <button type="button" class="tool-btn" data-tool="eraser" title="Eraser (E)">🩹</button>
+                <button type="button" class="tool-btn" data-tool="bucket" title="Fill Bucket (F)">🪣</button>
+                <button type="button" class="tool-btn" data-tool="eyedropper" title="Eyedropper (I)">💉</button>
+                <button type="button" class="tool-btn" data-tool="line" title="Line (L)">╱</button>
+                <button type="button" class="tool-btn" data-tool="rect" title="Rectangle (R)">▭</button>
+                <button type="button" class="tool-btn" data-tool="ellipse" title="Ellipse (O)">◯</button>
+                <button type="button" class="tool-btn" data-tool="polygon" title="Polygon (Click vertices, DblClick/Enter to finish)">⬠</button>
+                <button type="button" class="tool-btn" data-tool="select" title="Marquee Select / Move (M)">⬚</button>
+            </aside>
+
+            <section class="cs-viewport" id="viewport">
+                <div class="cs-stage-wrap" id="stage-wrap">
+                    <canvas id="main-canvas" class="cs-canvas"></canvas>
+                    <canvas id="preview-canvas" class="cs-overlay-canvas"></canvas>
+                    <div id="grid-overlay" class="cs-grid-overlay"></div>
+                    <div id="selection-box" class="cs-selection-box"></div>
+                </div>
+            </section>
+
+            <aside class="cs-right">
+                <div class="cs-sec">
+                    <div class="cs-sec-title"><span>Color &amp; Palette</span><span id="rgb-label">41,173,255</span></div>
+                    <div class="cs-prop-row">
+                        <input type="color" id="color-picker" value="#29adff">
+                        <input type="text" id="hex-input" class="cs-input" value="#29adff" maxlength="7" aria-label="HEX Color">
+                        <button type="button" class="cs-btn" id="btn-add-custom" title="Add to Custom Palette">+Pal</button>
+                    </div>
+                    <div class="cs-prop-row">
+                        <span>Size (<b id="size-val">1</b>px)</span>
+                        <input type="range" id="size-range" min="1" max="16" value="1">
+                    </div>
+                    <div class="cs-prop-row">
+                        <span>Opacity (<b id="op-val">100</b>%)</span>
+                        <input type="range" id="op-range" min="10" max="100" value="100">
+                    </div>
+                    <div class="cs-prop-row">
+                        <span>Palette</span>
+                        <select id="palette-select" class="cs-select" aria-label="Palette"></select>
+                    </div>
+                    <div class="swatches" id="swatches"></div>
+                    <div class="recent-swatches" id="recent-swatches" title="Recent Colors"></div>
+                </div>
+
+                <div class="cs-sec" style="flex:1;">
+                    <div class="cs-sec-title">
+                        <span>Layers</span>
+                        <div class="layer-actions">
+                            <button type="button" class="cs-btn" id="btn-layer-add" style="padding:1px 5px;" title="Add Layer">+</button>
+                            <button type="button" class="cs-btn" id="btn-layer-del" style="padding:1px 5px;" title="Delete Layer">-</button>
+                            <button type="button" class="cs-btn" id="btn-layer-up" style="padding:1px 5px;" title="Move Up">↑</button>
+                            <button type="button" class="cs-btn" id="btn-layer-down" style="padding:1px 5px;" title="Move Down">↓</button>
+                            <button type="button" class="cs-btn" id="btn-layer-merge" style="padding:1px 5px;" title="Merge Down">⤵</button>
+                        </div>
+                    </div>
+                    <div class="cs-prop-row">
+                        <span>Layer Op (<b id="layer-op-val">100</b>%)</span>
+                        <input type="range" id="layer-op-range" min="0" max="100" value="100">
+                    </div>
+                    <div class="layers-list" id="layers-list"></div>
+                </div>
+            </aside>
+        </main>
+
+        <footer class="cs-statusbar">
+            <span id="status-tool">Tool: pencil</span>
+            <span id="status-pos">X: 0, Y: 0</span>
+            <span id="status-dim">Canvas: 64×64</span>
+            <span id="status-save" style="color:var(--accent);">Saved</span>
+        </footer>
+    </div>
+
+    <input type="file" id="import-image-input" accept="image/png,image/jpeg,image/webp" hidden>
+    <input type="file" id="open-project-input" accept=".json,application/json" hidden>
+
+    <script src="layers.js"></script>
+    <script src="tools.js"></script>
+    <script src="palette.js"></script>
+    <script src="project-io.js"></script>
+    <script>
+    (function () {
+        'use strict';
+
+        var palette = new CreativePalette();
+        var lm = new LayerManager(64, 64);
+        var zoom = 6;
+        var showGrid = true;
+        var activeTool = 'pencil';
+        var primaryColor = '#29adff';
+        var brushSize = 1;
+        var brushOpacity = 1;
+
+        var mainCanvas = document.getElementById('main-canvas');
+        var mainCtx = mainCanvas.getContext('2d', { willReadFrequently: true });
+        var previewCanvas = document.getElementById('preview-canvas');
+        var previewCtx = previewCanvas.getContext('2d');
+        var stageWrap = document.getElementById('stage-wrap');
+        var gridOverlay = document.getElementById('grid-overlay');
+        var selBox = document.getElementById('selection-box');
+
+        var drawing = false;
+        var startPt = null;
+        var lastPt = null;
+        var polyPts = [];
+        var selection = null; // { x, y, w, h }
+        var clipboardImg = null;
+        var floatingPaste = null; // { x, y, imageData }
+        var movingSelection = false;
+        var moveDragStart = null;
+
+        function syncStageSize() {
+            mainCanvas.width = lm.width;
+            mainCanvas.height = lm.height;
+            previewCanvas.width = lm.width;
+            previewCanvas.height = lm.height;
+            mainCtx.imageSmoothingEnabled = false;
+            previewCtx.imageSmoothingEnabled = false;
+
+            stageWrap.style.width = (lm.width * zoom) + 'px';
+            stageWrap.style.height = (lm.height * zoom) + 'px';
+            gridOverlay.style.backgroundSize = zoom + 'px ' + zoom + 'px';
+            gridOverlay.classList.toggle('visible', showGrid && zoom >= 4);
+            document.getElementById('btn-grid').classList.toggle('active', showGrid);
+            document.getElementById('zoom-label').textContent = (zoom * 100) + '%';
+            document.getElementById('status-dim').textContent = 'Canvas: ' + lm.width + '×' + lm.height;
+            renderComposite();
+        }
+
+        var autosaveTimer = null;
+        function scheduleAutosave() {
+            clearTimeout(autosaveTimer);
+            var st = document.getElementById('status-save');
+            if (st) st.textContent = 'Saving...';
+            autosaveTimer = setTimeout(function () {
+                CreativeProjectIO.saveAutosave(lm);
+                if (st) st.textContent = 'Autosaved';
+            }, 350);
+        }
+
+        function renderComposite() {
+            lm.composite(mainCtx);
+            renderSelectionBox();
+            scheduleAutosave();
+        }
+
+        function renderSelectionBox() {
+            var box = floatingPaste
+                ? { x: floatingPaste.x, y: floatingPaste.y, w: floatingPaste.imageData.width, h: floatingPaste.imageData.height }
+                : selection;
+            if (!box) {
+                selBox.style.display = 'none';
+                return;
+            }
+            selBox.style.display = 'block';
+            selBox.style.left = (box.x * zoom) + 'px';
+            selBox.style.top = (box.y * zoom) + 'px';
+            selBox.style.width = (box.w * zoom) + 'px';
+            selBox.style.height = (box.h * zoom) + 'px';
+        }
+
+        function renderLayersUI() {
+            var list = document.getElementById('layers-list');
+            list.innerHTML = lm.layers.slice().reverse().map(function (l, revIdx) {
+                var idx = lm.layers.length - 1 - revIdx;
+                return '<div class="layer-row ' + (idx === lm.activeIndex ? 'active' : '') + '" data-idx="' + idx + '">' +
+                    '<button type="button" class="cs-btn" data-vis="' + idx + '" style="padding:1px 5px;">' + (l.visible ? '👁' : '🚫') + '</button>' +
+                    '<span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + l.name + '</span>' +
+                    '<span style="font-size:10px; color:var(--text-muted);">' + Math.round(l.opacity * 100) + '%</span>' +
+                '</div>';
+            }).join('');
+
+            list.querySelectorAll('.layer-row').forEach(function (row) {
+                row.onclick = function () {
+                    lm.activeIndex = parseInt(row.dataset.idx, 10);
+                    renderLayersUI();
+                };
+                row.ondblclick = function () {
+                    var idx = parseInt(row.dataset.idx, 10);
+                    var next = window.prompt('Rename layer:', lm.layers[idx].name);
+                    if (next && lm.renameLayer(idx, next)) renderLayersUI();
+                };
+            });
+            list.querySelectorAll('[data-vis]').forEach(function (btn) {
+                btn.onclick = function (e) {
+                    e.stopPropagation();
+                    var idx = parseInt(btn.dataset.vis, 10);
+                    lm.layers[idx].visible = !lm.layers[idx].visible;
+                    renderComposite();
+                    renderLayersUI();
+                };
+            });
+            var activeL = lm.getActiveLayer();
+            if (activeL) {
+                var pct = Math.round(activeL.opacity * 100);
+                document.getElementById('layer-op-range').value = pct;
+                document.getElementById('layer-op-val').textContent = pct;
+            }
+        }
+
+        function renderPaletteSelect() {
+            var sel = document.getElementById('palette-select');
+            sel.innerHTML = palette.getPaletteKeys().map(function (k) {
+                return '<option value="' + k + '" ' + (k === palette.activeKey ? 'selected' : '') + '>' + palette.getPaletteLabel(k) + '</option>';
+            }).join('');
+        }
+
+        function renderSwatches() {
+            var el = document.getElementById('swatches');
+            var colors = palette.getColors(palette.activeKey);
+            el.innerHTML = colors.map(function (hex) {
+                return '<button type="button" class="swatch ' + (hex.toLowerCase() === primaryColor.toLowerCase() ? 'active' : '') + '" style="background:' + hex + ';" data-hex="' + hex + '" title="' + hex + '"></button>';
+            }).join('');
+            el.querySelectorAll('.swatch').forEach(function (b) {
+                b.onclick = function () { setColor(b.dataset.hex); };
+            });
+
+            var rec = document.getElementById('recent-swatches');
+            rec.innerHTML = palette.recent.map(function (hex) {
+                return '<button type="button" class="swatch" style="background:' + hex + ';" data-hex="' + hex + '" title="Recent: ' + hex + '"></button>';
+            }).join('');
+            rec.querySelectorAll('.swatch').forEach(function (b) {
+                b.onclick = function () { setColor(b.dataset.hex); };
+            });
+        }
+
+        function setColor(hex) {
+            var norm = CreativeColor.normalizeHex(hex);
+            primaryColor = norm;
+            var rgb = CreativeColor.hexToRgb(norm);
+            document.getElementById('color-picker').value = norm;
+            document.getElementById('hex-input').value = norm;
+            document.getElementById('rgb-label').textContent = rgb.r + ',' + rgb.g + ',' + rgb.b;
+            palette.pushRecent(norm);
+            renderSwatches();
+        }
+
+        function setTool(t) {
+            commitFloatingPaste();
+            polyPts = [];
+            previewCtx.clearRect(0, 0, lm.width, lm.height);
+            activeTool = t;
+            document.querySelectorAll('.tool-btn').forEach(function (b) {
+                b.classList.toggle('active', b.dataset.tool === t);
+            });
+            document.getElementById('status-tool').textContent = 'Tool: ' + t;
+        }
+
+        function getCanvasCoords(e) {
+            var rect = mainCanvas.getBoundingClientRect();
+            var x = Math.floor(((e.clientX - rect.left) / rect.width) * lm.width);
+            var y = Math.floor(((e.clientY - rect.top) / rect.height) * lm.height);
+            return {
+                x: Math.max(0, Math.min(lm.width - 1, x)),
+                y: Math.max(0, Math.min(lm.height - 1, y))
+            };
+        }
+
+        function commitFloatingPaste() {
+            if (!floatingPaste) return;
+            var layer = lm.getActiveLayer();
+            var tmp = document.createElement('canvas');
+            tmp.width = floatingPaste.imageData.width;
+            tmp.height = floatingPaste.imageData.height;
+            tmp.getContext('2d').putImageData(floatingPaste.imageData, 0, 0);
+            layer.ctx.drawImage(tmp, floatingPaste.x, floatingPaste.y);
+            floatingPaste = null;
+            lm.pushHistory();
+            renderComposite();
+        }
+
+        function commitPolygon() {
+            if (polyPts.length < 2) { polyPts = []; previewCtx.clearRect(0, 0, lm.width, lm.height); return; }
+            var layer = lm.getActiveLayer();
+            for (var i = 0; i < polyPts.length - 1; i++) {
+                CreativeTools.drawBresenhamStroke(layer.ctx, polyPts[i].x, polyPts[i].y, polyPts[i+1].x, polyPts[i+1].y, brushSize, primaryColor, brushOpacity, false);
+            }
+            if (polyPts.length >= 3) {
+                var last = polyPts[polyPts.length - 1];
+                CreativeTools.drawBresenhamStroke(layer.ctx, last.x, last.y, polyPts[0].x, polyPts[0].y, brushSize, primaryColor, brushOpacity, false);
+            }
+            polyPts = [];
+            previewCtx.clearRect(0, 0, lm.width, lm.height);
+            lm.pushHistory();
+            renderComposite();
+        }
+
+        mainCanvas.addEventListener('pointerdown', function (e) {
+            e.preventDefault();
+            var pt = getCanvasCoords(e);
+            var layer = lm.getActiveLayer();
+
+            if (activeTool === 'eyedropper') {
+                var px = mainCtx.getImageData(pt.x, pt.y, 1, 1).data;
+                if (px[3] > 0) setColor(CreativeTools.rgbaToHex(px[0], px[1], px[2]));
+                return;
+            }
+            if (activeTool === 'bucket') {
+                var img = layer.ctx.getImageData(0, 0, lm.width, lm.height);
+                var rgba = CreativeTools.hexToRgba(primaryColor, brushOpacity);
+                if (CreativeTools.scanlineFloodFill(img.data, lm.width, lm.height, pt.x, pt.y, rgba)) {
+                    layer.ctx.putImageData(img, 0, 0);
+                    lm.pushHistory();
+                    renderComposite();
+                }
+                return;
+            }
+            if (activeTool === 'polygon') {
+                polyPts.push(pt);
+                previewCtx.clearRect(0, 0, lm.width, lm.height);
+                for (var i = 0; i < polyPts.length - 1; i++) {
+                    CreativeTools.drawBresenhamStroke(previewCtx, polyPts[i].x, polyPts[i].y, polyPts[i+1].x, polyPts[i+1].y, brushSize, primaryColor, brushOpacity, false);
+                }
+                CreativeTools.drawPixelStamp(previewCtx, pt.x, pt.y, brushSize, primaryColor, brushOpacity, false);
+                return;
+            }
+            if (activeTool === 'select') {
+                if (floatingPaste && pt.x >= floatingPaste.x && pt.x < floatingPaste.x + floatingPaste.imageData.width && pt.y >= floatingPaste.y && pt.y < floatingPaste.y + floatingPaste.imageData.height) {
+                    movingSelection = true;
+                    moveDragStart = { x: pt.x - floatingPaste.x, y: pt.y - floatingPaste.y };
+                    return;
+                }
+                commitFloatingPaste();
+                drawing = true;
+                startPt = pt;
+                selection = { x: pt.x, y: pt.y, w: 1, h: 1 };
+                renderSelectionBox();
+                return;
+            }
+
+            drawing = true;
+            startPt = pt;
+            lastPt = pt;
+            if (activeTool === 'pencil' || activeTool === 'brush' || activeTool === 'eraser') {
+                var sz = activeTool === 'pencil' ? 1 : brushSize;
+                var op = activeTool === 'pencil' ? 1 : brushOpacity;
+                CreativeTools.drawPixelStamp(layer.ctx, pt.x, pt.y, sz, primaryColor, op, activeTool === 'eraser');
+                renderComposite();
+            }
+        });
+
+        mainCanvas.addEventListener('dblclick', function () {
+            if (activeTool === 'polygon') commitPolygon();
+        });
+
+        window.addEventListener('pointermove', function (e) {
+            var pt = getCanvasCoords(e);
+            document.getElementById('status-pos').textContent = 'X: ' + pt.x + ', Y: ' + pt.y;
+
+            if (movingSelection && floatingPaste) {
+                floatingPaste.x = pt.x - moveDragStart.x;
+                floatingPaste.y = pt.y - moveDragStart.y;
+                previewCtx.clearRect(0, 0, lm.width, lm.height);
+                previewCtx.putImageData(floatingPaste.imageData, floatingPaste.x, floatingPaste.y);
+                renderSelectionBox();
+                return;
+            }
+            if (!drawing) return;
+
+            var layer = lm.getActiveLayer();
+            if (activeTool === 'pencil' || activeTool === 'brush' || activeTool === 'eraser') {
+                var sz = activeTool === 'pencil' ? 1 : brushSize;
+                var op = activeTool === 'pencil' ? 1 : brushOpacity;
+                CreativeTools.drawBresenhamStroke(layer.ctx, lastPt.x, lastPt.y, pt.x, pt.y, sz, primaryColor, op, activeTool === 'eraser');
+                lastPt = pt;
+                renderComposite();
+            } else if (activeTool === 'line' || activeTool === 'rect' || activeTool === 'ellipse') {
+                previewCtx.clearRect(0, 0, lm.width, lm.height);
+                if (activeTool === 'line') CreativeTools.drawBresenhamStroke(previewCtx, startPt.x, startPt.y, pt.x, pt.y, brushSize, primaryColor, brushOpacity, false);
+                if (activeTool === 'rect') CreativeTools.drawRectOutline(previewCtx, startPt.x, startPt.y, pt.x, pt.y, brushSize, primaryColor, brushOpacity);
+                if (activeTool === 'ellipse') CreativeTools.drawEllipseOutline(previewCtx, startPt.x, startPt.y, pt.x, pt.y, brushSize, primaryColor, brushOpacity);
+            } else if (activeTool === 'select') {
+                selection = {
+                    x: Math.min(startPt.x, pt.x),
+                    y: Math.min(startPt.y, pt.y),
+                    w: Math.abs(pt.x - startPt.x) + 1,
+                    h: Math.abs(pt.y - startPt.y) + 1
+                };
+                renderSelectionBox();
+            }
+        });
+
+        window.addEventListener('pointerup', function (e) {
+            if (movingSelection) { movingSelection = false; return; }
+            if (!drawing) return;
+            drawing = false;
+            var pt = getCanvasCoords(e);
+            var layer = lm.getActiveLayer();
+
+            if (activeTool === 'line' || activeTool === 'rect' || activeTool === 'ellipse') {
+                previewCtx.clearRect(0, 0, lm.width, lm.height);
+                if (activeTool === 'line') CreativeTools.drawBresenhamStroke(layer.ctx, startPt.x, startPt.y, pt.x, pt.y, brushSize, primaryColor, brushOpacity, false);
+                if (activeTool === 'rect') CreativeTools.drawRectOutline(layer.ctx, startPt.x, startPt.y, pt.x, pt.y, brushSize, primaryColor, brushOpacity);
+                if (activeTool === 'ellipse') CreativeTools.drawEllipseOutline(layer.ctx, startPt.x, startPt.y, pt.x, pt.y, brushSize, primaryColor, brushOpacity);
+                lm.pushHistory();
+                renderComposite();
+            } else if (activeTool === 'pencil' || activeTool === 'brush' || activeTool === 'eraser') {
+                lm.pushHistory();
+            }
+        });
+
+        // Menu dropdown handling
+        document.querySelectorAll('[data-menu]').forEach(function (btn) {
+            btn.onclick = function (e) {
+                e.stopPropagation();
+                var item = btn.parentElement;
+                var wasOpen = item.classList.contains('open');
+                document.querySelectorAll('.cs-menu-item').forEach(function (m) { m.classList.remove('open'); });
+                if (!wasOpen) item.classList.add('open');
+            };
+        });
+        document.addEventListener('click', function () {
+            document.querySelectorAll('.cs-menu-item').forEach(function (m) { m.classList.remove('open'); });
+        });
+
+        // Actions
+        function doUndo() { if (lm.undo()) { renderComposite(); renderLayersUI(); } }
+        function doRedo() { if (lm.redo()) { renderComposite(); renderLayersUI(); } }
+        function doCopy() {
+            if (!selection) return;
+            clipboardImg = lm.getActiveLayer().ctx.getImageData(selection.x, selection.y, selection.w, selection.h);
+        }
+        function doPaste() {
+            if (!clipboardImg) return;
+            commitFloatingPaste();
+            setTool('select');
+            floatingPaste = { x: 0, y: 0, imageData: clipboardImg };
+            previewCtx.clearRect(0, 0, lm.width, lm.height);
+            previewCtx.putImageData(floatingPaste.imageData, 0, 0);
+            renderSelectionBox();
+        }
+        function newCanvas(w, h) {
+            selection = null; floatingPaste = null;
+            lm = new LayerManager(w, h);
+            zoom = w <= 32 ? 10 : (w <= 64 ? 6 : 2);
+            syncStageSize();
+            renderLayersUI();
+        }
+
+        function exportPngScaled(scale) {
+            commitFloatingPaste();
+            var url = CreativeProjectIO.exportFlattenedPngDataUrl(lm, scale);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'sparsh-creative-' + (lm.width * scale) + 'x' + (lm.height * scale) + '.png';
+            a.click();
+        }
+
+        document.getElementById('toolbar').onclick = function (e) {
+            var btn = e.target.closest('.tool-btn');
+            if (btn) setTool(btn.dataset.tool);
+        };
+        document.getElementById('color-picker').oninput = function () { setColor(this.value); };
+        document.getElementById('hex-input').onchange = function () { setColor(this.value); };
+        document.getElementById('palette-select').onchange = function () {
+            palette.activeKey = this.value;
+            renderSwatches();
+        };
+        document.getElementById('btn-add-custom').onclick = function () {
+            palette.addCustomColor(primaryColor);
+            palette.activeKey = 'custom';
+            renderPaletteSelect();
+            renderSwatches();
+        };
+        document.getElementById('size-range').oninput = function () {
+            brushSize = parseInt(this.value, 10);
+            document.getElementById('size-val').textContent = brushSize;
+        };
+        document.getElementById('op-range').oninput = function () {
+            brushOpacity = parseInt(this.value, 10) / 100;
+            document.getElementById('op-val').textContent = this.value;
+        };
+        document.getElementById('layer-op-range').oninput = function () {
+            var val = parseInt(this.value, 10);
+            document.getElementById('layer-op-val').textContent = val;
+            lm.setLayerOpacity(lm.activeIndex, val / 100);
+            renderComposite();
+            renderLayersUI();
+        };
+        document.getElementById('layer-op-range').onchange = function () {
+            lm.pushHistory();
+        };
+        document.getElementById('btn-undo').onclick = doUndo;
+        document.getElementById('m-undo').onclick = doUndo;
+        document.getElementById('btn-redo').onclick = doRedo;
+        document.getElementById('m-redo').onclick = doRedo;
+        document.getElementById('m-copy').onclick = doCopy;
+        document.getElementById('m-paste').onclick = doPaste;
+        document.getElementById('m-sel-all').onclick = function () {
+            setTool('select');
+            selection = { x: 0, y: 0, w: lm.width, h: lm.height };
+            renderSelectionBox();
+        };
+        document.getElementById('m-new-32').onclick = function () { newCanvas(32, 32); };
+        document.getElementById('m-new-64').onclick = function () { newCanvas(64, 64); };
+        document.getElementById('m-new-320').onclick = function () { newCanvas(320, 240); };
+        document.getElementById('m-new-custom').onclick = function () {
+            var raw = window.prompt('Enter canvas dimensions (WxH):', lm.width + 'x' + lm.height);
+            if (!raw) return;
+            var m = raw.match(/(\d+)\s*[xX×,]\s*(\d+)/);
+            if (m) newCanvas(Math.max(1, Math.min(1024, parseInt(m[1], 10))), Math.max(1, Math.min(1024, parseInt(m[2], 10))));
+        };
+        document.getElementById('m-resize-canvas').onclick = function () {
+            var raw = window.prompt('Resize canvas to (WxH):', lm.width + 'x' + lm.height);
+            if (!raw) return;
+            var m = raw.match(/(\d+)\s*[xX×,]\s*(\d+)/);
+            if (m) {
+                lm.resizeAll(Math.max(1, Math.min(1024, parseInt(m[1], 10))), Math.max(1, Math.min(1024, parseInt(m[2], 10))));
+                selection = null; floatingPaste = null;
+                syncStageSize();
+            }
+        };
+        document.getElementById('m-crop-sel').onclick = function () {
+            if (!selection) return;
+            lm.cropTo(selection.x, selection.y, selection.w, selection.h);
+            selection = null; floatingPaste = null;
+            syncStageSize();
+        };
+        document.getElementById('m-rotate-90').onclick = function () {
+            commitFloatingPaste();
+            selection = null;
+            lm.rotate90CW();
+            syncStageSize();
+        };
+        document.getElementById('m-toggle-bg').onclick = function () {
+            lm.backgroundColor = lm.backgroundColor ? null : '#ffffff';
+            lm.pushHistory();
+            renderComposite();
+        };
+        document.getElementById('m-clear-layer').onclick = function () { lm.clearActiveLayer(); renderComposite(); };
+
+        document.getElementById('btn-layer-add').onclick = function () { lm.addLayer(); lm.pushHistory(); renderLayersUI(); renderComposite(); };
+        document.getElementById('m-add-layer').onclick = document.getElementById('btn-layer-add').onclick;
+        document.getElementById('btn-layer-del').onclick = function () { if (lm.deleteActiveLayer()) { renderLayersUI(); renderComposite(); } };
+        document.getElementById('m-del-layer').onclick = document.getElementById('btn-layer-del').onclick;
+        document.getElementById('btn-layer-up').onclick = function () { if (lm.moveLayer(lm.activeIndex, 1)) { renderLayersUI(); renderComposite(); } };
+        document.getElementById('m-move-up').onclick = document.getElementById('btn-layer-up').onclick;
+        document.getElementById('btn-layer-down').onclick = function () { if (lm.moveLayer(lm.activeIndex, -1)) { renderLayersUI(); renderComposite(); } };
+        document.getElementById('m-move-down').onclick = document.getElementById('btn-layer-down').onclick;
+        document.getElementById('btn-layer-merge').onclick = function () { if (lm.mergeDown(lm.activeIndex)) { renderLayersUI(); renderComposite(); } };
+        document.getElementById('m-merge-down').onclick = document.getElementById('btn-layer-merge').onclick;
+        document.getElementById('m-rename-layer').onclick = function () {
+            var l = lm.getActiveLayer();
+            var next = window.prompt('Rename layer:', l ? l.name : '');
+            if (next && lm.renameLayer(lm.activeIndex, next)) renderLayersUI();
+        };
+
+        document.getElementById('btn-grid').onclick = function () { showGrid = !showGrid; syncStageSize(); };
+        document.getElementById('m-toggle-grid').onclick = document.getElementById('btn-grid').onclick;
+        document.getElementById('btn-zoom-in').onclick = function () { zoom = Math.min(16, zoom + 1); syncStageSize(); };
+        document.getElementById('m-zoom-in').onclick = document.getElementById('btn-zoom-in').onclick;
+        document.getElementById('btn-zoom-out').onclick = function () { zoom = Math.max(1, zoom - 1); syncStageSize(); };
+        document.getElementById('m-zoom-out').onclick = document.getElementById('btn-zoom-out').onclick;
+
+        document.getElementById('m-export-png').onclick = function () { exportPngScaled(1); };
+        document.getElementById('m-export-4x').onclick = function () { exportPngScaled(4); };
+        document.getElementById('m-export-8x').onclick = function () { exportPngScaled(8); };
+        document.getElementById('m-export-layer').onclick = function () {
+            var l = lm.getActiveLayer();
+            var url = CreativeProjectIO.exportLayerPngDataUrl(l);
+            if (!url) return;
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = (l.name || 'layer').toLowerCase().replace(/[^a-z0-9_-]+/g, '-') + '.png';
+            a.click();
+        };
+        document.getElementById('m-save-proj').onclick = function () {
+            commitFloatingPaste();
+            var data = JSON.stringify(CreativeProjectIO.serializeProject(lm), null, 2);
+            var blob = new Blob([data], { type: 'application/json' });
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'sparsh-creative-project.json';
+            a.click();
+        };
+        document.getElementById('m-open-proj').onclick = function () {
+            document.getElementById('open-project-input').click();
+        };
+        document.getElementById('open-project-input').onchange = function () {
+            var file = this.files && this.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function () {
+                try {
+                    CreativeProjectIO.deserializeProject(lm, JSON.parse(reader.result), function (err) {
+                        if (!err) {
+                            zoom = lm.width <= 32 ? 10 : (lm.width <= 64 ? 6 : 2);
+                            syncStageSize();
+                            renderLayersUI();
+                        }
+                    });
+                } catch (_) {}
+            };
+            reader.readAsText(file);
+            this.value = '';
+        };
+        document.getElementById('m-import-img').onclick = function () {
+            document.getElementById('import-image-input').click();
+        };
+        document.getElementById('import-image-input').onchange = function () {
+            var file = this.files && this.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function () {
+                CreativeProjectIO.importImageToLayer(lm, reader.result, file.name.replace(/\.[^.]+$/, ''), function (err) {
+                    if (!err) {
+                        renderLayersUI();
+                        renderComposite();
+                    }
+                });
+            };
+            reader.readAsDataURL(file);
+            this.value = '';
+        };
+
+        document.addEventListener('keydown', function (e) {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+            var k = e.key.toLowerCase();
+            if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); doUndo(); }
+            else if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); doRedo(); }
+            else if ((e.ctrlKey || e.metaKey) && k === 'c') { e.preventDefault(); doCopy(); }
+            else if ((e.ctrlKey || e.metaKey) && k === 'v') { e.preventDefault(); doPaste(); }
+            else if ((e.ctrlKey || e.metaKey) && k === 'a') { e.preventDefault(); document.getElementById('m-sel-all').click(); }
+            else if (e.key === 'Enter' && activeTool === 'polygon') { commitPolygon(); }
+            else if (e.key === 'Delete' && selection) {
+                lm.getActiveLayer().ctx.clearRect(selection.x, selection.y, selection.w, selection.h);
+                lm.pushHistory();
+                renderComposite();
+            }
+            else if (k === 'p') setTool('pencil');
+            else if (k === 'b') setTool('brush');
+            else if (k === 'e') setTool('eraser');
+            else if (k === 'f') setTool('bucket');
+            else if (k === 'i') setTool('eyedropper');
+            else if (k === 'l') setTool('line');
+            else if (k === 'r') setTool('rect');
+            else if (k === 'o') setTool('ellipse');
+            else if (k === 'm') setTool('select');
+            else if (k === 'g') { showGrid = !showGrid; syncStageSize(); }
+        });
+
+        renderPaletteSelect();
+        setColor(primaryColor);
+        syncStageSize();
+        renderLayersUI();
+        CreativeProjectIO.loadAutosave(lm, function (err) {
+            if (!err) {
+                zoom = lm.width <= 32 ? 10 : (lm.width <= 64 ? 6 : 2);
+                syncStageSize();
+                renderLayersUI();
+            }
+        });
+    })();
+    </script>
+</body>
+</html>

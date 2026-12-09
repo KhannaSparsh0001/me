@@ -484,6 +484,116 @@
 
         }
 
+        /* Program Manager / All Apps Launcher */
+        #app-launcher {
+            position: fixed;
+            left: 52px;
+            top: 90px;
+            width: 410px;
+            max-width: calc(100vw - 24px);
+            max-height: calc(100vh - 120px);
+            background: var(--os-gray, #c0c0c0);
+            border: 2px solid;
+            border-color: var(--border-light, #ffffff) var(--border-dark, #000000) var(--border-dark, #000000) var(--border-light, #ffffff);
+            box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+            z-index: 10050;
+            display: none;
+            flex-direction: column;
+            font-family: inherit;
+        }
+        #app-launcher.open { display: flex; }
+        .launcher-titlebar {
+            background: #000080;
+            color: #ffffff;
+            font-weight: bold;
+            font-size: 12px;
+            padding: 4px 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .launcher-close {
+            background: #c0c0c0;
+            color: #000000;
+            border: 2px solid;
+            border-color: #ffffff #404040 #404040 #ffffff;
+            width: 18px;
+            height: 18px;
+            font-size: 11px;
+            line-height: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 0;
+        }
+        .launcher-search-wrap {
+            padding: 6px 8px;
+            border-bottom: 1px solid #808080;
+        }
+        .launcher-search {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 4px 6px;
+            font-size: 12px;
+            background: #ffffff;
+            color: #000000;
+            border: 2px inset #808080;
+            font-family: inherit;
+        }
+        .launcher-body {
+            padding: 8px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .launcher-cat-title {
+            font-size: 11px;
+            font-weight: bold;
+            color: #000080;
+            border-bottom: 1px solid #808080;
+            padding-bottom: 2px;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+        .launcher-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+        }
+        .launcher-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 6px;
+            background: #dfdfdf;
+            border: 2px solid;
+            border-color: #ffffff #808080 #808080 #ffffff;
+            cursor: pointer;
+            text-align: left;
+            font-family: inherit;
+            font-size: 11px;
+            color: #000000;
+        }
+        .launcher-item:hover {
+            background: #000080;
+            color: #ffffff;
+        }
+        .launcher-item img {
+            width: 24px;
+            height: 24px;
+            image-rendering: pixelated;
+            flex-shrink: 0;
+        }
+        @media (max-width: 768px) {
+            #app-launcher {
+                left: 12px;
+                top: auto;
+                bottom: 50px;
+                width: calc(100vw - 24px);
+                max-height: 68vh;
+            }
+        }
+
         #visitor-counter {
             position: fixed;
             right: 14px;
