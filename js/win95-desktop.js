@@ -62,37 +62,62 @@
             }
 
             function buildProjectBookmarks() {
-                const projectsHeading = document.getElementById('projects');
-                let current = projectsHeading ? projectsHeading.nextElementSibling : null;
-                let projectIndex = 1;
+                if (!bookmarksDropdown) return;
+                bookmarksDropdown.innerHTML = '';
 
-                while (current && !(current.tagName === 'H3' && current.id !== 'projects')) {
-                    if (current.tagName === 'H4') {
-                        const projectTitle = current.textContent.trim();
-                        if (!current.id) {
-                            current.id = slugifyProjectTitle(projectTitle, projectIndex);
-                        }
+                const projectContainer = document.querySelector('[data-profile-container="projects"]');
+                let headings = [];
+                if (projectContainer) {
+                    headings = Array.from(projectContainer.querySelectorAll('h4'));
+                } else {
+                    const projectsHeading = document.getElementById('projects');
+                    let current = projectsHeading ? projectsHeading.nextElementSibling : null;
+                    while (current && !(current.tagName === 'H3' && current.id !== 'projects')) {
+                        if (current.tagName === 'H4') headings.push(current);
+                        current = current.nextElementSibling;
+                    }
+                }
 
-                        bookmarksDropdown.appendChild(makeDropdownItem(projectTitle, `#${current.id}`, false));
+                if (!headings.length) {
+                    const emptyItem = document.createElement('span');
+                    emptyItem.className = 'dropdown-item';
+                    emptyItem.textContent = 'No projects found';
+                    bookmarksDropdown.appendChild(emptyItem);
+                    return;
+                }
 
-                        const projectDetails = current.nextElementSibling;
-                        if (projectDetails && projectDetails.tagName === 'P') {
-                            const projectLinks = projectDetails.querySelectorAll('a[href]');
-                            projectLinks.forEach((link) => {
-                                bookmarksDropdown.appendChild(
-                                    makeDropdownItem(`${projectTitle} - ${link.textContent.trim()}`, link.href, true)
-                                );
-                            });
-                        }
-
-                        projectIndex += 1;
+                headings.forEach((heading, idx) => {
+                    const projectTitle = heading.textContent.trim();
+                    if (!heading.id) {
+                        heading.id = slugifyProjectTitle(projectTitle, idx + 1);
                     }
 
-                    current = current.nextElementSibling;
-                }
+                    const jumpItem = makeDropdownItem(projectTitle, `#${heading.id}`, false);
+                    jumpItem.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        closeAllDropdowns();
+                        heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    });
+                    bookmarksDropdown.appendChild(jumpItem);
+
+                    const projectDetails = heading.nextElementSibling;
+                    if (projectDetails && projectDetails.tagName === 'P') {
+                        const projectLinks = projectDetails.querySelectorAll('a[href]');
+                        projectLinks.forEach((link) => {
+                            const linkItem = makeDropdownItem(`${projectTitle} - ${link.textContent.trim()}`, link.href, true);
+                            linkItem.addEventListener('click', () => closeAllDropdowns());
+                            bookmarksDropdown.appendChild(linkItem);
+                        });
+                    }
+                });
             }
 
             buildProjectBookmarks();
+            const projectContainerEl = document.querySelector('[data-profile-container="projects"]');
+            if (projectContainerEl && typeof MutationObserver !== 'undefined') {
+                const observer = new MutationObserver(() => buildProjectBookmarks());
+                observer.observe(projectContainerEl, { childList: true });
+            }
 
             fileBtn.addEventListener('click', (e) => {
                 toggleDropdown(fileBtn, fileDropdown, e);
