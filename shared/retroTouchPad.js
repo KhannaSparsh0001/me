@@ -1,9 +1,11 @@
 /**
  * Shared Retro Touch Controller (DOOM & Wolfenstein 3D / JS-DOS)
+ * COD Mobile Ultra-Minimal Translucent Style
  *
- * Self-contained mobile touch overlay injected directly inside the game frame so
- * controls work uniformly across Win95 (index.html), Arcade, and Terminal, while
- * keeping the DOSBox <canvas> focused and dispatching valid SDL KeyboardEvents.
+ * Self-contained mobile touch overlay with:
+ * - Ghost-like dual joysticks (left=move, right=aim)
+ * - 90% transparent buttons with thin white outlines
+ * - Smooth analog aiming with anchored right joystick
  */
 (function (global) {
     'use strict';
@@ -48,26 +50,48 @@
         var style = document.createElement('style');
         style.id = 'retro-touch-pad-styles';
         style.textContent = [
-            '.rtp-look-zone { position: fixed; top: 0; right: 0; bottom: 0; left: 42%; z-index: 899; touch-action: none; background: transparent; }',
+            /* COD Mobile Ultra-Minimal Translucent Style */
+            '.rtp-look-zone { position: fixed; top: 0; right: 0; bottom: 0; left: 48%; z-index: 899; touch-action: none; background: transparent; }',
             '.rtp-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 901; display: flex; justify-content: space-between; align-items: flex-end; padding: max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); user-select: none; -webkit-user-select: none; touch-action: none; }',
-            '.rtp-pad { pointer-events: auto; position: relative; width: 124px; height: 124px; border-radius: 50%; background: radial-gradient(circle, rgba(15, 23, 42, 0.38) 0%, rgba(15, 23, 42, 0.68) 100%); border: 1.5px solid rgba(255, 255, 255, 0.35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 6px 18px rgba(0,0,0,0.4); touch-action: none; flex-shrink: 0; }',
-            '.rtp-pad-cross { position: absolute; inset: 10px; pointer-events: none; opacity: 0.45; }',
-            '.rtp-pad-arrow { position: absolute; color: #fff; font-size: 11px; font-weight: 700; }',
-            '.rtp-pad-arrow.up { top: 2px; left: 50%; transform: translateX(-50%); }',
-            '.rtp-pad-arrow.down { bottom: 2px; left: 50%; transform: translateX(-50%); }',
-            '.rtp-pad-arrow.left { left: 4px; top: 50%; transform: translateY(-50%); }',
-            '.rtp-pad-arrow.right { right: 4px; top: 50%; transform: translateY(-50%); }',
-            '.rtp-puck { position: absolute; top: 50%; left: 50%; width: 46px; height: 46px; border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.45), rgba(148,163,184,0.28)); border: 1.5px solid rgba(255,255,255,0.75); box-shadow: 0 4px 10px rgba(0,0,0,0.45); pointer-events: none; transition: transform 0.08s ease-out; }',
-            '.rtp-pad.active .rtp-puck { transition: none; border-color: #38bdf8; box-shadow: 0 0 14px rgba(56, 189, 248, 0.65); }',
-            '.rtp-actions { pointer-events: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }',
-            '.rtp-row { display: flex; gap: 6px; align-items: center; pointer-events: none; }',
-            '.rtp-btn { pointer-events: auto; border: 1px solid rgba(255,255,255,0.38); background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); color: #f8fafc; font-family: "MS Sans Serif", Tahoma, sans-serif; font-weight: 700; border-radius: 10px; padding: 0 10px; height: 36px; min-width: 52px; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; touch-action: none; box-shadow: 0 3px 8px rgba(0,0,0,0.35); transition: transform 0.06s, background 0.1s; }',
-            '.rtp-btn.sm { height: 28px; min-width: 40px; padding: 0 8px; font-size: 10px; border-radius: 8px; }',
-            '.rtp-btn.fire { background: rgba(220, 38, 38, 0.62); border-color: rgba(248, 113, 113, 0.85); min-width: 78px; height: 48px; font-size: 12px; }',
-            '.rtp-btn.use { background: rgba(2, 132, 199, 0.5); border-color: rgba(56, 189, 248, 0.8); min-width: 66px; height: 48px; }',
-            '.rtp-btn.active { transform: scale(0.92); background: rgba(255,255,255,0.38); border-color: #fbbf24; }',
-            '.rtp-btn.toggled { background: rgba(245, 158, 11, 0.6); border-color: #fbbf24; color: #fff; }',
-            '@media (max-width: 480px) { .rtp-pad { width: 108px; height: 108px; } .rtp-puck { width: 40px; height: 40px; } .rtp-btn { min-width: 44px; padding: 0 7px; height: 32px; font-size: 10px; } .rtp-btn.sm { min-width: 36px; height: 26px; font-size: 9px; } .rtp-btn.fire { min-width: 68px; height: 44px; } .rtp-btn.use { min-width: 58px; height: 44px; } }'
+            
+            /* Movement Joystick - Ghost-like, ultra-minimal */
+            '.rtp-pad { pointer-events: auto; position: relative; width: 130px; height: 130px; border-radius: 50%; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.22); box-shadow: none; touch-action: none; flex-shrink: 0; opacity: 0; transition: opacity 0.2s ease; }',
+            '.rtp-pad.active { opacity: 0.85; }',
+            
+            /* Directional arrows - subtle */
+            '.rtp-pad-cross { position: absolute; inset: 12px; pointer-events: none; opacity: 0.3; }',
+            '.rtp-pad-arrow { position: absolute; color: rgba(255,255,255,0.6); font-size: 10px; font-weight: 400; }',
+            '.rtp-pad-arrow.up { top: 0; left: 50%; transform: translateX(-50%); }',
+            '.rtp-pad-arrow.down { bottom: 0; left: 50%; transform: translateX(-50%); }',
+            '.rtp-pad-arrow.left { left: 2px; top: 50%; transform: translateY(-50%); }',
+            '.rtp-pad-arrow.right { right: 2px; top: 50%; transform: translateY(-50%); }',
+            
+            /* Joystick knob - minimal white dot */
+            '.rtp-puck { position: absolute; top: 50%; left: 50%; width: 42px; height: 42px; border-radius: 50%; transform: translate(-50%, -50%); background: rgba(255,255,255,0.15); border: 1.5px solid rgba(255,255,255,0.45); box-shadow: none; pointer-events: none; transition: transform 0.06s ease-out; }',
+            '.rtp-pad.active .rtp-puck { border-color: rgba(255,255,255,0.75); background: rgba(255,255,255,0.22); transition: none; }',
+            
+            /* Right joystick for aiming - appears on touch */
+            '.rtp-aim-stick { position: fixed; width: 130px; height: 130px; border-radius: 50%; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.22); pointer-events: none; z-index: 900; opacity: 0; transition: opacity 0.15s ease; transform: translate(-50%, -50%); }',
+            '.rtp-aim-stick.active { opacity: 0.8; }',
+            '.rtp-aim-puck { position: absolute; top: 50%; left: 50%; width: 42px; height: 42px; border-radius: 50%; transform: translate(-50%, -50%); background: rgba(255,255,255,0.15); border: 1.5px solid rgba(255,255,255,0.45); pointer-events: none; transition: transform 0.06s ease-out; }',
+            '.rtp-aim-stick.active .rtp-aim-puck { border-color: rgba(255,255,255,0.75); background: rgba(255,255,255,0.22); }',
+            
+            /* Action buttons - minimal icons only */
+            '.rtp-actions { pointer-events: none; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }',
+            '.rtp-row { display: flex; gap: 8px; align-items: center; pointer-events: none; }',
+            
+            /* Button base style - ultra-transparent COD style */
+            '.rtp-btn { pointer-events: auto; border: 1px solid rgba(255,255,255,0.28); background: rgba(255, 255, 255, 0.08); color: rgba(255,255,255,0.85); font-family: "MS Sans Serif", Tahoma, sans-serif; font-weight: 600; border-radius: 50%; padding: 0; width: 48px; height: 48px; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; touch-action: none; box-shadow: none; transition: transform 0.08s ease, background 0.1s, border-color 0.1s; }',
+            '.rtp-btn.sm { width: 38px; height: 38px; font-size: 13px; }',
+            '.rtp-btn.fire { width: 76px; height: 76px; font-size: 24px; border-width: 1.5px; }',
+            '.rtp-btn.use { width: 58px; height: 58px; font-size: 18px; }',
+            '.rtp-btn.active { transform: scale(0.88); background: rgba(255,255,255,0.25); border-color: rgba(255,255,255,0.65); }',
+            '.rtp-btn.toggled { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.5); }',
+            
+            /* Pill buttons for utility */
+            '.rtp-btn.pill { border-radius: 20px; width: auto; height: 34px; padding: 0 12px; font-size: 10px; letter-spacing: 0.5px; }',
+            
+            '@media (max-width: 480px) { .rtp-pad, .rtp-aim-stick { width: 115px; height: 115px; } .rtp-puck, .rtp-aim-puck { width: 38px; height: 38px; } .rtp-btn { width: 44px; height: 44px; font-size: 14px; } .rtp-btn.sm { width: 34px; height: 34px; font-size: 11px; } .rtp-btn.fire { width: 68px; height: 68px; font-size: 20px; } .rtp-btn.use { width: 52px; height: 52px; font-size: 16px; } .rtp-btn.pill { height: 30px; padding: 0 10px; font-size: 9px; } }'
         ].join('\n');
         document.head.appendChild(style);
     }
@@ -131,11 +155,18 @@
 
         injectStyles();
 
-        // Right-half swipe-to-turn look zone (sits behind buttons)
+        // Right-half look zone for COD-style aim joystick
         var lookZone = document.createElement('div');
         lookZone.className = 'rtp-look-zone';
         lookZone.id = 'rtp-look-zone';
         document.body.appendChild(lookZone);
+
+        // COD-style aim joystick (spawns on touch, invisible by default)
+        var aimStick = document.createElement('div');
+        aimStick.className = 'rtp-aim-stick';
+        aimStick.id = 'rtp-aim-stick';
+        aimStick.innerHTML = '<div class="rtp-aim-puck" id="rtp-aim-puck"></div>';
+        document.body.appendChild(aimStick);
 
         var overlay = document.createElement('div');
         overlay.className = 'rtp-overlay';
@@ -152,26 +183,22 @@
             '</div>',
             '<div class="rtp-actions">',
             '  <div class="rtp-row">',
-            '    <button class="rtp-btn sm" data-key="Escape">ESC</button>',
-            '    <button class="rtp-btn sm" data-key="Enter">ENTER</button>',
-            '    <button class="rtp-btn sm" data-key="KeyY">Y</button>',
+            '    <button class="rtp-btn sm pill" data-key="Escape">ESC</button>',
+            '    <button class="rtp-btn sm pill" id="rtp-run">RUN</button>',
+            '    <button class="rtp-btn sm pill" id="rtp-wpn">WPN</button>',
             '  </div>',
             '  <div class="rtp-row">',
-            '    <button class="rtp-btn sm" id="rtp-run">RUN</button>',
-            '    <button class="rtp-btn sm" id="rtp-wpn">WPN</button>',
-            '    <button class="rtp-btn sm" id="rtp-strafe-l">◀ S</button>',
-            '    <button class="rtp-btn sm" id="rtp-strafe-r">S ▶</button>',
-            '  </div>',
-            '  <div class="rtp-row">',
-            '    <button class="rtp-btn use" data-key="Space">USE</button>',
-            '    <button class="rtp-btn fire" data-key="Control">FIRE</button>',
+            '    <button class="rtp-btn sm" id="rtp-strafe-l">◀</button>',
+            '    <button class="rtp-btn sm" id="rtp-strafe-r">▶</button>',
+            '    <button class="rtp-btn use" data-key="Space">✋</button>',
+            '    <button class="rtp-btn fire" data-key="Control">⌖</button>',
             '  </div>',
             '</div>'
         ].join('');
 
         document.body.appendChild(overlay);
 
-        // 8-Way Touch-Slide Virtual D-Pad
+        // 8-Way Touch-Slide Virtual D-Pad (Left Side - Movement)
         var pad = document.getElementById('rtp-dpad');
         var puck = document.getElementById('rtp-puck');
         var padTouchId = null;
@@ -243,58 +270,103 @@
         pad.addEventListener('touchend', resetPad, { passive: false });
         pad.addEventListener('touchcancel', resetPad, { passive: false });
 
-        // Right-half Swipe-to-Turn (Aiming)
-        var lookTouchId = null;
-        var lookLastX = 0;
-        var lookTurnDir = null;
-        var lookStopTimer = null;
+        // ========================================================================
+        // COD-STYLE RIGHT JOYSTICK - Anchored Aim Control (Smooth Analog Turning)
+        // ========================================================================
+        var aimPuck = document.getElementById('rtp-aim-puck');
+        var aimTouchId = null;
+        var aimCenter = { x: 0, y: 0 };
+        var aimMaxRadius = 55;
+        var aimSensitivity = 4.5;
+        var aimTurnInterval = null;
+        var aimCurrentSpeed = 0;
 
-        function stopLookTurn() {
-            if (lookStopTimer) { clearTimeout(lookStopTimer); lookStopTimer = null; }
-            if (lookTurnDir) {
-                dispatchKey(lookTurnDir, 'keyup');
-                lookTurnDir = null;
+        function startAimTurn(speed) {
+            if (aimTurnInterval) return;
+            if (Math.abs(speed) < 0.08) return;
+            
+            var dir = speed < 0 ? 'ArrowLeft' : 'ArrowRight';
+            var repeatDelay = Math.max(18, 80 * (1 - Math.abs(speed)));
+            
+            dispatchKey(dir, 'keydown');
+            aimTurnInterval = setInterval(function() {
+                dispatchKey(dir, 'keyup');
+                setTimeout(function() {
+                    dispatchKey(dir, 'keydown');
+                }, 5);
+            }, repeatDelay);
+        }
+
+        function stopAimTurn() {
+            if (aimTurnInterval) {
+                clearInterval(aimTurnInterval);
+                aimTurnInterval = null;
+            }
+            dispatchKey('ArrowLeft', 'keyup');
+            dispatchKey('ArrowRight', 'keyup');
+            aimCurrentSpeed = 0;
+        }
+
+        function updateAimFromTouch(clientX, clientY) {
+            var dx = clientX - aimCenter.x;
+            var dy = clientY - aimCenter.y;
+            var dist = Math.sqrt(dx * dx + dy * dy);
+            var clamped = Math.min(dist, aimMaxRadius);
+            var angle = Math.atan2(dy, dx);
+            var px = Math.cos(angle) * clamped;
+            var py = Math.sin(angle) * clamped;
+
+            aimPuck.style.transform = 'translate(calc(-50% + ' + px.toFixed(1) + 'px), calc(-50% + ' + py.toFixed(1) + 'px))';
+
+            // Calculate turn speed from X-axis displacement
+            var speed = (px / aimMaxRadius) * aimSensitivity;
+            var newSpeed = Math.max(-1, Math.min(1, speed));
+            
+            if (Math.abs(newSpeed) > 0.08) {
+                if (Math.abs(newSpeed - aimCurrentSpeed) > 0.15) {
+                    stopAimTurn();
+                    aimCurrentSpeed = newSpeed;
+                    startAimTurn(newSpeed);
+                }
+            } else {
+                stopAimTurn();
             }
         }
 
         lookZone.addEventListener('touchstart', function (e) {
-            if (lookTouchId === null && e.changedTouches.length > 0) {
+            if (aimTouchId === null && e.changedTouches.length > 0) {
                 var t = e.changedTouches[0];
-                lookTouchId = t.identifier;
-                lookLastX = t.clientX;
+                aimTouchId = t.identifier;
+                aimCenter.x = t.clientX;
+                aimCenter.y = t.clientY;
+                aimStick.style.left = t.clientX + 'px';
+                aimStick.style.top = t.clientY + 'px';
+                aimStick.classList.add('active');
+                haptic(6);
             }
         }, { passive: true });
 
         lookZone.addEventListener('touchmove', function (e) {
             for (var i = 0; i < e.changedTouches.length; i++) {
                 var t = e.changedTouches[i];
-                if (t.identifier === lookTouchId) {
-                    var dx = t.clientX - lookLastX;
-                    lookLastX = t.clientX;
-                    if (Math.abs(dx) > 2.5) {
-                        var dir = dx < 0 ? 'ArrowLeft' : 'ArrowRight';
-                        if (lookTurnDir !== dir) {
-                            stopLookTurn();
-                            lookTurnDir = dir;
-                            dispatchKey(dir, 'keydown');
-                        }
-                        if (lookStopTimer) clearTimeout(lookStopTimer);
-                        lookStopTimer = setTimeout(stopLookTurn, 90);
-                    }
+                if (t.identifier === aimTouchId) {
+                    updateAimFromTouch(t.clientX, t.clientY);
                 }
             }
         }, { passive: true });
 
-        function endLook(e) {
+        function endAim(e) {
             for (var i = 0; i < e.changedTouches.length; i++) {
-                if (e.changedTouches[i].identifier === lookTouchId) {
-                    lookTouchId = null;
-                    stopLookTurn();
+                if (e.changedTouches[i].identifier === aimTouchId) {
+                    aimTouchId = null;
+                    aimStick.classList.remove('active');
+                    aimPuck.style.transform = 'translate(-50%, -50%)';
+                    stopAimTurn();
                 }
             }
         }
-        lookZone.addEventListener('touchend', endLook, { passive: true });
-        lookZone.addEventListener('touchcancel', endLook, { passive: true });
+        lookZone.addEventListener('touchend', endAim, { passive: true });
+        lookZone.addEventListener('touchcancel', endAim, { passive: true });
 
         // Standard hold buttons
         overlay.querySelectorAll('.rtp-btn[data-key]').forEach(function (btn) {
@@ -362,10 +434,12 @@
         // Stuck-key safety: release all held keys on blur or tab switch
         function releaseAllKeys() {
             padTouchId = null;
-            lookTouchId = null;
-            stopLookTurn();
+            aimTouchId = null;
+            stopAimTurn();
             pad.classList.remove('active');
+            aimStick.classList.remove('active');
             puck.style.transform = 'translate(-50%, -50%)';
+            aimPuck.style.transform = 'translate(-50%, -50%)';
             activeDirs = { ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false };
             if (runToggled && runBtn) {
                 runToggled = false;

@@ -1,0 +1,90 @@
+================================================
+ GIT COMMIT MESSAGES - COD MOBILE CONTROLS
+================================================
+
+OPTION 1 (Detailed):
+--------------------
+feat: Implement COD Mobile ultra-minimal translucent controls for all FPS games
+
+- Redesigned DOOM, Wolf3D, and Quake with 90% transparent ghost-like controls
+- Replaced janky swipe-to-turn with anchored aim joystick (spawns on touch)
+- Stripped heavy cyberpunk neon styling for minimal white/gray theme
+- Removed all backdrop blur and glows for better performance
+- Changed to icons-only (no text labels cluttering gameplay)
+- Added smooth analog aiming with exponential sensitivity curve
+- Game is now ALWAYS visible through translucent controls
+
+Technical changes:
+- Completely rewrote shared/retroTouchPad.js (DOOM/Wolf3D)
+- Replaced apps/quake/touchHUD/touchHUD.css with minimal version
+- Backed up original Quake CSS as touchHUD-original.css
+- Right joystick now spawns at touch point (COD Mobile style)
+- Variable key repeat rate emulates analog control for DOSBox games
+
+================================================
+
+OPTION 2 (Concise):
+-------------------
+feat: COD Mobile-style ultra-minimal translucent controls
+
+Redesigned all FPS mobile controls with 90% transparent ghost-like appearance:
+- Thin white borders, icons only, no backdrop blur
+- Anchored aim joystick spawns on touch (smooth analog aiming)
+- Stripped heavy cyberpunk neon theme for minimal white/gray
+- Game always visible through translucent controls
+
+Files: shared/retroTouchPad.js, apps/quake/touchHUD/touchHUD.css
+
+================================================
+
+OPTION 3 (Short & Sweet):
+-------------------------
+feat: Implement COD Mobile minimal translucent controls
+
+90% transparent ghost-like controls for DOOM, Wolf3D, and Quake.
+Replaced swipe-to-turn with anchored aim joystick. Icons only, no neon.
+
+================================================
+
+OPTION 4 (Emoji Style):
+-----------------------
+🎮 feat: COD Mobile ultra-minimal translucent controls
+
+👻 90% transparent ghost-like controls
+🎯 Anchored aim joystick (spawns on touch)  
+⚡ Smooth analog aiming with exponential curve
+🚫 No backdrop blur, neon, or text labels
+✨ Game always visible through controls
+
+Applied to: DOOM, Wolf3D, Quake
+
+================================================
+
+RECOMMENDED (Best for Git History):
+-----------------------------------
+feat(mobile): COD Mobile-style minimal translucent controls
+
+Redesigned mobile controls for DOOM, Wolf3D, and Quake with ultra-minimal
+90% transparent aesthetic inspired by COD Mobile:
+
+• Replaced swipe-to-turn with anchored aim joystick (spawns on touch)
+• Changed from heavy cyberpunk neon to minimal white/gray theme
+• Removed backdrop blur and glows for better GPU performance  
+• Icons only - stripped all text labels
+• Smooth analog aiming with exponential sensitivity curve
+• Game viewport always visible through translucent controls
+
+Technical:
+- Rewrote shared/retroTouchPad.js (DOOM/Wolf3D)
+- Replaced apps/quake/touchHUD/touchHUD.css
+- Backed up original as touchHUD-original.css
+
+================================================
+
+BREAKING CHANGE NOTE (if needed):
+----------------------------------
+BREAKING CHANGE: Mobile control styling completely redesigned.
+Users may need to readjust to new minimal translucent aesthetic.
+Original Quake styling backed up in touchHUD-original.css.
+
+================================================
