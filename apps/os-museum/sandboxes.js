@@ -99,10 +99,14 @@
         var outEl = container.querySelector('#cli-out');
         var inEl = container.querySelector('#cli-in');
         var formEl = container.querySelector('#cli-form');
+        var cmdHistory = [];
+        var histIdx = -1;
 
         function exec(cmd) {
             var trimmed = String(cmd || '').trim();
             if (!trimmed) return;
+            cmdHistory.push(trimmed);
+            histIdx = cmdHistory.length;
             if (trimmed.toLowerCase() === 'clear' || trimmed.toUpperCase() === 'CLS') {
                 outEl.textContent = '';
                 return;
@@ -117,6 +121,18 @@
             exec(inEl.value);
             inEl.value = '';
         };
+
+        inEl.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowUp' && cmdHistory.length) {
+                e.preventDefault();
+                histIdx = Math.max(0, histIdx - 1);
+                inEl.value = cmdHistory[histIdx] || '';
+            } else if (e.key === 'ArrowDown' && cmdHistory.length) {
+                e.preventDefault();
+                histIdx = Math.min(cmdHistory.length, histIdx + 1);
+                inEl.value = histIdx < cmdHistory.length ? cmdHistory[histIdx] : '';
+            }
+        });
 
         container.querySelectorAll('.cli-chip').forEach(function (btn) {
             btn.onclick = function () { exec(btn.dataset.cmd); };
@@ -303,8 +319,77 @@
         draw();
     }
 
+    function mountAltoSandbox(container) {
+        var ethLog = '3 Mbps Ethernet: IDLE (Coax Tap #04)';
+        var evalResult = 'Smalltalk-76 Workspace ready. Click "Do It" to evaluate!';
+        function draw() {
+            container.innerHTML =
+                '<div class="alto-desk">' +
+                    '<div class="alto-win">' +
+                        '<div class="alto-title">Smalltalk-76 Workspace (Alto 1-bit CRT)</div>' +
+                        '<div class="alto-body">' +
+                            '<div class="alto-code" id="alto-code">3 + 4 * 2</div>' +
+                            '<div style="display:flex;gap:6px;margin:6px 0;flex-wrap:wrap;">' +
+                                '<button type="button" class="m-btn" id="alto-do">Do It</button>' +
+                                '<button type="button" class="m-btn" id="alto-rev">\'Alto\' reversed</button>' +
+                                '<button type="button" class="m-btn" id="alto-eth">Ping Ethernet</button>' +
+                            '</div>' +
+                            '<div class="alto-out" id="alto-out">' + evalResult + '\n' + ethLog + '</div>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>';
+            container.querySelector('#alto-do').onclick = function () {
+                evalResult = '=> 11  (SmallInteger evaluated in Smalltalk VM)';
+                draw();
+            };
+            container.querySelector('#alto-rev').onclick = function () {
+                evalResult = '=> \'otlA\'  (String object message #reversed)';
+                draw();
+            };
+            container.querySelector('#alto-eth').onclick = function () {
+                ethLog = '3 Mbps Ethernet: 128-byte packet -> PARC Dover Laser Printer (1.2ms)';
+                draw();
+            };
+        }
+        draw();
+    }
+
+    function mountSparshSandbox(container) {
+        var hasAudio = typeof window !== 'undefined' && !!(window.AudioContext || window.webkitAudioContext);
+        var hasCanvas = typeof document !== 'undefined' && !!document.createElement('canvas').getContext;
+        var hasIDB = typeof indexedDB !== 'undefined';
+        container.innerHTML =
+            '<div class="sparsh-box">' +
+                '<div class="sparsh-head">SPARSH OS Web Runtime (Live Host Telemetry)</div>' +
+                '<div class="sparsh-stats">' +
+                    '<div><span>Web Audio API:</span> <strong>' + (hasAudio ? 'ACTIVE' : 'N/A') + '</strong></div>' +
+                    '<div><span>HTML5 Canvas:</span> <strong>' + (hasCanvas ? 'ACTIVE' : 'N/A') + '</strong></div>' +
+                    '<div><span>IndexedDB VFS:</span> <strong>' + (hasIDB ? 'ACTIVE' : 'N/A') + '</strong></div>' +
+                    '<div><span>Viewport:</span> <strong>' + (typeof window !== 'undefined' ? window.innerWidth + '×' + window.innerHeight : 'N/A') + '</strong></div>' +
+                '</div>' +
+                '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">' +
+                    '<button type="button" class="m-btn" data-launch="creative-studio">🎨 Creative Studio</button>' +
+                    '<button type="button" class="m-btn" data-launch="music-studio">🎵 Music Studio</button>' +
+                    '<button type="button" class="m-btn" data-launch="terminal">📟 Terminal</button>' +
+                    '<button type="button" class="m-btn" data-launch="quake">🎮 LibreQuake</button>' +
+                '</div>' +
+            '</div>';
+        container.querySelectorAll('[data-launch]').forEach(function (btn) {
+            btn.onclick = function () {
+                var id = btn.dataset.launch;
+                try {
+                    if (window.parent && window.parent !== window && typeof window.parent.openApp === 'function') {
+                        window.parent.openApp(id);
+                    }
+                } catch (_) {}
+            };
+        });
+    }
+
     function mount(exhibit, container) {
         if (!exhibit || !container) return false;
+        if (exhibit.id === 'alto') { mountAltoSandbox(container); return true; }
+        if (exhibit.id === 'sparsh') { mountSparshSandbox(container); return true; }
         if (exhibit.id === 'unix') {
             mountCliSandbox(container, {
                 prompt: '$ ',

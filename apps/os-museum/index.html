@@ -9,19 +9,21 @@
 <body>
     <div class="museum-shell">
         <div class="museum-topbar">
-            <strong>🏛️ OPERATING SYSTEM HISTORY MUSEUM (1971–2001)</strong>
+            <strong>🏛️ OPERATING SYSTEM HISTORY MUSEUM (1971–2026)</strong>
             <div class="filter-row" id="filter-row">
                 <button type="button" class="m-btn active" data-cat="all">All</button>
                 <button type="button" class="m-btn" data-cat="cli">CLI / Kernel</button>
                 <button type="button" class="m-btn" data-cat="early-gui">Early GUI</button>
                 <button type="button" class="m-btn" data-cat="workstation">Workstation</button>
                 <button type="button" class="m-btn" data-cat="consumer">Consumer OS</button>
+                <button type="button" class="m-btn" id="btn-compare" title="Compare Two Eras (C)">⇄ Compare</button>
+                <button type="button" class="m-btn" id="btn-lineage" title="OS Family Tree (L)">🌳 Lineage</button>
             </div>
         </div>
 
         <div class="timeline-rail" id="timeline-rail" role="tablist" aria-label="OS Timeline"></div>
 
-        <main class="exhibit-stage">
+        <main class="exhibit-stage" id="exhibit-stage">
             <section class="sandbox-pane" aria-label="Interactive OS Preview">
                 <div class="pane-head">
                     <span id="sandbox-title">EXHIBIT VIEWPORT</span>
@@ -30,20 +32,40 @@
                 <div class="sandbox-viewport" id="sandbox-viewport"></div>
             </section>
 
-            <aside class="placard-pane" aria-label="Curator Placard">
+            <aside class="placard-pane" id="placard-pane" aria-label="Curator Placard">
                 <div class="pane-head">
                     <span>CURATOR PLACARD</span>
-                    <span id="placard-index">1 / 8</span>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        <span id="placard-index">1 / 10</span>
+                        <button type="button" class="m-btn" id="btn-placard-toggle" style="padding:1px 6px;font-size:10px;" title="Collapse/Expand Placard">▾</button>
+                    </div>
                 </div>
                 <div class="placard-body" id="placard-body"></div>
             </aside>
         </main>
 
+        <section class="alt-view" id="compare-view" style="display:none;" aria-label="Compare Eras">
+            <div class="pane-head">
+                <span>ARCHITECTURE COMPARISON</span>
+                <button type="button" class="m-btn" id="btn-close-compare" style="padding:1px 6px;font-size:10px;">✕ Back to Exhibit</button>
+            </div>
+            <div class="alt-view-body" id="compare-body"></div>
+        </section>
+
+        <section class="alt-view" id="lineage-view" style="display:none;" aria-label="OS Lineage Tree">
+            <div class="pane-head">
+                <span>OPERATING SYSTEM FAMILY TREE (CLICK ANY ERA TO BOOT)</span>
+                <button type="button" class="m-btn" id="btn-close-lineage" style="padding:1px 6px;font-size:10px;">✕ Back to Exhibit</button>
+            </div>
+            <div class="alt-view-body" id="lineage-body"></div>
+        </section>
+
         <footer class="museum-footer">
             <button type="button" class="m-btn" id="btn-prev">← Previous Era</button>
-            <div style="display:flex; align-items:center; gap:8px;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center;">
                 <span id="tour-progress" style="font-weight:bold;">Guided Tour</span>
-                <button type="button" class="m-btn" id="btn-sound" title="Toggle Web Audio Era Synth">🔊 Synth: ON</button>
+                <span id="passport-badge" style="font-size:11px; padding:2px 6px; background:#e2e8f0; border:1px solid #94a3b8;">Visited: 1 / 10</span>
+                <button type="button" class="m-btn" id="btn-sound" title="Toggle Web Audio Era Synth (M)">🔊 Synth: ON</button>
             </div>
             <button type="button" class="m-btn" id="btn-next">Next Era →</button>
         </footer>
@@ -88,11 +110,110 @@
         }
 
         var railEl = document.getElementById('timeline-rail');
+        var stageEl = document.getElementById('exhibit-stage');
+        var compareViewEl = document.getElementById('compare-view');
+        var compareBodyEl = document.getElementById('compare-body');
+        var lineageViewEl = document.getElementById('lineage-view');
+        var lineageBodyEl = document.getElementById('lineage-body');
         var sandboxEl = document.getElementById('sandbox-viewport');
         var sandboxTitleEl = document.getElementById('sandbox-title');
+        var placardPaneEl = document.getElementById('placard-pane');
         var placardEl = document.getElementById('placard-body');
         var indexEl = document.getElementById('placard-index');
         var tourEl = document.getElementById('tour-progress');
+        var passportEl = document.getElementById('passport-badge');
+
+        var viewMode = 'exhibit'; // 'exhibit' | 'compare' | 'lineage'
+        var compareA = exhibits[2] ? exhibits[2].id : (exhibits[0] && exhibits[0].id);
+        var compareB = exhibits[6] ? exhibits[6].id : (exhibits[1] && exhibits[1].id);
+        var PASSPORT_KEY = 'os_museum_visited_v1';
+        var visitedSet = new Set();
+        try {
+            var savedVisits = JSON.parse(localStorage.getItem(PASSPORT_KEY) || '[]');
+            if (Array.isArray(savedVisits)) savedVisits.forEach(function (v) { visitedSet.add(v); });
+        } catch (_) {}
+
+        function markVisited(id) {
+            if (!id) return;
+            visitedSet.add(id);
+            try { localStorage.setItem(PASSPORT_KEY, JSON.stringify(Array.from(visitedSet))); } catch (_) {}
+            if (passportEl) passportEl.textContent = 'Visited: ' + visitedSet.size + ' / ' + exhibits.length;
+        }
+
+        function setViewMode(mode) {
+            viewMode = mode;
+            stageEl.style.display = mode === 'exhibit' ? '' : 'none';
+            compareViewEl.style.display = mode === 'compare' ? 'flex' : 'none';
+            lineageViewEl.style.display = mode === 'lineage' ? 'flex' : 'none';
+            document.getElementById('btn-compare').classList.toggle('active', mode === 'compare');
+            document.getElementById('btn-lineage').classList.toggle('active', mode === 'lineage');
+            if (mode === 'compare') renderCompare();
+            if (mode === 'lineage') renderLineage();
+        }
+
+        function renderCompare() {
+            var optsA = exhibits.map(function (e) {
+                return '<option value="' + e.id + '" ' + (e.id === compareA ? 'selected' : '') + '>' + escapeHtml(e.year + ' — ' + e.name) + '</option>';
+            }).join('');
+            var optsB = exhibits.map(function (e) {
+                return '<option value="' + e.id + '" ' + (e.id === compareB ? 'selected' : '') + '>' + escapeHtml(e.year + ' — ' + e.name) + '</option>';
+            }).join('');
+            var a = exhibits.find(function (e) { return e.id === compareA; }) || exhibits[0];
+            var b = exhibits.find(function (e) { return e.id === compareB; }) || exhibits[1];
+            var rows = [
+                ['Release Year', a.year, b.year],
+                ['Creator', a.creator, b.creator],
+                ['Kernel', a.kernel, b.kernel],
+                ['Min Hardware', a.minSpec, b.minSpec],
+                ['Multitasking', a.multitasking || '—', b.multitasking || '—'],
+                ['Filesystem', a.filesystem || '—', b.filesystem || '—'],
+                ['UI Paradigm', a.uiParadigm || '—', b.uiParadigm || '—'],
+                ['Legacy', a.legacy, b.legacy]
+            ];
+            compareBodyEl.innerHTML =
+                '<div class="compare-controls">' +
+                    '<label>Era A: <select id="cmp-a" class="compare-select">' + optsA + '</select></label>' +
+                    '<label>Era B: <select id="cmp-b" class="compare-select">' + optsB + '</select></label>' +
+                '</div>' +
+                '<table class="compare-table">' +
+                    '<thead><tr><th>Dimension</th><th>' + escapeHtml(a.name) + '</th><th>' + escapeHtml(b.name) + '</th></tr></thead>' +
+                    '<tbody>' + rows.map(function (r) {
+                        return '<tr><td><strong>' + r[0] + '</strong></td><td>' + escapeHtml(r[1]) + '</td><td>' + escapeHtml(r[2]) + '</td></tr>';
+                    }).join('') + '</tbody>' +
+                '</table>';
+            compareBodyEl.querySelector('#cmp-a').onchange = function () { compareA = this.value; renderCompare(); };
+            compareBodyEl.querySelector('#cmp-b').onchange = function () { compareB = this.value; renderCompare(); };
+        }
+
+        function renderLineage() {
+            var branches = [
+                { title: 'UNIX & POSIX Lineage', ids: ['unix', 'nextstep', 'linux', 'beos', 'aqua', 'sparsh'] },
+                { title: 'PARC & Graphical Desktop Lineage', ids: ['alto', 'mac1', 'nextstep', 'aqua'] },
+                { title: 'IBM PC / DOS / Windows Lineage', ids: ['msdos', 'win95', 'sparsh'] }
+            ];
+            lineageBodyEl.innerHTML = '<div class="lineage-grid">' + branches.map(function (br) {
+                var nodes = br.ids.map(function (id, i) {
+                    var ex = exhibits.find(function (e) { return e.id === id; });
+                    if (!ex) return '';
+                    var cls = 'lineage-node' + (ex.id === activeId ? ' active' : '') + (visitedSet.has(ex.id) ? ' visited' : '');
+                    return (i > 0 ? '<span style="color:#64748b;font-weight:bold;">→</span>' : '') +
+                        '<button type="button" class="' + cls + '" data-jump="' + ex.id + '">' + escapeHtml(ex.year + ' · ' + ex.name) + '</button>';
+                }).join('');
+                return '<div class="lineage-branch"><div class="lineage-branch-title">' + br.title + '</div><div class="lineage-row">' + nodes + '</div></div>';
+            }).join('') + '</div>';
+            lineageBodyEl.querySelectorAll('[data-jump]').forEach(function (btn) {
+                btn.onclick = function () {
+                    activeCat = 'all';
+                    document.querySelectorAll('#filter-row .m-btn[data-cat]').forEach(function (b) {
+                        b.classList.toggle('active', b.dataset.cat === 'all');
+                    });
+                    activeId = btn.dataset.jump;
+                    setViewMode('exhibit');
+                    render();
+                    playEraSynth(activeId);
+                };
+            });
+        }
 
         function getFiltered() {
             if (activeCat === 'all') return exhibits;
@@ -154,17 +275,28 @@
 
             indexEl.textContent = (idx + 1) + ' / ' + list.length;
             tourEl.textContent = ex.year + ' · ' + ex.name;
+            markVisited(ex.id);
         }
 
         document.getElementById('filter-row').addEventListener('click', function (e) {
             var btn = e.target.closest('.m-btn[data-cat]');
             if (!btn) return;
             activeCat = btn.dataset.cat;
-            document.querySelectorAll('#filter-row .m-btn').forEach(function (b) {
+            document.querySelectorAll('#filter-row .m-btn[data-cat]').forEach(function (b) {
                 b.classList.toggle('active', b === btn);
             });
+            setViewMode('exhibit');
             render();
         });
+
+        document.getElementById('btn-compare').onclick = function () { setViewMode(viewMode === 'compare' ? 'exhibit' : 'compare'); };
+        document.getElementById('btn-lineage').onclick = function () { setViewMode(viewMode === 'lineage' ? 'exhibit' : 'lineage'); };
+        document.getElementById('btn-close-compare').onclick = function () { setViewMode('exhibit'); };
+        document.getElementById('btn-close-lineage').onclick = function () { setViewMode('exhibit'); };
+        document.getElementById('btn-placard-toggle').onclick = function () {
+            var collapsed = placardPaneEl.classList.toggle('collapsed');
+            this.textContent = collapsed ? '▸' : '▾';
+        };
 
         function stepExhibit(delta) {
             var list = getFiltered();
@@ -172,6 +304,7 @@
             var idx = list.findIndex(function (e) { return e.id === activeId; });
             var nextIdx = (idx + delta + list.length) % list.length;
             activeId = list[nextIdx].id;
+            setViewMode('exhibit');
             render();
         }
 
@@ -183,9 +316,13 @@
         };
 
         document.addEventListener('keydown', function (e) {
-            if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
-            if (e.key === 'ArrowLeft') stepExhibit(-1);
-            else if (e.key === 'ArrowRight') stepExhibit(1);
+            if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
+            var k = e.key.toLowerCase();
+            if (e.key === 'ArrowLeft') { stepExhibit(-1); playEraSynth(activeId); }
+            else if (e.key === 'ArrowRight') { stepExhibit(1); playEraSynth(activeId); }
+            else if (k === 'm') document.getElementById('btn-sound').click();
+            else if (k === 'c') document.getElementById('btn-compare').click();
+            else if (k === 'l') document.getElementById('btn-lineage').click();
         });
 
         render();
