@@ -138,6 +138,9 @@
                 hud.sensitivityX = config.global.sensitivityX || 4.5;
                 hud.sensitivityY = config.global.sensitivityY || 3.5;
                 hud.invertY = !!config.global.invertY;
+                hud.aimCurveEnabled = config.global.aimCurveEnabled !== false;
+                hud.edgeTurnEnabled = config.global.edgeTurnEnabled !== false;
+                hud.dynamicStickEnabled = config.global.dynamicStickEnabled !== false;
             }
         },
 
@@ -186,6 +189,15 @@
                 <div class="inspector-row-check">
                     <label><input type="checkbox" id="inspector-visible-check" checked> Visible on Screen</label>
                 </div>
+                <div class="inspector-row-check">
+                    <label><input type="checkbox" id="inspector-aimcurve-check" checked> Aim Acceleration Curve</label>
+                </div>
+                <div class="inspector-row-check">
+                    <label><input type="checkbox" id="inspector-edgeturn-check" checked> Edge-Turn Assist</label>
+                </div>
+                <div class="inspector-row-check">
+                    <label><input type="checkbox" id="inspector-dynstick-check" checked> Dynamic Move Stick</label>
+                </div>
             `;
             editorLayer.appendChild(inspector);
 
@@ -199,6 +211,9 @@
             this.opacitySlider = inspector.querySelector('#inspector-opacity-slider');
             this.opacityValueText = inspector.querySelector('#inspector-opacity-val');
             this.visibleCheckbox = inspector.querySelector('#inspector-visible-check');
+            this.aimCurveCheckbox = inspector.querySelector('#inspector-aimcurve-check');
+            this.edgeTurnCheckbox = inspector.querySelector('#inspector-edgeturn-check');
+            this.dynStickCheckbox = inspector.querySelector('#inspector-dynstick-check');
             this.selectedTitleText = inspector.querySelector('#inspector-title');
 
             this.bindEditorEvents();
@@ -231,6 +246,20 @@
                 e.stopPropagation();
                 self.exitEditMode(false);
             });
+
+            var bindGlobalToggle = function (chk, prop) {
+                if (!chk) return;
+                var g = (self.currentConfig && self.currentConfig.global) || {};
+                chk.checked = g[prop] !== false;
+                chk.addEventListener('change', function () {
+                    if (!self.currentConfig.global) self.currentConfig.global = {};
+                    self.currentConfig.global[prop] = !!chk.checked;
+                    self.applyConfig(self.currentConfig);
+                });
+            };
+            bindGlobalToggle(this.aimCurveCheckbox, 'aimCurveEnabled');
+            bindGlobalToggle(this.edgeTurnCheckbox, 'edgeTurnEnabled');
+            bindGlobalToggle(this.dynStickCheckbox, 'dynamicStickEnabled');
 
             // Inspector Sliders
             this.sizeSlider.addEventListener('input', function () {

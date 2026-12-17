@@ -83,6 +83,11 @@
     opacity: 0.85;
 }
 
+.hud-joystick-base.edge-turning {
+    border-color: rgba(56, 189, 248, 0.85);
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+}
+
 /* Sprint indicator - minimal */
 .hud-sprint-latch {
     position: absolute;

@@ -28,6 +28,10 @@
         sensitivityX: 4.5,
         sensitivityY: 3.5,
         invertY: false,
+        aimCurveEnabled: true,
+        edgeTurnEnabled: true,
+        dynamicStickEnabled: true,
+        edgeTurnSpeed: 0,
         deadzone: 0.06,
         maxRadius: 60, // max joystick knob travel in px (matches larger 148px base)
 
@@ -418,12 +422,14 @@
                     // Left Screen Half: Dynamic-Origin Movement Joystick
                     if (tx < rect.width * 0.5 && self.moveTouchId === null) {
                         self.moveTouchId = touch.identifier;
-                        var anchorX = Math.max(44, Math.min(rect.width * 0.45, tx));
-                        var anchorY = Math.max(64, Math.min(rect.height - 44, ty));
-                        self.leftStickCenter.x = anchorX;
-                        self.leftStickCenter.y = anchorY;
-                        self.leftBase.style.left = anchorX + 'px';
-                        self.leftBase.style.top = anchorY + 'px';
+                        if (self.dynamicStickEnabled) {
+                            var anchorX = Math.max(44, Math.min(rect.width * 0.45, tx));
+                            var anchorY = Math.max(64, Math.min(rect.height - 44, ty));
+                            self.leftStickCenter.x = anchorX;
+                            self.leftStickCenter.y = anchorY;
+                            self.leftBase.style.left = anchorX + 'px';
+                            self.leftBase.style.top = anchorY + 'px';
+                        }
                         self.leftBase.classList.add('active');
                         self.updateMoveTouch(tx, ty);
                         self.vibrate(8);
@@ -473,10 +479,12 @@
                         self.resetPositions();
                     } else if (touch.identifier === self.lookTouchId) {
                         self.lookTouchId = null;
+                        self.edgeTurnSpeed = 0;
                         self.lookVec.x = 0;
                         self.lookVec.y = 0;
                         self.rightKnob.style.transform = 'translate(-50%, -50%)';
                         self.rightBase.classList.remove('active');
+                        self.rightBase.classList.remove('edge-turning');
                     } else if (touch.identifier === self.fireAimTouchId) {
                         self.fireAimTouchId = null;
                     } else if (window.WeaponWheel && window.WeaponWheel.visible && touch.identifier === window.WeaponWheel.touchId) {
@@ -728,6 +736,23 @@
             this.lookDelta.x += dx;
             this.lookDelta.y += dy;
 
+            // Optional Edge-Turn Assist when holding thumb at the right/inner edge of aim zone
+            if (this.edgeTurnEnabled && this.container && showKnobFeedback) {
+                var w = this.container.clientWidth || window.innerWidth || 0;
+                if (w > 0 && tx >= w * 0.90 && (tx - this.lookOriginPos.x) > 28) {
+                    this.edgeTurnSpeed = 1;
+                } else if (w > 0 && tx <= w * 0.54 && (this.lookOriginPos.x - tx) > 28) {
+                    this.edgeTurnSpeed = -1;
+                } else {
+                    this.edgeTurnSpeed = 0;
+                }
+                if (this.rightBase) {
+                    this.rightBase.classList.toggle('edge-turning', this.edgeTurnSpeed !== 0);
+                }
+            } else {
+                this.edgeTurnSpeed = 0;
+            }
+
             if (showKnobFeedback && this.rightKnob) {
                 var odx = tx - this.lookOriginPos.x;
                 var ody = ty - this.lookOriginPos.y;
@@ -747,6 +772,9 @@
 
         shapeAimDelta: function (rawDelta, sens) {
             if (!rawDelta) return 0;
+            if (!this.aimCurveEnabled) {
+                return rawDelta * (sens * 0.35);
+            }
             var sign = rawDelta < 0 ? -1 : 1;
             var abs = Math.min(Math.abs(rawDelta), 90);
             // Precision curve: steady micro-aim for small deltas, smooth acceleration for wide flicks
@@ -755,10 +783,15 @@
 
         // Engine Hook: Called by IN.Move in IN.js
         getLookDelta: function () {
-            if (this.lookDelta.x === 0 && this.lookDelta.y === 0) {
+            var hasSwipe = this.lookDelta.x !== 0 || this.lookDelta.y !== 0;
+            var hasEdge = this.edgeTurnEnabled && this.edgeTurnSpeed !== 0 && this.lookTouchId !== null;
+            if (!hasSwipe && !hasEdge) {
                 return null;
             }
             var yawDelta = this.shapeAimDelta(this.lookDelta.x, this.sensitivityX);
+            if (hasEdge) {
+                yawDelta += this.edgeTurnSpeed * this.sensitivityX * 1.1;
+            }
             var pitchDelta = (this.invertY ? -1 : 1) * this.shapeAimDelta(this.lookDelta.y, this.sensitivityY);
 
             this.lookDelta.x = 0;
