@@ -141,6 +141,10 @@
                 hud.aimCurveEnabled = config.global.aimCurveEnabled !== false;
                 hud.edgeTurnEnabled = config.global.edgeTurnEnabled !== false;
                 hud.dynamicStickEnabled = config.global.dynamicStickEnabled !== false;
+                hud.gyroSensitivity = config.global.gyroSensitivity || 1.0;
+                if (typeof hud.setGyroEnabled === 'function') {
+                    hud.setGyroEnabled(!!config.global.gyroEnabled);
+                }
             }
         },
 
@@ -198,6 +202,9 @@
                 <div class="inspector-row-check">
                     <label><input type="checkbox" id="inspector-dynstick-check" checked> Dynamic Move Stick</label>
                 </div>
+                <div class="inspector-row-check">
+                    <label><input type="checkbox" id="inspector-gyro-check"> Gyroscope Aiming</label>
+                </div>
             `;
             editorLayer.appendChild(inspector);
 
@@ -214,6 +221,7 @@
             this.aimCurveCheckbox = inspector.querySelector('#inspector-aimcurve-check');
             this.edgeTurnCheckbox = inspector.querySelector('#inspector-edgeturn-check');
             this.dynStickCheckbox = inspector.querySelector('#inspector-dynstick-check');
+            this.gyroCheckbox = inspector.querySelector('#inspector-gyro-check');
             this.selectedTitleText = inspector.querySelector('#inspector-title');
 
             this.bindEditorEvents();
@@ -260,6 +268,15 @@
             bindGlobalToggle(this.aimCurveCheckbox, 'aimCurveEnabled');
             bindGlobalToggle(this.edgeTurnCheckbox, 'edgeTurnEnabled');
             bindGlobalToggle(this.dynStickCheckbox, 'dynamicStickEnabled');
+            if (this.gyroCheckbox) {
+                var g = (self.currentConfig && self.currentConfig.global) || {};
+                this.gyroCheckbox.checked = !!g.gyroEnabled;
+                this.gyroCheckbox.addEventListener('change', function () {
+                    if (!self.currentConfig.global) self.currentConfig.global = {};
+                    self.currentConfig.global.gyroEnabled = !!self.gyroCheckbox.checked;
+                    self.applyConfig(self.currentConfig);
+                });
+            }
 
             // Inspector Sliders
             this.sizeSlider.addEventListener('input', function () {

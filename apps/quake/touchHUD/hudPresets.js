@@ -17,7 +17,12 @@
         sensitivityY: 3.5,
         invertY: false,
         haptics: true,
-        autoSprint: true
+        autoSprint: true,
+        aimCurveEnabled: true,
+        edgeTurnEnabled: true,
+        dynamicStickEnabled: true,
+        gyroEnabled: false,
+        gyroSensitivity: 1.0
     };
 
     var PRESETS = {

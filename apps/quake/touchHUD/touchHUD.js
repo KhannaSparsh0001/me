@@ -31,6 +31,11 @@
         aimCurveEnabled: true,
         edgeTurnEnabled: true,
         dynamicStickEnabled: true,
+        gyroEnabled: false,
+        gyroSensitivity: 1.0,
+        gyroDelta: { x: 0, y: 0 },
+        _lastGyro: null,
+        _gyroHandler: null,
         edgeTurnSpeed: 0,
         deadzone: 0.06,
         maxRadius: 60, // max joystick knob travel in px (matches larger 148px base)
@@ -781,11 +786,67 @@
             return sign * Math.pow(abs, 1.15) * (sens * 0.24);
         },
 
+        setGyroEnabled: function (enabled) {
+            var self = this;
+            var next = !!enabled;
+            if (next === this.gyroEnabled) return;
+            this.gyroEnabled = next;
+            this._lastGyro = null;
+            this.gyroDelta.x = 0;
+            this.gyroDelta.y = 0;
+
+            if (typeof window === 'undefined') return;
+            if (!next) {
+                if (this._gyroHandler) {
+                    window.removeEventListener('deviceorientation', this._gyroHandler);
+                }
+                return;
+            }
+
+            if (!this._gyroHandler) {
+                this._gyroHandler = function (e) { self._onDeviceOrientation(e); };
+            }
+            var attach = function () {
+                window.addEventListener('deviceorientation', self._gyroHandler, { passive: true });
+            };
+            if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+                DeviceOrientationEvent.requestPermission().then(function (state) {
+                    if (state === 'granted') attach();
+                    else self.gyroEnabled = false;
+                }).catch(function () { self.gyroEnabled = false; });
+            } else {
+                attach();
+            }
+        },
+
+        _onDeviceOrientation: function (e) {
+            if (!this.gyroEnabled || e.alpha === null || e.beta === null) return;
+            var a = Number(e.alpha) || 0;
+            var b = Number(e.beta) || 0;
+            if (!this._lastGyro) {
+                this._lastGyro = { a: a, b: b };
+                return;
+            }
+            var da = ((a - this._lastGyro.a + 540) % 360) - 180;
+            var db = b - this._lastGyro.b;
+            this._lastGyro.a = a;
+            this._lastGyro.b = b;
+
+            // Suppress tiny MEMS sensor jitter (< 0.08 deg) and ignore sudden > 45 deg spikes
+            if (Math.abs(da) > 0.08 && Math.abs(da) < 45) {
+                this.gyroDelta.x -= da * 2.2;
+            }
+            if (Math.abs(db) > 0.08 && Math.abs(db) < 45) {
+                this.gyroDelta.y -= db * 1.8;
+            }
+        },
+
         // Engine Hook: Called by IN.Move in IN.js
         getLookDelta: function () {
             var hasSwipe = this.lookDelta.x !== 0 || this.lookDelta.y !== 0;
             var hasEdge = this.edgeTurnEnabled && this.edgeTurnSpeed !== 0 && this.lookTouchId !== null;
-            if (!hasSwipe && !hasEdge) {
+            var hasGyro = this.gyroEnabled && (this.gyroDelta.x !== 0 || this.gyroDelta.y !== 0);
+            if (!hasSwipe && !hasEdge && !hasGyro) {
                 return null;
             }
             var yawDelta = this.shapeAimDelta(this.lookDelta.x, this.sensitivityX);
@@ -793,6 +854,12 @@
                 yawDelta += this.edgeTurnSpeed * this.sensitivityX * 1.1;
             }
             var pitchDelta = (this.invertY ? -1 : 1) * this.shapeAimDelta(this.lookDelta.y, this.sensitivityY);
+            if (hasGyro) {
+                yawDelta += this.gyroDelta.x * this.gyroSensitivity;
+                pitchDelta += (this.invertY ? -1 : 1) * this.gyroDelta.y * this.gyroSensitivity;
+                this.gyroDelta.x = 0;
+                this.gyroDelta.y = 0;
+            }
 
             this.lookDelta.x = 0;
             this.lookDelta.y = 0;
