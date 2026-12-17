@@ -415,9 +415,15 @@
                         continue;
                     }
 
-                    // Left Screen Half: Movement Joystick (Anchored)
+                    // Left Screen Half: Dynamic-Origin Movement Joystick
                     if (tx < rect.width * 0.5 && self.moveTouchId === null) {
                         self.moveTouchId = touch.identifier;
+                        var anchorX = Math.max(44, Math.min(rect.width * 0.45, tx));
+                        var anchorY = Math.max(64, Math.min(rect.height - 44, ty));
+                        self.leftStickCenter.x = anchorX;
+                        self.leftStickCenter.y = anchorY;
+                        self.leftBase.style.left = anchorX + 'px';
+                        self.leftBase.style.top = anchorY + 'px';
                         self.leftBase.classList.add('active');
                         self.updateMoveTouch(tx, ty);
                         self.vibrate(8);
@@ -464,6 +470,7 @@
                         self.moveVec.y = 0;
                         self.leftKnob.style.transform = 'translate(-50%, -50%)';
                         self.leftBase.classList.remove('active');
+                        self.resetPositions();
                     } else if (touch.identifier === self.lookTouchId) {
                         self.lookTouchId = null;
                         self.lookVec.x = 0;
@@ -738,13 +745,21 @@
             return this.moveVec;
         },
 
+        shapeAimDelta: function (rawDelta, sens) {
+            if (!rawDelta) return 0;
+            var sign = rawDelta < 0 ? -1 : 1;
+            var abs = Math.min(Math.abs(rawDelta), 90);
+            // Precision curve: steady micro-aim for small deltas, smooth acceleration for wide flicks
+            return sign * Math.pow(abs, 1.15) * (sens * 0.24);
+        },
+
         // Engine Hook: Called by IN.Move in IN.js
         getLookDelta: function () {
             if (this.lookDelta.x === 0 && this.lookDelta.y === 0) {
                 return null;
             }
-            var yawDelta = this.lookDelta.x * this.sensitivityX * 0.45;
-            var pitchDelta = (this.invertY ? -1 : 1) * this.lookDelta.y * this.sensitivityY * 0.45;
+            var yawDelta = this.shapeAimDelta(this.lookDelta.x, this.sensitivityX);
+            var pitchDelta = (this.invertY ? -1 : 1) * this.shapeAimDelta(this.lookDelta.y, this.sensitivityY);
 
             this.lookDelta.x = 0;
             this.lookDelta.y = 0;
