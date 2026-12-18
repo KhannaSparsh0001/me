@@ -1076,6 +1076,13 @@
         loadHybridNewspaper();
     </script>
     <!-- SPARSH Multiverse // Chameleon Realm Switcher (Option 3) -->
+    <script>
+        try {
+            if (window.self !== window.top) window.SPARSH_DISABLE_REALM_SWITCHER = true;
+        } catch (_) {
+            window.SPARSH_DISABLE_REALM_SWITCHER = true;
+        }
+    </script>
     <script src="shared/realm-switcher.js"></script>
 </body>
 </html>

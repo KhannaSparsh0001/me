@@ -18,8 +18,10 @@
     // 1. Strict Native Preservation Check
     const pathname = window.location.pathname.toLowerCase();
     const filename = pathname.split('/').pop() || 'index.html';
+    let isEmbedded = false;
+    try { isEmbedded = window.self !== window.top; } catch (_) { isEmbedded = true; }
 
-    if (filename === 'index.html' || filename === '' || filename === 'resume.html' || window.SPARSH_DISABLE_REALM_SWITCHER) {
+    if (filename === 'index.html' || filename === '' || filename === 'resume.html' || window.SPARSH_DISABLE_REALM_SWITCHER || isEmbedded) {
         return;
     }
 
