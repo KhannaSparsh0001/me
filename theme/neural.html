@@ -226,6 +226,62 @@
             line-height: 1.6;
         }
 
+        .drawer-media {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .drawer-media-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .drawer-media-item {
+            margin: 0;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(86, 240, 224, 0.22);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .drawer-media-item img {
+            width: 100%;
+            max-height: 170px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .drawer-media-item figcaption {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-muted);
+            padding: 5px 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .drawer-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .drawer-link-pill {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            padding: 5px 10px;
+            border-radius: 5px;
+            background: rgba(86, 240, 224, 0.12);
+            border: 1px solid rgba(86, 240, 224, 0.35);
+            color: var(--neon-cyan);
+            text-decoration: none;
+            transition: background 0.2s ease;
+        }
+        .drawer-link-pill:hover {
+            background: rgba(86, 240, 224, 0.24);
+        }
+
         .proficiency-meter {
             height: 6px;
             background: rgba(255, 255, 255, 0.1);
@@ -339,6 +395,9 @@
             Directed Acyclic Graph (DAG) state machines orchestrating autonomous agent loops, state checkpointing, and deterministic self-correction.
         </p>
 
+        <div class="drawer-media" id="drawer-media" style="display:none;"></div>
+        <div class="drawer-links" id="drawer-links" style="display:none;"></div>
+
         <div>
             <div style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted); margin-bottom:4px;">CONNECTED CONTEXT:</div>
             <div class="chips-container" id="drawer-connections"></div>
@@ -368,7 +427,7 @@
         });
 
         // ── Node & Edge Data Graph ──
-        const rawNodes = [
+        let rawNodes = [
             // Center Identity
             { id: 'sparsh', label: 'SPARSH KHANNA', cat: 'core', r: 24, x: width * 0.5, y: height * 0.5, desc: 'Systems & Software Engineer specializing in Agentic AI architectures (LangGraph, Stateful RAG) and Edge Physical Computing (ESP32). State Winner at India Skill Competition 2024.', strength: '100%' },
             
@@ -397,7 +456,7 @@
         ];
 
         // Synapse Edges connecting nodes
-        const rawEdges = [
+        let rawEdges = [
             { from: 'sparsh', to: 'langgraph', weight: 0.9 },
             { from: 'sparsh', to: 'esp32', weight: 0.9 },
             { from: 'sparsh', to: 'python', weight: 0.85 },
@@ -498,6 +557,44 @@
             const numericStrength = parseInt(node.strength) || 92;
             document.getElementById('drawer-meter').style.width = numericStrength + '%';
 
+            // Node-selected media: images are only rendered here when a node is selected
+            const mediaBox = document.getElementById('drawer-media');
+            if (mediaBox) {
+                const imgs = Array.isArray(node.images) ? node.images.filter(im => im && im.src) : [];
+                if (imgs.length) {
+                    const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+                    const resolveImgSrc = (src) => {
+                        const s = String(src || '').trim();
+                        if (!s || /^(https?:|data:|\/|\.\.\/)/i.test(s)) return s;
+                        return '../' + s;
+                    };
+                    mediaBox.innerHTML = `<div style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted);">NODE MEDIA (${imgs.length}):</div>
+                        <div class="drawer-media-grid">${imgs.map(im => `
+                            <figure class="drawer-media-item">
+                                <img src="${esc(resolveImgSrc(im.src))}" alt="${esc(im.alt || node.label)}" loading="lazy" decoding="async">
+                                ${im.caption ? `<figcaption>${esc(im.caption)}</figcaption>` : ''}
+                            </figure>
+                        `).join('')}</div>`;
+                    mediaBox.style.display = 'flex';
+                } else {
+                    mediaBox.innerHTML = '';
+                    mediaBox.style.display = 'none';
+                }
+            }
+
+            const linksBox = document.getElementById('drawer-links');
+            if (linksBox) {
+                const links = Array.isArray(node.links) ? node.links.filter(l => l && l.url) : [];
+                if (links.length) {
+                    const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+                    linksBox.innerHTML = links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="drawer-link-pill">↗ ${esc(l.label || 'Link')}</a>`).join('');
+                    linksBox.style.display = 'flex';
+                } else {
+                    linksBox.innerHTML = '';
+                    linksBox.style.display = 'none';
+                }
+            }
+
             // Find connected neighbors
             const neighbors = [];
             rawEdges.forEach(e => {
@@ -518,6 +615,10 @@
 
         function closeDrawer() {
             document.getElementById('inspect-drawer').classList.remove('open');
+            const mediaBox = document.getElementById('drawer-media');
+            if (mediaBox) { mediaBox.innerHTML = ''; mediaBox.style.display = 'none'; }
+            const linksBox = document.getElementById('drawer-links');
+            if (linksBox) { linksBox.innerHTML = ''; linksBox.style.display = 'none'; }
             selectedNode = null;
         }
 
@@ -662,8 +763,155 @@
             requestAnimationFrame(render);
         }
 
+        function updateTelemetry() {
+            const nEl = document.getElementById('telemetry-nodes');
+            const eEl = document.getElementById('telemetry-edges');
+            if (nEl) nEl.textContent = String(rawNodes.length);
+            if (eEl) eEl.textContent = String(rawEdges.length);
+        }
+
+        window.onProfileHydrated = function(p, theme) {
+            if (!p) return;
+            const prevById = new Map(rawNodes.map(n => [n.id, n]));
+            const cx = width * 0.5;
+            const cy = height * 0.5;
+            const minDim = Math.min(width, height);
+
+            const nextNodes = [];
+            const nextEdges = [];
+
+            // 1. Center Identity Node
+            const coreDesc = p.summary || (prevById.get('sparsh') && prevById.get('sparsh').desc) || '';
+            const coreImages = Array.isArray(p.images) ? p.images : (p.avatar ? [{ src: p.avatar, caption: p.name || 'Sparsh Khanna' }] : []);
+            nextNodes.push({
+                id: 'sparsh',
+                label: (p.name || 'SPARSH KHANNA').toUpperCase(),
+                cat: 'core',
+                r: 24,
+                x: cx,
+                y: cy,
+                desc: coreDesc,
+                strength: '100%',
+                images: coreImages
+            });
+
+            // 2. Keep / build Skill nodes (ai & systems)
+            const skillNodes = prevById.size
+                ? rawNodes.filter(n => n.cat === 'ai' || n.cat === 'systems')
+                : [];
+            const knownSkillLabels = new Set(skillNodes.map(n => n.label.toLowerCase()));
+            const activeSkills = Array.isArray(p.skillsList) ? p.skillsList : [];
+            const extraSkills = activeSkills.filter(s => s && !knownSkillLabels.has(s.toLowerCase()));
+
+            skillNodes.forEach(s => nextNodes.push({ ...s }));
+            extraSkills.slice(0, 6).forEach((skill, idx) => {
+                const angle = (idx / Math.max(1, Math.min(extraSkills.length, 6))) * Math.PI * 2 + 0.4;
+                const dist = minDim * 0.22;
+                const isAi = /ai|rag|llm|lang|agent|ml|gpt|neural/i.test(skill);
+                nextNodes.push({
+                    id: 'skill_' + skill.toLowerCase().replace(/[^a-z0-9]+/g, '_'),
+                    label: skill,
+                    cat: isAi ? 'ai' : 'systems',
+                    r: 13,
+                    x: cx + Math.cos(angle) * dist,
+                    y: cy + Math.sin(angle) * dist,
+                    desc: `${skill} — active production capability in Sparsh Khanna's stack.`,
+                    strength: '92%'
+                });
+            });
+
+            // 3. Projects from profile.json (with images attached ONLY for node selection)
+            const matchingProjects = Array.isArray(p.projects) ? p.projects.filter(proj => {
+                if (!proj.targetThemes || !proj.targetThemes.length || proj.targetThemes.includes('all')) return true;
+                return proj.targetThemes.includes(theme);
+            }) : [];
+
+            matchingProjects.forEach((proj, idx) => {
+                const angle = (idx / Math.max(1, matchingProjects.length)) * Math.PI * 2 - Math.PI / 2;
+                const dist = minDim * 0.34;
+                const id = 'proj_' + (proj.id || idx);
+                const links = (window.SPARSH_HYDRATOR && typeof window.SPARSH_HYDRATOR.getProjectLinks === 'function')
+                    ? window.SPARSH_HYDRATOR.getProjectLinks(proj)
+                    : [];
+                const bullets = Array.isArray(proj.bullets) && proj.bullets.length ? ' • ' + proj.bullets.join(' • ') : '';
+                nextNodes.push({
+                    id,
+                    label: (proj.title || 'Project').split(/[–—]/)[0].trim(),
+                    cat: 'projects',
+                    r: 14,
+                    x: cx + Math.cos(angle) * dist,
+                    y: cy + Math.sin(angle) * dist,
+                    desc: `${proj.description || ''}${proj.tech ? `\n\nStack: ${proj.tech}` : ''}${bullets}`.trim(),
+                    strength: proj.year || 'SHIPPED',
+                    images: Array.isArray(proj.images) ? proj.images : [],
+                    links,
+                    tech: proj.tech || ''
+                });
+            });
+
+            // 4. Career / Experience from profile.json
+            const matchingExp = Array.isArray(p.experience) ? p.experience.filter(exp => {
+                if (!exp.targetThemes || !exp.targetThemes.length || exp.targetThemes.includes('all')) return true;
+                return exp.targetThemes.includes(theme);
+            }) : [];
+
+            matchingExp.forEach((exp, idx) => {
+                const angle = (idx / Math.max(1, matchingExp.length)) * Math.PI * 2 + 0.6;
+                const dist = minDim * 0.25;
+                const id = 'exp_' + (exp.id || idx);
+                const bullets = Array.isArray(exp.bullets) && exp.bullets.length ? '\n\n• ' + exp.bullets.join('\n• ') : '';
+                nextNodes.push({
+                    id,
+                    label: exp.role || exp.company || 'Experience',
+                    cat: 'career',
+                    r: 15,
+                    x: cx + Math.cos(angle) * dist,
+                    y: cy + Math.sin(angle) * dist,
+                    desc: `${exp.company || ''}${exp.period ? ` (${exp.period})` : ''}${exp.summary ? `\n${exp.summary}` : ''}${bullets}`.trim(),
+                    strength: exp.period || 'CAREER',
+                    images: Array.isArray(exp.images) ? exp.images : []
+                });
+            });
+
+            // 5. Rebuild Synapse Edges
+            const skillList = nextNodes.filter(n => n.cat === 'ai' || n.cat === 'systems');
+            skillList.forEach(s => nextEdges.push({ from: 'sparsh', to: s.id, weight: 0.85 }));
+            nextNodes.filter(n => n.cat === 'career').forEach(c => nextEdges.push({ from: 'sparsh', to: c.id, weight: 0.9 }));
+            nextNodes.filter(n => n.cat === 'projects').forEach(pr => {
+                let linked = 0;
+                const hay = `${pr.label} ${pr.tech || ''} ${pr.desc || ''}`.toLowerCase();
+                skillList.forEach(s => {
+                    const key = s.label.toLowerCase().split(/[\/\s]+/)[0];
+                    if (key.length >= 2 && hay.includes(key)) {
+                        nextEdges.push({ from: pr.id, to: s.id, weight: 0.85 });
+                        linked++;
+                    }
+                });
+                if (!linked) nextEdges.push({ from: 'sparsh', to: pr.id, weight: 0.8 });
+            });
+
+            rawNodes = nextNodes;
+            rawEdges = nextEdges;
+            signals = [];
+            for (let i = 0; i < Math.min(32, Math.max(12, rawEdges.length)); i++) {
+                signals.push({
+                    edgeIndex: Math.floor(Math.random() * Math.max(1, rawEdges.length)),
+                    progress: Math.random(),
+                    speed: 0.004 + Math.random() * 0.008
+                });
+            }
+            updateTelemetry();
+            if (selectedNode) {
+                const refreshed = rawNodes.find(n => n.id === selectedNode.id);
+                if (refreshed) inspectNode(refreshed);
+                else closeDrawer();
+            }
+        };
+
+        updateTelemetry();
         render();
     </script>
+    <script src="../shared/hydrator.js"></script>
     <!-- SPARSH Multiverse // Chameleon Realm Switcher (Option 3) -->
     <script src="../shared/realm-switcher.js"></script>
 </body>

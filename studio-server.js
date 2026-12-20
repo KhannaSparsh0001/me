@@ -521,19 +521,23 @@ function scanThemeSections() {
         if (!fs.existsSync(filePath)) return;
 
         const html = fs.readFileSync(filePath, 'utf8');
-        const detected = [];
+        let detected = [];
 
-        if (html.includes('data-profile="name"') || html.includes('candidate-name') || html.includes('data-section="identity"')) {
-            detected.push('identity');
-        }
-        if (html.includes('data-profile-container="experience"') || html.includes('id="sec-experience"') || html.includes('experience-item') || html.includes('data-section="experience"')) {
-            detected.push('experience');
-        }
-        if (html.includes('data-profile-container="projects"') || html.includes('id="sec-projects"') || html.includes('project-item') || html.includes('data-section="projects"')) {
-            detected.push('projects');
-        }
-        if (html.includes('data-profile-container="skills"') || html.includes('id="sec-skills"') || html.includes('skill-items') || html.includes('skill-category') || html.includes('data-section="skills"')) {
-            detected.push('skills');
+        if (html.includes('window.onProfileHydrated') && html.includes('hydrator.js')) {
+            detected = ['identity', 'experience', 'projects', 'skills'];
+        } else {
+            if (html.includes('data-profile="name"') || html.includes('candidate-name') || html.includes('data-section="identity"')) {
+                detected.push('identity');
+            }
+            if (html.includes('data-profile-container="experience"') || html.includes('id="sec-experience"') || html.includes('experience-item') || html.includes('data-section="experience"')) {
+                detected.push('experience');
+            }
+            if (html.includes('data-profile-container="projects"') || html.includes('id="sec-projects"') || html.includes('project-item') || html.includes('data-section="projects"')) {
+                detected.push('projects');
+            }
+            if (html.includes('data-profile-container="skills"') || html.includes('id="sec-skills"') || html.includes('skill-items') || html.includes('skill-category') || html.includes('data-section="skills"')) {
+                detected.push('skills');
+            }
         }
 
         const missing = ALL_KNOWN.filter(s => !detected.includes(s));

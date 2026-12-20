@@ -180,6 +180,30 @@
                 </div>
             `
         },
+        neural: {
+            title: 'Neural Brain Graph',
+            category: 'INTERACTIVE SYNAPSE MAP',
+            vibe: 'Force-directed neural network mapping Agentic AI skills, shipped projects, career milestones, and node-level media inspection.',
+            accent: '#56f0e0',
+            btnBg: '#0ea5e9',
+            btnText: '#03121a',
+            mockup: `
+                <div style="background:#030612; height:95px; border-radius:4px; padding:6px; position:relative; overflow:hidden; border:1px solid rgba(86,240,224,0.3); font-family:monospace; color:#e6edf3;">
+                    <svg viewBox="0 0 240 80" style="width:100%; height:100%; display:block;">
+                        <line x1="120" y1="40" x2="55" y2="20" stroke="#56f0e0" stroke-opacity="0.45" stroke-width="1.2"/>
+                        <line x1="120" y1="40" x2="185" y2="22" stroke="#7ce38b" stroke-opacity="0.45" stroke-width="1.2"/>
+                        <line x1="120" y1="40" x2="60" y2="62" stroke="#ff71ce" stroke-opacity="0.45" stroke-width="1.2"/>
+                        <line x1="120" y1="40" x2="182" y2="60" stroke="#f2cc60" stroke-opacity="0.45" stroke-width="1.2"/>
+                        <circle cx="120" cy="40" r="9" fill="#56f0e0"/>
+                        <circle cx="55" cy="20" r="5.5" fill="#56f0e0"/>
+                        <circle cx="185" cy="22" r="5.5" fill="#7ce38b"/>
+                        <circle cx="60" cy="62" r="5.5" fill="#ff71ce"/>
+                        <circle cx="182" cy="60" r="5.5" fill="#f2cc60"/>
+                    </svg>
+                    <div style="position:absolute; top:5px; left:7px; font-size:8px; color:#56f0e0; letter-spacing:0.6px;">SYNAPSE // LIVE GRAPH</div>
+                </div>
+            `
+        },
         resume: {
             title: 'Executive PDF Resume',
             category: 'EXECUTIVE / FORMAL',
