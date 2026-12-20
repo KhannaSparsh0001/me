@@ -506,7 +506,7 @@
         "id": "newspaper",
         "name": "📰 Daily Commit",
         "file": "newspaper.html",
-        "enabled": true
+        "enabled": false
       },
       {
         "id": "resume",
@@ -518,13 +518,13 @@
         "id": "arcade",
         "name": "🕹 Synthwave Arcade",
         "file": "theme/arcade.html",
-        "enabled": true
+        "enabled": false
       },
       {
         "id": "hn",
         "name": "Y Ask HN",
         "file": "theme/hacker-news.html",
-        "enabled": true
+        "enabled": false
       },
       {
         "id": "studio",
@@ -542,7 +542,7 @@
         "id": "false_test",
         "name": "🧪 False Test Realm",
         "file": "theme/false-theme.html",
-        "enabled": true
+        "enabled": false
       },
       {
         "id": "jyotish",
@@ -560,31 +560,31 @@
         "id": "blueprint_pcb",
         "name": "◈ SPARSH KHANNA // SYSTEM DESIGN // EDA SCHEMATIC",
         "file": "theme/blueprint-pcb.html",
-        "enabled": true
+        "enabled": false
       },
       {
         "id": "interstellar_flight_deck",
         "name": "◈ SPARSH KHANNA // INTERSTELLAR FLIGHT DECK HUD",
         "file": "theme/interstellar-flight-deck.html",
-        "enabled": true
+        "enabled": false
       },
       {
         "id": "interstellar_transit_hud",
         "name": "◈ SPARSH KHANNA // SCHEDULING INTERSTELLAR TRANSIT (WARP DECK 2.0)",
         "file": "theme/interstellar-transit-hud.html",
-        "enabled": true
+        "enabled": false
       },
       {
         "id": "pcb_schematic",
         "name": "◈ SPARSH KHANNA // EDA SCHEMATIC & PCB BLUEPRINT",
         "file": "theme/pcb-schematic.html",
-        "enabled": true
+        "enabled": false
       },
       {
         "id": "shokkenki",
         "name": "◈ SPARSH KHANNA // 食券 PORTFOLIO (SHOKKENKI VENDING MACHINE)",
         "file": "theme/shokkenki.html",
-        "enabled": true
+        "enabled": false
       }
     ]
   }
