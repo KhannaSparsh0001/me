@@ -51,13 +51,15 @@
         var style = document.createElement('style');
         style.id = 'retro-touch-pad-styles';
         style.textContent = [
-            /* COD Mobile Ultra-Minimal Translucent Style */
+            /* Full-half touch zones */
+            '.rtp-move-zone { position: fixed; top: 0; left: 0; bottom: 0; width: 48%; z-index: 899; touch-action: none; background: transparent; }',
             '.rtp-look-zone { position: fixed; top: 0; right: 0; bottom: 0; left: 48%; z-index: 899; touch-action: none; background: transparent; }',
-            '.rtp-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 901; display: flex; justify-content: space-between; align-items: flex-end; padding: max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); user-select: none; -webkit-user-select: none; touch-action: none; }',
+            '.rtp-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 901; display: flex; justify-content: flex-end; align-items: flex-end; padding: max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); user-select: none; -webkit-user-select: none; touch-action: none; }',
             
-            /* Movement Joystick - Ghost-like, ultra-minimal */
-            '.rtp-pad { pointer-events: auto; position: relative; width: 130px; height: 130px; border-radius: 50%; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.22); box-shadow: none; touch-action: none; flex-shrink: 0; opacity: 0; transition: opacity 0.2s ease; }',
+            /* Movement Joystick - Dynamic-Origin Ghost Stick + 360 Sprint Ring */
+            '.rtp-pad { pointer-events: none; position: fixed; left: 16%; top: 72%; transform: translate(-50%, -50%); width: 152px; height: 152px; border-radius: 50%; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.22); box-shadow: none; touch-action: none; opacity: 0; transition: opacity 0.15s ease; z-index: 900; }',
             '.rtp-pad.active { opacity: 0.85; }',
+            '.rtp-pad.sprint-ring-active { border-color: rgba(244, 114, 182, 0.92); box-shadow: 0 0 0 8px rgba(236, 72, 153, 0.22), 0 0 18px rgba(236, 72, 153, 0.45); }',
             
             /* Directional arrows - subtle */
             '.rtp-pad-cross { position: absolute; inset: 12px; pointer-events: none; opacity: 0.3; }',
@@ -71,9 +73,9 @@
             '.rtp-puck { position: absolute; top: 50%; left: 50%; width: 42px; height: 42px; border-radius: 50%; transform: translate(-50%, -50%); background: rgba(255,255,255,0.15); border: 1.5px solid rgba(255,255,255,0.45); box-shadow: none; pointer-events: none; transition: transform 0.06s ease-out; }',
             '.rtp-pad.active .rtp-puck { border-color: rgba(255,255,255,0.75); background: rgba(255,255,255,0.22); transition: none; }',
             
-            /* Right joystick for aiming - appears on touch */
-            '.rtp-aim-stick { position: fixed; width: 130px; height: 130px; border-radius: 50%; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.22); pointer-events: none; z-index: 900; opacity: 0; transition: opacity 0.15s ease; transform: translate(-50%, -50%); }',
-            '.rtp-aim-stick.active { opacity: 0.8; }',
+            /* Right joystick for aiming - subtle resting opacity, brighter on touch */
+            '.rtp-aim-stick { position: fixed; left: 82%; top: 74%; width: 130px; height: 130px; border-radius: 50%; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.22); pointer-events: none; z-index: 900; opacity: 0.22; transition: opacity 0.15s ease; transform: translate(-50%, -50%); }',
+            '.rtp-aim-stick.active { opacity: 0.85; }',
             '.rtp-aim-puck { position: absolute; top: 50%; left: 50%; width: 42px; height: 42px; border-radius: 50%; transform: translate(-50%, -50%); background: rgba(255,255,255,0.15); border: 1.5px solid rgba(255,255,255,0.45); pointer-events: none; transition: transform 0.06s ease-out; }',
             '.rtp-aim-stick.active .rtp-aim-puck { border-color: rgba(255,255,255,0.75); background: rgba(255,255,255,0.22); }',
             
@@ -159,7 +161,12 @@
 
         injectStyles();
 
-        // Right-half look zone for COD-style aim joystick
+        // Full-half touch zones (left = dynamic move stick, right = smooth aim)
+        var moveZone = document.createElement('div');
+        moveZone.className = 'rtp-move-zone';
+        moveZone.id = 'rtp-move-zone';
+        document.body.appendChild(moveZone);
+
         var lookZone = document.createElement('div');
         lookZone.className = 'rtp-look-zone';
         lookZone.id = 'rtp-look-zone';
@@ -178,7 +185,6 @@
         overlay.innerHTML = [
             '<div class="rtp-top-bar">',
             '  <button class="rtp-btn sm pill" data-key="Escape">ESC</button>',
-            '  <button class="rtp-btn sm pill" id="rtp-run">RUN</button>',
             '  <button class="rtp-btn sm pill" id="rtp-wpn">WPN</button>',
             '</div>',
             '<div class="rtp-pad" id="rtp-dpad">',
@@ -200,42 +206,52 @@
 
         document.body.appendChild(overlay);
 
-        // 8-Way Touch-Slide Virtual D-Pad (Left Side - Movement)
+        // Dynamic-Origin Ghost Move Stick + 360° Sprint Ring (Left Half)
         var pad = document.getElementById('rtp-dpad');
         var puck = document.getElementById('rtp-puck');
         var padTouchId = null;
+        var padCenter = { x: 100, y: 260 };
+        var moveMaxRadius = 68;
         var activeDirs = { ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false };
 
         function setDirState(nextDirs) {
-            var anyMoving = false;
             ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].forEach(function (k) {
-                if (nextDirs[k]) anyMoving = true;
                 if (nextDirs[k] !== activeDirs[k]) {
                     activeDirs[k] = nextDirs[k];
                     dispatchKey(k, nextDirs[k] ? 'keydown' : 'keyup');
                 }
             });
-            if (runToggled) {
-                dispatchKey('Shift', anyMoving ? 'keydown' : 'keyup');
+        }
+
+        function setSprint(active) {
+            var next = !!active;
+            if (next !== runToggled) {
+                runToggled = next;
+                dispatchKey('Shift', next ? 'keydown' : 'keyup');
             }
+            pad.classList.toggle('sprint-ring-active', next);
         }
 
         function updatePadFromTouch(clientX, clientY) {
-            var rect = pad.getBoundingClientRect();
-            var cx = rect.left + rect.width / 2;
-            var cy = rect.top + rect.height / 2;
-            var maxR = rect.width * 0.36;
-            var dx = clientX - cx;
-            var dy = clientY - cy;
+            var dx = clientX - padCenter.x;
+            var dy = clientY - padCenter.y;
             var dist = Math.sqrt(dx * dx + dy * dy);
-            var clamped = Math.min(dist, maxR);
+            var clamped = Math.min(dist, moveMaxRadius);
             var angle = Math.atan2(dy, dx);
             var px = Math.cos(angle) * clamped;
             var py = Math.sin(angle) * clamped;
 
             puck.style.transform = 'translate(calc(-50% + ' + px.toFixed(1) + 'px), calc(-50% + ' + py.toFixed(1) + 'px))';
 
-            var dead = rect.width * 0.14;
+            // 360° Outer Sprint Ring (>= 90% radius in any direction)
+            if (dist >= moveMaxRadius * 0.90) {
+                if (!runToggled) haptic(12);
+                setSprint(true);
+            } else if (dist < moveMaxRadius * 0.82) {
+                setSprint(false);
+            }
+
+            var dead = moveMaxRadius * 0.22;
             setDirState({
                 ArrowUp:    dy < -dead,
                 ArrowDown:  dy > dead,
@@ -244,18 +260,24 @@
             });
         }
 
-        pad.addEventListener('touchstart', function (e) {
+        moveZone.addEventListener('touchstart', function (e) {
             e.preventDefault();
             if (padTouchId === null && e.changedTouches.length > 0) {
                 var t = e.changedTouches[0];
+                var vw = global.innerWidth || 800;
+                var vh = global.innerHeight || 400;
                 padTouchId = t.identifier;
+                padCenter.x = Math.max(48, Math.min(vw * 0.44, t.clientX));
+                padCenter.y = Math.max(64, Math.min(vh - 48, t.clientY));
+                pad.style.left = padCenter.x + 'px';
+                pad.style.top = padCenter.y + 'px';
                 pad.classList.add('active');
                 haptic(8);
                 updatePadFromTouch(t.clientX, t.clientY);
             }
         }, { passive: false });
 
-        pad.addEventListener('touchmove', function (e) {
+        moveZone.addEventListener('touchmove', function (e) {
             e.preventDefault();
             for (var i = 0; i < e.changedTouches.length; i++) {
                 if (e.changedTouches[i].identifier === padTouchId) {
@@ -270,51 +292,36 @@
                     padTouchId = null;
                     pad.classList.remove('active');
                     puck.style.transform = 'translate(-50%, -50%)';
+                    setSprint(false);
                     setDirState({ ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false });
                 }
             }
         }
-        pad.addEventListener('touchend', resetPad, { passive: false });
-        pad.addEventListener('touchcancel', resetPad, { passive: false });
+        moveZone.addEventListener('touchend', resetPad, { passive: false });
+        moveZone.addEventListener('touchcancel', resetPad, { passive: false });
 
         // ========================================================================
-        // COD-STYLE RIGHT JOYSTICK - Anchored Aim Control (Smooth Analog Turning)
+        // SMOOTH CONTINUOUS RIGHT AIM (No setInterval stutter + Fire drag-to-aim)
         // ========================================================================
         var aimPuck = document.getElementById('rtp-aim-puck');
         var aimTouchId = null;
+        var fireAimTouchId = null;
         var aimCenter = { x: 0, y: 0 };
-        var aimMaxRadius = 55;
-        var aimSensitivity = 4.5;
-        var aimTurnInterval = null;
-        var aimCurrentSpeed = 0;
+        var aimMaxRadius = 58;
+        var aimTurnDir = null;
 
-        function startAimTurn(speed) {
-            if (aimTurnInterval) return;
-            if (Math.abs(speed) < 0.08) return;
-            
-            var dir = speed < 0 ? 'ArrowLeft' : 'ArrowRight';
-            var repeatDelay = Math.max(18, 80 * (1 - Math.abs(speed)));
-            
-            dispatchKey(dir, 'keydown');
-            aimTurnInterval = setInterval(function() {
-                dispatchKey(dir, 'keyup');
-                setTimeout(function() {
-                    dispatchKey(dir, 'keydown');
-                }, 5);
-            }, repeatDelay);
+        function setAimTurn(dir) {
+            if (dir === aimTurnDir) return;
+            if (aimTurnDir) dispatchKey(aimTurnDir, 'keyup');
+            aimTurnDir = dir;
+            if (aimTurnDir) dispatchKey(aimTurnDir, 'keydown');
         }
 
         function stopAimTurn() {
-            if (aimTurnInterval) {
-                clearInterval(aimTurnInterval);
-                aimTurnInterval = null;
-            }
-            dispatchKey('ArrowLeft', 'keyup');
-            dispatchKey('ArrowRight', 'keyup');
-            aimCurrentSpeed = 0;
+            setAimTurn(null);
         }
 
-        function updateAimFromTouch(clientX, clientY) {
+        function updateAimFromTouch(clientX, clientY, showPuck) {
             var dx = clientX - aimCenter.x;
             var dy = clientY - aimCenter.y;
             var dist = Math.sqrt(dx * dx + dy * dy);
@@ -323,20 +330,14 @@
             var px = Math.cos(angle) * clamped;
             var py = Math.sin(angle) * clamped;
 
-            aimPuck.style.transform = 'translate(calc(-50% + ' + px.toFixed(1) + 'px), calc(-50% + ' + py.toFixed(1) + 'px))';
+            if (showPuck) {
+                aimPuck.style.transform = 'translate(calc(-50% + ' + px.toFixed(1) + 'px), calc(-50% + ' + py.toFixed(1) + 'px))';
+            }
 
-            // Calculate turn speed from X-axis displacement
-            var speed = (px / aimMaxRadius) * aimSensitivity;
-            var newSpeed = Math.max(-1, Math.min(1, speed));
-            
-            if (Math.abs(newSpeed) > 0.08) {
-                if (Math.abs(newSpeed - aimCurrentSpeed) > 0.15) {
-                    stopAimTurn();
-                    aimCurrentSpeed = newSpeed;
-                    startAimTurn(newSpeed);
-                }
+            if (Math.abs(dx) > 12) {
+                setAimTurn(dx < 0 ? 'ArrowLeft' : 'ArrowRight');
             } else {
-                stopAimTurn();
+                setAimTurn(null);
             }
         }
 
@@ -357,7 +358,7 @@
             for (var i = 0; i < e.changedTouches.length; i++) {
                 var t = e.changedTouches[i];
                 if (t.identifier === aimTouchId) {
-                    updateAimFromTouch(t.clientX, t.clientY);
+                    updateAimFromTouch(t.clientX, t.clientY, true);
                 }
             }
         }, { passive: true });
@@ -367,6 +368,8 @@
                 if (e.changedTouches[i].identifier === aimTouchId) {
                     aimTouchId = null;
                     aimStick.classList.remove('active');
+                    aimStick.style.left = '82%';
+                    aimStick.style.top = '74%';
                     aimPuck.style.transform = 'translate(-50%, -50%)';
                     stopAimTurn();
                 }
@@ -375,12 +378,40 @@
         lookZone.addEventListener('touchend', endAim, { passive: true });
         lookZone.addEventListener('touchcancel', endAim, { passive: true });
 
-        // Standard hold buttons
+        // Standard hold buttons (+ Fire drag-to-aim)
         overlay.querySelectorAll('.rtp-btn[data-key]').forEach(function (btn) {
             var key = btn.getAttribute('data-key');
-            var down = function (e) { e.preventDefault(); haptic(10); btn.classList.add('active'); dispatchKey(key, 'keydown'); };
-            var up = function (e) { e.preventDefault(); btn.classList.remove('active'); dispatchKey(key, 'keyup'); };
+            var down = function (e) {
+                e.preventDefault();
+                haptic(10);
+                btn.classList.add('active');
+                dispatchKey(key, 'keydown');
+                if (key === 'Control' && aimTouchId === null && e.changedTouches && e.changedTouches.length > 0) {
+                    var t = e.changedTouches[0];
+                    fireAimTouchId = t.identifier;
+                    aimCenter.x = t.clientX;
+                    aimCenter.y = t.clientY;
+                }
+            };
+            var move = function (e) {
+                if (key !== 'Control' || !e.changedTouches) return;
+                for (var i = 0; i < e.changedTouches.length; i++) {
+                    if (e.changedTouches[i].identifier === fireAimTouchId) {
+                        updateAimFromTouch(e.changedTouches[i].clientX, e.changedTouches[i].clientY, false);
+                    }
+                }
+            };
+            var up = function (e) {
+                e.preventDefault();
+                btn.classList.remove('active');
+                dispatchKey(key, 'keyup');
+                if (key === 'Control' && fireAimTouchId !== null) {
+                    fireAimTouchId = null;
+                    stopAimTurn();
+                }
+            };
             btn.addEventListener('touchstart', down, { passive: false });
+            btn.addEventListener('touchmove', move, { passive: false });
             btn.addEventListener('touchend', up, { passive: false });
             btn.addEventListener('touchcancel', up, { passive: false });
         });
