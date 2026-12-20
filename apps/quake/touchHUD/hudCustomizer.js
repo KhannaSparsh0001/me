@@ -13,7 +13,7 @@
 (function (window) {
     'use strict';
 
-    var STORAGE_KEY = 'librequake_hud_config_v6';
+    var STORAGE_KEY = 'librequake_hud_config_v7';
 
     var ELEMENT_NAMES = {
         moveStick: 'Movement Joystick',
@@ -70,8 +70,8 @@
             return {
                 presetId: 'two_finger',
                 global: window.HUDPresets ? Object.assign({}, window.HUDPresets.DEFAULT_GLOBAL) : {
-                    sensitivityX: 4.5,
-                    sensitivityY: 3.5,
+                    sensitivityX: 6.0,
+                    sensitivityY: 4.5,
                     invertY: false,
                     haptics: true,
                     autoSprint: true
@@ -135,8 +135,8 @@
 
             // Apply global settings
             if (config.global) {
-                hud.sensitivityX = config.global.sensitivityX || 4.5;
-                hud.sensitivityY = config.global.sensitivityY || 3.5;
+                hud.sensitivityX = config.global.sensitivityX || 6.0;
+                hud.sensitivityY = config.global.sensitivityY || 4.5;
                 hud.invertY = !!config.global.invertY;
                 hud.aimCurveEnabled = config.global.aimCurveEnabled !== false;
                 hud.edgeTurnEnabled = config.global.edgeTurnEnabled !== false;
@@ -205,6 +205,14 @@
                 <div class="inspector-row-check">
                     <label><input type="checkbox" id="inspector-gyro-check"> Gyroscope Aiming</label>
                 </div>
+                <div class="inspector-row">
+                    <label>Aim Sens X: <span id="inspector-sensx-val">6.0</span></label>
+                    <input type="range" id="inspector-sensx-slider" min="2" max="12" step="0.5" value="6">
+                </div>
+                <div class="inspector-row">
+                    <label>Aim Sens Y: <span id="inspector-sensy-val">4.5</span></label>
+                    <input type="range" id="inspector-sensy-slider" min="2" max="12" step="0.5" value="4.5">
+                </div>
             `;
             editorLayer.appendChild(inspector);
 
@@ -222,6 +230,10 @@
             this.edgeTurnCheckbox = inspector.querySelector('#inspector-edgeturn-check');
             this.dynStickCheckbox = inspector.querySelector('#inspector-dynstick-check');
             this.gyroCheckbox = inspector.querySelector('#inspector-gyro-check');
+            this.sensXSlider = inspector.querySelector('#inspector-sensx-slider');
+            this.sensXValueText = inspector.querySelector('#inspector-sensx-val');
+            this.sensYSlider = inspector.querySelector('#inspector-sensy-slider');
+            this.sensYValueText = inspector.querySelector('#inspector-sensy-val');
             this.selectedTitleText = inspector.querySelector('#inspector-title');
 
             this.bindEditorEvents();
@@ -277,6 +289,22 @@
                     self.applyConfig(self.currentConfig);
                 });
             }
+            var bindSensSlider = function (slider, valEl, prop, defVal) {
+                if (!slider) return;
+                var g = (self.currentConfig && self.currentConfig.global) || {};
+                var cur = g[prop] !== undefined ? g[prop] : defVal;
+                slider.value = cur;
+                if (valEl) valEl.innerText = Number(cur).toFixed(1);
+                slider.addEventListener('input', function () {
+                    if (!self.currentConfig.global) self.currentConfig.global = {};
+                    var v = parseFloat(slider.value);
+                    self.currentConfig.global[prop] = v;
+                    if (valEl) valEl.innerText = v.toFixed(1);
+                    self.applyConfig(self.currentConfig);
+                });
+            };
+            bindSensSlider(this.sensXSlider, this.sensXValueText, 'sensitivityX', 6.0);
+            bindSensSlider(this.sensYSlider, this.sensYValueText, 'sensitivityY', 4.5);
 
             // Inspector Sliders
             this.sizeSlider.addEventListener('input', function () {

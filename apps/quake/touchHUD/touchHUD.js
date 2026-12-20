@@ -25,8 +25,8 @@
         sprintActive: false,
 
         // Configuration
-        sensitivityX: 4.5,
-        sensitivityY: 3.5,
+        sensitivityX: 6.0,
+        sensitivityY: 4.5,
         invertY: false,
         aimCurveEnabled: true,
         edgeTurnEnabled: true,
@@ -756,12 +756,12 @@
         shapeAimDelta: function (rawDelta, sens) {
             if (!rawDelta) return 0;
             if (!this.aimCurveEnabled) {
-                return rawDelta * (sens * 0.35);
+                return rawDelta * (sens * 0.55);
             }
             var sign = rawDelta < 0 ? -1 : 1;
             var abs = Math.min(Math.abs(rawDelta), 90);
-            // Precision curve: steady micro-aim for small deltas, smooth acceleration for wide flicks
-            return sign * Math.pow(abs, 1.15) * (sens * 0.24);
+            // Precision curve: responsive micro-aim + effortless wide flicks
+            return sign * Math.pow(abs, 1.15) * (sens * 0.52);
         },
 
         setGyroEnabled: function (enabled) {
@@ -829,7 +829,7 @@
             }
             var yawDelta = this.shapeAimDelta(this.lookDelta.x, this.sensitivityX);
             if (hasEdge) {
-                yawDelta += this.edgeTurnSpeed * this.sensitivityX * 1.1;
+                yawDelta += this.edgeTurnSpeed * this.sensitivityX * 2.4;
             }
             var pitchDelta = (this.invertY ? -1 : 1) * this.shapeAimDelta(this.lookDelta.y, this.sensitivityY);
             if (hasGyro) {

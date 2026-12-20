@@ -13,8 +13,8 @@
     'use strict';
 
     var DEFAULT_GLOBAL = {
-        sensitivityX: 4.5,
-        sensitivityY: 3.5,
+        sensitivityX: 6.0,
+        sensitivityY: 4.5,
         invertY: false,
         haptics: true,
         autoSprint: true,
