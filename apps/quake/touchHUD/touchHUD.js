@@ -278,7 +278,7 @@
 
             var badgeIcon = document.createElement('span');
             badgeIcon.className = 'badge-icon';
-            badgeIcon.innerText = '🔫';
+            badgeIcon.innerHTML = '<img src="../../quake-weapon/no-bg/double-barrel-shotgun-bg.png" alt="SG" style="width:28px;height:28px;object-fit:contain;display:block;pointer-events:none;">';
 
             var badgeName = document.createElement('span');
             badgeName.className = 'badge-name';
@@ -861,7 +861,13 @@
 
         updateWeaponBadge: function (weapon) {
             if (!weapon) return;
-            if (this.badgeIconEl) this.badgeIconEl.innerText = weapon.icon;
+            if (this.badgeIconEl) {
+                if (weapon.img) {
+                    this.badgeIconEl.innerHTML = '<img src="' + weapon.img + '" alt="' + weapon.short + '" style="width:28px;height:28px;object-fit:contain;display:block;pointer-events:none;">';
+                } else {
+                    this.badgeIconEl.innerText = weapon.icon || '';
+                }
+            }
             if (this.badgeNameEl) this.badgeNameEl.innerText = weapon.short;
         },
 

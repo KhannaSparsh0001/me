@@ -16,16 +16,26 @@
 (function (window) {
     'use strict';
 
+    var SPRITE_BASE = '../../quake-weapon/no-bg/';
     var WEAPONS = [
-        { id: 1, name: 'Axe', short: 'AXE', impulse: 1, icon: '🪓' },
-        { id: 2, name: 'Shotgun', short: 'SG', impulse: 2, icon: '🔫' },
-        { id: 3, name: 'Super Shotgun', short: 'SSG', impulse: 3, icon: '💥' },
-        { id: 4, name: 'Nailgun', short: 'NG', impulse: 4, icon: '⚙️' },
-        { id: 5, name: 'Super Nailgun', short: 'SNG', impulse: 5, icon: '⚡' },
-        { id: 6, name: 'Grenade Launcher', short: 'GL', impulse: 6, icon: '💣' },
-        { id: 7, name: 'Rocket Launcher', short: 'RL', impulse: 7, icon: '🚀' },
-        { id: 8, name: 'Thunderbolt', short: 'LG', impulse: 8, icon: '⚡' }
+        { id: 1, name: 'Axe', short: 'AXE', impulse: 1, icon: '🪓', img: SPRITE_BASE + 'axe-onlu-bg.png' },
+        { id: 2, name: 'Shotgun', short: 'SG', impulse: 2, icon: '🔫', img: SPRITE_BASE + 'double-barrel-shotgun-bg.png' },
+        { id: 3, name: 'Super Shotgun', short: 'SSG', impulse: 3, icon: '💥', img: SPRITE_BASE + 'double-barrel-shotgun-bg.png' },
+        { id: 4, name: 'Nailgun', short: 'NG', impulse: 4, icon: '⚙️', img: SPRITE_BASE + 'nailgun-bg.png' },
+        { id: 5, name: 'Super Nailgun', short: 'SNG', impulse: 5, icon: '⚡', img: SPRITE_BASE + 'supernailgun-bg.png' },
+        { id: 6, name: 'Grenade Launcher', short: 'GL', impulse: 6, icon: '💣', img: SPRITE_BASE + 'grenade-launcher-bg.png' },
+        { id: 7, name: 'Rocket Launcher', short: 'RL', impulse: 7, icon: '🚀', img: SPRITE_BASE + 'rocket-launcher-bg.png' },
+        { id: 8, name: 'Thunderbolt', short: 'LG', impulse: 8, icon: '⚡', img: SPRITE_BASE + 'thunderbolt-bg.png' }
     ];
+
+    function setWeaponIconContent(el, weapon) {
+        if (!el || !weapon) return;
+        if (weapon.img) {
+            el.innerHTML = '<img src="' + weapon.img + '" alt="' + weapon.short + '" style="width:26px;height:26px;object-fit:contain;display:block;pointer-events:none;">';
+        } else {
+            el.innerText = weapon.icon || '';
+        }
+    }
 
     var WeaponWheel = {
         active: false,
@@ -61,7 +71,7 @@
 
             var hubIcon = document.createElement('div');
             hubIcon.className = 'hud-wheel-hub-icon';
-            hubIcon.innerText = this.currentWeapon.icon;
+            setWeaponIconContent(hubIcon, this.currentWeapon);
 
             var hubText = document.createElement('div');
             hubText.className = 'hud-wheel-hub-text';
@@ -89,7 +99,7 @@
 
                 var sliceNum = document.createElement('span');
                 sliceNum.className = 'hud-slice-num';
-                sliceNum.innerText = w.id;
+                setWeaponIconContent(sliceNum, w);
 
                 var sliceName = document.createElement('span');
                 sliceName.className = 'hud-slice-name';
@@ -170,10 +180,10 @@
             if (index >= 0 && index < WEAPONS.length) {
                 var w = WEAPONS[index];
                 if (this.centerLabel) this.centerLabel.innerText = w.name;
-                if (this.centerIcon) this.centerIcon.innerText = w.icon;
+                if (this.centerIcon) setWeaponIconContent(this.centerIcon, w);
             } else {
                 if (this.centerLabel) this.centerLabel.innerText = this.currentWeapon.name;
-                if (this.centerIcon) this.centerIcon.innerText = this.currentWeapon.icon;
+                if (this.centerIcon) setWeaponIconContent(this.centerIcon, this.currentWeapon);
             }
         },
 
