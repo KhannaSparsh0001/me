@@ -164,10 +164,6 @@
             var lBase = document.createElement('div');
             lBase.className = 'hud-joystick-base movement-stick';
 
-            var lSprintLatch = document.createElement('div');
-            lSprintLatch.className = 'hud-sprint-latch';
-            lSprintLatch.innerText = '⚡ SPRINT';
-
             var lCenter = document.createElement('div');
             lCenter.className = 'hud-joystick-center';
 
@@ -178,7 +174,6 @@
             lLabel.className = 'hud-stick-label';
             lLabel.innerText = 'MOVE';
 
-            lBase.appendChild(lSprintLatch);
             lBase.appendChild(lCenter);
             lBase.appendChild(lKnob);
             lBase.appendChild(lLabel);
@@ -244,13 +239,6 @@
             btnClawFire.innerHTML = '<span class="claw-trigger-icon">⌖</span><span class="claw-trigger-label">FIRE</span>';
             overlay.appendChild(btnClawFire);
 
-            // 5. Run Toggle Button (Left flank near move stick)
-            var btnRun = document.createElement('button');
-            btnRun.className = 'hud-btn hud-btn-run';
-            btnRun.id = 'hud-btn-run';
-            btnRun.innerHTML = '⚡ RUN';
-            overlay.appendChild(btnRun);
-
             // 6. Combat Action Buttons (Right quadrant)
             // Primary Fire Button
             var btnFire = document.createElement('button');
@@ -273,19 +261,19 @@
             btnUse.innerHTML = '<span>✋</span><span class="use-label">USE</span>';
             overlay.appendChild(btnUse);
 
-            // 7. Weapon Controls Cluster (Right Flank)
+            // 7. Weapon Slider Pill (Top-Left: [ < {WPN} > ])
             var weapCluster = document.createElement('div');
-            weapCluster.className = 'hud-weapon-cluster';
+            weapCluster.className = 'hud-weapon-cluster hud-weapon-slider';
 
-            var btnWeapPrev = document.createElement('button');
-            btnWeapPrev.className = 'hud-btn hud-weap-cycle hud-weap-prev';
-            btnWeapPrev.innerText = '◀';
-            btnWeapPrev.title = 'Previous Weapon';
+            var weapPadLeft = document.createElement('span');
+            weapPadLeft.className = 'hud-weap-pad hud-weap-pad-left';
+            weapPadLeft.innerText = '‹';
+            weapPadLeft.title = 'Slide/Tap Left: Previous Weapon';
 
             var btnWeapBadge = document.createElement('button');
             btnWeapBadge.className = 'hud-btn hud-weap-badge';
             btnWeapBadge.id = 'hud-weap-badge';
-            btnWeapBadge.title = 'Hold for Radial Wheel / Tap to Swap';
+            btnWeapBadge.title = 'Slide Left/Right to Cycle · Tap to Swap · Hold for Wheel';
 
             var badgeIcon = document.createElement('span');
             badgeIcon.className = 'badge-icon';
@@ -298,14 +286,14 @@
             btnWeapBadge.appendChild(badgeIcon);
             btnWeapBadge.appendChild(badgeName);
 
-            var btnWeapNext = document.createElement('button');
-            btnWeapNext.className = 'hud-btn hud-weap-cycle hud-weap-next';
-            btnWeapNext.innerText = '▶';
-            btnWeapNext.title = 'Next Weapon';
+            var weapPadRight = document.createElement('span');
+            weapPadRight.className = 'hud-weap-pad hud-weap-pad-right';
+            weapPadRight.innerText = '›';
+            weapPadRight.title = 'Slide/Tap Right: Next Weapon';
 
-            weapCluster.appendChild(btnWeapPrev);
+            weapCluster.appendChild(weapPadLeft);
             weapCluster.appendChild(btnWeapBadge);
-            weapCluster.appendChild(btnWeapNext);
+            weapCluster.appendChild(weapPadRight);
             overlay.appendChild(weapCluster);
 
             parent.appendChild(overlay);
@@ -315,7 +303,6 @@
             this.rightZone = rZone;
             this.leftBase = lBase;
             this.leftKnob = lKnob;
-            this.leftLatch = lSprintLatch;
             this.rightBase = rBase;
             this.rightKnob = rKnob;
 
@@ -323,9 +310,9 @@
             this.btnClawFire = btnClawFire;
             this.btnJump = btnJump;
             this.btnUse = btnUse;
-            this.btnRun = btnRun;
-            this.btnWeapNext = btnWeapNext;
-            this.btnWeapPrev = btnWeapPrev;
+            this.weapCluster = weapCluster;
+            this.weapPadLeft = weapPadLeft;
+            this.weapPadRight = weapPadRight;
             this.btnWeapBadge = btnWeapBadge;
             this.badgeIconEl = badgeIcon;
             this.badgeNameEl = badgeName;
@@ -350,9 +337,9 @@
             this.leftBase.style.left = this.leftStickCenter.x + 'px';
             this.leftBase.style.top = this.leftStickCenter.y + 'px';
 
-            // Direction / Aim Indicator: 68% from left, 74% from top — leaves ≥240px for FIRE/JUMP on far right
-            this.rightStickCenter.x = Math.min(w * 0.68, w - 240);
-            this.rightStickCenter.y = Math.min(h - 90, h * 0.74);
+            // Direction / Aim Indicator: Bottom-right ergonomic thumb arc
+            this.rightStickCenter.x = Math.min(w * 0.86, w - 76);
+            this.rightStickCenter.y = Math.min(h - 86, h * 0.76);
             this.rightBase.style.left = this.rightStickCenter.x + 'px';
             this.rightBase.style.top = this.rightStickCenter.y + 'px';
         },
@@ -445,6 +432,8 @@
                         self.moveVec.y = 0;
                         self.leftKnob.style.transform = 'translate(-50%, -50%)';
                         self.leftBase.classList.remove('active');
+                        self.leftBase.classList.remove('sprint-ring-active');
+                        if (self.sprintActive) self.setSprint(false);
                         self.resetPositions();
                     } else if (touch.identifier === self.lookTouchId) {
                         self.lookTouchId = null;
@@ -472,16 +461,6 @@
             this.bindButtonAction(this.btnClawFire, '+attack', '-attack');
             this.bindButtonAction(this.btnJump, '+jump', '-jump');
             this.bindButtonAction(this.btnUse, '+use', '-use');
-
-            // Run Toggle Button
-            var handleRunToggle = function (e) {
-                e.preventDefault();
-                e.stopPropagation();
-                self.setSprint(!self.sprintActive);
-                self.vibrate(12);
-            };
-            this.btnRun.addEventListener('touchstart', handleRunToggle, { passive: false });
-            this.btnRun.addEventListener('mousedown', handleRunToggle);
 
             // Pause / Menu Button (ESC / Toggle Menu)
             var handlePause = function (e) {
@@ -531,54 +510,87 @@
             this.btnSettings.addEventListener('touchstart', handleSettings, { passive: false });
             this.btnSettings.addEventListener('mousedown', handleSettings);
 
-            // Weapon Cycle Buttons
-            var handleWeapNext = function (e) {
+            // Weapon Slider Pill ([ < {WPN} > ]): Slide L/R to cycle, Tap to quick-swap, Hold for Radial Wheel
+            var sliderTouchId = null;
+            var sliderStartX = 0;
+            var sliderDidSlide = false;
+
+            var handlePadTap = function (dir, e) {
                 e.preventDefault();
                 e.stopPropagation();
-                if (window.WeaponWheel) window.WeaponWheel.nextWeapon();
+                if (window.WeaponWheel) {
+                    if (dir < 0) window.WeaponWheel.prevWeapon();
+                    else window.WeaponWheel.nextWeapon();
+                }
+                self.vibrate(10);
             };
-            this.btnWeapNext.addEventListener('touchstart', handleWeapNext, { passive: false });
-            this.btnWeapNext.addEventListener('mousedown', handleWeapNext);
+            this.weapPadLeft.addEventListener('touchstart', function (e) { handlePadTap(-1, e); }, { passive: false });
+            this.weapPadLeft.addEventListener('mousedown', function (e) { handlePadTap(-1, e); });
+            this.weapPadRight.addEventListener('touchstart', function (e) { handlePadTap(1, e); }, { passive: false });
+            this.weapPadRight.addEventListener('mousedown', function (e) { handlePadTap(1, e); });
 
-            var handleWeapPrev = function (e) {
-                e.preventDefault();
-                e.stopPropagation();
-                if (window.WeaponWheel) window.WeaponWheel.prevWeapon();
-            };
-            this.btnWeapPrev.addEventListener('touchstart', handleWeapPrev, { passive: false });
-            this.btnWeapPrev.addEventListener('mousedown', handleWeapPrev);
-
-            // Weapon Badge (Tap for quick swap / Hold for Radial Wheel)
             var onBadgeTouchStart = function (e) {
                 e.preventDefault();
                 e.stopPropagation();
                 var touch = e.touches ? e.touches[0] : e;
                 var rect = self.container.getBoundingClientRect();
+                sliderTouchId = touch.identifier !== undefined ? touch.identifier : 'mouse';
+                sliderStartX = touch.clientX;
+                sliderDidSlide = false;
                 self.weaponPressStart = { x: touch.clientX - rect.left, y: touch.clientY - rect.top };
 
                 self.weaponPressTimer = setTimeout(function () {
                     self.weaponPressTimer = null;
-                    if (window.WeaponWheel) {
+                    if (!sliderDidSlide && window.WeaponWheel) {
                         window.WeaponWheel.open(self.weaponPressStart.x, self.weaponPressStart.y, touch.identifier || 1);
                     }
-                }, 160);
+                }, 220);
+            };
+
+            var onBadgeTouchMove = function (e) {
+                if (sliderTouchId === null) return;
+                var touch = null;
+                if (e.changedTouches) {
+                    for (var i = 0; i < e.changedTouches.length; i++) {
+                        if (e.changedTouches[i].identifier === sliderTouchId) { touch = e.changedTouches[i]; break; }
+                    }
+                } else {
+                    touch = e;
+                }
+                if (!touch) return;
+                var dx = touch.clientX - sliderStartX;
+                if (Math.abs(dx) >= 22) {
+                    sliderDidSlide = true;
+                    sliderStartX = touch.clientX;
+                    if (self.weaponPressTimer) {
+                        clearTimeout(self.weaponPressTimer);
+                        self.weaponPressTimer = null;
+                    }
+                    if (window.WeaponWheel) {
+                        if (dx < 0) window.WeaponWheel.prevWeapon();
+                        else window.WeaponWheel.nextWeapon();
+                    }
+                    self.vibrate(10);
+                }
             };
 
             var onBadgeTouchEnd = function (e) {
                 e.preventDefault();
                 e.stopPropagation();
+                sliderTouchId = null;
                 if (self.weaponPressTimer) {
                     clearTimeout(self.weaponPressTimer);
                     self.weaponPressTimer = null;
-                    // Quick tap -> quick swap last weapon
-                    if (window.WeaponWheel) {
+                    if (!sliderDidSlide && window.WeaponWheel) {
                         window.WeaponWheel.quickSwapLast();
                     }
                 }
             };
 
             this.btnWeapBadge.addEventListener('touchstart', onBadgeTouchStart, { passive: false });
+            this.btnWeapBadge.addEventListener('touchmove', onBadgeTouchMove, { passive: false });
             this.btnWeapBadge.addEventListener('touchend', onBadgeTouchEnd, { passive: false });
+            this.btnWeapBadge.addEventListener('touchcancel', onBadgeTouchEnd, { passive: false });
             this.btnWeapBadge.addEventListener('mousedown', onBadgeTouchStart);
             this.btnWeapBadge.addEventListener('mouseup', onBadgeTouchEnd);
 
@@ -648,15 +660,18 @@
             var dy = ty - this.leftStickCenter.y;
             var dist = Math.sqrt(dx * dx + dy * dy);
 
-            // Auto-sprint check: if pulled straight up past 1.15x max radius
-            if (dy < -this.maxRadius * 1.15 && Math.abs(dx) < this.maxRadius * 0.75) {
+            // 360° Outer Sprint Ring: pulling past 90% radius in any direction engages sprint
+            if (dist >= this.maxRadius * 0.90) {
                 if (!this.sprintActive) {
                     this.setSprint(true);
-                    this.vibrate(15);
+                    if (this.vibrate) this.vibrate(12);
                 }
-            } else if (dy > 0 && this.sprintActive) {
-                // Pulling backward cancels auto-sprint latch
-                this.setSprint(false);
+                if (this.leftBase) this.leftBase.classList.add('sprint-ring-active');
+            } else if (dist < this.maxRadius * 0.82) {
+                if (this.sprintActive) {
+                    this.setSprint(false);
+                }
+                if (this.leftBase) this.leftBase.classList.remove('sprint-ring-active');
             }
 
             var angle = Math.atan2(dy, dx);
@@ -831,21 +846,8 @@
 
         setSprint: function (state) {
             this.sprintActive = !!state;
-            if (this.leftLatch) {
-                if (this.sprintActive) {
-                    this.leftLatch.classList.add('latched');
-                    this.leftKnob.classList.add('latched');
-                } else {
-                    this.leftLatch.classList.remove('latched');
-                    this.leftKnob.classList.remove('latched');
-                }
-            }
-            if (this.btnRun) {
-                if (this.sprintActive) {
-                    this.btnRun.classList.add('active');
-                } else {
-                    this.btnRun.classList.remove('active');
-                }
+            if (this.leftKnob) {
+                this.leftKnob.classList.toggle('latched', this.sprintActive);
             }
         },
 

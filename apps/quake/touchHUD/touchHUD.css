@@ -83,6 +83,15 @@
     opacity: 0.85;
 }
 
+.hud-joystick-base:not(.active) {
+    opacity: 0 !important;
+}
+
+.hud-joystick-base.sprint-ring-active {
+    border-color: rgba(244, 114, 182, 0.92);
+    box-shadow: 0 0 0 8px rgba(236, 72, 153, 0.22), 0 0 18px rgba(236, 72, 153, 0.45);
+}
+
 .hud-joystick-base.edge-turning {
     border-color: rgba(56, 189, 248, 0.85);
     box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
@@ -277,33 +286,43 @@
     z-index: 52;
 }
 
-/* Weapon Controls Cluster */
+/* Weapon Slider Pill (Top-Left: [ < {WPN} > ]) */
 .hud-weapon-cluster {
     position: absolute;
-    top: 40%;
-    right: max(14px, env(safe-area-inset-right));
-    transform: translateY(-50%);
+    top: max(10px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
-    gap: 8px;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.38);
+    border: 1px solid rgba(255, 255, 255, 0.22);
     z-index: 52;
 }
 
-.hud-weap-cycle {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    font-size: 14px;
-    color: rgba(255, 255, 255, 0.85);
+.hud-weap-pad {
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 18px;
+    font-weight: 700;
+    padding: 4px 6px;
+    cursor: pointer;
+    user-select: none;
+    line-height: 1;
+}
+
+.hud-weap-pad:active {
+    color: #38bdf8;
+    transform: scale(0.9);
 }
 
 .hud-weap-badge {
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
+    width: 60px;
+    height: 44px;
+    border-radius: 22px;
     flex-direction: column;
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.12);
 }
 
 .badge-icon {
