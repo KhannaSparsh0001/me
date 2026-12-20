@@ -424,6 +424,38 @@
                                 `).join('') : `<div style="font-size:12px; color:#94a3b8; font-style:italic;">No custom extra links added yet. Click '+ Add Link' to attach live demos, hardware schematics, or papers.</div>`}
                             </div>
                         </div>
+
+                        <!-- Section Images / Media Repeater (opt-in per theme via hydrator.js) -->
+                        <div class="m3-field-box full" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-top:8px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                                <span style="font-size:12px; font-weight:700; color:#0b57d0; text-transform:uppercase; letter-spacing:0.3px; display:flex; align-items:center; gap:6px;">
+                                    <span class="material-symbols-outlined" style="font-size:16px;">imagesmode</span>
+                                    <span>Section Images &amp; Screenshots</span>
+                                </span>
+                                ${!isLocked ? `
+                                    <button type="button" class="m3-btn m3-btn-outlined" style="padding:2px 10px; font-size:11px;" onclick="addProjectImage(${idx})">
+                                        + Add Image
+                                    </button>
+                                ` : ''}
+                            </div>
+                            <div style="display:flex; flex-direction:column; gap:8px;">
+                                ${(proj.images && proj.images.length) ? proj.images.map((img, iIdx) => `
+                                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:6px;">
+                                        <img src="${escapeHtml(img.src || '')}" alt="${escapeHtml(img.alt || '')}" style="width:44px; height:44px; object-fit:cover; border-radius:4px; border:1px solid #cbd5e1; background:#f1f5f9;" onerror="this.style.opacity='0.2'">
+                                        <input type="text" class="m3-input" style="flex:2; min-width:150px; padding:6px 8px; font-size:12px;" value="${escapeHtml(img.src || '')}" placeholder="assets/media/demo.png or https://..." ${isLocked ? 'disabled' : ''} onchange="updateProjectImage(${idx}, ${iIdx}, 'src', this.value)">
+                                        <input type="text" class="m3-input" style="flex:1; min-width:110px; padding:6px 8px; font-size:12px;" value="${escapeHtml(img.alt || '')}" placeholder="Alt text" ${isLocked ? 'disabled' : ''} onchange="updateProjectImage(${idx}, ${iIdx}, 'alt', this.value)">
+                                        <input type="text" class="m3-input" style="flex:1; min-width:110px; padding:6px 8px; font-size:12px;" value="${escapeHtml(img.caption || '')}" placeholder="Caption (optional)" ${isLocked ? 'disabled' : ''} onchange="updateProjectImage(${idx}, ${iIdx}, 'caption', this.value)">
+                                        ${!isLocked ? `
+                                            <button type="button" class="m3-btn m3-btn-outlined" style="padding:2px 6px; font-size:11px;" title="Move left" onclick="moveProjectImage(${idx}, ${iIdx}, -1)">↑</button>
+                                            <button type="button" class="m3-btn m3-btn-outlined" style="padding:2px 6px; font-size:11px;" title="Move right" onclick="moveProjectImage(${idx}, ${iIdx}, 1)">↓</button>
+                                            <button type="button" class="m3-btn-icon" style="color:#ef4444;" title="Remove image" onclick="removeProjectImage(${idx}, ${iIdx})">
+                                                <span class="material-symbols-outlined" style="font-size:16px;">delete</span>
+                                            </button>
+                                        ` : ''}
+                                    </div>
+                                `).join('') : `<div style="font-size:12px; color:#94a3b8; font-style:italic;">No images attached yet. Click '+ Add Image' to add screenshots or media paths (ignored harmlessly by strict themes that don't opt in).</div>`}
+                            </div>
+                        </div>
                     </div>
                 </div>
             `;
@@ -503,6 +535,7 @@
                 metrics: 'High throughput pipeline',
                 year: '2026',
                 github: 'https://github.com/KhannaSparsh0001',
+                images: [],
                 locked: false,
                 targetThemes: ['all'],
                 foundIn: ['studio-input']
@@ -515,6 +548,38 @@
             const removed = state.profile.projects.splice(idx, 1)[0];
             renderProjects();
             showSnackbar(`Deleted project: ${removed ? removed.title : ''}`);
+        }
+
+        function addProjectImage(projIdx) {
+            const proj = state.profile.projects[projIdx];
+            if (!proj) return;
+            if (!Array.isArray(proj.images)) proj.images = [];
+            proj.images.push({ src: '', alt: proj.title || '', caption: '' });
+            renderProjects();
+        }
+
+        function updateProjectImage(projIdx, imgIdx, field, value) {
+            const img = state.profile.projects[projIdx]?.images?.[imgIdx];
+            if (!img) return;
+            img[field] = value;
+            if (field === 'src') renderProjects();
+        }
+
+        function moveProjectImage(projIdx, imgIdx, delta) {
+            const list = state.profile.projects[projIdx]?.images;
+            if (!Array.isArray(list)) return;
+            const target = imgIdx + delta;
+            if (target < 0 || target >= list.length) return;
+            const item = list.splice(imgIdx, 1)[0];
+            list.splice(target, 0, item);
+            renderProjects();
+        }
+
+        function removeProjectImage(projIdx, imgIdx) {
+            const list = state.profile.projects[projIdx]?.images;
+            if (!Array.isArray(list)) return;
+            list.splice(imgIdx, 1);
+            renderProjects();
         }
 
         function updateProjectField(idx, field, value) {
@@ -883,6 +948,7 @@
                 metrics: 'Evaluated on benchmark telemetry',
                 year: '2026',
                 github: 'https://github.com/KhannaSparsh0001',
+                images: [],
                 locked: false,
                 targetThemes: ['all', 'resume'],
                 foundIn: ['role-generator']
@@ -2399,9 +2465,22 @@
         function renderSingleThemeCssVars() {
             const box = document.getElementById('ste-css-vars');
             if (!box) return;
+            const rawHtml = String(singleThemeEditorState.html || '');
             const vars = singleThemeEditorState.cssVars || [];
+            const checks = [
+                { label: '<title>', ok: /<title[^>]*>[^<]+<\/title>/i.test(rawHtml) },
+                { label: ':root tokens', ok: vars.length > 0 },
+                { label: 'projects container', ok: /data-profile-container=["']projects["']/i.test(rawHtml) },
+                { label: 'hydrator.js', ok: /hydrator\.js/i.test(rawHtml) }
+            ];
+            const contractHtml = `
+                <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; padding:6px 8px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; font-size:11px;">
+                    <strong style="color:#334155; margin-right:4px;">Contract:</strong>
+                    ${checks.map(c => `<span style="padding:1px 6px; border-radius:999px; font-weight:600; background:${c.ok ? '#dcfce7' : '#fef3c7'}; color:${c.ok ? '#166534' : '#92400e'};">${c.ok ? '✓' : '⚠'} ${escapeHtml(c.label)}</span>`).join('')}
+                </div>
+            `;
             if (!vars.length) {
-                box.innerHTML = '<div style="font-size:12px; color:#64748b;">No <code>:root</code> CSS variables detected in this file. Use Source HTML below for direct edits.</div>';
+                box.innerHTML = contractHtml + '<div style="font-size:12px; color:#64748b;">No <code>:root</code> CSS variables detected in this file. Use Source HTML below for direct edits.</div>';
                 return;
             }
 
@@ -2414,7 +2493,7 @@
                 return s;
             };
 
-            box.innerHTML = vars.map((v, i) => {
+            box.innerHTML = contractHtml + vars.map((v, i) => {
                 const hexOk = isHexColor(v.value);
                 return `
                     <div class="ste-var-item">

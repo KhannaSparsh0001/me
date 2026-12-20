@@ -203,6 +203,18 @@
             window.onProfileHydrated(p, theme);
         }
 
+        function renderProjectImages(proj) {
+            if (!proj || !Array.isArray(proj.images) || !proj.images.length) return '';
+            const figs = proj.images.filter(img => img && img.src).map(img => `
+                <figure class="hydrated-media-item" style="margin:0; flex:1 1 180px; max-width:320px;">
+                    <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt || proj.title || '')}" loading="lazy" decoding="async" style="width:100%; height:auto; display:block; border-radius:4px; border:1px solid rgba(255,255,255,0.14); object-fit:cover;">
+                    ${img.caption ? `<figcaption style="font-size:10px; opacity:0.7; margin-top:3px;">${escapeHtml(img.caption)}</figcaption>` : ''}
+                </figure>
+            `).join('');
+            if (!figs) return '';
+            return `<div class="hydrated-media-strip" style="display:flex; flex-wrap:wrap; gap:8px; margin:8px 0;">${figs}</div>`;
+        }
+
         // 4. Default Project Container
         const projectContainer = document.querySelector('[data-profile-container="projects"]');
         if (projectContainer && p.projects) {
@@ -214,11 +226,14 @@
 
             projectContainer.innerHTML = matchingProjects.map(proj => {
                 const links = getProjectLinks(proj);
+                const mediaHtml = renderProjectImages(proj);
                 if (window.SPARSH_THEME_RENDERER && typeof window.SPARSH_THEME_RENDERER.renderProject === 'function') {
                     return window.SPARSH_THEME_RENDERER.renderProject(proj, {
                         links,
                         escapeHtml,
-                        renderRichMarkdown
+                        renderRichMarkdown,
+                        mediaHtml,
+                        renderProjectImages
                     });
                 }
 
@@ -232,6 +247,7 @@
                     </div>
                     <div style="font-size:12px; color:#f0883e; margin-bottom:6px;">${escapeHtml(proj.tech || '')}</div>
                     <div class="hydrated-rich-text" style="font-size:13px; margin:0 0 6px 0; line-height:1.4;">${renderRichMarkdown(proj.description)}</div>
+                    ${mediaHtml}
                     ${proj.metrics ? `<div style="font-size:11px; color:#39d353; margin-bottom:6px;">⚡ ${escapeHtml(proj.metrics)}</div>` : ''}
                     <div style="font-size:11px; display:flex; flex-wrap:wrap; gap:10px;">
                         ${linksList.join('')}
