@@ -1,8 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="neural">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="realm-id" content="neural">
+    <meta name="realm-name" content="Neural Brain">
+    <meta name="realm-icon" content="🧠">
     <title>SPARSH KHANNA // NEURAL NETWORK BRAIN ARCHITECTURE</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -251,6 +254,11 @@
             max-height: 170px;
             object-fit: cover;
             display: block;
+            cursor: zoom-in;
+            transition: transform 0.2s ease;
+        }
+        .drawer-media-item img:hover {
+            transform: scale(1.02);
         }
 
         .drawer-media-item figcaption {
@@ -338,6 +346,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 12px;
             background: rgba(6, 11, 22, 0.65);
             backdrop-filter: blur(8px);
             border: 1px solid rgba(86, 240, 224, 0.2);
@@ -346,6 +355,148 @@
             font-family: var(--font-mono);
             font-size: 11px;
             color: var(--text-muted);
+        }
+
+        .hud-reset-btn {
+            background: rgba(86, 240, 224, 0.1);
+            border: 1px solid rgba(86, 240, 224, 0.35);
+            color: var(--neon-cyan);
+            font-family: var(--font-mono);
+            font-size: 10px;
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+        .hud-reset-btn:hover {
+            background: rgba(86, 240, 224, 0.24);
+        }
+
+        /* ── Search Empty Hint ── */
+        .search-empty-hint {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 8;
+            background: rgba(6, 11, 22, 0.88);
+            border: 1px solid rgba(86, 240, 224, 0.3);
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            padding: 12px 18px;
+            border-radius: 10px;
+            pointer-events: none;
+            display: none;
+        }
+
+        /* ── Fullscreen Image Lightbox ── */
+        .neural-lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background: rgba(3, 6, 14, 0.92);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 12px;
+            padding: 24px;
+        }
+        .neural-lightbox.open {
+            display: flex;
+        }
+        .neural-lightbox img {
+            max-width: min(92vw, 1100px);
+            max-height: 78vh;
+            border-radius: 8px;
+            border: 1px solid rgba(86, 240, 224, 0.35);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            object-fit: contain;
+        }
+        .neural-lightbox-caption {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-main);
+            text-align: center;
+            max-width: 720px;
+        }
+        .neural-lightbox-close {
+            position: absolute;
+            top: 18px;
+            right: 22px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-size: 18px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        .neural-lightbox-close:hover {
+            background: rgba(86, 240, 224, 0.25);
+            border-color: var(--neon-cyan);
+        }
+
+        /* ── Mobile Responsive Bottom Sheet & Scrollable HUD ── */
+        @media (max-width: 768px) {
+            .hud-header {
+                flex-wrap: wrap;
+                gap: 8px;
+                padding: 10px 12px;
+                left: 10px;
+                right: 10px;
+                top: 10px;
+            }
+            .hud-filters {
+                width: 100%;
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                padding-bottom: 2px;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+            .hud-filters::-webkit-scrollbar { display: none; }
+            .filter-chip {
+                flex-shrink: 0;
+            }
+            .hud-search-box {
+                width: 100%;
+                display: flex;
+                gap: 6px;
+            }
+            .hud-search-input {
+                flex: 1;
+                width: auto;
+            }
+            .inspect-drawer {
+                top: auto;
+                bottom: -100%;
+                left: 10px;
+                right: 10px;
+                width: auto;
+                max-height: 62vh;
+                border-radius: 16px 16px 12px 12px;
+                padding: 20px 18px;
+                transition: bottom 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            .inspect-drawer.open {
+                right: 10px;
+                bottom: 12px;
+            }
+            .hud-footer {
+                left: 10px;
+                right: 10px;
+                bottom: 10px;
+                padding: 6px 10px;
+                font-size: 9.5px;
+            }
+            .hud-footer-hint {
+                display: none;
+            }
         }
     </style>
 </head>
@@ -369,11 +520,20 @@
             <button class="filter-chip" onclick="setFilter('career')">CAREER</button>
         </div>
 
-        <div class="hud-search-box">
-            <input type="text" id="node-search" class="hud-search-input" placeholder="Search node (e.g. LangGraph)..." oninput="handleSearch(this.value)">
+        <div class="hud-search-box" style="display:flex; align-items:center; gap:8px;">
+            <input type="text" id="node-search" class="hud-search-input" placeholder="Search node ( / )..." oninput="handleSearch(this.value)">
+            <button type="button" class="hud-reset-btn" onclick="resetGraphLayout()" title="Reset node positions">↺ RESET</button>
         </div>
 
         </header>
+
+    <div class="search-empty-hint" id="search-empty-hint">No matching synapses found — press Esc to clear</div>
+
+    <div class="neural-lightbox" id="neural-lightbox" onclick="if (event.target === this) closeLightbox();">
+        <button type="button" class="neural-lightbox-close" onclick="closeLightbox()" aria-label="Close image preview">✕</button>
+        <img id="neural-lightbox-img" src="" alt="">
+        <div class="neural-lightbox-caption" id="neural-lightbox-caption"></div>
+    </div>
 
     <!-- Synapse Inspection Drawer -->
     <aside class="inspect-drawer" id="inspect-drawer">
@@ -403,13 +563,13 @@
             <div class="chips-container" id="drawer-connections"></div>
         </div>
 
-        <a href="../docs/Sparsh_khanna_Resume_gndu-18.pdf" target="_blank" class="drawer-action-btn">↓ VERIFY IN OFFICIAL RESUME</a>
+        <a href="../resume.html" id="drawer-resume-btn" class="drawer-action-btn">↓ VERIFY IN OFFICIAL RESUME</a>
     </aside>
 
     <!-- Bottom Telemetry Footer -->
     <footer class="hud-footer">
         <div>NODES: <span id="telemetry-nodes" style="color:var(--neon-cyan)">24</span> | SYNAPSES: <span id="telemetry-edges" style="color:var(--neon-green)">48</span></div>
-        <div>INTERACTION: DRAG TO REPOSITION · CLICK NODE TO INSPECT · MOUSE REPEL ACTIVE</div>
+        <div class="hud-footer-hint">DRAG TO REPOSITION · CLICK TO INSPECT · / SEARCH · ESC CLOSE</div>
         <div>STATION: 31.63° N, 74.87° E</div>
     </footer>
 
@@ -418,13 +578,23 @@
         const canvas = document.getElementById('neural-canvas');
         const ctx = canvas.getContext('2d');
 
-        let width = canvas.width = window.innerWidth;
-        let height = canvas.height = window.innerHeight;
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-        window.addEventListener('resize', () => {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-        });
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.floor(width * dpr);
+            canvas.height = Math.floor(height * dpr);
+            canvas.style.width = width + 'px';
+            canvas.style.height = height + 'px';
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
 
         // ── Node & Edge Data Graph ──
         let rawNodes = [
@@ -506,6 +676,55 @@
 
         let mouse = { x: -1000, y: -1000 };
 
+        function findNodeAt(x, y) {
+            for (let i = rawNodes.length - 1; i >= 0; i--) {
+                const n = rawNodes[i];
+                const dx = n.x - x;
+                const dy = n.y - y;
+                if (dx * dx + dy * dy <= (n.r + 8) * (n.r + 8)) return n;
+            }
+            return null;
+        }
+
+        function getNeighborSet(node) {
+            const set = new Set();
+            if (!node) return set;
+            set.add(node.id);
+            rawEdges.forEach(e => {
+                if (e.from === node.id) set.add(e.to);
+                if (e.to === node.id) set.add(e.from);
+            });
+            return set;
+        }
+
+        function resetGraphLayout() {
+            const cx = width * 0.5;
+            const cy = height * 0.5;
+            const minDim = Math.min(width, height);
+            const core = rawNodes.find(n => n.cat === 'core');
+            if (core) {
+                core.x = cx;
+                core.y = cy;
+                core.vx = 0;
+                core.vy = 0;
+            }
+            const ringGroups = [
+                { cats: ['career'], radius: minDim * 0.21, offset: -Math.PI / 2 },
+                { cats: ['ai', 'systems'], radius: minDim * 0.27, offset: 0.35 },
+                { cats: ['projects'], radius: minDim * 0.37, offset: -0.25 }
+            ];
+            ringGroups.forEach(group => {
+                const list = rawNodes.filter(n => group.cats.includes(n.cat));
+                list.forEach((n, idx) => {
+                    const angle = (idx / Math.max(1, list.length)) * Math.PI * 2 + group.offset;
+                    n.x = cx + Math.cos(angle) * group.radius;
+                    n.y = cy + Math.sin(angle) * group.radius;
+                    n.vx = 0;
+                    n.vy = 0;
+                });
+            });
+        }
+
         window.addEventListener('mousemove', (e) => {
             mouse.x = e.clientX;
             mouse.y = e.clientY;
@@ -513,36 +732,129 @@
             if (draggedNode) {
                 draggedNode.x = mouse.x;
                 draggedNode.y = mouse.y;
+                draggedNode.vx = 0;
+                draggedNode.vy = 0;
+                canvas.style.cursor = 'grabbing';
             } else {
-                hoveredNode = rawNodes.find(n => {
-                    const dx = n.x - mouse.x;
-                    const dy = n.y - mouse.y;
-                    return Math.sqrt(dx * dx + dy * dy) <= n.r + 6;
-                }) || null;
+                hoveredNode = findNodeAt(mouse.x, mouse.y);
+                canvas.style.cursor = hoveredNode ? 'pointer' : 'default';
             }
         });
 
         window.addEventListener('mousedown', (e) => {
-            if (e.target.closest('.hud-header') || e.target.closest('.inspect-drawer')) return;
-            if (hoveredNode) {
-                draggedNode = hoveredNode;
-                inspectNode(hoveredNode);
+            if (e.target.closest('.hud-header') || e.target.closest('.inspect-drawer') || e.target.closest('.neural-lightbox') || e.target.closest('.hud-footer')) return;
+            const hit = findNodeAt(e.clientX, e.clientY);
+            if (hit) {
+                draggedNode = hit;
+                canvas.style.cursor = 'grabbing';
+                inspectNode(hit);
             }
         });
 
         window.addEventListener('mouseup', () => {
             draggedNode = null;
+            canvas.style.cursor = hoveredNode ? 'pointer' : 'default';
         });
+
+        // Mobile touch support (tap to inspect, drag to reposition)
+        canvas.addEventListener('touchstart', (e) => {
+            if (!e.touches.length) return;
+            const t = e.touches[0];
+            mouse.x = t.clientX;
+            mouse.y = t.clientY;
+            const hit = findNodeAt(t.clientX, t.clientY);
+            if (hit) {
+                e.preventDefault();
+                draggedNode = hit;
+                hoveredNode = hit;
+                inspectNode(hit);
+            }
+        }, { passive: false });
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (!draggedNode || !e.touches.length) return;
+            e.preventDefault();
+            const t = e.touches[0];
+            draggedNode.x = t.clientX;
+            draggedNode.y = t.clientY;
+            draggedNode.vx = 0;
+            draggedNode.vy = 0;
+        }, { passive: false });
+
+        canvas.addEventListener('touchend', () => {
+            draggedNode = null;
+        });
+
+        // Keyboard shortcuts: Esc closes overlays/clears search, / focuses search, Enter inspects top match
+        window.addEventListener('keydown', (e) => {
+            const searchEl = document.getElementById('node-search');
+            const isTyping = document.activeElement === searchEl;
+            const lightbox = document.getElementById('neural-lightbox');
+
+            if (e.key === 'Escape') {
+                if (lightbox && lightbox.classList.contains('open')) {
+                    closeLightbox();
+                } else if (selectedNode) {
+                    closeDrawer();
+                } else if (searchQuery && searchEl) {
+                    searchEl.value = '';
+                    handleSearch('');
+                }
+                if (isTyping) searchEl.blur();
+            } else if (e.key === '/' && !isTyping) {
+                e.preventDefault();
+                if (searchEl) searchEl.focus();
+            } else if (e.key === 'Enter' && isTyping) {
+                const match = rawNodes.find(n =>
+                    (activeFilter === 'all' || n.cat === activeFilter) &&
+                    (!searchQuery || n.label.toLowerCase().includes(searchQuery))
+                );
+                if (match) {
+                    inspectNode(match);
+                    searchEl.blur();
+                }
+            }
+        });
+
+        function openLightbox(src, caption) {
+            const box = document.getElementById('neural-lightbox');
+            const img = document.getElementById('neural-lightbox-img');
+            const cap = document.getElementById('neural-lightbox-caption');
+            if (!box || !img) return;
+            img.src = src;
+            img.alt = caption || '';
+            if (cap) cap.textContent = caption || '';
+            box.classList.add('open');
+        }
+
+        function closeLightbox() {
+            const box = document.getElementById('neural-lightbox');
+            const img = document.getElementById('neural-lightbox-img');
+            if (box) box.classList.remove('open');
+            if (img) img.src = '';
+        }
 
         function setFilter(cat) {
             activeFilter = cat;
             document.querySelectorAll('.filter-chip').forEach(c => {
                 c.classList.toggle('active', c.innerText.toLowerCase().includes(cat) || (cat === 'all' && c.innerText.includes('ALL')));
             });
+            updateEmptyHint();
         }
 
         function handleSearch(val) {
             searchQuery = val.trim().toLowerCase();
+            updateEmptyHint();
+        }
+
+        function updateEmptyHint() {
+            const hint = document.getElementById('search-empty-hint');
+            if (!hint) return;
+            const anyMatch = rawNodes.some(n =>
+                (activeFilter === 'all' || n.cat === activeFilter) &&
+                (!searchQuery || n.label.toLowerCase().includes(searchQuery))
+            );
+            hint.style.display = anyMatch ? 'none' : 'block';
         }
 
         function inspectNode(node) {
@@ -568,13 +880,17 @@
                         if (!s || /^(https?:|data:|\/|\.\.\/)/i.test(s)) return s;
                         return '../' + s;
                     };
-                    mediaBox.innerHTML = `<div style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted);">NODE MEDIA (${imgs.length}):</div>
-                        <div class="drawer-media-grid">${imgs.map(im => `
+                    mediaBox.innerHTML = `<div style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted);">NODE MEDIA (${imgs.length}) · CLICK TO EXPAND:</div>
+                        <div class="drawer-media-grid">${imgs.map((im, idx) => `
                             <figure class="drawer-media-item">
-                                <img src="${esc(resolveImgSrc(im.src))}" alt="${esc(im.alt || node.label)}" loading="lazy" decoding="async">
+                                <img src="${esc(resolveImgSrc(im.src))}" alt="${esc(im.alt || node.label)}" data-lb-idx="${idx}" loading="lazy" decoding="async">
                                 ${im.caption ? `<figcaption>${esc(im.caption)}</figcaption>` : ''}
                             </figure>
                         `).join('')}</div>`;
+                    mediaBox.querySelectorAll('img[data-lb-idx]').forEach(imgEl => {
+                        const item = imgs[Number(imgEl.getAttribute('data-lb-idx'))];
+                        imgEl.addEventListener('click', () => openLightbox(resolveImgSrc(item.src), item.caption || item.alt || node.label));
+                    });
                     mediaBox.style.display = 'flex';
                 } else {
                     mediaBox.innerHTML = '';
@@ -622,37 +938,90 @@
             selectedNode = null;
         }
 
-        // ── Physics Simulation Loop ──
+        // ── Force-Directed Physics Loop (no runaway mouse repulsion) ──
         function updatePhysics() {
-            // Gentle organic floating drift
-            const time = performance.now() * 0.001;
-            rawNodes.forEach((n, idx) => {
-                if (n !== draggedNode) {
-                    n.x += Math.sin(time + idx) * 0.3;
-                    n.y += Math.cos(time + idx * 0.8) * 0.3;
+            const cx = width * 0.5;
+            const cy = height * 0.5;
+            const topBound = width <= 768 ? 135 : 92;
+            const bottomBound = width <= 768 ? 58 : 66;
+            const minSep = width <= 768 ? 72 : 98;
+            const nodeById = new Map(rawNodes.map(n => [n.id, n]));
+            const focusNode = hoveredNode || selectedNode;
 
-                    // Mouse gentle repulsion
-                    const dx = n.x - mouse.x;
-                    const dy = n.y - mouse.y;
-                    const dist = Math.sqrt(dx * dx + dy * dy);
-                    if (dist < 120 && dist > 0) {
-                        const force = (120 - dist) / 120 * 2.5;
-                        n.x += (dx / dist) * force;
-                        n.y += (dy / dist) * force;
-                    }
-
-                    // Keep inside canvas bounds
-                    n.x = Math.max(n.r + 20, Math.min(width - n.r - 20, n.x));
-                    n.y = Math.max(n.r + 80, Math.min(height - n.r - 40, n.y));
-                }
+            rawNodes.forEach(n => {
+                if (typeof n.vx !== 'number') n.vx = 0;
+                if (typeof n.vy !== 'number') n.vy = 0;
             });
 
-            // Signal packet travel
+            // 1. Pairwise node repulsion to prevent overlapping nodes/labels
+            for (let i = 0; i < rawNodes.length; i++) {
+                const a = rawNodes[i];
+                for (let j = i + 1; j < rawNodes.length; j++) {
+                    const b = rawNodes[j];
+                    let dx = b.x - a.x;
+                    let dy = b.y - a.y;
+                    let dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 0.01) { dx = 1; dy = 0; dist = 1; }
+                    const targetDist = Math.max(minSep, a.r + b.r + 48);
+                    if (dist < targetDist) {
+                        const push = ((targetDist - dist) / targetDist) * 0.38;
+                        const fx = (dx / dist) * push;
+                        const fy = (dy / dist) * push;
+                        if (a !== draggedNode && a !== hoveredNode) { a.vx -= fx; a.vy -= fy; }
+                        if (b !== draggedNode && b !== hoveredNode) { b.vx += fx; b.vy += fy; }
+                    }
+                }
+            }
+
+            // 2. Gentle edge springs to keep related nodes grouped
+            rawEdges.forEach(e => {
+                const a = nodeById.get(e.from);
+                const b = nodeById.get(e.to);
+                if (!a || !b) return;
+                const dx = b.x - a.x;
+                const dy = b.y - a.y;
+                const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+                const restLen = width <= 768 ? 115 : 155;
+                const pull = (dist - restLen) * 0.0022;
+                const fx = (dx / dist) * pull;
+                const fy = (dy / dist) * pull;
+                if (a !== draggedNode && a !== hoveredNode) { a.vx += fx; a.vy += fy; }
+                if (b !== draggedNode && b !== hoveredNode) { b.vx -= fx; b.vy -= fy; }
+            });
+
+            // 3. Soft center pull, organic drift (paused on hover/drag), damping & bounds
+            const time = performance.now() * 0.001;
+            rawNodes.forEach((n, idx) => {
+                if (n === draggedNode || n === hoveredNode) {
+                    n.vx *= 0.2;
+                    n.vy *= 0.2;
+                    return;
+                }
+                const gravity = n.cat === 'core' ? 0.015 : 0.0018;
+                n.vx += (cx - n.x) * gravity;
+                n.vy += (cy - n.y) * gravity;
+
+                // Very subtle breathing motion so graph feels alive without fleeing the cursor
+                n.vx += Math.sin(time + idx) * 0.015;
+                n.vy += Math.cos(time + idx * 0.8) * 0.015;
+
+                n.vx *= 0.84;
+                n.vy *= 0.84;
+                n.x += n.vx;
+                n.y += n.vy;
+
+                n.x = Math.max(n.r + 24, Math.min(width - n.r - 24, n.x));
+                n.y = Math.max(n.r + topBound, Math.min(height - n.r - bottomBound, n.y));
+            });
+
+            // 4. Signal packet travel (boost speed on focused neighborhood edges)
             signals.forEach(s => {
-                s.progress += s.speed;
+                const edge = rawEdges[s.edgeIndex];
+                const boosted = focusNode && edge && (edge.from === focusNode.id || edge.to === focusNode.id);
+                s.progress += boosted ? s.speed * 1.9 : s.speed;
                 if (s.progress >= 1) {
                     s.progress = 0;
-                    s.edgeIndex = Math.floor(Math.random() * rawEdges.length);
+                    s.edgeIndex = Math.floor(Math.random() * Math.max(1, rawEdges.length));
                 }
             });
         }
@@ -660,6 +1029,10 @@
         // ── Render Frame ──
         function render() {
             ctx.clearRect(0, 0, width, height);
+
+            const focusNode = hoveredNode || selectedNode;
+            const focusNeighbors = getNeighborSet(focusNode);
+            const nodeById = new Map(rawNodes.map(n => [n.id, n]));
 
             // Draw subtle background grid
             ctx.strokeStyle = 'rgba(86, 240, 224, 0.03)';
@@ -678,44 +1051,63 @@
                 ctx.stroke();
             }
 
-            // Draw Synapse Edges
-            rawEdges.forEach((e, idx) => {
-                const n1 = rawNodes.find(n => n.id === e.from);
-                const n2 = rawNodes.find(n => n.id === e.to);
+            // Draw Synapse Edges (category-tinted + 1-hop neighborhood highlight)
+            rawEdges.forEach((e) => {
+                const n1 = nodeById.get(e.from);
+                const n2 = nodeById.get(e.to);
                 if (!n1 || !n2) return;
 
-                const isDimmed = (activeFilter !== 'all' && (n1.cat !== activeFilter && n2.cat !== activeFilter)) ||
-                                 (searchQuery && !n1.label.toLowerCase().includes(searchQuery) && !n2.label.toLowerCase().includes(searchQuery));
+                const isDimmedByFilter = (activeFilter !== 'all' && (n1.cat !== activeFilter && n2.cat !== activeFilter)) ||
+                                         (searchQuery && !n1.label.toLowerCase().includes(searchQuery) && !n2.label.toLowerCase().includes(searchQuery));
+                const isConnectedToFocus = focusNode && (n1.id === focusNode.id || n2.id === focusNode.id);
+                const edgeColor = catColors[n2.cat !== 'core' ? n2.cat : n1.cat] || '#56f0e0';
 
-                ctx.strokeStyle = isDimmed ? 'rgba(255, 255, 255, 0.04)' : 'rgba(86, 240, 224, 0.22)';
-                ctx.lineWidth = e.weight * 2;
+                ctx.save();
+                if (isDimmedByFilter || (focusNode && !isConnectedToFocus)) {
+                    ctx.globalAlpha = 0.06;
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 1;
+                } else if (isConnectedToFocus) {
+                    ctx.globalAlpha = 0.85;
+                    ctx.strokeStyle = edgeColor;
+                    ctx.lineWidth = (e.weight || 0.8) * 2.6;
+                } else {
+                    ctx.globalAlpha = 0.28;
+                    ctx.strokeStyle = edgeColor;
+                    ctx.lineWidth = (e.weight || 0.8) * 1.8;
+                }
                 ctx.beginPath();
                 ctx.moveTo(n1.x, n1.y);
                 ctx.lineTo(n2.x, n2.y);
                 ctx.stroke();
+                ctx.restore();
             });
 
             // Draw traveling signal packets (action potentials)
             signals.forEach(s => {
                 const edge = rawEdges[s.edgeIndex];
                 if (!edge) return;
-                const n1 = rawNodes.find(n => n.id === edge.from);
-                const n2 = rawNodes.find(n => n.id === edge.to);
+                const n1 = nodeById.get(edge.from);
+                const n2 = nodeById.get(edge.to);
                 if (!n1 || !n2) return;
 
+                const isFocusedEdge = focusNode && (n1.id === focusNode.id || n2.id === focusNode.id);
+                if (focusNode && !isFocusedEdge) return;
+
+                const pktColor = catColors[n2.cat !== 'core' ? n2.cat : n1.cat] || '#56f0e0';
                 const sx = n1.x + (n2.x - n1.x) * s.progress;
                 const sy = n1.y + (n2.y - n1.y) * s.progress;
 
-                ctx.fillStyle = '#56f0e0';
-                ctx.shadowColor = '#56f0e0';
-                ctx.shadowBlur = 8;
+                ctx.fillStyle = pktColor;
+                ctx.shadowColor = pktColor;
+                ctx.shadowBlur = isFocusedEdge ? 12 : 7;
                 ctx.beginPath();
-                ctx.arc(sx, sy, 3, 0, Math.PI * 2);
+                ctx.arc(sx, sy, isFocusedEdge ? 3.5 : 2.6, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.shadowBlur = 0;
             });
 
-            // Draw Nodes
+            // Draw Nodes with category silhouettes & 1-hop dimming
             rawNodes.forEach(n => {
                 const isSelected = selectedNode === n;
                 const isHovered = hoveredNode === n;
@@ -723,10 +1115,38 @@
 
                 const matchesFilter = activeFilter === 'all' || n.cat === activeFilter;
                 const matchesSearch = !searchQuery || n.label.toLowerCase().includes(searchQuery);
-                const isMuted = !matchesFilter || !matchesSearch;
+                const isInFocus = !focusNode || focusNeighbors.has(n.id);
+                const isMuted = !matchesFilter || !matchesSearch || !isInFocus;
 
-                const alpha = isMuted ? 0.18 : 1.0;
-                ctx.globalAlpha = alpha;
+                ctx.globalAlpha = isMuted ? 0.16 : 1.0;
+
+                // Category silhouette rings
+                if (n.cat === 'core') {
+                    ctx.strokeStyle = 'rgba(86, 240, 224, 0.35)';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.arc(n.x, n.y, n.r + 7, 0, Math.PI * 2);
+                    ctx.stroke();
+                } else if (n.cat === 'projects') {
+                    ctx.strokeStyle = color;
+                    ctx.globalAlpha = isMuted ? 0.08 : 0.45;
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.arc(n.x, n.y, n.r + 4, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.globalAlpha = isMuted ? 0.16 : 1.0;
+                } else if (n.cat === 'career') {
+                    ctx.save();
+                    ctx.translate(n.x, n.y);
+                    ctx.rotate(Math.PI / 4);
+                    ctx.strokeStyle = color;
+                    ctx.globalAlpha = isMuted ? 0.08 : 0.45;
+                    ctx.lineWidth = 1.2;
+                    const side = n.r * 1.65;
+                    ctx.strokeRect(-side / 2, -side / 2, side, side);
+                    ctx.restore();
+                    ctx.globalAlpha = isMuted ? 0.16 : 1.0;
+                }
 
                 // Outer Halo Glow
                 if (!isMuted && (isSelected || isHovered || n.cat === 'core')) {
@@ -751,10 +1171,10 @@
                 ctx.shadowBlur = 0;
 
                 // Node Label
-                ctx.fillStyle = isSelected ? '#ffffff' : (isMuted ? 'rgba(255,255,255,0.2)' : '#e6edf3');
+                ctx.fillStyle = isSelected ? '#ffffff' : (isMuted ? 'rgba(255,255,255,0.22)' : '#e6edf3');
                 ctx.font = `${n.cat === 'core' ? 'bold 13px' : '11px'} 'Space Grotesk', sans-serif`;
                 ctx.textAlign = 'center';
-                ctx.fillText(n.label, n.x, n.y + n.r + 14);
+                ctx.fillText(n.label, n.x, n.y + n.r + 15);
 
                 ctx.globalAlpha = 1.0;
             });
@@ -901,11 +1321,23 @@
                 });
             }
             updateTelemetry();
+            const resumeBtn = document.getElementById('drawer-resume-btn');
+            if (resumeBtn) {
+                const resumeUrl = (p.contact && p.contact.lor) ? p.contact.lor : '../resume.html';
+                resumeBtn.href = resumeUrl;
+                if (/^https?:/i.test(resumeUrl)) {
+                    resumeBtn.target = '_blank';
+                    resumeBtn.rel = 'noopener noreferrer';
+                } else {
+                    resumeBtn.removeAttribute('target');
+                }
+            }
             if (selectedNode) {
                 const refreshed = rawNodes.find(n => n.id === selectedNode.id);
                 if (refreshed) inspectNode(refreshed);
                 else closeDrawer();
             }
+            updateEmptyHint();
         };
 
         updateTelemetry();
