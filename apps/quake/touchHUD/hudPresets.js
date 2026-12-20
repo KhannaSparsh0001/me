@@ -38,7 +38,7 @@
                 btnJump: { left: 82, top: 50, scale: 1.0, opacity: 0.85, visible: true },
                 btnUse: { left: 73, top: 84, scale: 1.0, opacity: 0.85, visible: true },
                 btnRun: { left: 5, top: 91, scale: 1.0, opacity: 0.80, visible: false },
-                weapCluster: { left: 11, top: 8, scale: 1.0, opacity: 0.85, visible: true }
+                weapCluster: { left: 12, top: 13, scale: 1.0, opacity: 0.85, visible: true }
             }
         },
 
@@ -54,7 +54,7 @@
                 btnJump: { left: 82, top: 50, scale: 1.1, opacity: 0.90, visible: true },
                 btnUse: { left: 73, top: 84, scale: 1.0, opacity: 0.85, visible: true },
                 btnRun: { left: 5, top: 91, scale: 1.0, opacity: 0.80, visible: false },
-                weapCluster: { left: 11, top: 8, scale: 1.0, opacity: 0.85, visible: true }
+                weapCluster: { left: 12, top: 13, scale: 1.0, opacity: 0.85, visible: true }
             }
         },
 
@@ -70,7 +70,7 @@
                 btnJump: { left: 92, top: 14, scale: 1.25, opacity: 0.95, visible: true },
                 btnUse: { left: 73, top: 84, scale: 1.0, opacity: 0.85, visible: true },
                 btnRun: { left: 5, top: 91, scale: 1.0, opacity: 0.80, visible: false },
-                weapCluster: { left: 11, top: 8, scale: 1.0, opacity: 0.85, visible: true }
+                weapCluster: { left: 12, top: 13, scale: 1.0, opacity: 0.85, visible: true }
             }
         },
 
@@ -86,7 +86,7 @@
                 btnJump: { left: 18, top: 50, scale: 1.0, opacity: 0.85, visible: true },
                 btnUse: { left: 27, top: 84, scale: 1.0, opacity: 0.85, visible: true },
                 btnRun: { left: 95, top: 91, scale: 1.0, opacity: 0.80, visible: false },
-                weapCluster: { left: 89, top: 8, scale: 1.0, opacity: 0.85, visible: true }
+                weapCluster: { left: 88, top: 13, scale: 1.0, opacity: 0.85, visible: true }
             }
         }
     };

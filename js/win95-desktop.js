@@ -716,13 +716,8 @@
             if (isMobile) {
                 win.classList.add("mobile-handheld");
                 win.innerHTML = `
-                    <div class="handheld-sys-bar">
-                        <div class="handheld-brand">
-                            <span>LIBREQUAKE</span>
-                            <span style="color: #6E748B;">// ${title}</span>
-                        </div>
-                        <div class="handheld-sys-btns">
-                            <button class="handheld-pill-btn" id="hh-start" title="Start / Enter" style="color: #00F0FF; font-weight: bold;">↵ START</button>
+                    <div class="handheld-sys-bar" style="justify-content: flex-end; pointer-events: none; background: transparent;">
+                        <div class="handheld-sys-btns" style="pointer-events: auto;">
                             <button class="handheld-pill-btn" id="hh-fullscreen" title="Toggle Fullscreen">⛶</button>
                             <button class="handheld-close-btn" id="hh-close" title="Close">✕</button>
                         </div>

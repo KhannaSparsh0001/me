@@ -694,9 +694,12 @@
 
         syncMenuNavVisibility: function () {
             if (!this.btnStart) return;
-            var inMenu = true;
+            var inMenu = false;
             if (window.M && window.M.state && typeof window.M.state.value === 'number') {
                 inMenu = window.M.state.value !== window.M.state.none;
+            }
+            if (!inMenu && window.Key && window.Key.dest && typeof window.Key.dest.value === 'number' && typeof window.Key.dest.menu === 'number') {
+                inMenu = window.Key.dest.value === window.Key.dest.menu;
             }
             this.btnStart.classList.toggle('is-hidden', !inMenu);
         },
