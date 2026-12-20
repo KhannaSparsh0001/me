@@ -667,11 +667,13 @@
         },
 
         isInMenu: function () {
-            if (window.M && window.M.state && typeof window.M.state.value === 'number' && window.M.state.value !== window.M.state.none) {
-                return true;
+            // Key.dest.value === Key.dest.menu is authoritative in WebQuake
+            // (M.state.value stays non-zero after New Game sets Key.dest.value = game)
+            if (window.Key && window.Key.dest && typeof window.Key.dest.value === 'number' && typeof window.Key.dest.menu === 'number') {
+                return window.Key.dest.value === window.Key.dest.menu;
             }
-            if (window.Key && window.Key.dest && typeof window.Key.dest.value === 'number' && typeof window.Key.dest.menu === 'number' && window.Key.dest.value === window.Key.dest.menu) {
-                return true;
+            if (window.M && window.M.state && typeof window.M.state.value === 'number') {
+                return window.M.state.value !== window.M.state.none;
             }
             return false;
         },
