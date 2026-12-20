@@ -226,46 +226,16 @@
             btnSettings.className = 'hud-btn hud-btn-util hud-btn-settings';
             btnSettings.innerHTML = '<span class="hud-btn-icon">⚙️</span><span>HUD</span>';
 
-            topBar.appendChild(btnPause);
-            topBar.appendChild(btnStats);
-            topBar.appendChild(btnSettings);
-            overlay.appendChild(topBar);
-
-            // 3b. Context-Aware Menu Navigation Strip (only shown when Quake menu is open)
-            var menuNav = document.createElement('div');
-            menuNav.className = 'hud-menu-nav';
-
-            var btnLeft = document.createElement('button');
-            btnLeft.className = 'hud-btn hud-btn-util hud-btn-nav';
-            btnLeft.innerHTML = '◀';
-            btnLeft.title = 'Menu Left';
-
-            var btnUp = document.createElement('button');
-            btnUp.className = 'hud-btn hud-btn-util hud-btn-nav';
-            btnUp.innerHTML = '▲';
-            btnUp.title = 'Menu Up';
-
-            var btnDown = document.createElement('button');
-            btnDown.className = 'hud-btn hud-btn-util hud-btn-nav';
-            btnDown.innerHTML = '▼';
-            btnDown.title = 'Menu Down';
-
-            var btnRight = document.createElement('button');
-            btnRight.className = 'hud-btn hud-btn-util hud-btn-nav';
-            btnRight.innerHTML = '▶';
-            btnRight.title = 'Menu Right';
-
             var btnStart = document.createElement('button');
             btnStart.className = 'hud-btn hud-btn-util hud-btn-start';
             btnStart.innerHTML = '<span class="hud-btn-icon">↵</span><span>START</span>';
             btnStart.title = 'Select / Start (Enter)';
 
-            menuNav.appendChild(btnLeft);
-            menuNav.appendChild(btnUp);
-            menuNav.appendChild(btnDown);
-            menuNav.appendChild(btnRight);
-            menuNav.appendChild(btnStart);
-            overlay.appendChild(menuNav);
+            // Order: [ HUD | MENU | START ] (START hides dynamically during gameplay)
+            topBar.appendChild(btnSettings);
+            topBar.appendChild(btnPause);
+            topBar.appendChild(btnStart);
+            overlay.appendChild(topBar);
 
             // 4. Secondary / Claw Fire Button (Top-Left for 3-finger / 4-finger claw)
             var btnClawFire = document.createElement('button');
@@ -360,13 +330,7 @@
             this.badgeIconEl = badgeIcon;
             this.badgeNameEl = badgeName;
             this.btnPause = btnPause;
-            this.menuNav = menuNav;
-            this.btnLeft = btnLeft;
-            this.btnUp = btnUp;
-            this.btnDown = btnDown;
-            this.btnRight = btnRight;
             this.btnStart = btnStart;
-            this.btnStats = btnStats;
             this.btnSettings = btnSettings;
         },
 
@@ -508,7 +472,6 @@
             this.bindButtonAction(this.btnClawFire, '+attack', '-attack');
             this.bindButtonAction(this.btnJump, '+jump', '-jump');
             this.bindButtonAction(this.btnUse, '+use', '-use');
-            this.bindButtonAction(this.btnStats, '+showscores', '-showscores');
 
             // Run Toggle Button
             var handleRunToggle = function (e) {
@@ -535,7 +498,7 @@
             this.btnPause.addEventListener('touchstart', handlePause, { passive: false });
             this.btnPause.addEventListener('mousedown', handlePause);
 
-            // Context-Aware Menu Navigation Strip (◀ ▲ ▼ ▶ ↵ START)
+            // Dynamic START button in top bar (Enter)
             var bindNavKey = function (btn, keyCode) {
                 if (!btn) return;
                 var handler = function (e) {
@@ -546,10 +509,6 @@
                 btn.addEventListener('touchstart', handler, { passive: false });
                 btn.addEventListener('mousedown', handler);
             };
-            bindNavKey(this.btnLeft, 130);  // Key.k.leftarrow
-            bindNavKey(this.btnUp, 128);    // Key.k.uparrow
-            bindNavKey(this.btnDown, 129);  // Key.k.downarrow
-            bindNavKey(this.btnRight, 131); // Key.k.rightarrow
             bindNavKey(this.btnStart, 13);  // Key.k.enter
 
             // Sync menu navigation strip visibility with Quake menu state
@@ -719,16 +678,12 @@
         },
 
         syncMenuNavVisibility: function () {
-            if (!this.menuNav) return;
+            if (!this.btnStart) return;
             var inMenu = true;
             if (window.M && window.M.state && typeof window.M.state.value === 'number') {
                 inMenu = window.M.state.value !== window.M.state.none;
             }
-            if (inMenu) {
-                this.menuNav.classList.remove('is-hidden');
-            } else {
-                this.menuNav.classList.add('is-hidden');
-            }
+            this.btnStart.classList.toggle('is-hidden', !inMenu);
         },
 
         updateLookTouch: function (tx, ty, showKnobFeedback) {

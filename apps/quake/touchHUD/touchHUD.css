@@ -357,6 +357,10 @@
     font-weight: 700 !important;
 }
 
+.hud-btn-start.is-hidden {
+    display: none !important;
+}
+
 /* Context-Aware Menu Navigation Strip */
 .hud-menu-nav {
     position: absolute;

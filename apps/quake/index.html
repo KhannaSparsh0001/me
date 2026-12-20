@@ -100,7 +100,34 @@
 
         /* Mobile Landscape Full-Bleed Edge-to-Edge & Embedded Viewport */
         body.embedded,
-        body.touch-active,
+        body.touch-active {
+            padding: 0 !important;
+            margin: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+        }
+        body.embedded .menu-bar,
+        body.embedded .status-bar,
+        body.touch-active .menu-bar,
+        body.touch-active .status-bar {
+            display: none !important;
+        }
+        body.embedded .viewport-wrapper,
+        body.touch-active .viewport-wrapper {
+            margin: 0 !important;
+            border: none !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            max-width: 100vw !important;
+            max-height: 100vh !important;
+        }
+        body.embedded canvas#mainwindow,
+        body.touch-active canvas#mainwindow {
+            width: 100vw !important;
+            height: 100vh !important;
+            object-fit: fill !important;
+        }
+
         @media (orientation: landscape), (pointer: coarse), (max-height: 600px), (max-width: 1024px) {
             body {
                 padding: 0 !important;
