@@ -559,6 +559,11 @@
                     touch = e;
                 }
                 if (!touch) return;
+                if (window.WeaponWheel && window.WeaponWheel.visible) {
+                    var rect = self.container.getBoundingClientRect();
+                    window.WeaponWheel.updateTouch(touch.clientX - rect.left, touch.clientY - rect.top);
+                    return;
+                }
                 var dx = touch.clientX - sliderStartX;
                 if (Math.abs(dx) >= 22) {
                     sliderDidSlide = true;
@@ -585,6 +590,8 @@
                     if (!sliderDidSlide && window.WeaponWheel) {
                         window.WeaponWheel.quickSwapLast();
                     }
+                } else if (window.WeaponWheel && window.WeaponWheel.visible) {
+                    window.WeaponWheel.close(true);
                 }
             };
 

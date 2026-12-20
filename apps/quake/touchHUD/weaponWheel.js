@@ -18,14 +18,14 @@
 
     var SPRITE_BASE = '../../quake-weapon/no-bg/';
     var WEAPONS = [
-        { id: 1, name: 'Axe', short: 'AXE', impulse: 1, icon: '🪓', img: SPRITE_BASE + 'axe-onlu-bg.png' },
-        { id: 2, name: 'Shotgun', short: 'SG', impulse: 2, icon: '🔫', img: SPRITE_BASE + 'double-barrel-shotgun-bg.png' },
-        { id: 3, name: 'Super Shotgun', short: 'SSG', impulse: 3, icon: '💥', img: SPRITE_BASE + 'double-barrel-shotgun-bg.png' },
-        { id: 4, name: 'Nailgun', short: 'NG', impulse: 4, icon: '⚙️', img: SPRITE_BASE + 'nailgun-bg.png' },
-        { id: 5, name: 'Super Nailgun', short: 'SNG', impulse: 5, icon: '⚡', img: SPRITE_BASE + 'supernailgun-bg.png' },
-        { id: 6, name: 'Grenade Launcher', short: 'GL', impulse: 6, icon: '💣', img: SPRITE_BASE + 'grenade-launcher-bg.png' },
-        { id: 7, name: 'Rocket Launcher', short: 'RL', impulse: 7, icon: '🚀', img: SPRITE_BASE + 'rocket-launcher-bg.png' },
-        { id: 8, name: 'Thunderbolt', short: 'LG', impulse: 8, icon: '⚡', img: SPRITE_BASE + 'thunderbolt-bg.png' }
+        { id: 1, name: 'Axe', short: 'AXE', impulse: 1, bit: 4096, icon: '🪓', img: SPRITE_BASE + 'axe-onlu-bg.png' },
+        { id: 2, name: 'Shotgun', short: 'SG', impulse: 2, bit: 1, icon: '🔫', img: SPRITE_BASE + 'double-barrel-shotgun-bg.png' },
+        { id: 3, name: 'Super Shotgun', short: 'SSG', impulse: 3, bit: 2, icon: '💥', img: SPRITE_BASE + 'double-barrel-shotgun-bg.png' },
+        { id: 4, name: 'Nailgun', short: 'NG', impulse: 4, bit: 4, icon: '⚙️', img: SPRITE_BASE + 'nailgun-bg.png' },
+        { id: 5, name: 'Super Nailgun', short: 'SNG', impulse: 5, bit: 8, icon: '⚡', img: SPRITE_BASE + 'supernailgun-bg.png' },
+        { id: 6, name: 'Grenade Launcher', short: 'GL', impulse: 6, bit: 16, icon: '💣', img: SPRITE_BASE + 'grenade-launcher-bg.png' },
+        { id: 7, name: 'Rocket Launcher', short: 'RL', impulse: 7, bit: 32, icon: '🚀', img: SPRITE_BASE + 'rocket-launcher-bg.png' },
+        { id: 8, name: 'Thunderbolt', short: 'LG', impulse: 8, bit: 64, icon: '⚡', img: SPRITE_BASE + 'thunderbolt-bg.png' }
     ];
 
     function setWeaponIconContent(el, weapon) {
@@ -117,6 +117,17 @@
             this.centerIcon = hubIcon;
         },
 
+        getOwnedWeapons: function () {
+            var items = (window.CL && window.CL.state && typeof window.CL.state.items === 'number')
+                ? window.CL.state.items
+                : 0;
+            if (items <= 0) {
+                return WEAPONS.slice();
+            }
+            var owned = WEAPONS.filter(function (w) { return (items & w.bit) !== 0; });
+            return owned.length ? owned : [WEAPONS[0], WEAPONS[1]];
+        },
+
         open: function (x, y, touchId) {
             if (!this.wheelEl) return;
             var parentRect = (this.wheelEl.parentElement && typeof this.wheelEl.parentElement.getBoundingClientRect === 'function')
@@ -124,9 +135,29 @@
                 : { width: window.innerWidth || 800, height: window.innerHeight || 400 };
 
             // Clamp center so wheel doesn't overflow screen bounds
-            var margin = this.radius + 10;
+            var margin = this.radius + 16;
             this.center.x = Math.max(margin, Math.min(parentRect.width - margin, x));
             this.center.y = Math.max(margin, Math.min(parentRect.height - margin, y));
+
+            var owned = this.getOwnedWeapons();
+            this.activeWeapons = owned;
+            var step = 360 / owned.length;
+            for (var i = 0; i < WEAPONS.length; i++) {
+                var slice = this.sliceEls[i];
+                if (!slice) continue;
+                var ownedIdx = owned.indexOf(WEAPONS[i]);
+                if (ownedIdx === -1) {
+                    slice.style.display = 'none';
+                } else {
+                    slice.style.display = 'flex';
+                    var angleDeg = -90 + (ownedIdx * step);
+                    var angleRad = (angleDeg * Math.PI) / 180;
+                    var dist = 82;
+                    var sx = Math.cos(angleRad) * dist;
+                    var sy = Math.sin(angleRad) * dist;
+                    slice.style.transform = 'translate(calc(-50% + ' + sx.toFixed(1) + 'px), calc(-50% + ' + sy.toFixed(1) + 'px))';
+                }
+            }
 
             this.wheelEl.style.left = this.center.x + 'px';
             this.wheelEl.style.top = this.center.y + 'px';
@@ -142,6 +173,7 @@
 
         updateTouch: function (x, y) {
             if (!this.visible) return;
+            var list = (this.activeWeapons && this.activeWeapons.length) ? this.activeWeapons : WEAPONS;
 
             var dx = x - this.center.x;
             var dy = y - this.center.y;
@@ -152,17 +184,16 @@
                 return;
             }
 
-            // Calculate angle: 0 at top (-90 deg from positive X axis)
-            var angle = Math.atan2(dy, dx) * (180 / Math.PI); // -180 to 180
-            // Normalize: 0 at -90 deg (Top)
+            var angle = Math.atan2(dy, dx) * (180 / Math.PI);
             var normAngle = angle + 90;
             if (normAngle < 0) normAngle += 360;
 
-            // 8 sectors: Sector 0 is centered at 0 deg [-22.5 to 22.5]
-            var sliceIndex = Math.floor((normAngle + 22.5) / 45) % 8;
+            var step = 360 / list.length;
+            var ownedIdx = Math.floor((normAngle + step / 2) / step) % list.length;
+            var globalIdx = WEAPONS.indexOf(list[ownedIdx]);
 
-            if (sliceIndex !== this.selectedSlice) {
-                this.updateSelection(sliceIndex);
+            if (globalIdx !== this.selectedSlice) {
+                this.updateSelection(globalIdx);
                 this.vibrate(6);
             }
         },
@@ -218,17 +249,17 @@
         },
 
         nextWeapon: function () {
-            if (window.Cmd) {
-                window.Cmd.text += 'impulse 10\n';
-            }
-            this.vibrate(10);
+            var owned = this.getOwnedWeapons();
+            var idx = owned.findIndex(function (w) { return w.id === this.currentWeapon.id; }, this);
+            var next = owned[(idx + 1) % owned.length];
+            this.equipWeapon(next);
         },
 
         prevWeapon: function () {
-            if (window.Cmd) {
-                window.Cmd.text += 'impulse 12\n';
-            }
-            this.vibrate(10);
+            var owned = this.getOwnedWeapons();
+            var idx = owned.findIndex(function (w) { return w.id === this.currentWeapon.id; }, this);
+            var prev = owned[(idx - 1 + owned.length) % owned.length];
+            this.equipWeapon(prev);
         },
 
         quickSwapLast: function () {
