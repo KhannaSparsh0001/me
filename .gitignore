@@ -59,5 +59,6 @@ cod1.jpg
 cod2.jpg
 cod3.jpg
 
-quake-weapon/
+quake-weapon/**
 !quake-weapon/no-bg/
+!quake-weapon/no-bg/**
