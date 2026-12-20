@@ -36,6 +36,8 @@
         gyroDelta: { x: 0, y: 0 },
         _lastGyro: null,
         _gyroHandler: null,
+        _menuNavDir: 0,
+        _lastMenuNavAt: 0,
         edgeTurnSpeed: 0,
         deadzone: 0.06,
         maxRadius: 60, // right aim indicator clamp in px
@@ -431,6 +433,7 @@
                         self.moveTouchId = null;
                         self.moveVec.x = 0;
                         self.moveVec.y = 0;
+                        self._menuNavDir = 0;
                         self.leftKnob.style.transform = 'translate(-50%, -50%)';
                         self.leftBase.classList.remove('active');
                         self.leftBase.classList.remove('sprint-ring-active');
@@ -663,11 +666,51 @@
             if (this.vibrate) this.vibrate(10);
         },
 
+        isInMenu: function () {
+            if (window.M && window.M.state && typeof window.M.state.value === 'number' && window.M.state.value !== window.M.state.none) {
+                return true;
+            }
+            if (window.Key && window.Key.dest && typeof window.Key.dest.value === 'number' && typeof window.Key.dest.menu === 'number' && window.Key.dest.value === window.Key.dest.menu) {
+                return true;
+            }
+            return false;
+        },
+
         updateMoveTouch: function (tx, ty) {
             var dx = tx - this.leftStickCenter.x;
             var dy = ty - this.leftStickCenter.y;
             var dist = Math.sqrt(dx * dx + dy * dy);
             var moveRadius = this.moveMaxRadius || 70;
+
+            var angle = Math.atan2(dy, dx);
+            var clampedDist = Math.min(dist, moveRadius);
+            var kx = Math.cos(angle) * clampedDist;
+            var ky = Math.sin(angle) * clampedDist;
+
+            this.leftKnob.style.transform = 'translate(calc(-50% + ' + kx.toFixed(1) + 'px), calc(-50% + ' + ky.toFixed(1) + 'px))';
+
+            // When a Quake menu is open, route left joystick to Up/Down/Left/Right menu navigation
+            if (this.isInMenu()) {
+                this.moveVec.x = 0;
+                this.moveVec.y = 0;
+                if (this.sprintActive) this.setSprint(false);
+                if (this.leftBase) this.leftBase.classList.remove('sprint-ring-active');
+
+                if (dist < moveRadius * 0.42) {
+                    this._menuNavDir = 0;
+                    return;
+                }
+                var navKey = (Math.abs(dy) >= Math.abs(dx))
+                    ? (dy < 0 ? 128 : 129)  // uparrow : downarrow
+                    : (dx < 0 ? 130 : 131); // leftarrow : rightarrow
+                var now = Date.now();
+                if (navKey !== this._menuNavDir || (now - this._lastMenuNavAt) >= 180) {
+                    this._menuNavDir = navKey;
+                    this._lastMenuNavAt = now;
+                    this.sendKey(navKey);
+                }
+                return;
+            }
 
             // 360° Outer Sprint Ring: pulling past 90% radius in any direction engages sprint
             if (dist >= moveRadius * 0.90) {
@@ -683,13 +726,6 @@
                 if (this.leftBase) this.leftBase.classList.remove('sprint-ring-active');
             }
 
-            var angle = Math.atan2(dy, dx);
-            var clampedDist = Math.min(dist, moveRadius);
-            var kx = Math.cos(angle) * clampedDist;
-            var ky = Math.sin(angle) * clampedDist;
-
-            this.leftKnob.style.transform = 'translate(calc(-50% + ' + kx.toFixed(1) + 'px), calc(-50% + ' + ky.toFixed(1) + 'px))';
-
             var normDist = clampedDist / moveRadius;
             if (normDist < this.deadzone) {
                 this.moveVec.x = 0;
@@ -703,13 +739,7 @@
 
         syncMenuNavVisibility: function () {
             if (!this.btnStart) return;
-            var inMenu = false;
-            if (window.M && window.M.state && typeof window.M.state.value === 'number') {
-                inMenu = window.M.state.value !== window.M.state.none;
-            }
-            if (!inMenu && window.Key && window.Key.dest && typeof window.Key.dest.value === 'number' && typeof window.Key.dest.menu === 'number') {
-                inMenu = window.Key.dest.value === window.Key.dest.menu;
-            }
+            var inMenu = this.isInMenu();
             if (!inMenu && window.CL && window.CL.cls && window.CL.cls.demoplayback) {
                 inMenu = true;
             }
