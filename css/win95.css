@@ -699,7 +699,7 @@
                 background-color: var(--os-gray);
                 border-top: 2px solid;
                 border-color: var(--border-light) var(--border-dark) var(--border-dark) var(--border-light);
-                padding: 5px 0 !important;
+                padding: 5px 8px !important;
                 z-index: 10000;
             }
 
