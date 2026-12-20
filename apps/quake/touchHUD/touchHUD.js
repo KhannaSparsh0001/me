@@ -38,7 +38,8 @@
         _gyroHandler: null,
         edgeTurnSpeed: 0,
         deadzone: 0.06,
-        maxRadius: 60, // max joystick knob travel in px (matches larger 148px base)
+        maxRadius: 60, // right aim indicator clamp in px
+        moveMaxRadius: 70, // +17% larger walk circle before hitting 360° sprint ring
 
         // Touch Tracking Identifiers
         moveTouchId: null,
@@ -659,15 +660,16 @@
             var dx = tx - this.leftStickCenter.x;
             var dy = ty - this.leftStickCenter.y;
             var dist = Math.sqrt(dx * dx + dy * dy);
+            var moveRadius = this.moveMaxRadius || 70;
 
             // 360° Outer Sprint Ring: pulling past 90% radius in any direction engages sprint
-            if (dist >= this.maxRadius * 0.90) {
+            if (dist >= moveRadius * 0.90) {
                 if (!this.sprintActive) {
                     this.setSprint(true);
                     if (this.vibrate) this.vibrate(12);
                 }
                 if (this.leftBase) this.leftBase.classList.add('sprint-ring-active');
-            } else if (dist < this.maxRadius * 0.82) {
+            } else if (dist < moveRadius * 0.82) {
                 if (this.sprintActive) {
                     this.setSprint(false);
                 }
@@ -675,13 +677,13 @@
             }
 
             var angle = Math.atan2(dy, dx);
-            var clampedDist = Math.min(dist, this.maxRadius);
+            var clampedDist = Math.min(dist, moveRadius);
             var kx = Math.cos(angle) * clampedDist;
             var ky = Math.sin(angle) * clampedDist;
 
             this.leftKnob.style.transform = 'translate(calc(-50% + ' + kx.toFixed(1) + 'px), calc(-50% + ' + ky.toFixed(1) + 'px))';
 
-            var normDist = clampedDist / this.maxRadius;
+            var normDist = clampedDist / moveRadius;
             if (normDist < this.deadzone) {
                 this.moveVec.x = 0;
                 this.moveVec.y = 0;
@@ -700,6 +702,9 @@
             }
             if (!inMenu && window.Key && window.Key.dest && typeof window.Key.dest.value === 'number' && typeof window.Key.dest.menu === 'number') {
                 inMenu = window.Key.dest.value === window.Key.dest.menu;
+            }
+            if (!inMenu && window.CL && window.CL.cls && window.CL.cls.demoplayback) {
+                inMenu = true;
             }
             this.btnStart.classList.toggle('is-hidden', !inMenu);
         },

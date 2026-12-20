@@ -79,6 +79,11 @@
     opacity: 0;
 }
 
+.hud-joystick-base.movement-stick {
+    width: 164px;
+    height: 164px;
+}
+
 .hud-joystick-base.active {
     opacity: 0.85;
 }
@@ -293,8 +298,8 @@
 /* Weapon Slider Pill (Top-Left: [ < {WPN} > ]) */
 .hud-weapon-cluster {
     position: absolute;
-    top: 13%;
-    left: 12%;
+    top: 19%;
+    left: 13%;
     transform: translate(-50%, -50%);
     display: flex;
     flex-direction: row;
@@ -350,14 +355,15 @@
     margin-top: 2px;
 }
 
-/* Top Navigation Telemetry Bar */
+/* Top Navigation Telemetry Bar (Top-Right beside [⛶][✕]) */
 .hud-top-bar {
     position: absolute;
-    top: max(10px, env(safe-area-inset-top));
-    left: 50%;
-    transform: translateX(-50%);
+    top: max(6px, env(safe-area-inset-top));
+    left: auto;
+    right: max(88px, calc(env(safe-area-inset-right) + 84px));
+    transform: none;
     display: flex;
-    gap: 8px;
+    gap: 6px;
     z-index: 52;
 }
 

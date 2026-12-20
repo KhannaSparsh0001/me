@@ -13,7 +13,7 @@
 (function (window) {
     'use strict';
 
-    var STORAGE_KEY = 'librequake_hud_config_v5';
+    var STORAGE_KEY = 'librequake_hud_config_v6';
 
     var ELEMENT_NAMES = {
         moveStick: 'Movement Joystick',
