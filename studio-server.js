@@ -439,7 +439,60 @@ const THEME_MAP = {
     false_test: { name: '🧪 False Test Realm', file: 'theme/false-theme.html' }
 };
 
+function discoverThemeFiles() {
+    const themeDir = path.join(ROOT_DIR, 'theme');
+    const knownByFile = new Map();
+    Object.keys(THEME_MAP).forEach(id => {
+        knownByFile.set(THEME_MAP[id].file, { id, ...THEME_MAP[id] });
+    });
+
+    const discovered = [];
+    Object.keys(THEME_MAP).forEach(id => {
+        const info = THEME_MAP[id];
+        if (fs.existsSync(path.join(ROOT_DIR, info.file))) {
+            discovered.push({ id, name: info.name, file: info.file, discovered: false });
+        }
+    });
+
+    if (fs.existsSync(themeDir)) {
+        const files = fs.readdirSync(themeDir).filter(f => f.toLowerCase().endsWith('.html')).sort();
+        for (const f of files) {
+            const relFile = `theme/${f}`;
+            if (knownByFile.has(relFile)) continue;
+
+            const fullPath = path.join(themeDir, f);
+            let html = '';
+            try { html = fs.readFileSync(fullPath, 'utf8'); } catch (e) {}
+
+            const metaId = html.match(/<meta\s+name=["']realm-id["']\s+content=["']([^"']+)["']/i)?.[1]?.trim();
+            const metaName = html.match(/<meta\s+name=["']realm-name["']\s+content=["']([^"']+)["']/i)?.[1]?.trim();
+            const metaIcon = html.match(/<meta\s+name=["']realm-icon["']\s+content=["']([^"']+)["']/i)?.[1]?.trim();
+            const titleMatch = html.match(/<title[^>]*>([^<]+)<\/title>/i)?.[1]?.trim();
+
+            const baseSlug = f.replace(/\.html$/i, '');
+            let id = (metaId || baseSlug).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'custom_theme';
+            while (THEME_MAP[id]) {
+                id = `${id}_theme`;
+            }
+
+            const fallbackTitle = baseSlug
+                .replace(/[-_]+/g, ' ')
+                .replace(/\b\w/g, c => c.toUpperCase());
+            const rawName = metaName || (titleMatch ? titleMatch.replace(/\s*[|—-]\s*Sparsh Khanna.*$/i, '').trim() : '') || fallbackTitle;
+            const icon = metaIcon || '◈';
+            const displayName = /^[^\w\s]/.test(rawName) ? rawName : `${icon} ${rawName}`;
+
+            THEME_MAP[id] = { name: displayName, file: relFile };
+            knownByFile.set(relFile, { id, name: displayName, file: relFile });
+            discovered.push({ id, name: displayName, file: relFile, discovered: true });
+        }
+    }
+
+    return discovered;
+}
+
 function scanThemeSections() {
+    discoverThemeFiles();
     const results = {};
     const ALL_KNOWN = ['identity', 'experience', 'projects', 'skills'];
 
@@ -805,6 +858,20 @@ const server = http.createServer((req, res) => {
             res.end(JSON.stringify(sections, null, 2));
         } catch (err) {
             console.error('[Section Scanner Error]', err);
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: err.message }));
+        }
+        return;
+    }
+
+    // API: GET /api/discover-themes (Lists all themes including newly dropped theme/*.html files)
+    if (pathname === '/api/discover-themes' && req.method === 'GET') {
+        try {
+            const themes = discoverThemeFiles();
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ themes }, null, 2));
+        } catch (err) {
+            console.error('[Theme Discovery Error]', err);
             res.writeHead(500, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ error: err.message }));
         }

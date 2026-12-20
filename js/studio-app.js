@@ -54,11 +54,58 @@
             populateForm();
             populateRoleGenerator();
             loadExistingResumePages();
+            await syncDiscoveredThemes(false);
             await fetchThemeSections();
             initThemeReorderSelect();
             renderThemeSectionReorder();
             renderSwitcherDeck();
             initialSnapshot = JSON.parse(JSON.stringify(state));
+        }
+
+        async function syncDiscoveredThemes(showToast = false) {
+            try {
+                const res = await fetch('/api/discover-themes');
+                if (!res.ok) return 0;
+                const data = await res.json();
+                const themes = Array.isArray(data.themes) ? data.themes : [];
+                if (!themes.length) return 0;
+
+                ensureRealmSwitcherState();
+                const existingAvailableFiles = new Set(AVAILABLE_THEMES.map(t => t.file));
+                const existingSwitcherFiles = new Set(state.realmSwitcher.items.map(it => it.file));
+
+                let addedCount = 0;
+                for (const t of themes) {
+                    if (!t || !t.file) continue;
+                    if (!existingAvailableFiles.has(t.file)) {
+                        AVAILABLE_THEMES.push({ id: t.id, name: t.name, file: t.file });
+                        existingAvailableFiles.add(t.file);
+                    }
+                    if (!existingSwitcherFiles.has(t.file)) {
+                        state.realmSwitcher.items.push({
+                            id: t.id,
+                            name: t.name,
+                            file: t.file,
+                            enabled: false
+                        });
+                        existingSwitcherFiles.add(t.file);
+                        addedCount++;
+                    }
+                }
+
+                if (addedCount > 0) {
+                    renderThemeCheckboxes();
+                    initThemeReorderSelect();
+                    renderSwitcherDeck();
+                    if (showToast) {
+                        showSnackbar(`✨ Discovered ${addedCount} new theme${addedCount > 1 ? 's' : ''} (added unselected in Realm Switcher)!`);
+                    }
+                }
+                return addedCount;
+            } catch (err) {
+                console.warn('Theme discovery failed', err);
+                return 0;
+            }
         }
 
         function ensureSkillsBucketsSeeded() {
@@ -85,6 +132,8 @@
         async function runThemeScan() {
             showSnackbar("Scanning live theme HTML files...");
             try {
+                const addedThemes = await syncDiscoveredThemes(false);
+                await fetchThemeSections();
                 const res = await fetch('/api/scan-themes');
                 if (res.ok) {
                     const scanned = await res.json();
@@ -96,7 +145,11 @@
                     }
                     populateForm();
                     populateRoleGenerator();
-                    showSnackbar(`✔ Ingested ${scanned.projects.length} projects across your theme pages!`);
+                    if (addedThemes > 0) {
+                        showSnackbar(`✔ Ingested ${scanned.projects.length} projects & discovered ${addedThemes} new theme${addedThemes > 1 ? 's' : ''} (unselected in Realm Switcher)!`);
+                    } else {
+                        showSnackbar(`✔ Ingested ${scanned.projects.length} projects across your theme pages!`);
+                    }
                 }
             } catch (err) {
                 console.warn('API scan failed', err);
