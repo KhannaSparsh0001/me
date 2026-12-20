@@ -27,6 +27,12 @@
             </div>
         </header>
 
+        <nav class="mobile-tabs" id="mobile-tabs" aria-label="Mobile Studio Views">
+            <button type="button" class="daw-btn active" data-tab="grid">🎹 Grid</button>
+            <button type="button" class="daw-btn" data-tab="synths">🎛️ Synths</button>
+            <button type="button" class="daw-btn" data-tab="project">📁 Project</button>
+        </nav>
+
         <section class="arranger-bar" aria-label="Patterns, Song Arrangement & Project">
             <div class="t-group">
                 <select id="pattern-select" class="daw-select" aria-label="Active Pattern"></select>
@@ -96,6 +102,20 @@
         }
 
         var project = MusicProjectStore.loadAutosave() || MusicProjectStore.createDefaultProject();
+
+        // Mobile view tabs (Grid / Synths / Project)
+        document.body.setAttribute('data-mob-tab', 'grid');
+        var mobTabs = document.getElementById('mobile-tabs');
+        if (mobTabs) {
+            mobTabs.addEventListener('click', function (e) {
+                var btn = e.target.closest('[data-tab]');
+                if (!btn) return;
+                document.body.setAttribute('data-mob-tab', btn.dataset.tab);
+                mobTabs.querySelectorAll('[data-tab]').forEach(function (b) {
+                    b.classList.toggle('active', b === btn);
+                });
+            });
+        }
         var channels = project.channels;
         var activePatId = project.patterns[0].id;
         var nextNoteId = project.nextNoteId || 100;

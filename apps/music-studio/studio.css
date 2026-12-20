@@ -117,7 +117,11 @@ html, body {
     color: var(--text-muted);
     border-bottom: 1px solid var(--border);
     display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
     justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
 }
 
 .channels-list {
@@ -346,12 +350,58 @@ html, body {
     flex-shrink: 0;
 }
 
-@media (max-width: 720px) {
+.mobile-tabs {
+    display: none;
+    gap: 6px;
+    flex-shrink: 0;
+}
+.mobile-tabs .daw-btn {
+    flex: 1 1 0;
+    text-align: center;
+    padding: 6px 4px;
+}
+
+@media (max-width: 760px) {
+    .daw-shell {
+        padding: 4px 4px max(54px, env(safe-area-inset-bottom)) 4px;
+        gap: 4px;
+    }
+    .transport-bar {
+        padding: 6px 8px;
+        gap: 6px;
+    }
+    .mobile-tabs {
+        display: flex;
+    }
+    .scope-canvas,
+    .daw-footer {
+        display: none;
+    }
     .workspace {
         grid-template-columns: 1fr;
-        grid-template-rows: 1fr auto;
+        grid-template-rows: 1fr;
     }
-    .channel-rack { max-height: 34vh; order: 2; }
-    .sequencer-pane { order: 1; }
-    .scope-canvas { display: none; }
+    .arranger-bar,
+    .channel-rack,
+    .sequencer-pane {
+        display: none;
+    }
+    body[data-mob-tab="grid"] .sequencer-pane {
+        display: flex;
+        height: 100%;
+    }
+    body[data-mob-tab="synths"] .channel-rack {
+        display: flex;
+        max-height: none;
+        height: 100%;
+    }
+    body[data-mob-tab="project"] .workspace {
+        display: none;
+    }
+    body[data-mob-tab="project"] .arranger-bar {
+        display: flex;
+        flex: 1 1 auto;
+        align-content: flex-start;
+        overflow-y: auto;
+    }
 }
