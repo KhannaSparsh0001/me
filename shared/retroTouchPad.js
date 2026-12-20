@@ -21,7 +21,8 @@
         Control:    { key: 'Control',    code: 'ControlLeft', keyCode: 17, location: 1 },
         Space:      { key: ' ',          code: 'Space',       keyCode: 32, location: 0 },
         Alt:        { key: 'Alt',        code: 'AltLeft',     keyCode: 18, location: 1 },
-        Shift:      { key: 'Shift',      code: 'ShiftLeft',   keyCode: 16, location: 1 }
+        Shift:      { key: 'Shift',      code: 'ShiftLeft',   keyCode: 16, location: 1 },
+        CapsLock:   { key: 'CapsLock',   code: 'CapsLock',    keyCode: 20, location: 0 }
     };
 
     function isMobileDevice() {
@@ -76,7 +77,10 @@
             '.rtp-aim-puck { position: absolute; top: 50%; left: 50%; width: 42px; height: 42px; border-radius: 50%; transform: translate(-50%, -50%); background: rgba(255,255,255,0.15); border: 1.5px solid rgba(255,255,255,0.45); pointer-events: none; transition: transform 0.06s ease-out; }',
             '.rtp-aim-stick.active .rtp-aim-puck { border-color: rgba(255,255,255,0.75); background: rgba(255,255,255,0.22); }',
             
-            /* Action buttons - minimal icons only */
+            /* Top-edge utility bar (ESC, RUN, WPN) — keeps right-thumb aim zone clear */
+            '.rtp-top-bar { position: fixed; top: max(8px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); z-index: 902; display: flex; gap: 6px; align-items: center; pointer-events: none; opacity: 0.78; }',
+
+            /* Action buttons - minimal combat icons only */
             '.rtp-actions { pointer-events: none; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }',
             '.rtp-row { display: flex; gap: 8px; align-items: center; pointer-events: none; }',
             
@@ -172,6 +176,11 @@
         overlay.className = 'rtp-overlay';
         overlay.id = 'rtp-overlay';
         overlay.innerHTML = [
+            '<div class="rtp-top-bar">',
+            '  <button class="rtp-btn sm pill" data-key="Escape">ESC</button>',
+            '  <button class="rtp-btn sm pill" id="rtp-run">RUN</button>',
+            '  <button class="rtp-btn sm pill" id="rtp-wpn">WPN</button>',
+            '</div>',
             '<div class="rtp-pad" id="rtp-dpad">',
             '  <div class="rtp-pad-cross">',
             '    <span class="rtp-pad-arrow up">▲</span>',
@@ -183,13 +192,6 @@
             '</div>',
             '<div class="rtp-actions">',
             '  <div class="rtp-row">',
-            '    <button class="rtp-btn sm pill" data-key="Escape">ESC</button>',
-            '    <button class="rtp-btn sm pill" id="rtp-run">RUN</button>',
-            '    <button class="rtp-btn sm pill" id="rtp-wpn">WPN</button>',
-            '  </div>',
-            '  <div class="rtp-row">',
-            '    <button class="rtp-btn sm" id="rtp-strafe-l">◀</button>',
-            '    <button class="rtp-btn sm" id="rtp-strafe-r">▶</button>',
             '    <button class="rtp-btn use" data-key="Space">✋</button>',
             '    <button class="rtp-btn fire" data-key="Control">⌖</button>',
             '  </div>',
@@ -205,12 +207,17 @@
         var activeDirs = { ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false };
 
         function setDirState(nextDirs) {
+            var anyMoving = false;
             ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].forEach(function (k) {
+                if (nextDirs[k]) anyMoving = true;
                 if (nextDirs[k] !== activeDirs[k]) {
                     activeDirs[k] = nextDirs[k];
                     dispatchKey(k, nextDirs[k] ? 'keydown' : 'keyup');
                 }
             });
+            if (runToggled) {
+                dispatchKey('Shift', anyMoving ? 'keydown' : 'keyup');
+            }
         }
 
         function updatePadFromTouch(clientX, clientY) {
@@ -378,31 +385,7 @@
             btn.addEventListener('touchcancel', up, { passive: false });
         });
 
-        // One-tap Strafe Left / Right (Alt + ArrowLeft / ArrowRight)
-        function bindStrafe(btnId, arrowKey) {
-            var btn = document.getElementById(btnId);
-            if (!btn) return;
-            var down = function (e) {
-                e.preventDefault();
-                haptic(10);
-                btn.classList.add('active');
-                dispatchKey('Alt', 'keydown');
-                dispatchKey(arrowKey, 'keydown');
-            };
-            var up = function (e) {
-                e.preventDefault();
-                btn.classList.remove('active');
-                dispatchKey(arrowKey, 'keyup');
-                dispatchKey('Alt', 'keyup');
-            };
-            btn.addEventListener('touchstart', down, { passive: false });
-            btn.addEventListener('touchend', up, { passive: false });
-            btn.addEventListener('touchcancel', up, { passive: false });
-        }
-        bindStrafe('rtp-strafe-l', 'ArrowLeft');
-        bindStrafe('rtp-strafe-r', 'ArrowRight');
-
-        // Toggleable RUN (Shift)
+        // Toggleable RUN (CapsLock Always-Run + Shift re-asserted during movement)
         var runBtn = document.getElementById('rtp-run');
         if (runBtn) {
             runBtn.addEventListener('touchstart', function (e) {
@@ -410,6 +393,8 @@
                 haptic(12);
                 runToggled = !runToggled;
                 runBtn.classList.toggle('toggled', runToggled);
+                dispatchKey('CapsLock', 'keydown');
+                setTimeout(function () { dispatchKey('CapsLock', 'keyup'); }, 50);
                 dispatchKey('Shift', runToggled ? 'keydown' : 'keyup');
             }, { passive: false });
         }
