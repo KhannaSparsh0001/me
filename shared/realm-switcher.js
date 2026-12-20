@@ -644,18 +644,22 @@
                 font-family: monospace;
                 font-size: 10px;
                 opacity: 0.55;
+                flex-shrink: 0;
             }
 
             .chm-item-icon {
                 font-size: 13.5px;
                 min-width: 18px;
                 text-align: center;
+                flex-shrink: 0;
             }
 
             .chm-item-name {
                 font-size: 12px;
                 font-weight: 600;
                 white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
             }
 
             .chm-item-current {
@@ -664,6 +668,7 @@
                 border-radius: 4px;
                 font-weight: 600;
                 margin-left: 6px;
+                flex-shrink: 0;
             }
 
             .chm-item-right {
@@ -672,6 +677,7 @@
                 opacity: 0.6;
                 margin-left: 12px;
                 white-space: nowrap;
+                flex-shrink: 0;
             }
 
             /* ── RIGHT: THEME PREVIEW STAGE ── */
@@ -998,17 +1004,27 @@
             `;
         }).join('');
 
+        function buildPreviewData(item) {
+            if (item && THEME_PREVIEWS[item.id]) return THEME_PREVIEWS[item.id];
+            const href = item ? resolveRealmHref(item.file) : 'index.html';
+            const safeName = (item && item.name) ? item.name.replace(/</g, '&lt;') : 'Custom Realm';
+            const safeFile = (item && item.file) ? item.file.replace(/</g, '&lt;') : '';
+            return {
+                title: item ? item.name : 'Multiverse Realm',
+                category: 'CUSTOM REALM // LIVE PREVIEW',
+                vibe: `Live preview of ${safeFile || 'this realm'}. Click below to warp into this dimension.`,
+                accent: '#38bdf8',
+                btnBg: '#0284c7',
+                btnText: '#fff',
+                mockup: `<div style="position:relative; width:100%; height:130px; overflow:hidden; border-radius:4px; background:#090d16; border:1px solid rgba(56,189,248,0.25);">
+                    <iframe src="${href}" title="${safeName}" loading="lazy" tabindex="-1" style="width:1280px; height:800px; border:0; transform:scale(0.24); transform-origin:top left; pointer-events:none; background:#000;"></iframe>
+                </div>`
+            };
+        }
+
         // Initial preview target: current realm or first item
         const currentItem = activeItems.find(it => filename === it.file.split('/').pop().toLowerCase()) || activeItems[0];
-        const initialPreview = THEME_PREVIEWS[currentItem.id] || {
-            title: currentItem.name,
-            category: 'MULTIVERSE REALM',
-            vibe: 'Cross-dimensional reality within the Sparsh Khanna universe.',
-            accent: '#38bdf8',
-            btnBg: '#0284c7',
-            btnText: '#fff',
-            mockup: '<div style="padding:20px; text-align:center; opacity:0.6;">Preview loading...</div>'
-        };
+        const initialPreview = buildPreviewData(currentItem);
 
         modal.innerHTML = `
             <div class="chm-header">
@@ -1037,7 +1053,7 @@
                         </div>
                         <div class="chm-preview-vibe" id="chm-pv-vibe">${initialPreview.vibe}</div>
                     </div>
-                    <a href="${currentItem.file}" class="chm-warp-btn" id="chm-warp-btn" style="background:${initialPreview.btnBg}; color:${initialPreview.btnText};">
+                    <a href="${resolveRealmHref(currentItem.file)}" class="chm-warp-btn" id="chm-warp-btn" style="background:${initialPreview.btnBg}; color:${initialPreview.btnText};">
                         <span>WARP TO THIS REALM →</span>
                     </a>
                 </div>
@@ -1078,11 +1094,10 @@
 
         // F. LIVE PREVIEW UPDATE LOGIC
         function updatePreviewStage(realmId) {
-            const data = THEME_PREVIEWS[realmId];
-            if (!data) return;
-
             const targetItem = activeItems.find(it => it.id === realmId);
-            const targetFile = targetItem ? targetItem.file : 'index.html';
+            if (!targetItem) return;
+            const data = buildPreviewData(targetItem);
+            const targetHref = resolveRealmHref(targetItem.file);
 
             const catEl = document.getElementById('chm-pv-cat');
             const titleEl = document.getElementById('chm-pv-title');
@@ -1095,7 +1110,7 @@
             if (mockupEl) mockupEl.innerHTML = data.mockup;
             if (vibeEl) vibeEl.textContent = data.vibe;
             if (warpBtn) {
-                warpBtn.href = targetFile;
+                warpBtn.href = targetHref;
                 warpBtn.style.background = data.btnBg;
                 warpBtn.style.color = data.btnText;
             }

@@ -478,7 +478,26 @@ function discoverThemeFiles() {
             const fallbackTitle = baseSlug
                 .replace(/[-_]+/g, ' ')
                 .replace(/\b\w/g, c => c.toUpperCase());
-            const rawName = metaName || (titleMatch ? titleMatch.replace(/\s*[|—-]\s*Sparsh Khanna.*$/i, '').trim() : '') || fallbackTitle;
+            let cleanTitle = titleMatch || '';
+            if (cleanTitle) {
+                cleanTitle = cleanTitle
+                    .replace(/^SPARSH\s+KHANNA\s*(?:\/\/|[|—-])\s*/i, '')
+                    .replace(/\s*(?:\/\/|[|—-])\s*SPARSH\s+KHANNA.*$/i, '')
+                    .trim();
+                // If the title is ALL CAPS, convert to readable Title Case while preserving common acronyms
+                if (cleanTitle && cleanTitle === cleanTitle.toUpperCase() && /[A-Z]/.test(cleanTitle)) {
+                    const acronyms = new Set(['EDA', 'PCB', 'HUD', 'AI', 'OS', 'UI', 'API', 'RPG', 'HN', 'HFT', '3D', '2D']);
+                    cleanTitle = cleanTitle
+                        .split(/\s+/)
+                        .map(w => {
+                            const stripped = w.replace(/[^A-Z0-9]/g, '');
+                            if (acronyms.has(stripped)) return w;
+                            return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+                        })
+                        .join(' ');
+                }
+            }
+            const rawName = metaName || cleanTitle || fallbackTitle;
             const icon = metaIcon || '◈';
             const displayName = /^[^\w\s]/.test(rawName) ? rawName : `${icon} ${rawName}`;
 

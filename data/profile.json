@@ -1,7 +1,5 @@
 {
-  "activeThemes": [
-    "false_test"
-  ],
+  "activeThemes": [],
   "profile": {
     "name": "Sparsh Khanna",
     "title": "Software Developer",
@@ -551,6 +549,42 @@
         "name": "♈ Jyotish / Astrology",
         "file": "theme/jyotish-ephemeris.html",
         "enabled": false
+      },
+      {
+        "id": "neural",
+        "name": "🧠 Neural Brain",
+        "file": "theme/neural.html",
+        "enabled": true
+      },
+      {
+        "id": "blueprint_pcb",
+        "name": "◈ SPARSH KHANNA // SYSTEM DESIGN // EDA SCHEMATIC",
+        "file": "theme/blueprint-pcb.html",
+        "enabled": true
+      },
+      {
+        "id": "interstellar_flight_deck",
+        "name": "◈ SPARSH KHANNA // INTERSTELLAR FLIGHT DECK HUD",
+        "file": "theme/interstellar-flight-deck.html",
+        "enabled": true
+      },
+      {
+        "id": "interstellar_transit_hud",
+        "name": "◈ SPARSH KHANNA // SCHEDULING INTERSTELLAR TRANSIT (WARP DECK 2.0)",
+        "file": "theme/interstellar-transit-hud.html",
+        "enabled": true
+      },
+      {
+        "id": "pcb_schematic",
+        "name": "◈ SPARSH KHANNA // EDA SCHEMATIC & PCB BLUEPRINT",
+        "file": "theme/pcb-schematic.html",
+        "enabled": true
+      },
+      {
+        "id": "shokkenki",
+        "name": "◈ SPARSH KHANNA // 食券 PORTFOLIO (SHOKKENKI VENDING MACHINE)",
+        "file": "theme/shokkenki.html",
+        "enabled": true
       }
     ]
   }
