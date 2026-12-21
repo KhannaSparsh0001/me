@@ -818,110 +818,99 @@
 
             <!-- ── TAB 6: HOW THIS ARCHITECTURE WORKS ── -->
             <section id="tab-content-howitworks" class="tab-page" style="display:none;">
-                <div class="api-guide-card">
-                    <h4>
-                        <span class="material-symbols-outlined">info</span>
-                        <span>How This Local System & API Works (In Plain English)</span>
-                    </h4>
-                    <p style="font-size:13px; color:#334155; line-height:1.6;">
-                        You asked: <em>"i really dont know how the fck does this api work which u built..."</em> — here
-                        is the straightforward breakdown:
-                    </p>
+                <!-- Visual Architecture Hero Card -->
+                <div class="m3-card" style="background:linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%); border:1px solid #c7d2fe;">
+                    <div class="m3-card-header" style="margin-bottom:10px;">
+                        <div>
+                            <h3 class="m3-card-title" style="color:#1e3a8a; font-size:18px;">
+                                <span class="material-symbols-outlined" style="color:#0b57d0;">hub</span>
+                                <span>How SPARSH Studio Works</span>
+                            </h3>
+                            <p class="m3-card-subtitle" style="color:#475569; margin-top:4px;">
+                                Edit locally → save to one JSON file → every enabled theme stays in sync with zero online backend.
+                            </p>
+                        </div>
+                    </div>
 
-                    <div class="api-guide-steps">
-                        <div class="guide-step">
-                            <strong>1. Single Source of Truth</strong><br>
-                            <code>data/profile.json</code> is a plain JSON file storing your bio, projects, experience,
-                            skills, custom sections, theme configs, and Realm Switcher list.
+                    <!-- Pipeline Visual Strip -->
+                    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:12px 0 16px 0;">
+                        <span style="background:#ffffff; border:1px solid #cbd5e1; border-radius:999px; padding:5px 12px; font-size:12px; font-weight:700; color:#0f172a; box-shadow:0 1px 2px rgba(15,23,42,0.05);">1. Studio UI</span>
+                        <span style="color:#64748b; font-weight:700;">→</span>
+                        <span style="background:#ffffff; border:1px solid #cbd5e1; border-radius:999px; padding:5px 12px; font-size:12px; font-weight:700; color:#0b57d0; box-shadow:0 1px 2px rgba(15,23,42,0.05);">2. studio-server.js</span>
+                        <span style="color:#64748b; font-weight:700;">→</span>
+                        <span style="background:#dbeafe; border:1px solid #93c5fd; border-radius:999px; padding:5px 12px; font-size:12px; font-weight:700; color:#1e40af;">3. data/profile.json</span>
+                        <span style="color:#64748b; font-weight:700;">→</span>
+                        <span style="background:#dcfce7; border:1px solid #86efac; border-radius:999px; padding:5px 12px; font-size:12px; font-weight:700; color:#166534;">4. Live Themes + Static resume.html</span>
+                    </div>
+
+                    <div class="api-guide-steps" style="margin-top:0;">
+                        <div class="guide-step" style="background:#ffffff; border-radius:10px; border:1px solid #e2e8f0; padding:12px 14px;">
+                            <strong style="color:#0f172a;">Single Source of Truth</strong><br>
+                            <span style="font-size:12px; color:#475569;"><code>data/profile.json</code> stores your identity, projects, experience, active/stashed skills, custom sections, and Realm Switcher state.</span>
                         </div>
-                        <div class="guide-step">
-                            <strong>2. Local Server API</strong><br>
-                            <code>studio-server.js</code> runs locally on your machine. It serves Studio, discovers
-                            <code>theme/*.html</code> files, saves <code>data/profile.json</code>, and bakes static
-                            HTML strictly for <code>resume.html</code> (ATS/print/PDF).
+                        <div class="guide-step" style="background:#ffffff; border-radius:10px; border:1px solid #e2e8f0; padding:12px 14px;">
+                            <strong style="color:#0f172a;">Local API Server</strong><br>
+                            <span style="font-size:12px; color:#475569;"><code>studio-server.js</code> saves <code>profile.json</code>, discovers <code>theme/*.html</code> files, and bakes static HTML strictly for <code>resume.html</code>.</span>
                         </div>
-                        <div class="guide-step">
-                            <strong>3. Live Hydration (Interactive Themes)</strong><br>
-                            <code>shared/hydrator.js</code> runs in the browser on hydrated themes (like
-                            <code>theme/neural.html</code> and <code>theme/false-theme.html</code>). It reads
-                            <code>data/profile.json</code> and populates each theme natively without rewriting its HTML.
+                        <div class="guide-step" style="background:#ffffff; border-radius:10px; border:1px solid #e2e8f0; padding:12px 14px;">
+                            <strong style="color:#0f172a;">Native Live Hydration</strong><br>
+                            <span style="font-size:12px; color:#475569;"><code>shared/hydrator.js</code> populates interactive themes natively from <code>profile.json</code> without rewriting or breaking their HTML layouts.</span>
                         </div>
-                        <div class="guide-step">
-                            <strong>4. Zero Online Backend</strong><br>
-                            When you push to GitHub/Vercel, <code>data/profile.json</code> deploys as a static file. No
-                            database or API server is needed in production!
+                        <div class="guide-step" style="background:#ffffff; border-radius:10px; border:1px solid #e2e8f0; padding:12px 14px;">
+                            <strong style="color:#0f172a;">Zero Production Backend</strong><br>
+                            <span style="font-size:12px; color:#475569;">When deployed to GitHub/Vercel, <code>data/profile.json</code> ships as a plain static file — no database or server required online.</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Panel-by-Panel Role Reference -->
+                <!-- Focused Deep-Dive: Resume Generator & Single Theme Editor -->
                 <div class="m3-card" style="margin-top:16px;">
-                    <div class="m3-card-header">
+                    <div class="m3-card-header" style="margin-bottom:12px;">
                         <div>
                             <h3 class="m3-card-title">
-                                <span class="material-symbols-outlined">map</span>
-                                <span>Every Studio Panel Explained (What It Is &amp; Its Role)</span>
+                                <span class="material-symbols-outlined" style="color:#0b57d0;">auto_awesome</span>
+                                <span>Specialized Tools Explained</span>
                             </h3>
-                            <p class="m3-card-subtitle">Quick map of every sidebar tab and header control so you always
-                                know where to edit what.</p>
+                            <p class="m3-card-subtitle">Deep dive into the two Studio tools that work differently from the standard profile editors.</p>
                         </div>
                     </div>
 
-                    <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:12px; margin-top:8px;">
-                        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px;">
-                            <div style="font-weight:700; color:#0f172a; font-size:13.5px; margin-bottom:4px;">🚀 Projects &amp; Themes</div>
-                            <div style="font-size:12px; color:#475569; line-height:1.5;">
-                                Master list of your portfolio projects (title, tech stack, description, bullets, links, images, and which themes show each project).
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px;">
+                        <!-- Resume Generator Card -->
+                        <div style="background:#ffffff; border:1px solid #bfdbfe; border-top:4px solid #0b57d0; border-radius:12px; padding:16px 18px; display:flex; flex-direction:column; gap:10px; box-shadow:0 2px 6px rgba(15,23,42,0.04);">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span class="material-symbols-outlined" style="color:#0b57d0; font-size:22px;">description</span>
+                                    <span style="font-weight:700; color:#0f172a; font-size:15px;">Resume Generator</span>
+                                </div>
+                                <span style="font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:999px; background:#dbeafe; color:#1d4ed8;">Creates New File</span>
+                            </div>
+                            <p style="font-size:12.5px; color:#334155; line-height:1.55; margin:0;">
+                                Builds tailored, standalone <code>resume-*.html</code> pages for specific job applications (e.g. AI Engineer vs Full-Stack) without touching your main <code>resume.html</code>.
+                            </p>
+                            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px 12px; font-size:12px; color:#475569; line-height:1.6;">
+                                <div><strong>What it lets you pick:</strong> Custom target role title, subset of projects, optional role-specific projects, and selected skills.</div>
+                                <div><strong>Output:</strong> Static zero-JS HTML file saved at the repo root (<code>resume-&lt;slug&gt;.html</code>), ready for ATS &amp; print-to-PDF.</div>
+                                <div><strong>Safe by default:</strong> Never modifies <code>resume.html</code> or any interactive theme.</div>
                             </div>
                         </div>
-                        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px;">
-                            <div style="font-weight:700; color:#0f172a; font-size:13.5px; margin-bottom:4px;">🧠 Skills Stash</div>
-                            <div style="font-size:12px; color:#475569; line-height:1.5;">
-                                Two-bucket skill manager: <strong>Active</strong> skills appear on your resume/themes, while <strong>Stashed</strong> skills stay saved for later without cluttering your stack.
+
+                        <!-- Single Theme Editor Card -->
+                        <div style="background:#ffffff; border:1px solid #bbf7d0; border-top:4px solid #15803d; border-radius:12px; padding:16px 18px; display:flex; flex-direction:column; gap:10px; box-shadow:0 2px 6px rgba(15,23,42,0.04);">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span class="material-symbols-outlined" style="color:#15803d; font-size:22px;">tune</span>
+                                    <span style="font-weight:700; color:#0f172a; font-size:15px;">Single Theme Editor</span>
+                                </div>
+                                <span style="font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:999px; background:#dcfce7; color:#15803d;">Direct File Edit</span>
                             </div>
-                        </div>
-                        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px;">
-                            <div style="font-weight:700; color:#0f172a; font-size:13.5px; margin-bottom:4px;">💼 Work Experience</div>
-                            <div style="font-size:12px; color:#475569; line-height:1.5;">
-                                Edit internships, leadership roles, dates, bullet points, attached links/LORs, and target themes for each role.
-                            </div>
-                        </div>
-                        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px;">
-                            <div style="font-weight:700; color:#0f172a; font-size:13.5px; margin-bottom:4px;">📄 Resume Generator</div>
-                            <div style="font-size:12px; color:#475569; line-height:1.5;">
-                                Creates tailored, standalone <code>resume-*.html</code> pages for specific job roles by picking a subset of your projects and skills (without changing your main <code>resume.html</code>).
-                            </div>
-                        </div>
-                        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px;">
-                            <div style="font-weight:700; color:#0f172a; font-size:13.5px; margin-bottom:4px;">🎨 Themes Checklist</div>
-                            <div style="font-size:12px; color:#475569; line-height:1.5;">
-                                Choose active themes, reorder/hide sections per theme, see core section coverage (<code>identity</code>, <code>experience</code>, <code>projects</code>, <code>skills</code>), and create reusable <strong>Custom Sections</strong> (Certifications, Awards, Gallery).
-                            </div>
-                        </div>
-                        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px;">
-                            <div style="font-weight:700; color:#0f172a; font-size:13.5px; margin-bottom:4px;">🛠️ Single Theme Editor</div>
-                            <div style="font-size:12px; color:#475569; line-height:1.5;">
-                                Inspect and edit one theme's HTML file directly: tweak <code>:root</code> CSS color/font variables live, edit <code>&lt;title&gt;</code>, toggle which projects target that theme, and preview desktop/mobile. Saves with <code>skipBake</code> so manual HTML edits aren't overwritten.
-                            </div>
-                        </div>
-                        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px;">
-                            <div style="font-weight:700; color:#0f172a; font-size:13.5px; margin-bottom:4px;">🌐 Realm Switcher</div>
-                            <div style="font-size:12px; color:#475569; line-height:1.5;">
-                                Controls the floating portal widget (<code>shared/realm-switcher.js</code>) across all themes: enable/disable the switcher globally, toggle which themes appear, reorder them, and preview skins. Newly dropped <code>theme/*.html</code> files appear here unselected automatically.
-                            </div>
-                        </div>
-                        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px;">
-                            <div style="font-weight:700; color:#0f172a; font-size:13.5px; margin-bottom:4px;">👤 Identity &amp; Contact</div>
-                            <div style="font-size:12px; color:#475569; line-height:1.5;">
-                                Your core header info: name, title, tagline, location, summary, email, GitHub, LinkedIn, LOR link, and extra contact links shared across hydrated themes and <code>resume.html</code>.
-                            </div>
-                        </div>
-                        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px;">
-                            <div style="font-weight:700; color:#0f172a; font-size:13.5px; margin-bottom:4px;">⚙️ Top Bar Actions</div>
-                            <div style="font-size:12px; color:#475569; line-height:1.5;">
-                                <strong>Implement Changes:</strong> Review diff summary, pick target themes, save <code>data/profile.json</code>, and optionally bake <code>resume.html</code>.<br>
-                                <strong>Re-Scan Themes:</strong> Non-destructively discover new <code>theme/*.html</code> files &amp; merge new items.<br>
-                                <strong>JSON Inspector:</strong> View raw <code>data/profile.json</code> state.
+                            <p style="font-size:12.5px; color:#334155; line-height:1.55; margin:0;">
+                                Focused workbench for inspecting and tweaking <strong>one specific theme file</strong> at a time with a live desktop/mobile preview alongside the controls.
+                            </p>
+                            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px 12px; font-size:12px; color:#475569; line-height:1.6;">
+                                <div><strong>What it lets you edit:</strong> <code>:root</code> CSS color/token variables live (scoped safely to <code>:root</code>), HTML <code>&lt;title&gt;</code>, raw source HTML, and per-theme project checkboxes from <code>state.profile.projects</code>.</div>
+                                <div><strong>Output:</strong> Writes the edited file via <code>POST /api/theme-file</code> and saves metadata to <code>data/profile.json</code>.</div>
+                                <div><strong>Safe by default:</strong> Uses <code>skipBake</code> on save so the baker never overwrites your manual HTML edits.</div>
                             </div>
                         </div>
                     </div>
@@ -929,24 +918,24 @@
 
                 <!-- Theme Sync Modes Cheat Sheet -->
                 <div class="m3-card" style="margin-top:16px;">
-                    <div class="m3-card-header">
+                    <div class="m3-card-header" style="margin-bottom:10px;">
                         <h3 class="m3-card-title">
-                            <span class="material-symbols-outlined">sync_alt</span>
+                            <span class="material-symbols-outlined" style="color:#0b57d0;">sync_alt</span>
                             <span>Where Do Changes Go? (Sync Modes)</span>
                         </h3>
                     </div>
-                    <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px;">
-                        <div style="background:#dbeafe; border:1px solid #bfdbfe; border-radius:8px; padding:10px 12px; font-size:12px; color:#1e3a8a;">
-                            <strong>Baked</strong> (<code>resume.html</code>)<br>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
+                        <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:12px 14px; font-size:12px; color:#1e3a8a; line-height:1.5;">
+                            <strong style="display:block; margin-bottom:2px;">Baked · <code>resume.html</code></strong>
                             Static HTML rewritten on disk for zero-JS ATS, print, and PDF compatibility.
                         </div>
-                        <div style="background:#dcfce7; border:1px solid #bbf7d0; border-radius:8px; padding:10px 12px; font-size:12px; color:#14532d;">
-                            <strong>Hydrated</strong> (<code>neural.html</code>, <code>false-theme.html</code>, etc.)<br>
-                            Reads <code>data/profile.json</code> live via <code>shared/hydrator.js</code>. HTML is never overwritten.
+                        <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:12px 14px; font-size:12px; color:#14532d; line-height:1.5;">
+                            <strong style="display:block; margin-bottom:2px;">Hydrated · Active Themes</strong>
+                            Reads <code>data/profile.json</code> live via <code>shared/hydrator.js</code> without overwriting HTML.
                         </div>
-                        <div style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:8px; padding:10px 12px; font-size:12px; color:#334155;">
-                            <strong>Manual</strong> (Custom standalone HTML)<br>
-                            Not yet wired to <code>shared/hydrator.js</code>. Edit via <em>Single Theme Editor</em> or add the protocol hooks from <code>.agent/rules/theme-protocol.md</code>.
+                        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:12px 14px; font-size:12px; color:#334155; line-height:1.5;">
+                            <strong style="display:block; margin-bottom:2px;">Manual · Disabled / Custom</strong>
+                            Not wired yet. Edit directly in <em>Single Theme Editor</em> or follow <code>.agent/rules/theme-protocol.md</code>.
                         </div>
                     </div>
                 </div>
