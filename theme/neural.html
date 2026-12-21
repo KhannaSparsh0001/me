@@ -1220,7 +1220,8 @@
                 ? rawNodes.filter(n => n.cat === 'ai' || n.cat === 'systems')
                 : [];
             const knownSkillLabels = new Set(skillNodes.map(n => n.label.toLowerCase()));
-            const activeSkills = Array.isArray(p.skillsList) ? p.skillsList : [];
+            const stashedSkillSet = new Set((Array.isArray(p.stashedSkills) ? p.stashedSkills : []).map(s => String(s).trim().toLowerCase()));
+            const activeSkills = (Array.isArray(p.skillsList) ? p.skillsList : []).filter(s => s && !stashedSkillSet.has(String(s).trim().toLowerCase()));
             const extraSkills = activeSkills.filter(s => s && !knownSkillLabels.has(s.toLowerCase()));
 
             skillNodes.forEach(s => nextNodes.push({ ...s }));
@@ -1263,7 +1264,7 @@
                     y: cy + Math.sin(angle) * dist,
                     desc: `${proj.description || ''}${proj.tech ? `\n\nStack: ${proj.tech}` : ''}${bullets}`.trim(),
                     strength: proj.year || 'SHIPPED',
-                    images: Array.isArray(proj.images) ? proj.images : [],
+                    images: Array.isArray(proj.images) ? proj.images.filter(im => im && im.src && (!Array.isArray(im.targetThemes) || !im.targetThemes.length || im.targetThemes.includes('all') || im.targetThemes.includes(theme))) : [],
                     links,
                     tech: proj.tech || ''
                 });
@@ -1279,17 +1280,18 @@
                 const angle = (idx / Math.max(1, matchingExp.length)) * Math.PI * 2 + 0.6;
                 const dist = minDim * 0.25;
                 const id = 'exp_' + (exp.id || idx);
+                const orgLabel = exp.org || exp.company || '';
                 const bullets = Array.isArray(exp.bullets) && exp.bullets.length ? '\n\n• ' + exp.bullets.join('\n• ') : '';
                 nextNodes.push({
                     id,
-                    label: exp.role || exp.company || 'Experience',
+                    label: exp.role || orgLabel || 'Experience',
                     cat: 'career',
                     r: 15,
                     x: cx + Math.cos(angle) * dist,
                     y: cy + Math.sin(angle) * dist,
-                    desc: `${exp.company || ''}${exp.period ? ` (${exp.period})` : ''}${exp.summary ? `\n${exp.summary}` : ''}${bullets}`.trim(),
+                    desc: `${orgLabel}${exp.period ? ` (${exp.period})` : ''}${exp.summary ? `\n${exp.summary}` : ''}${bullets}`.trim(),
                     strength: exp.period || 'CAREER',
-                    images: Array.isArray(exp.images) ? exp.images : []
+                    images: Array.isArray(exp.images) ? exp.images.filter(im => im && im.src && (!Array.isArray(im.targetThemes) || !im.targetThemes.length || im.targetThemes.includes('all') || im.targetThemes.includes(theme))) : []
                 });
             });
 

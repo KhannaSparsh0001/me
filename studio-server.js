@@ -735,6 +735,51 @@ function bakeThemeHtmlFiles(profileData, targetThemes = [], passedThemeConfigs =
                     `$1\n${projectArticles}\n            $3`
                 );
             }
+            // 6. Work Experience in resume.html
+            if (Array.isArray(p.experience) && p.experience.length) {
+                const matchingExp = p.experience.filter(exp => {
+                    if (!exp.targetThemes || !exp.targetThemes.length || exp.targetThemes.includes('all')) return true;
+                    return exp.targetThemes.includes('resume');
+                });
+                const expArticles = matchingExp.map(exp => {
+                    const orgLabel = exp.org || exp.company || '';
+                    const bullets = Array.isArray(exp.bullets) && exp.bullets.length ? exp.bullets : (exp.summary ? [exp.summary] : []);
+                    const bulletItems = bullets.map(b => `<li>${renderRichMarkdown(b, true)}</li>`).join('\n                        ');
+                    const extraLinks = Array.isArray(exp.links) ? exp.links.filter(l => l && l.url) : [];
+                    const linksLine = extraLinks.length
+                        ? `<li><strong>Links:</strong> ${extraLinks.map(l => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener">${escapeHtml(l.label || 'Document')}</a>`).join(' &bull; ')}</li>`
+                        : '';
+                    return `
+                <article class="experience-item">
+                    <div class="item-header">
+                        <div class="item-role-org">
+                            <h3 class="item-role">${escapeHtml(exp.role || '')}</h3>
+                            ${orgLabel ? `<span class="item-org">${escapeHtml(orgLabel)}</span>` : ''}
+                        </div>
+                        <span class="item-date">${escapeHtml(exp.period || '')}</span>
+                    </div>
+                    <ul class="bullet-list">
+                        ${bulletItems}
+                        ${linksLine}
+                    </ul>
+                </article>`;
+                }).join('\n');
+
+                html = html.replace(
+                    /(<section class="resume-section" aria-labelledby="sec-experience">[\s\S]*?<h2[^>]*>[\s\S]*?<\/h2>)([\s\S]*?)(<\/section>)/i,
+                    `$1\n${expArticles}\n            $3`
+                );
+            }
+            // 7. Active Skills in resume.html (respects stashedSkills)
+            if (Array.isArray(p.skillsList) && p.skillsList.length) {
+                const stashedSet = new Set((Array.isArray(p.stashedSkills) ? p.stashedSkills : []).map(s => String(s).trim().toLowerCase()));
+                const activeSkills = p.skillsList.filter(s => s && !stashedSet.has(String(s).trim().toLowerCase()));
+                if (activeSkills.length) {
+                    const skillsBlock = `\n                    <div class="skill-category">\n                        <span class="skill-label">Core Stack</span>\n                        <p class="skill-items">${escapeHtml(activeSkills.join(', '))}</p>\n                    </div>\n                `;
+                    const skillsGridRep = replaceBalancedDivByAttr(html, 'class="skills-grid"', skillsBlock);
+                    if (skillsGridRep.changed) html = skillsGridRep.html;
+                }
+            }
         } else if (info.file === 'theme/false-theme.html') {
             // False theme testing realm (Card Dialect)
             if (p.name) {

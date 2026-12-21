@@ -203,11 +203,23 @@
             window.onProfileHydrated(p, theme);
         }
 
+        const isInThemeDir = window.location.pathname.replace(/\\/g, '/').toLowerCase().includes('/theme/');
+        const resolveMediaSrc = (src) => {
+            const s = String(src || '').trim();
+            if (!s || /^(https?:|data:|\/|\.\.\/)/i.test(s)) return s;
+            return isInThemeDir ? ('../' + s) : s;
+        };
+        const imgMatchesTheme = (img) => {
+            if (!img || !img.src) return false;
+            if (!Array.isArray(img.targetThemes) || !img.targetThemes.length || img.targetThemes.includes('all')) return true;
+            return img.targetThemes.includes(theme);
+        };
+
         function renderProjectImages(proj) {
             if (!proj || !Array.isArray(proj.images) || !proj.images.length) return '';
-            const figs = proj.images.filter(img => img && img.src).map(img => `
+            const figs = proj.images.filter(imgMatchesTheme).map(img => `
                 <figure class="hydrated-media-item" style="margin:0; flex:1 1 180px; max-width:320px;">
-                    <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt || proj.title || '')}" loading="lazy" decoding="async" style="width:100%; height:auto; display:block; border-radius:4px; border:1px solid rgba(255,255,255,0.14); object-fit:cover;">
+                    <img src="${escapeHtml(resolveMediaSrc(img.src))}" alt="${escapeHtml(img.alt || proj.title || '')}" loading="lazy" decoding="async" style="width:100%; height:auto; display:block; border-radius:4px; border:1px solid rgba(255,255,255,0.14); object-fit:cover;">
                     ${img.caption ? `<figcaption style="font-size:10px; opacity:0.7; margin-top:3px;">${escapeHtml(img.caption)}</figcaption>` : ''}
                 </figure>
             `).join('');
@@ -257,63 +269,76 @@
             }).join('');
         }
 
-        // 5. Default Skills Container
+        // 5. Default Skills Container (respects stashedSkills)
         const skillsContainer = document.querySelector('[data-profile-container="skills"]');
         if (skillsContainer) {
+            const stashedSet = new Set((Array.isArray(p.stashedSkills) ? p.stashedSkills : []).map(s => String(s).trim().toLowerCase()));
             if (Array.isArray(p.skillsList) && p.skillsList.length) {
+                const activeSkills = p.skillsList.filter(s => s && !stashedSet.has(String(s).trim().toLowerCase()));
                 skillsContainer.innerHTML = `
                     <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                        ${p.skillsList.map(item => `
-                            <span style="background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.4); color:#10b981; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:500;">${item} ✓</span>
+                        ${activeSkills.map(item => `
+                            <span style="background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.4); color:#10b981; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:500;">${escapeHtml(item)} ✓</span>
                         `).join('')}
                     </div>
                 `;
             } else if (p.skills) {
-                skillsContainer.innerHTML = p.skills.map(cat => `
+                skillsContainer.innerHTML = p.skills.map(cat => {
+                    const visibleItems = (cat.items || []).filter(item => !stashedSet.has(String(item).trim().toLowerCase()));
+                    if (!visibleItems.length) return '';
+                    return `
                     <div style="margin-bottom:10px;">
-                        <div style="font-size:12px; font-weight:700; color:#58a6ff; margin-bottom:4px;">${cat.category}</div>
+                        <div style="font-size:12px; font-weight:700; color:#58a6ff; margin-bottom:4px;">${escapeHtml(cat.category)}</div>
                         <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                            ${cat.items.map(item => `
-                                <span style="background:rgba(88,166,255,0.15); border:1px solid rgba(88,166,255,0.3); padding:2px 8px; border-radius:4px; font-size:11px;">${item}</span>
+                            ${visibleItems.map(item => `
+                                <span style="background:rgba(88,166,255,0.15); border:1px solid rgba(88,166,255,0.3); padding:2px 8px; border-radius:4px; font-size:11px;">${escapeHtml(item)}</span>
                             `).join('')}
                         </div>
                     </div>
-                `).join('');
+                `;
+                }).join('');
             }
         }
 
-        // 6. Default Experience Container
+        // 6. Default Experience Container (normalizes org || company & filters image targetThemes)
         const expContainer = document.querySelector('[data-profile-container="experience"]');
         if (expContainer && p.experience) {
             const matchingExp = p.experience.filter(exp => {
                 if (!exp.targetThemes || !exp.targetThemes.length || exp.targetThemes.includes('all')) return true;
                 return exp.targetThemes.includes(theme);
             });
-            expContainer.innerHTML = matchingExp.map(exp => `
+            expContainer.innerHTML = matchingExp.map(exp => {
+                const orgLabel = exp.org || exp.company || '';
+                const expImgs = Array.isArray(exp.images) ? exp.images.filter(imgMatchesTheme) : [];
+                const expMediaHtml = expImgs.length
+                    ? `<div class="hydrated-media-strip" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">${expImgs.map(img => `
+                        <figure class="hydrated-media-item" style="margin:0; flex:1 1 180px; max-width:320px;">
+                            <img src="${escapeHtml(resolveMediaSrc(img.src))}" alt="${escapeHtml(img.alt || exp.role || '')}" loading="lazy" decoding="async" style="width:100%; height:auto; display:block; border-radius:4px; border:1px solid rgba(255,255,255,0.14); object-fit:cover;">
+                            ${img.caption ? `<figcaption style="font-size:10px; opacity:0.7; margin-top:3px;">${escapeHtml(img.caption)}</figcaption>` : ''}
+                        </figure>
+                    `).join('')}</div>`
+                    : '';
+                return `
                 <div class="hydrated-exp-card" style="margin-bottom:14px; padding:10px; border:1px solid rgba(255,255,255,0.15); border-radius:6px;">
                     <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px;">
-                        <h4 style="margin:0; font-size:15px; color:#58a6ff;">${exp.role} · ${exp.org}</h4>
-                        <span style="font-size:11px; opacity:0.7;">${exp.period || ''}</span>
+                        <h4 style="margin:0; font-size:15px; color:#58a6ff;">${escapeHtml(exp.role || '')}${orgLabel ? ` · ${escapeHtml(orgLabel)}` : ''}</h4>
+                        <span style="font-size:11px; opacity:0.7;">${escapeHtml(exp.period || '')}</span>
                     </div>
                     <ul style="margin:6px 0 0 18px; padding:0; font-size:13px; line-height:1.4;">
                         ${(exp.bullets || []).map(b => `<li>${renderRichMarkdown(b, true)}</li>`).join('')}
                     </ul>
+                    ${expMediaHtml}
                     ${(exp.links && exp.links.length) ? `
                     <div style="margin-top:6px; display:flex; gap:8px; flex-wrap:wrap;">
-                        ${exp.links.map(l => `<a href="${l.url}" target="_blank" style="color:#58a6ff; font-size:11px; text-decoration:underline;">🔗 ${l.label || 'Document'}</a>`).join('')}
+                        ${exp.links.map(l => `<a href="${escapeHtml(l.url)}" target="_blank" style="color:#58a6ff; font-size:11px; text-decoration:underline;">🔗 ${escapeHtml(l.label || 'Document')}</a>`).join('')}
                     </div>` : ''}
                 </div>
-            `).join('');
+            `;
+            }).join('');
         }
 
         // 6b. Custom Sections Hydration (Phase 3)
         if (Array.isArray(p.customSections) && p.customSections.length) {
-            const isInThemeDir = window.location.pathname.replace(/\\/g, '/').toLowerCase().includes('/theme/');
-            const resolveMediaSrc = (src) => {
-                const s = String(src || '').trim();
-                if (!s || /^(https?:|data:|\/|\.\.\/)/i.test(s)) return s;
-                return isInThemeDir ? ('../' + s) : s;
-            };
             p.customSections.forEach(sec => {
                 if (!sec || !sec.id) return;
                 const matchesTheme = !Array.isArray(sec.targetThemes) || !sec.targetThemes.length || sec.targetThemes.includes('all') || sec.targetThemes.includes(theme);
@@ -325,7 +350,7 @@
                 }
                 if (wrapper) wrapper.style.display = '';
                 if (!container) return;
-                const imgs = Array.isArray(sec.images) ? sec.images.filter(im => im && im.src) : [];
+                const imgs = Array.isArray(sec.images) ? sec.images.filter(imgMatchesTheme) : [];
                 const mediaHtml = imgs.length
                     ? `<div class="hydrated-media-strip" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">${imgs.map(im => `
                         <figure style="margin:0; flex:1 1 180px; max-width:320px;">

@@ -13,12 +13,7 @@
     "resume",
     "secret",
     "jyotish",
-    "false_test",
-    "blueprint_pcb",
-    "interstellar_flight_deck",
-    "interstellar_transit_hud",
-    "pcb_schematic",
-    "shokkenki"
+    "false_test"
   ],
   "profile": {
     "name": "Sparsh Khanna",
@@ -381,8 +376,8 @@
     ],
     "experience": [
       {
-        "id": "exp_1797806667257",
-        "role": "Program Manager",
+        "id": "exp_1797884065004",
+        "role": "Program Manager - OSCI'26",
         "org": "Open Source Connect",
         "period": "Jun'26 – Dec'26",
         "bullets": [
