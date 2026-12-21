@@ -1,5 +1,25 @@
 {
-  "activeThemes": [],
+  "activeThemes": [
+    "win95",
+    "terminal",
+    "fintech",
+    "space",
+    "newspaper",
+    "neural",
+    "arcade",
+    "hn",
+    "studio",
+    "codex",
+    "resume",
+    "secret",
+    "jyotish",
+    "false_test",
+    "blueprint_pcb",
+    "interstellar_flight_deck",
+    "interstellar_transit_hud",
+    "pcb_schematic",
+    "shokkenki"
+  ],
   "profile": {
     "name": "Sparsh Khanna",
     "title": "Software Developer",
@@ -361,16 +381,15 @@
     ],
     "experience": [
       {
-        "id": "exp_1795952710401",
-        "role": "tst",
-        "org": "Organization / Company Name",
-        "period": "2026 – Present",
+        "id": "exp_1797806667257",
+        "role": "Program Manager",
+        "org": "Open Source Connect",
+        "period": "Jun'26 – Dec'26",
         "bullets": [
-          "Architected core system features and accelerated delivery throughput.",
-          "Engineered cross-platform utilities and high-performance workflows."
+          "Initially, i was selected as the **Sponsership Lead** but as i did contributed towards OSCI 2026 more, i was eventually promoted to the **Program Manager**. As a program manager, i did oversee development work, interviewing, headcount management, nd much more"
         ],
         "targetThemes": [
-          "false_test"
+          "all"
         ]
       },
       {
@@ -427,28 +446,28 @@
       "Git",
       "Team Leadership",
       "Placement Operations",
-      "Event Planning"
+      "Event Planning",
+      "Outreach Services",
+      "Team Coordination",
+      "Social Media Management",
+      "Data Crunching",
+      "Hosting Events",
+      "Project Management",
+      "JWT"
     ],
     "stashedSkills": [
       "Sales",
       "Web Design",
-      "Outreach Services",
-      "Team Coordination",
       "Front-End Design",
-      "Data Crunching",
-      "Social Media Management",
       "Team Management",
       "Interviewing",
       "Digital Certificates",
-      "Hosting Events",
-      "Project Management",
       "C++",
       "MicroPython",
       "PostgreSQL",
       "pgvector",
       "Supabase",
       "Linux",
-      "JWT",
       "Vite",
       "Tailwind CSS"
     ]

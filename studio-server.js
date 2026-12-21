@@ -594,7 +594,38 @@ function injectThemeSection(themeId, section) {
     return { status: 'injected', file: info.file, section };
 }
 
-function bakeThemeHtmlFiles(profileData, targetThemes = []) {
+function replaceBalancedDivByAttr(html, attrSnippet, newInnerHtml) {
+    const attrIdx = html.indexOf(attrSnippet);
+    if (attrIdx === -1) return { html, changed: false };
+    const openStart = html.lastIndexOf('<div', attrIdx);
+    if (openStart === -1) return { html, changed: false };
+    const openEnd = html.indexOf('>', attrIdx);
+    if (openEnd === -1) return { html, changed: false };
+
+    let depth = 1;
+    let cursor = openEnd + 1;
+    const tagRe = /<\/?div\b[^>]*>/gi;
+    tagRe.lastIndex = cursor;
+    let m;
+    let closeStart = -1;
+    while ((m = tagRe.exec(html)) !== null) {
+        if (/^<\/div/i.test(m[0])) {
+            depth--;
+            if (depth === 0) {
+                closeStart = m.index;
+                break;
+            }
+        } else if (!/\/>$/.test(m[0])) {
+            depth++;
+        }
+    }
+    if (closeStart === -1) return { html, changed: false };
+
+    const updated = html.slice(0, openEnd + 1) + newInnerHtml + html.slice(closeStart);
+    return { html: updated, changed: updated !== html };
+}
+
+function bakeThemeHtmlFiles(profileData, targetThemes = [], passedThemeConfigs = null) {
     const altered = [];
     if (!profileData) return altered;
     const p = profileData;
@@ -605,24 +636,21 @@ function bakeThemeHtmlFiles(profileData, targetThemes = []) {
         const filePath = path.join(ROOT_DIR, info.file);
         if (!fs.existsSync(filePath)) return;
 
-        let html = fs.readFileSync(filePath, 'utf8');
-        let modified = false;
+        const beforeHtml = fs.readFileSync(filePath, 'utf8');
+        let html = beforeHtml;
 
         if (info.file === 'resume.html') {
             // 1. Candidate Name
             if (p.name) {
                 html = html.replace(/<h1 class="candidate-name">[\s\S]*?<\/h1>/i, `<h1 class="candidate-name">${escapeHtml(p.name)}</h1>`);
-                modified = true;
             }
             // 2. Candidate Title
             if (p.title) {
                 html = html.replace(/<p class="candidate-title">[\s\S]*?<\/p>/i, `<p class="candidate-title">${escapeHtml(p.title)}</p>`);
-                modified = true;
             }
             // 3. Candidate Meta / Tagline
             if (p.tagline) {
                 html = html.replace(/<p class="candidate-meta">[\s\S]*?<\/p>/i, `<p class="candidate-meta">${escapeHtml(p.tagline)}</p>`);
-                modified = true;
             }
             // 4. Contact links
             if (p.contact) {
@@ -641,7 +669,6 @@ function bakeThemeHtmlFiles(profileData, targetThemes = []) {
                 }
                 const navLinksHtml = links.join('\n                <span class="sep">&bull;</span>\n                ');
                 html = html.replace(/<nav class="contact-links"[^>]*>[\s\S]*?<\/nav>/i, `<nav class="contact-links" aria-label="Candidate Contact Links">\n                ${navLinksHtml}\n            </nav>`);
-                modified = true;
             }
             // 5. Projects in resume.html
             if (p.projects && p.projects.length) {
@@ -680,29 +707,23 @@ function bakeThemeHtmlFiles(profileData, targetThemes = []) {
                     /(<section class="resume-section" aria-labelledby="sec-projects">[\s\S]*?<h2[^>]*>[\s\S]*?<\/h2>)([\s\S]*?)(<\/section>)/i,
                     `$1\n${projectArticles}\n            $3`
                 );
-                modified = true;
             }
         } else if (info.file === 'theme/false-theme.html') {
             // False theme testing realm (Card Dialect)
             if (p.name) {
                 html = html.replace(/<h2 data-profile="name"[^>]*>[\s\S]*?<\/h2>/i, `<h2 data-profile="name" style="font-size:24px; color:#fff;">${escapeHtml(p.name)}</h2>`);
-                modified = true;
             }
             if (p.title) {
                 html = html.replace(/<p data-profile="title"[^>]*>[\s\S]*?<\/p>/i, `<p data-profile="title" style="color:#9ca3af; font-size:14px; margin:4px 0 10px 0;">${escapeHtml(p.title)}</p>`);
-                modified = true;
             }
             if (p.summary) {
                 html = html.replace(/<p data-profile="summary"[^>]*>[\s\S]*?<\/p>/i, `<p data-profile="summary" style="font-size:13px; line-height:1.5; color:#d1d5db;">${escapeHtml(p.summary)}</p>`);
-                modified = true;
             }
             if (p.contact && p.contact.email) {
                 html = html.replace(/<span data-profile="email">[\s\S]*?<\/span>/i, `<span data-profile="email">${escapeHtml(p.contact.email)}</span>`);
-                modified = true;
             }
             if (p.location) {
                 html = html.replace(/<span data-profile="location">[\s\S]*?<\/span>/i, `<span data-profile="location">${escapeHtml(p.location)}</span>`);
-                modified = true;
             }
 
             // Bake Experience Roles into false-theme.html
@@ -727,11 +748,8 @@ function bakeThemeHtmlFiles(profileData, targetThemes = []) {
                 </div>`).join('\n');
 
                 if (html.includes('data-profile-container="experience"')) {
-                    html = html.replace(
-                        /(<div[^>]*data-profile-container="experience"[^>]*>)([\s\S]*?)(<\/div>)/i,
-                        `$1\n${expCards}\n            $3`
-                    );
-                    modified = true;
+                    const rep = replaceBalancedDivByAttr(html, 'data-profile-container="experience"', `\n${expCards}\n            `);
+                    html = rep.html;
                 }
             }
 
@@ -757,11 +775,8 @@ function bakeThemeHtmlFiles(profileData, targetThemes = []) {
                 </div>`).join('\n');
 
                 if (html.includes('data-profile-container="projects"')) {
-                    html = html.replace(
-                        /(<div[^>]*data-profile-container="projects"[^>]*>)([\s\S]*?)(<\/div>)/i,
-                        `$1\n${projCards}\n            $3`
-                    );
-                    modified = true;
+                    const rep = replaceBalancedDivByAttr(html, 'data-profile-container="projects"', `\n${projCards}\n            `);
+                    html = rep.html;
                 }
             }
 
@@ -769,16 +784,13 @@ function bakeThemeHtmlFiles(profileData, targetThemes = []) {
             if (p.skillsList && p.skillsList.length) {
                 const skillPills = p.skillsList.map(s => `<span class="info-pill">${escapeHtml(s)} ✓</span>`).join(' ');
                 if (html.includes('data-profile-container="skills"')) {
-                    html = html.replace(
-                        /(<div[^>]*data-profile-container="skills"[^>]*>)([\s\S]*?)(<\/div>)/i,
-                        `$1\n                ${skillPills}\n            $3`
-                    );
-                    modified = true;
+                    const rep = replaceBalancedDivByAttr(html, 'data-profile-container="skills"', `\n                ${skillPills}\n            `);
+                    html = rep.html;
                 }
             }
 
-            // Apply Section Order if configured
-            const themeConfigs = p.themeConfigs || {};
+            // Apply Section Order if configured (top-level state.themeConfigs with fallback to p.themeConfigs)
+            const themeConfigs = passedThemeConfigs || p.themeConfigs || {};
             if (themeConfigs['false_test'] && Array.isArray(themeConfigs['false_test'].sectionOrder)) {
                 const order = themeConfigs['false_test'].sectionOrder;
                 const cards = {};
@@ -794,22 +806,18 @@ function bakeThemeHtmlFiles(profileData, targetThemes = []) {
                 if (firstIndex !== -1 && lastIndex !== -1) {
                     const reordered = order.filter(s => cards[s]).map(s => cards[s]).join('\n\n        ');
                     html = html.slice(0, firstIndex) + reordered + '\n\n        ' + html.slice(lastIndex);
-                    modified = true;
                 }
             }
         } else {
             // General theme files with data-profile tags
             if (p.name) {
                 html = html.replace(/(<[^>]+data-profile="name"[^>]*>)([\s\S]*?)(<\/[^>]+>)/gi, `$1${escapeHtml(p.name)}$3`);
-                modified = true;
             }
             if (p.title) {
                 html = html.replace(/(<[^>]+data-profile="title"[^>]*>)([\s\S]*?)(<\/[^>]+>)/gi, `$1${escapeHtml(p.title)}$3`);
-                modified = true;
             }
             if (p.tagline) {
                 html = html.replace(/(<[^>]+data-profile="tagline"[^>]*>)([\s\S]*?)(<\/[^>]+>)/gi, `$1${escapeHtml(p.tagline)}$3`);
-                modified = true;
             }
         }
 
@@ -830,11 +838,10 @@ function bakeThemeHtmlFiles(profileData, targetThemes = []) {
                     /(<select[^>]*(?:class="sparsh-realm-select"|id="sparsh-realm-select")[^>]*>)([\s\S]*?)(<\/select>)/i,
                     `$1\n${optionsHtml}\n</select>`
                 );
-                modified = true;
             }
         }
 
-        if (modified) {
+        if (html !== beforeHtml) {
             fs.writeFileSync(filePath, html, 'utf8');
             altered.push(info.file);
             console.log(`[SPARSH Studio] Baked changes into theme file: ${info.file}`);
@@ -1044,7 +1051,7 @@ const server = http.createServer((req, res) => {
                 // 2. Selectively bake into the target theme HTML files directly on disk
                 let alteredFiles = [];
                 if (shouldBake) {
-                    alteredFiles = bakeThemeHtmlFiles(profilePayload.profile, targetThemes);
+                    alteredFiles = bakeThemeHtmlFiles(profilePayload.profile, targetThemes, profilePayload.themeConfigs || {});
                 }
 
                 console.log(`[SPARSH Studio] Implemented changes. Altered ${alteredFiles.length} theme files.`);
@@ -1072,6 +1079,8 @@ const server = http.createServer((req, res) => {
         req.on('end', () => {
             try {
                 const parsed = JSON.parse(body);
+                const skipBake = parsedUrl.searchParams.get('bake') === '0' || parsed.skipBake === true;
+                delete parsed.skipBake;
                 const dir = path.dirname(PROFILE_PATH);
                 if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 
@@ -1079,8 +1088,8 @@ const server = http.createServer((req, res) => {
                 console.log(`[SPARSH Studio] profile.json updated successfully at ${new Date().toLocaleTimeString()}`);
 
                 let alteredFiles = [];
-                if (parsed.activeThemes && parsed.activeThemes.length) {
-                    alteredFiles = bakeThemeHtmlFiles(parsed.profile, parsed.activeThemes);
+                if (!skipBake && parsed.activeThemes && parsed.activeThemes.length) {
+                    alteredFiles = bakeThemeHtmlFiles(parsed.profile, parsed.activeThemes, parsed.themeConfigs || {});
                 }
 
                 res.writeHead(200, { 'Content-Type': 'application/json' });

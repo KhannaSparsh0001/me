@@ -129,6 +129,21 @@
             }
         }
 
+        function mergeScannedItems(existingList, scannedList, keyFn) {
+            const existing = Array.isArray(existingList) ? existingList : [];
+            const incoming = Array.isArray(scannedList) ? scannedList : [];
+            const seenKeys = new Set(existing.map(item => keyFn(item)).filter(Boolean));
+            const added = [];
+            for (const item of incoming) {
+                const k = keyFn(item);
+                if (!k || seenKeys.has(k)) continue;
+                existing.push(item);
+                seenKeys.add(k);
+                added.push(item);
+            }
+            return { merged: existing, addedCount: added.length };
+        }
+
         async function runThemeScan() {
             showSnackbar("Scanning live theme HTML files...");
             try {
@@ -137,18 +152,39 @@
                 const res = await fetch('/api/scan-themes');
                 if (res.ok) {
                     const scanned = await res.json();
+                    let addedProjects = 0;
+                    let addedExp = 0;
                     if (scanned.projects && scanned.projects.length) {
-                        state.profile.projects = scanned.projects;
+                        const resProj = mergeScannedItems(
+                            state.profile.projects,
+                            scanned.projects,
+                            p => String(p?.id || p?.title || '').trim().toLowerCase()
+                        );
+                        state.profile.projects = resProj.merged;
+                        addedProjects = resProj.addedCount;
                     }
                     if (scanned.experience && scanned.experience.length) {
-                        state.profile.experience = scanned.experience;
+                        const resExp = mergeScannedItems(
+                            state.profile.experience,
+                            scanned.experience,
+                            e => String(e?.id || `${e?.role || ''}|${e?.org || e?.company || ''}`).trim().toLowerCase()
+                        );
+                        state.profile.experience = resExp.merged;
+                        addedExp = resExp.addedCount;
                     }
                     populateForm();
                     populateRoleGenerator();
-                    if (addedThemes > 0) {
-                        showSnackbar(`✔ Ingested ${scanned.projects.length} projects & discovered ${addedThemes} new theme${addedThemes > 1 ? 's' : ''} (unselected in Realm Switcher)!`);
+                    if (document.getElementById('tab-content-theme-editor')?.style.display !== 'none') {
+                        initSingleThemeEditor();
+                    }
+                    const parts = [];
+                    if (addedProjects) parts.push(`${addedProjects} new project${addedProjects > 1 ? 's' : ''}`);
+                    if (addedExp) parts.push(`${addedExp} new experience item${addedExp > 1 ? 's' : ''}`);
+                    if (addedThemes) parts.push(`${addedThemes} new theme${addedThemes > 1 ? 's' : ''} (unselected)`);
+                    if (parts.length) {
+                        showSnackbar(`✔ Re-scan merged ${parts.join(', ')} (existing Studio edits preserved).`);
                     } else {
-                        showSnackbar(`✔ Ingested ${scanned.projects.length} projects across your theme pages!`);
+                        showSnackbar(`✔ Re-scan complete — no new items found (existing Studio edits preserved).`);
                     }
                 }
             } catch (err) {
@@ -2154,7 +2190,7 @@
                         initialSnapshot = JSON.parse(JSON.stringify(state));
                         closeImplementModal();
                         const altered = data.alteredFiles || [];
-                        showSnackbar(`✔ Implemented successfully! Altered ${altered.length} theme HTML files directly on disk.`);
+                        showSnackbar(`✔ Implemented successfully! Altered ${altered.length} theme HTML file${altered.length === 1 ? '' : 's'} directly on disk.`);
                         // Sync UI checkboxes
                         AVAILABLE_THEMES.forEach(t => {
                             const mainChk = document.getElementById(`m3-theme-chk-${t.id}`);
@@ -2165,8 +2201,13 @@
                         });
                         return;
                     }
+                    const errData = await res.json().catch(() => ({}));
+                    showSnackbar(`✖ Implementation failed: ${errData.error || `HTTP ${res.status}`}`);
+                    return;
                 } catch (e) {
                     console.error('Implement API error:', e);
+                    showSnackbar(`✖ Implementation failed: ${e.message || 'Server error'}`);
+                    return;
                 } finally {
                     btn.disabled = false;
                     btn.innerHTML = `<span class="material-symbols-outlined">rocket_launch</span> Confirm &amp; Implement`;
@@ -2218,9 +2259,13 @@
                         body: JSON.stringify(state, null, 2)
                     });
                     if (res.ok) {
+                        initialSnapshot = JSON.parse(JSON.stringify(state));
                         showSnackbar('✔ Profile saved to data/profile.json & synced to themes!');
                         return;
                     }
+                    const errData = await res.json().catch(() => ({}));
+                    showSnackbar(`✖ Save failed: ${errData.error || `HTTP ${res.status}`}`);
+                    return;
                 } catch (e) {
                     console.error('API save failed:', e);
                 }
@@ -2460,10 +2505,10 @@
         function initSingleThemeEditor() {
             const select = document.getElementById('single-theme-select');
             if (!select) return;
-            if (!select.options.length) {
-                select.innerHTML = AVAILABLE_THEMES.map(t => `<option value="${t.file}">${t.name} (${t.file})</option>`).join('');
-            }
-            const targetFile = singleThemeEditorState.file || select.value || AVAILABLE_THEMES[0]?.file;
+            const prevValue = singleThemeEditorState.file || select.value;
+            select.innerHTML = AVAILABLE_THEMES.map(t => `<option value="${t.file}">${escapeHtml(t.name)} (${escapeHtml(t.file)})</option>`).join('');
+            const hasPrev = AVAILABLE_THEMES.some(t => t.file === prevValue);
+            const targetFile = hasPrev ? prevValue : AVAILABLE_THEMES[0]?.file;
             if (targetFile) {
                 select.value = targetFile;
                 if (singleThemeEditorState.file !== targetFile || !singleThemeEditorState.html) {
@@ -2573,11 +2618,20 @@
                 if (textInput) textInput.value = nextVal;
             }
 
-            // Patch :root variable inside HTML buffer
+            // Patch :root variable strictly inside the :root { ... } block
             const escapedName = v.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
             const varRe = new RegExp(`(${escapedName}\\s*:\\s*)([^;]+)(;)`);
-            if (varRe.test(singleThemeEditorState.html)) {
-                singleThemeEditorState.html = singleThemeEditorState.html.replace(varRe, `$1${nextVal}$3`);
+            const rootMatch = singleThemeEditorState.html.match(/:root\s*\{([\s\S]*?)\}/i);
+            if (rootMatch && varRe.test(rootMatch[1])) {
+                const updatedRootBody = rootMatch[1].replace(varRe, (_, pre, _old, post) => `${pre}${nextVal}${post}`);
+                const rootStart = rootMatch.index;
+                const rootFull = rootMatch[0];
+                const bodyOffset = rootFull.indexOf(rootMatch[1]);
+                const updatedRootFull = rootFull.slice(0, bodyOffset) + updatedRootBody + rootFull.slice(bodyOffset + rootMatch[1].length);
+                singleThemeEditorState.html =
+                    singleThemeEditorState.html.slice(0, rootStart) +
+                    updatedRootFull +
+                    singleThemeEditorState.html.slice(rootStart + rootFull.length);
                 const srcEl = document.getElementById('ste-html-source');
                 if (srcEl) srcEl.value = singleThemeEditorState.html;
             }
@@ -2593,9 +2647,13 @@
 
         function onSingleThemeTitleInput(nextTitle) {
             if (!singleThemeEditorState.html) return;
+            const safeTitle = String(nextTitle || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
             singleThemeEditorState.html = singleThemeEditorState.html.replace(
                 /<title[^>]*>[\s\S]*?<\/title>/i,
-                `<title>${nextTitle}</title>`
+                () => `<title>${safeTitle}</title>`
             );
             const srcEl = document.getElementById('ste-html-source');
             if (srcEl) srcEl.value = singleThemeEditorState.html;
@@ -2616,7 +2674,8 @@
             const box = document.getElementById('ste-theme-projects');
             if (!box) return;
             const tid = singleThemeEditorState.themeId;
-            const projects = state.projects || [];
+            if (!state.profile) state.profile = {};
+            const projects = Array.isArray(state.profile.projects) ? state.profile.projects : [];
             if (!tid || !projects.length) {
                 box.innerHTML = '<div style="font-size:12px; color:#64748b;">No projects in state.</div>';
                 return;
@@ -2635,7 +2694,7 @@
 
         function toggleSingleThemeProject(projIdx, checked) {
             const tid = singleThemeEditorState.themeId;
-            const proj = state.projects && state.projects[projIdx];
+            const proj = state.profile && Array.isArray(state.profile.projects) ? state.profile.projects[projIdx] : null;
             if (!tid || !proj) return;
 
             if (!Array.isArray(proj.targetThemes) || proj.targetThemes.includes('all')) {
@@ -2670,6 +2729,7 @@
             if (!file) return;
             const srcEl = document.getElementById('ste-html-source');
             const htmlToSave = srcEl ? srcEl.value : singleThemeEditorState.html;
+            collectFormData();
 
             try {
                 const res = await fetch('/api/theme-file', {
@@ -2680,12 +2740,17 @@
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.error || 'Failed to save theme file');
 
-                // Also persist activeThemes / project targetThemes into profile.json
-                await fetch('/api/profile', {
+                // Persist activeThemes / project targetThemes into profile.json WITHOUT re-baking over manual HTML edits
+                const profRes = await fetch('/api/profile?bake=0', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(state)
+                    body: JSON.stringify({ ...state, skipBake: true })
                 });
+                if (!profRes.ok) {
+                    const profErr = await profRes.json().catch(() => ({}));
+                    throw new Error(profErr.error || `Profile sync failed (HTTP ${profRes.status})`);
+                }
+                initialSnapshot = JSON.parse(JSON.stringify(state));
 
                 refreshSingleThemePreview();
                 showSnackbar(`Saved ${file} (${Math.round((data.bytes || 0) / 1024)} KB) & synced profile!`);
