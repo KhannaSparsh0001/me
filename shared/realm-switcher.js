@@ -884,6 +884,54 @@
             .chm-skin-hn .chm-preview-cat { color: #c2410c; }
             .chm-skin-hn .chm-preview-col { background: #f0f0e6; border-left: 1px solid #dcdcd0; }
 
+            /* Isometric Studio / CAD Skin */
+            .chm-skin-isometric {
+                background: #0c0f1e !important;
+                color: #e2e8f0;
+                border: 1px solid rgba(129, 140, 248, 0.55);
+                box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), 0 0 28px rgba(99, 102, 241, 0.22);
+            }
+            .chm-skin-isometric .chm-header { background: #11162b; border-bottom: 1px solid rgba(129, 140, 248, 0.28); }
+            .chm-skin-isometric .chm-header-count { background: #4f46e5; color: #fff; }
+            .chm-skin-isometric .chm-item { background: rgba(129, 140, 248, 0.06); color: #e2e8f0; border: 1px solid rgba(129, 140, 248, 0.14); }
+            .chm-skin-isometric .chm-item:hover, .chm-skin-isometric .chm-item.highlighted { background: rgba(99, 102, 241, 0.24); border-color: #818cf8; color: #ffffff; }
+            .chm-skin-isometric .chm-item.active { background: rgba(99, 102, 241, 0.30); border-color: #818cf8; color: #ffffff; font-weight: 700; }
+            .chm-skin-isometric .chm-item-current { background: #6366f1; color: #fff; }
+            .chm-skin-isometric .chm-preview-cat { color: #818cf8; }
+            .chm-skin-isometric .chm-preview-col { background: #090c18; border-left-color: rgba(129, 140, 248, 0.25); }
+
+            /* Blueprint / PCB Schematic Skin */
+            .chm-skin-blueprint {
+                background: #07192d !important;
+                color: #e0f2fe;
+                border: 1px solid rgba(56, 189, 248, 0.55);
+                box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+            }
+            .chm-skin-blueprint .chm-header { background: #0b2440; border-bottom: 1px solid rgba(56, 189, 248, 0.3); }
+            .chm-skin-blueprint .chm-header-count { background: #0284c7; color: #fff; }
+            .chm-skin-blueprint .chm-item { background: rgba(56, 189, 248, 0.06); color: #e0f2fe; border: 1px solid rgba(56, 189, 248, 0.16); }
+            .chm-skin-blueprint .chm-item:hover, .chm-skin-blueprint .chm-item.highlighted { background: rgba(56, 189, 248, 0.22); border-color: #38bdf8; color: #ffffff; }
+            .chm-skin-blueprint .chm-item.active { background: rgba(56, 189, 248, 0.30); border-color: #38bdf8; color: #ffffff; font-weight: 700; }
+            .chm-skin-blueprint .chm-item-current { background: #0284c7; color: #fff; }
+            .chm-skin-blueprint .chm-preview-cat { color: #38bdf8; }
+            .chm-skin-blueprint .chm-preview-col { background: #051324; border-left-color: rgba(56, 189, 248, 0.28); }
+
+            /* Shokkenki Vending Skin */
+            .chm-skin-shokkenki {
+                background: #1a1210 !important;
+                color: #fef3c7;
+                border: 2px solid #f59e0b;
+                box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+            }
+            .chm-skin-shokkenki .chm-header { background: #291c17; border-bottom: 1px solid rgba(245, 158, 11, 0.35); }
+            .chm-skin-shokkenki .chm-header-count { background: #d97706; color: #fff; }
+            .chm-skin-shokkenki .chm-item { background: rgba(245, 158, 11, 0.06); color: #fef3c7; border: 1px solid rgba(245, 158, 11, 0.16); }
+            .chm-skin-shokkenki .chm-item:hover, .chm-skin-shokkenki .chm-item.highlighted { background: rgba(245, 158, 11, 0.22); border-color: #fbbf24; color: #fff; }
+            .chm-skin-shokkenki .chm-item.active { background: rgba(245, 158, 11, 0.32); border-color: #fbbf24; color: #fff; font-weight: 700; }
+            .chm-skin-shokkenki .chm-item-current { background: #d97706; color: #fff; }
+            .chm-skin-shokkenki .chm-preview-cat { color: #fbbf24; }
+            .chm-skin-shokkenki .chm-preview-col { background: #140e0c; border-left-color: rgba(245, 158, 11, 0.3); }
+
             /* ── MOBILE RESPONSIVE REALM MODAL ── */
             @media (max-width: 720px) {
                 .chm-modal {
