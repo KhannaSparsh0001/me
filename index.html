@@ -3,16 +3,6 @@
 
 <head>
     <meta charset="UTF-8">
-
-    <section class="theme-section-block" data-section="experience" id="sec-experience">
-        <h3 class="section-title">EXPERIENCE</h3>
-        <div data-profile-container="experience"></div>
-    </section>
-
-    <section class="theme-section-block" data-section="skills" id="sec-skills">
-        <h3 class="section-title">SKILLS</h3>
-        <div data-profile-container="skills"></div>
-    </section>
     <script>
         (function () {
             if (sessionStorage.getItem('booted')) {
@@ -600,32 +590,34 @@
 
                 <h3 id="experience">Experience &amp; Leadership</h3>
                 <div id="win95-experience-slot">
-                <h4>Placement Head, Electronics Forum, GNDU</h4>
-                <p>
-                    <em>Apr 2024 &ndash; Present</em><br>
-                    Boosted placement productivity by <strong>200%</strong> through better delegation, interviews, and
-                    recruiter outreach. Coordinated <strong>10+ recruitment drives</strong> for firms including TCS,
-                    KPMG, and Nagarro. Managed 6 teams ranging from 4 to 50 members, interviewed <strong>45+
-                        candidates</strong> for team selection, and earned a Letter of Recommendation from The Placement
-                    Office for leadership and performance.
-                    <br><br>
-                    <strong>Document Link:</strong> <a
-                        href="https://drive.google.com/drive/folders/1dt9hjfUmlBzcIeVf16jTz26QtQQYuks-?usp=sharing"
-                        target="_blank">Placement Office LOR</a>
-                </p>
+                    <h4>Placement Head, Electronics Forum, GNDU</h4>
+                    <p>
+                        <em>Apr 2024 &ndash; Present</em><br>
+                        Boosted placement productivity by <strong>200%</strong> through better delegation, interviews,
+                        and
+                        recruiter outreach. Coordinated <strong>10+ recruitment drives</strong> for firms including TCS,
+                        KPMG, and Nagarro. Managed 6 teams ranging from 4 to 50 members, interviewed <strong>45+
+                            candidates</strong> for team selection, and earned a Letter of Recommendation from The
+                        Placement
+                        Office for leadership and performance.
+                        <br><br>
+                        <strong>Document Link:</strong> <a
+                            href="https://drive.google.com/drive/folders/1dt9hjfUmlBzcIeVf16jTz26QtQQYuks-?usp=sharing"
+                            target="_blank">Placement Office LOR</a>
+                    </p>
 
-                <h4>Java Intern, ApTech Institute</h4>
-                <p>
-                    <em>Jun 2024 &ndash; Jul 2024</em><br>
-                    Completed training-cum-internship work and developed a Tender Management System using HTML, CSS,
-                    SQL, and Java.
-                </p>
+                    <h4>Java Intern, ApTech Institute</h4>
+                    <p>
+                        <em>Jun 2024 &ndash; Jul 2024</em><br>
+                        Completed training-cum-internship work and developed a Tender Management System using HTML, CSS,
+                        SQL, and Java.
+                    </p>
 
-                <h4>TCS Leadership Connect</h4>
-                <p>
-                    As Event Lead, spearheaded logistics and team coordination for a TCS event involving <strong>32
-                        members</strong>. Managed schedules, communication, and documentation through Google Suite.
-                </p>
+                    <h4>TCS Leadership Connect</h4>
+                    <p>
+                        As Event Lead, spearheaded logistics and team coordination for a TCS event involving <strong>32
+                            members</strong>. Managed schedules, communication, and documentation through Google Suite.
+                    </p>
                 </div>
 
                 <h3 id="achievements">Volunteering &amp; Competitions</h3>
@@ -840,7 +832,7 @@
             }
         };
 
-        window.onProfileHydrated = function(p, theme) {
+        window.onProfileHydrated = function (p, theme) {
             if (!p) return;
             const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
             const md = (window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.renderRichMarkdown) ? window.SPARSH_HYDRATOR.renderRichMarkdown : esc;
