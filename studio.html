@@ -434,9 +434,69 @@
                         </div>
                     </div>
 
+                    <div id="core-section-add-panel"
+                        style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; padding:10px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; align-items:center;">
+                        <!-- Populated by renderThemeSectionReorder() -->
+                    </div>
+
                     <div id="theme-sections-container"
                         style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
                         <!-- Injected by renderThemeSectionReorder() -->
+                    </div>
+                </div>
+
+                <!-- ── STANDALONE CUSTOM SECTION EDITOR (PHASE 3) ── -->
+                <div class="m3-card" id="card-custom-sections">
+                    <div class="m3-card-header">
+                        <div>
+                            <h3 class="m3-card-title">
+                                <span class="material-symbols-outlined">post_add</span>
+                                <span>Standalone Custom Section Editor</span>
+                            </h3>
+                            <p class="m3-card-subtitle">Create reusable sections (e.g., Certifications, Awards, Gallery) synced via <code>data/profile.json</code> and inject them into any theme.</p>
+                        </div>
+                        <button type="button" class="m3-btn m3-btn-tonal" onclick="resetCustomSectionForm()">
+                            <span class="material-symbols-outlined">add</span>
+                            <span>New Section</span>
+                        </button>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:10px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:14px; margin-top:8px;">
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                            <div>
+                                <label for="cs-title" style="display:block; font-size:11.5px; font-weight:600; color:#334155; margin-bottom:4px;">Section Title</label>
+                                <input type="text" id="cs-title" class="m3-input" placeholder="e.g. Certifications & Awards" oninput="autoSlugCustomSection(this.value)">
+                            </div>
+                            <div>
+                                <label for="cs-id" style="display:block; font-size:11.5px; font-weight:600; color:#334155; margin-bottom:4px;">Section ID (slug)</label>
+                                <input type="text" id="cs-id" class="m3-input" placeholder="e.g. certifications">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="cs-body" style="display:block; font-size:11.5px; font-weight:600; color:#334155; margin-bottom:4px;">Content (Markdown supported: **bold**, *italic*, - bullets, [links](https://...))</label>
+                            <textarea id="cs-body" class="m3-input" rows="4" placeholder="- India Skill Competition 2024 — State Winner&#10;- Official GNDU Placement LOR"></textarea>
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                            <div>
+                                <label for="cs-image-url" style="display:block; font-size:11.5px; font-weight:600; color:#334155; margin-bottom:4px;">Optional Image Path / URL</label>
+                                <input type="text" id="cs-image-url" class="m3-input" placeholder="assets/cert.png or https://...">
+                            </div>
+                            <div>
+                                <label for="cs-image-caption" style="display:block; font-size:11.5px; font-weight:600; color:#334155; margin-bottom:4px;">Optional Image Caption</label>
+                                <input type="text" id="cs-image-caption" class="m3-input" placeholder="State Winner Certificate">
+                            </div>
+                        </div>
+                        <div style="display:flex; justify-content:flex-end; gap:8px;">
+                            <button type="button" class="m3-btn m3-btn-outlined" onclick="resetCustomSectionForm()">Clear</button>
+                            <button type="button" class="m3-btn m3-btn-filled" onclick="saveCustomSection()">
+                                <span class="material-symbols-outlined">save</span>
+                                <span id="cs-save-label">Save Custom Section</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="custom-sections-list" style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
+                        <!-- Populated by renderCustomSectionsList() -->
                     </div>
                 </div>
 

@@ -1330,12 +1330,40 @@
             const hidden = config.hiddenSections || [];
             const secInfo = themeSectionsMap[themeId] || { sections: [], missing: [] };
 
+            // Sync custom sections into reorder deck if they exist
+            const customSecs = (state.profile && Array.isArray(state.profile.customSections)) ? state.profile.customSections : [];
+            customSecs.forEach(cs => {
+                if (cs && cs.id && !order.includes(cs.id)) {
+                    order.push(cs.id);
+                }
+            });
+            config.sectionOrder = order;
+
+            // Populate always-visible Core Section Add Panel
+            const addPanel = document.getElementById('core-section-add-panel');
+            if (addPanel) {
+                const coreList = ['identity', 'experience', 'projects', 'skills'];
+                addPanel.innerHTML = `<span style="font-size:12px; font-weight:700; color:#334155; margin-right:4px;">Core Sections:</span>` +
+                    coreList.map(sec => {
+                        const present = secInfo.sections.includes(sec);
+                        if (present) {
+                            return `<span class="m3-status-chip online" style="font-size:11px; padding:3px 9px;">✓ ${sec}</span>`;
+                        }
+                        return `<button type="button" class="m3-btn m3-btn-tonal" style="padding:3px 10px; font-size:11px;" onclick="injectMissingSection('${themeId}', '${sec}')">+ Add ${sec}</button>`;
+                    }).join('');
+            }
+
             const sectionMeta = {
                 identity: { label: 'Candidate Identity & Summary', icon: 'badge', color: '#0b57d0' },
                 experience: { label: 'Work Experience & Leadership', icon: 'work', color: '#137333' },
                 projects: { label: 'Portfolio Technical Projects', icon: 'rocket_launch', color: '#ea580c' },
                 skills: { label: 'Core Skills & Competencies', icon: 'psychology', color: '#7c3aed' }
             };
+            customSecs.forEach(cs => {
+                if (cs && cs.id) {
+                    sectionMeta[cs.id] = { label: cs.title || cs.id, icon: 'extension', color: '#0f766e', isCustom: true };
+                }
+            });
 
             container.innerHTML = order.map((sec, idx) => {
                 const meta = sectionMeta[sec] || { label: sec.toUpperCase(), icon: 'view_agenda', color: '#475569' };
@@ -1376,6 +1404,123 @@
                     </div>
                 `;
             }).join('');
+            renderCustomSectionsList();
+        }
+
+        let editingCustomSectionId = null;
+
+        function autoSlugCustomSection(title) {
+            if (editingCustomSectionId) return;
+            const idEl = document.getElementById('cs-id');
+            if (!idEl) return;
+            idEl.value = String(title || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+        }
+
+        function resetCustomSectionForm() {
+            editingCustomSectionId = null;
+            const ids = ['cs-title', 'cs-id', 'cs-body', 'cs-image-url', 'cs-image-caption'];
+            ids.forEach(i => { const el = document.getElementById(i); if (el) el.value = ''; });
+            const lbl = document.getElementById('cs-save-label');
+            if (lbl) lbl.textContent = 'Save Custom Section';
+        }
+
+        function editCustomSection(secId) {
+            const list = (state.profile && Array.isArray(state.profile.customSections)) ? state.profile.customSections : [];
+            const sec = list.find(s => s && s.id === secId);
+            if (!sec) return;
+            editingCustomSectionId = sec.id;
+            document.getElementById('cs-title').value = sec.title || '';
+            document.getElementById('cs-id').value = sec.id || '';
+            document.getElementById('cs-body').value = sec.body || '';
+            const firstImg = Array.isArray(sec.images) && sec.images[0] ? sec.images[0] : null;
+            document.getElementById('cs-image-url').value = firstImg ? (firstImg.src || '') : '';
+            document.getElementById('cs-image-caption').value = firstImg ? (firstImg.caption || '') : '';
+            const lbl = document.getElementById('cs-save-label');
+            if (lbl) lbl.textContent = 'Update Custom Section';
+        }
+
+        function saveCustomSection() {
+            if (!state.profile) state.profile = {};
+            if (!Array.isArray(state.profile.customSections)) state.profile.customSections = [];
+
+            const title = (document.getElementById('cs-title')?.value || '').trim();
+            const rawId = (document.getElementById('cs-id')?.value || title).trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '');
+            const body = (document.getElementById('cs-body')?.value || '').trim();
+            const imgSrc = (document.getElementById('cs-image-url')?.value || '').trim();
+            const imgCap = (document.getElementById('cs-image-caption')?.value || '').trim();
+
+            if (!title || !rawId) {
+                showSnackbar('Please enter a Section Title and ID.');
+                return;
+            }
+            if (['identity', 'experience', 'projects', 'skills'].includes(rawId)) {
+                showSnackbar(`'${rawId}' is a core section ID — please pick a custom ID.`);
+                return;
+            }
+
+            const entry = {
+                id: rawId,
+                title,
+                body,
+                targetThemes: ['all'],
+                images: imgSrc ? [{ src: imgSrc, alt: title, caption: imgCap }] : []
+            };
+
+            const existingIdx = state.profile.customSections.findIndex(s => s && s.id === (editingCustomSectionId || rawId));
+            if (existingIdx !== -1) {
+                state.profile.customSections[existingIdx] = entry;
+                showSnackbar(`✔ Updated custom section '${title}'. Click Save / Implement to persist.`);
+            } else {
+                state.profile.customSections.push(entry);
+                showSnackbar(`✔ Added custom section '${title}'. Inject into a theme or click Implement to persist.`);
+            }
+
+            resetCustomSectionForm();
+            renderThemeSectionReorder();
+        }
+
+        function deleteCustomSection(secId) {
+            if (!state.profile || !Array.isArray(state.profile.customSections)) return;
+            state.profile.customSections = state.profile.customSections.filter(s => s && s.id !== secId);
+            if (state.themeConfigs) {
+                Object.keys(state.themeConfigs).forEach(tid => {
+                    const c = state.themeConfigs[tid];
+                    if (c && Array.isArray(c.sectionOrder)) {
+                        c.sectionOrder = c.sectionOrder.filter(s => s !== secId);
+                    }
+                    if (c && Array.isArray(c.hiddenSections)) {
+                        c.hiddenSections = c.hiddenSections.filter(s => s !== secId);
+                    }
+                });
+            }
+            showSnackbar(`Removed custom section '${secId}' from Studio state.`);
+            renderThemeSectionReorder();
+        }
+
+        function renderCustomSectionsList() {
+            const box = document.getElementById('custom-sections-list');
+            if (!box) return;
+            const list = (state.profile && Array.isArray(state.profile.customSections)) ? state.profile.customSections : [];
+            const selectedThemeId = document.getElementById('theme-reorder-select')?.value || 'false_test';
+            if (!list.length) {
+                box.innerHTML = '<div style="font-size:12px; color:#64748b; padding:6px 2px;">No custom sections yet. Create one above to add reusable blocks (Certifications, Awards, Gallery, etc.).</div>';
+                return;
+            }
+            box.innerHTML = list.map(sec => `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:10px 14px;">
+                    <div style="min-width:0;">
+                        <div style="font-weight:600; font-size:13.5px; color:#0f172a;">${escapeHtml(sec.title || sec.id)}</div>
+                        <div style="font-size:11px; color:#64748b;"><code>data-profile-container="custom:${escapeHtml(sec.id)}"</code>${(sec.images && sec.images.length) ? ` · ${sec.images.length} image` : ''}</div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                        <button type="button" class="m3-btn m3-btn-tonal" style="padding:4px 10px; font-size:11.5px;" onclick="injectMissingSection('${selectedThemeId}', '${escapeHtml(sec.id)}', '${escapeHtml(sec.title || sec.id).replace(/'/g, '&#39;')}')">
+                            + Inject into ${escapeHtml(selectedThemeId)}
+                        </button>
+                        <button type="button" class="m3-btn m3-btn-outlined" style="padding:4px 8px; font-size:11.5px;" onclick="editCustomSection('${escapeHtml(sec.id)}')">Edit</button>
+                        <button type="button" class="m3-btn m3-btn-danger" style="padding:4px 8px; font-size:11.5px;" onclick="deleteCustomSection('${escapeHtml(sec.id)}')">Delete</button>
+                    </div>
+                </div>
+            `).join('');
         }
 
         function moveThemeSection(themeId, index, direction) {
@@ -1406,13 +1551,13 @@
             renderThemeSectionReorder();
         }
 
-        async function injectMissingSection(themeId, section) {
+        async function injectMissingSection(themeId, section, customTitle = '') {
             showSnackbar(`Injecting '${section}' container into ${themeId}...`);
             try {
                 const res = await fetch('/api/inject-theme-section', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ themeId, section })
+                    body: JSON.stringify({ themeId, section, title: customTitle })
                 });
                 if (res.ok) {
                     const data = await res.json();

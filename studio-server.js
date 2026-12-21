@@ -541,53 +541,77 @@ function scanThemeSections() {
         }
 
         const missing = ALL_KNOWN.filter(s => !detected.includes(s));
+        const customDetected = [];
+        const customRe = /data-profile-container=["']custom:([a-z0-9_-]+)["']/gi;
+        let cm;
+        while ((cm = customRe.exec(html)) !== null) {
+            const cid = cm[1].toLowerCase();
+            if (!customDetected.includes(cid)) customDetected.push(cid);
+            if (!detected.includes(cid)) detected.push(cid);
+        }
         results[themeId] = {
             id: themeId,
             name: info.name,
             file: info.file,
             sections: detected,
-            missing: missing
+            missing: missing,
+            customSections: customDetected
         };
     });
 
     return results;
 }
 
-function injectThemeSection(themeId, section) {
+function injectThemeSection(themeId, rawSection, customTitle = '') {
     const info = THEME_MAP[themeId];
     if (!info) throw new Error(`Unknown theme: ${themeId}`);
     const filePath = path.join(ROOT_DIR, info.file);
     if (!fs.existsSync(filePath)) throw new Error(`Theme file not found: ${info.file}`);
 
+    const section = String(rawSection || '').trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '');
+    if (!section) throw new Error('Invalid section ID.');
+
+    const CORE_SECTIONS = new Set(['identity', 'experience', 'projects', 'skills']);
+    const isCustom = !CORE_SECTIONS.has(section);
+    const containerAttr = isCustom ? `custom:${section}` : section;
+
     let html = fs.readFileSync(filePath, 'utf8');
-    const containerTag = `data-profile-container="${section}"`;
-    if (html.includes(containerTag) || html.includes(`data-section="${section}"`)) {
+    if (html.includes(`data-profile-container="${containerAttr}"`) || html.includes(`data-section="${section}"`)) {
         return { status: 'already_exists', file: info.file, section };
     }
 
+    const titleMap = {
+        experience: 'WORK EXPERIENCE & LEADERSHIP',
+        projects: 'PROJECTS & CASE STUDIES',
+        skills: 'TECHNICAL SKILLS',
+        identity: 'IDENTITY & SUMMARY'
+    };
+    const title = escapeHtml(customTitle || titleMap[section] || section.replace(/[-_]+/g, ' ').toUpperCase());
+
     let sectionMarkup = '';
     if (info.file === 'theme/false-theme.html') {
-        const titleMap = {
-            experience: 'WORK EXPERIENCE &amp; LEADERSHIP',
-            projects: 'PROJECTS &amp; CASE STUDIES',
-            skills: 'TECHNICAL SKILLS',
-            identity: 'IDENTITY &amp; SUMMARY'
-        };
-        const title = titleMap[section] || section.toUpperCase();
-        sectionMarkup = `\n        <!-- Section: ${title} -->\n        <div class="card" data-section="${section}" id="sec-${section}">\n            <h3 style="color:var(--accent); font-size:14px; margin-bottom:12px;">${title}</h3>\n            <div data-profile-container="${section}">\n                <div style="padding:10px; border:1px solid #374151; border-radius:6px; opacity:0.75;">\n                    <span style="font-size:11px; color:#9ca3af;">[Status: Ready for Dynamic Sync]</span>\n                </div>\n            </div>\n        </div>\n`;
+        sectionMarkup = `\n        <!-- Section: ${title} -->\n        <div class="card" data-section="${section}" id="sec-${section}">\n            <h3 style="color:var(--accent); font-size:14px; margin-bottom:12px;">${title}</h3>\n            <div data-profile-container="${containerAttr}">\n                <div style="padding:10px; border:1px solid #374151; border-radius:6px; opacity:0.75;">\n                    <span style="font-size:11px; color:#9ca3af;">[Status: Ready for Dynamic Sync]</span>\n                </div>\n            </div>\n        </div>\n`;
     } else {
-        sectionMarkup = `\n        <section class="theme-section-block" data-section="${section}" id="sec-${section}">\n            <h3 class="section-title">${section.toUpperCase()}</h3>\n            <div data-profile-container="${section}"></div>\n        </section>\n`;
+        sectionMarkup = `\n        <section class="theme-section-block" data-section="${section}" id="sec-${section}">\n            <h3 class="section-title">${title}</h3>\n            <div data-profile-container="${containerAttr}"></div>\n        </section>\n`;
     }
 
     if (html.includes('<div class="nav-links">')) {
         html = html.replace('<div class="nav-links">', `${sectionMarkup}        <div class="nav-links">`);
     } else if (html.includes('</main>')) {
         html = html.replace('</main>', `${sectionMarkup}    </main>`);
-    } else if (html.includes('<script')) {
-        const idx = html.indexOf('<script');
-        html = html.slice(0, idx) + sectionMarkup + html.slice(idx);
     } else {
-        html = html.replace('</body>', `${sectionMarkup}</body>`);
+        // Never inject markup inside <head> — only search for <script> or </body> inside the body
+        const bodyMatch = html.match(/<body[^>]*>/i);
+        const searchFrom = bodyMatch ? (bodyMatch.index + bodyMatch[0].length) : 0;
+        const bodyScriptIdx = html.toLowerCase().indexOf('<script', searchFrom);
+        const bodyCloseIdx = html.toLowerCase().lastIndexOf('</body>');
+        if (bodyScriptIdx !== -1 && (bodyCloseIdx === -1 || bodyScriptIdx < bodyCloseIdx)) {
+            html = html.slice(0, bodyScriptIdx) + sectionMarkup + html.slice(bodyScriptIdx);
+        } else if (bodyCloseIdx !== -1) {
+            html = html.slice(0, bodyCloseIdx) + sectionMarkup + html.slice(bodyCloseIdx);
+        } else {
+            html += sectionMarkup;
+        }
     }
 
     fs.writeFileSync(filePath, html, 'utf8');
@@ -914,8 +938,8 @@ const server = http.createServer((req, res) => {
         req.on('data', chunk => { body += chunk; });
         req.on('end', () => {
             try {
-                const { themeId, section } = JSON.parse(body);
-                const result = injectThemeSection(themeId, section);
+                const { themeId, section, title } = JSON.parse(body);
+                const result = injectThemeSection(themeId, section, title || '');
                 res.writeHead(200, { 'Content-Type': 'application/json' });
                 res.end(JSON.stringify(result));
             } catch (err) {

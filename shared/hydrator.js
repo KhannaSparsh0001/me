@@ -306,6 +306,38 @@
             `).join('');
         }
 
+        // 6b. Custom Sections Hydration (Phase 3)
+        if (Array.isArray(p.customSections) && p.customSections.length) {
+            const isInThemeDir = window.location.pathname.replace(/\\/g, '/').toLowerCase().includes('/theme/');
+            const resolveMediaSrc = (src) => {
+                const s = String(src || '').trim();
+                if (!s || /^(https?:|data:|\/|\.\.\/)/i.test(s)) return s;
+                return isInThemeDir ? ('../' + s) : s;
+            };
+            p.customSections.forEach(sec => {
+                if (!sec || !sec.id) return;
+                const matchesTheme = !Array.isArray(sec.targetThemes) || !sec.targetThemes.length || sec.targetThemes.includes('all') || sec.targetThemes.includes(theme);
+                const container = document.querySelector(`[data-profile-container="custom:${sec.id}"]`);
+                const wrapper = document.querySelector(`[data-section="${sec.id}"]`);
+                if (!matchesTheme) {
+                    if (wrapper) wrapper.style.display = 'none';
+                    return;
+                }
+                if (wrapper) wrapper.style.display = '';
+                if (!container) return;
+                const imgs = Array.isArray(sec.images) ? sec.images.filter(im => im && im.src) : [];
+                const mediaHtml = imgs.length
+                    ? `<div class="hydrated-media-strip" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">${imgs.map(im => `
+                        <figure style="margin:0; flex:1 1 180px; max-width:320px;">
+                            <img src="${escapeHtml(resolveMediaSrc(im.src))}" alt="${escapeHtml(im.alt || sec.title || '')}" loading="lazy" decoding="async" style="width:100%; height:auto; display:block; border-radius:4px; border:1px solid rgba(255,255,255,0.14); object-fit:cover;">
+                            ${im.caption ? `<figcaption style="font-size:10px; opacity:0.7; margin-top:3px;">${escapeHtml(im.caption)}</figcaption>` : ''}
+                        </figure>
+                    `).join('')}</div>`
+                    : '';
+                container.innerHTML = `<div class="custom-section-body" style="font-size:13px; line-height:1.5;">${renderRichMarkdown(sec.body || '')}</div>${mediaHtml}`;
+            });
+        }
+
         // 7. Dynamic Section Reordering (Phase 1)
         if (data.themeConfigs && data.themeConfigs[theme] && Array.isArray(data.themeConfigs[theme].sectionOrder)) {
             const desiredOrder = data.themeConfigs[theme].sectionOrder;
