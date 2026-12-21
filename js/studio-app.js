@@ -1572,71 +1572,8 @@
         }
 
         async function renderImplementSectionCoverage() {
-            const container = document.getElementById('implement-section-alerts');
-            if (!container) return;
-
-            const chosenThemes = [];
-            AVAILABLE_THEMES.forEach(t => {
-                const chk = document.getElementById(`modal-theme-chk-${t.id}`);
-                if (chk && chk.checked) chosenThemes.push(t.id);
-            });
-
-            if (!Object.keys(themeSectionsMap).length) {
-                await fetchThemeSections();
-            }
-
-            const warnings = [];
-            chosenThemes.forEach(tId => {
-                const info = themeSectionsMap[tId];
-                if (info && info.missing && info.missing.length) {
-                    warnings.push({
-                        themeId: tId,
-                        themeName: info.name,
-                        file: info.file,
-                        missing: info.missing
-                    });
-                }
-            });
-
-            if (!warnings.length) {
-                container.innerHTML = `
-                    <div style="font-size:12px; color:#15803d; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:8px 12px; margin-bottom:12px; display:flex; align-items:center; gap:6px;">
-                        <span class="material-symbols-outlined" style="font-size:16px;">check_circle</span>
-                        <span>All selected target themes have complete semantic section containers for your content.</span>
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = `
-                <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:12px 14px; margin-bottom:12px;">
-                    <div style="font-weight:700; color:#b45309; font-size:13px; display:flex; align-items:center; gap:6px;">
-                        <span class="material-symbols-outlined" style="font-size:18px;">warning</span>
-                        <span>Theme Section Coverage Alerts (${warnings.length} Theme${warnings.length > 1 ? 's' : ''})</span>
-                    </div>
-                    <p style="font-size:12px; color:#78350f; margin:4px 0 8px 0;">
-                        The following themes do not have containers for all sections. Click below to inject native containers:
-                    </p>
-                    <div style="display:flex; flex-direction:column; gap:6px;">
-                        ${warnings.map(w => `
-                            <div style="display:flex; justify-content:space-between; align-items:center; background:#ffffff; border:1px solid #fef3c7; border-radius:6px; padding:6px 10px; font-size:12px;">
-                                <div>
-                                    <strong style="color:#0f172a;">${w.themeName}</strong>
-                                    <span style="color:#64748b; font-size:11px;">(${w.file})</span>:
-                                    <span style="color:#b45309;">Missing [${w.missing.join(', ')}]</span>
-                                </div>
-                                <div style="display:flex; gap:4px;">
-                                    ${w.missing.map(m => `
-                                        <button type="button" class="m3-btn m3-btn-outlined" style="padding:2px 8px; font-size:11px;" onclick="injectMissingSection('${w.themeId}', '${m}')">
-                                            + Add ${m}
-                                        </button>
-                                    `).join('')}
-                                </div>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-            `;
+            // Approach 2: Section management lives in the Themes tab, not as raw HTML injection alerts inside Implement Changes.
+            return;
         }
 
         /* ── UNIVERSAL REALM SWITCHER CONTROLLERS (OPTION 3: CHAMELEON HUD) ── */
@@ -2134,12 +2071,6 @@
                         <div style="display:flex; flex-direction:column; gap:4px; padding-left:8px;">${expActions.join('')}</div>
                     </div>
                 `);
-            } else {
-                diffSections.push(`
-                    <div style="margin-bottom:8px; font-size:12px; color:#475569;">
-                        💼 Work Experience: <strong>${currExps.length}</strong> roles intact (no pending changes).
-                    </div>
-                `);
             }
 
             // 3. Portfolio Projects
@@ -2242,11 +2173,16 @@
                         <div style="display:flex; flex-direction:column; gap:4px; padding-left:8px;">${switcherActions.join('')}</div>
                     </div>
                 `);
-            } else {
-                const activeCount = currItems.filter(it => it.enabled !== false).length;
+            }
+
+            // 5b. Custom Sections
+            const currCustom = p.customSections || [];
+            const baseCustom = bp.customSections || [];
+            if (JSON.stringify(currCustom) !== JSON.stringify(baseCustom)) {
                 diffSections.push(`
-                    <div style="margin-bottom:8px; font-size:12px; color:#475569;">
-                        🌐 Universal Realm Switcher: <strong>${activeCount} / ${currItems.length}</strong> realms active in switcher dock.
+                    <div style="margin-bottom:10px;">
+                        <div style="font-weight:700; color:#0b57d0; font-size:12.5px; margin-bottom:4px;">🧩 Custom Sections:</div>
+                        <div style="display:flex; flex-direction:column; gap:4px; padding-left:8px;">${chipMod(`Updated custom sections (${currCustom.length} defined)`)}</div>
                     </div>
                 `);
             }
@@ -2273,7 +2209,30 @@
                 `);
             }
 
+            const badge = document.getElementById('diff-status-badge');
+            if (!diffSections.length) {
+                if (badge) {
+                    badge.textContent = 'No Pending Edits';
+                    badge.className = 'm3-status-chip';
+                }
+                return `<div style="font-size:12.5px; color:#64748b;">No pending content changes since your last save. You can still adjust target themes below and click <strong>Confirm &amp; Implement</strong> to update <code>data/profile.json</code>.</div>`;
+            }
+            if (badge) {
+                badge.textContent = `${diffSections.length} Section${diffSections.length > 1 ? 's' : ''} Changed`;
+                badge.className = 'm3-status-chip online';
+            }
             return diffSections.join('');
+        }
+
+        function getThemeSyncMode(theme) {
+            if (theme.id === 'resume' || theme.id === 'false_test') {
+                return { label: 'Baked', bg: '#dbeafe', color: '#1d4ed8' };
+            }
+            const info = themeSectionsMap[theme.id];
+            if (theme.id === 'neural' || (info && Array.isArray(info.sections) && info.sections.length > 0)) {
+                return { label: 'Hydrated', bg: '#dcfce7', color: '#15803d' };
+            }
+            return { label: 'Manual', bg: '#f1f5f9', color: '#475569' };
         }
 
         function renderImplementThemeCheckboxes() {
@@ -2283,12 +2242,16 @@
 
             grid.innerHTML = AVAILABLE_THEMES.map(theme => {
                 const isChecked = currentActive.includes(theme.id) || currentActive.includes('all');
+                const mode = getThemeSyncMode(theme);
                 return `
-                    <label style="display:flex; align-items:center; gap:8px; background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:8px 12px; cursor:pointer; user-select:none; font-size:12.5px;">
-                        <input type="checkbox" id="modal-theme-chk-${theme.id}" value="${theme.id}" ${isChecked ? 'checked' : ''} style="accent-color:#0b57d0; width:16px; height:16px;">
-                        <div style="min-width:0;">
-                            <div style="font-weight:600; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${theme.name}</div>
-                            <div style="font-size:11px; color:#64748b;">${theme.file}</div>
+                    <label style="display:flex; align-items:center; gap:8px; background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:8px 12px; cursor:pointer; user-select:none; font-size:12.5px; min-width:0;">
+                        <input type="checkbox" id="modal-theme-chk-${theme.id}" value="${theme.id}" ${isChecked ? 'checked' : ''} style="accent-color:#0b57d0; width:16px; height:16px; flex-shrink:0;">
+                        <div style="min-width:0; flex:1;">
+                            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                                <span style="font-weight:600; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(theme.name)}</span>
+                                <span style="font-size:10px; font-weight:700; padding:1px 6px; border-radius:999px; background:${mode.bg}; color:${mode.color}; flex-shrink:0;">${mode.label}</span>
+                            </div>
+                            <div style="font-size:11px; color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(theme.file)}</div>
                         </div>
                     </label>
                 `;

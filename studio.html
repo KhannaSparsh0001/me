@@ -888,14 +888,14 @@
                         <span>Review &amp; Implement Changes</span>
                     </h3>
                     <p style="font-size:12.5px; color:#64748b; margin-top:2px;">
-                        Review modifications, choose target themes, and bake changes directly into theme HTML files.
+                        Review your pending edits, choose which themes receive them in <code>data/profile.json</code>, and confirm.
                     </p>
                 </div>
                 <button type="button" class="m3-btn m3-btn-outlined" style="padding:4px 10px; font-size:12px;"
                     onclick="closeImplementModal()">✕ Close</button>
             </div>
 
-            <div style="overflow-y:auto; padding:16px 4px; flex:1;">
+            <div style="overflow-y:auto; padding:16px 4px 28px 4px; flex:1;">
                 <!-- 1. LIVE CHANGE SUMMARY / DIFF PREVIEW -->
                 <div
                     style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 16px; margin-bottom:18px;">
@@ -904,7 +904,7 @@
                             style="font-size:13px; font-weight:700; color:#0f172a; display:flex; align-items:center; gap:6px;">
                             <span class="material-symbols-outlined"
                                 style="font-size:18px; color:#0b57d0;">difference</span>
-                            Changes &amp; Profile Summary Preview
+                            Pending Changes Summary
                         </span>
                         <span class="m3-status-chip online" id="diff-status-badge">Ready to Apply</span>
                     </div>
@@ -913,9 +913,6 @@
                     </div>
                 </div>
 
-                <!-- Section Coverage & Missing Container Alerts (Phase 1) -->
-                <div id="implement-section-alerts"></div>
-
                 <!-- 2. THEME TARGET SELECTION (WHERE IT WILL BE IMPLEMENTED) -->
                 <div style="margin-bottom:18px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -923,7 +920,7 @@
                             style="font-size:13px; font-weight:700; color:#0f172a; display:flex; align-items:center; gap:6px;">
                             <span class="material-symbols-outlined"
                                 style="font-size:18px; color:#0b57d0;">checklist</span>
-                            Select Target Themes (Where changes shall be applied)
+                            Select Target Themes
                         </span>
                         <div style="display:flex; gap:6px;">
                             <button type="button" class="m3-btn m3-btn-outlined"
@@ -935,17 +932,16 @@
                         </div>
                     </div>
                     <p style="font-size:12px; color:#64748b; margin-bottom:12px;">
-                        Changes will ONLY apply to checked themes. Unchecked themes (e.g. Jyotish or False Test) will
-                        NOT be altered and preserve their original state.
+                        Changes sync via <code>data/profile.json</code> to checked themes. Unchecked themes are left untouched.
                     </p>
 
                     <div id="implement-themes-grid"
-                        style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:8px;">
+                        style="display:grid; grid-template-columns:repeat(auto-fill, minmax(225px, 1fr)); gap:8px;">
                         <!-- Injected by renderImplementThemeCheckboxes() -->
                     </div>
                 </div>
 
-                <!-- 3. DIRECT HTML FILE ALTERATION / BAKING OPTION -->
+                <!-- 3. OPTIONAL STATIC BAKING FOR SUPPORTED THEMES -->
                 <div
                     style="background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; padding:12px 14px; display:flex; align-items:flex-start; gap:10px;">
                     <input type="checkbox" id="chk-bake-html" checked
@@ -953,11 +949,10 @@
                     <div>
                         <label for="chk-bake-html"
                             style="font-size:13px; font-weight:600; color:#1e1b4b; cursor:pointer;">
-                            Alter Theme HTML Files on Disk (Static Baking)
+                            Also bake static HTML where supported
                         </label>
                         <p style="font-size:11.5px; color:#4338ca; margin-top:2px;">
-                            Directly updates <code>resume.html</code>, <code>index.html</code>, and selected theme HTML
-                            files on disk so changes persist statically even without client-side JavaScript.
+                            Updates static markup in <strong>Baked</strong> themes (<code>resume.html</code>, <code>theme/false-theme.html</code>). <strong>Hydrated</strong> themes read <code>data/profile.json</code> live via <code>shared/hydrator.js</code> without altering their HTML.
                         </p>
                     </div>
                 </div>
