@@ -949,10 +949,10 @@
                     <div>
                         <label for="chk-bake-html"
                             style="font-size:13px; font-weight:600; color:#1e1b4b; cursor:pointer;">
-                            Also bake static HTML where supported
+                            Also bake static HTML for <code>resume.html</code> (ATS / print / PDF)
                         </label>
                         <p style="font-size:11.5px; color:#4338ca; margin-top:2px;">
-                            Updates static markup in <strong>Baked</strong> themes (<code>resume.html</code>, <code>theme/false-theme.html</code>). <strong>Hydrated</strong> themes read <code>data/profile.json</code> live via <code>shared/hydrator.js</code> without altering their HTML.
+                            Interactive themes read <code>data/profile.json</code> live via <code>shared/hydrator.js</code> without rewriting their HTML on disk. Only <code>resume.html</code> is statically baked for zero-JS ATS &amp; print compatibility.
                         </p>
                     </div>
                 </div>

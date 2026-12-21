@@ -2225,11 +2225,11 @@
         }
 
         function getThemeSyncMode(theme) {
-            if (theme.id === 'resume' || theme.id === 'false_test') {
+            if (theme.id === 'resume') {
                 return { label: 'Baked', bg: '#dbeafe', color: '#1d4ed8' };
             }
             const info = themeSectionsMap[theme.id];
-            if (theme.id === 'neural' || (info && Array.isArray(info.sections) && info.sections.length > 0)) {
+            if (theme.id === 'neural' || theme.id === 'false_test' || (info && Array.isArray(info.sections) && info.sections.length > 0)) {
                 return { label: 'Hydrated', bg: '#dcfce7', color: '#15803d' };
             }
             return { label: 'Manual', bg: '#f1f5f9', color: '#475569' };

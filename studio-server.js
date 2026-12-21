@@ -657,6 +657,9 @@ function bakeThemeHtmlFiles(profileData, targetThemes = [], passedThemeConfigs =
     targetThemes.forEach(themeId => {
         const info = THEME_MAP[themeId];
         if (!info || !info.file) return;
+        // Hydration-first architecture: only statically bake resume.html (ATS/print/PDF).
+        // Interactive themes read data/profile.json live via shared/hydrator.js without rewriting their HTML on disk.
+        if (info.file !== 'resume.html') return;
         const filePath = path.join(ROOT_DIR, info.file);
         if (!fs.existsSync(filePath)) return;
 
