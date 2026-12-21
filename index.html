@@ -3,9 +3,17 @@
 
 <head>
     <meta charset="UTF-8">
-    
 
-<script>
+    <section class="theme-section-block" data-section="experience" id="sec-experience">
+        <h3 class="section-title">EXPERIENCE</h3>
+        <div data-profile-container="experience"></div>
+    </section>
+
+    <section class="theme-section-block" data-section="skills" id="sec-skills">
+        <h3 class="section-title">SKILLS</h3>
+        <div data-profile-container="skills"></div>
+    </section>
+    <script>
         (function () {
             if (sessionStorage.getItem('booted')) {
                 document.documentElement.classList.add('already-booted');
@@ -44,8 +52,11 @@
         }
     </style>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@react95/sans-serif/index.min.css" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@react95/sans-serif/index.min.css"></noscript>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@react95/sans-serif/index.min.css" media="print"
+        onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@react95/sans-serif/index.min.css">
+    </noscript>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Netscape - [Resume - Systems Engineer]</title>
     <link rel="stylesheet" href="css/win95.css?v=1">
@@ -172,8 +183,7 @@
                     <div onclick="openGameModal('2048')">Play 2048</div>
                     <div onclick="openGameModal('penny-farthing')">Play
                         Penny Farthing</div>
-                    <div
-                        onclick="openGameModal('minesweeper')">
+                    <div onclick="openGameModal('minesweeper')">
                         Play Minesweeper</div>
                     <div class="dropdown-separator"></div>
                     <div onclick="openApp('doom')">Play
@@ -206,14 +216,15 @@
                 title="SPARSH OS Music Studio" style="cursor:pointer;">
             <img src="icons/games.svg" loading="lazy" decoding="async" onclick="openApp('games')"
                 title="Win95 Games Pack" style="cursor:pointer;">
-            <img src="icons/doom.png" loading="lazy" decoding="async" onclick="openApp('doom')"
-                title="Play DOOM" onerror="this.src='https://win98icons.alexmeub.com/icons/png/msdos-0.png'" style="cursor:pointer;">
+            <img src="icons/doom.png" loading="lazy" decoding="async" onclick="openApp('doom')" title="Play DOOM"
+                onerror="this.src='https://win98icons.alexmeub.com/icons/png/msdos-0.png'" style="cursor:pointer;">
             <img src="icons/librequake.png" loading="lazy" decoding="async" onclick="openApp('quake')"
                 title="Play LibreQuake (FOSS 3D FPS)" onerror="this.src='icons/quake.png'" style="cursor:pointer;">
             <img src="icons/newspaper.svg" loading="lazy" decoding="async" onclick="openApp('newspaper')"
                 title="Daily Commit (Newspaper)" style="cursor:pointer;">
             <img src="icons/send_msg.svg" loading="lazy" decoding="async"
-                onclick="document.getElementById('message-dialog').showModal();" title="Send Message" style="cursor:pointer;">
+                onclick="document.getElementById('message-dialog').showModal();" title="Send Message"
+                style="cursor:pointer;">
         </div>
 
         <div id="app-launcher" role="dialog" aria-label="Program Manager — All Apps">
@@ -222,41 +233,56 @@
                 <button type="button" class="launcher-close" onclick="closeAppLauncher()" aria-label="Close">×</button>
             </div>
             <div class="launcher-search-wrap">
-                <input type="text" id="launcher-search" class="launcher-search" placeholder="Filter apps..." autocomplete="off">
+                <input type="text" id="launcher-search" class="launcher-search" placeholder="Filter apps..."
+                    autocomplete="off">
             </div>
             <div class="launcher-body" id="launcher-body">
                 <div class="launcher-cat">
                     <div class="launcher-cat-title">Creative</div>
                     <div class="launcher-grid">
-                        <button type="button" class="launcher-item" data-launch="creative-studio"><img src="icons/creative-studio.svg" alt=""><span>Creative Studio</span></button>
-                        <button type="button" class="launcher-item" data-launch="music-studio"><img src="icons/music-studio.svg" alt=""><span>Music Studio</span></button>
-                        <button type="button" class="launcher-item" data-launch="paint"><img src="icons/paint.png" alt=""><span>Paint</span></button>
-                        <button type="button" class="launcher-item" data-launch="notepad"><img src="icons/notepad.png" alt=""><span>Notepad</span></button>
+                        <button type="button" class="launcher-item" data-launch="creative-studio"><img
+                                src="icons/creative-studio.svg" alt=""><span>Creative Studio</span></button>
+                        <button type="button" class="launcher-item" data-launch="music-studio"><img
+                                src="icons/music-studio.svg" alt=""><span>Music Studio</span></button>
+                        <button type="button" class="launcher-item" data-launch="paint"><img src="icons/paint.png"
+                                alt=""><span>Paint</span></button>
+                        <button type="button" class="launcher-item" data-launch="notepad"><img src="icons/notepad.png"
+                                alt=""><span>Notepad</span></button>
                     </div>
                 </div>
                 <div class="launcher-cat">
                     <div class="launcher-cat-title">Games</div>
                     <div class="launcher-grid">
-                        <button type="button" class="launcher-item" data-launch="games"><img src="icons/games.svg" alt=""><span>Win95 Games Pack</span></button>
-                        <button type="button" class="launcher-item" data-launch="doom"><img src="icons/doom.png" alt="" onerror="this.src='https://win98icons.alexmeub.com/icons/png/msdos-0.png'"><span>DOOM</span></button>
-                        <button type="button" class="launcher-item" data-launch="quake"><img src="icons/librequake.png" alt="" onerror="this.src='icons/quake.png'"><span>LibreQuake</span></button>
+                        <button type="button" class="launcher-item" data-launch="games"><img src="icons/games.svg"
+                                alt=""><span>Win95 Games Pack</span></button>
+                        <button type="button" class="launcher-item" data-launch="doom"><img src="icons/doom.png" alt=""
+                                onerror="this.src='https://win98icons.alexmeub.com/icons/png/msdos-0.png'"><span>DOOM</span></button>
+                        <button type="button" class="launcher-item" data-launch="quake"><img src="icons/librequake.png"
+                                alt="" onerror="this.src='icons/quake.png'"><span>LibreQuake</span></button>
                     </div>
                 </div>
                 <div class="launcher-cat">
                     <div class="launcher-cat-title">System &amp; Media</div>
                     <div class="launcher-grid">
-                        <button type="button" class="launcher-item" data-launch="terminal"><img src="icons/terminal.svg" alt=""><span>Linux Terminal</span></button>
-                        <button type="button" class="launcher-item" data-launch="monitor"><img src="icons/system-monitor.png" alt=""><span>System Monitor</span></button>
-                        <button type="button" class="launcher-item" data-launch="winamp"><img src="icons/winamp.png" alt=""><span>Winamp</span></button>
+                        <button type="button" class="launcher-item" data-launch="terminal"><img src="icons/terminal.svg"
+                                alt=""><span>Linux Terminal</span></button>
+                        <button type="button" class="launcher-item" data-launch="monitor"><img
+                                src="icons/system-monitor.png" alt=""><span>System Monitor</span></button>
+                        <button type="button" class="launcher-item" data-launch="winamp"><img src="icons/winamp.png"
+                                alt=""><span>Winamp</span></button>
                     </div>
                 </div>
                 <div class="launcher-cat">
                     <div class="launcher-cat-title">Explore &amp; Social</div>
                     <div class="launcher-grid">
-                        <button type="button" class="launcher-item" data-launch="newspaper"><img src="icons/newspaper.svg" alt=""><span>Daily Commit</span></button>
-                        <button type="button" class="launcher-item" data-launch="os-museum"><img src="icons/museum.svg" alt=""><span>OS History Museum</span></button>
-                        <button type="button" class="launcher-item" data-launch="guestbook"><img src="icons/guestbook.png" alt=""><span>Guest Book</span></button>
-                        <button type="button" class="launcher-item" data-launch="message"><img src="icons/send_msg.svg" alt=""><span>Send Message</span></button>
+                        <button type="button" class="launcher-item" data-launch="newspaper"><img
+                                src="icons/newspaper.svg" alt=""><span>Daily Commit</span></button>
+                        <button type="button" class="launcher-item" data-launch="os-museum"><img src="icons/museum.svg"
+                                alt=""><span>OS History Museum</span></button>
+                        <button type="button" class="launcher-item" data-launch="guestbook"><img
+                                src="icons/guestbook.png" alt=""><span>Guest Book</span></button>
+                        <button type="button" class="launcher-item" data-launch="message"><img src="icons/send_msg.svg"
+                                alt=""><span>Send Message</span></button>
                     </div>
                 </div>
             </div>
@@ -272,7 +298,8 @@
                         <div class="identity-kicker">Personal Resume File</div>
                         <h2 data-profile="name">Sparsh Khanna</h2>
                         <h1 data-profile="title">Software Developer</h1>
-                        <p class="header-note" data-profile="tagline">Systems &amp;amp; AI Engineer • Agentic Workflows • Edge Computing • Amritsar, Punjab, India</p>
+                        <p class="header-note" data-profile="tagline">Systems &amp;amp; AI Engineer • Agentic Workflows
+                            • Edge Computing • Amritsar, Punjab, India</p>
                     </div>
                 </div>
 
@@ -387,167 +414,192 @@
                 <h3 id="projects">Projects / Case Studies</h3>
                 <div data-profile-container="projects">
 
-                <h4>BLINKY</h4>
-                <p>
-                    <em>Jun 2026 &ndash; Present</em><br>
-                    <strong>Tech Stack:</strong> Agentic AI, Text-to-Speech<br>
-                    <strong>Links:</strong> <a href="https://github.com/KingSahil/Blinky" target="_blank">GitHub</a>
-                </p>
-                <ul>
-                    <li><strong>Impact/Outcome:</strong> Achieved an autonomous cross-platform tutor capable of
-                        operating desktop interfaces as measured by its ability to execute safe-click loops and
-                        searches, by doing localized bounded AI inference based on screen reads.</li>
-                    <li><strong>Architecture/Execution:</strong> Orchestrated a local AI autopilot loop that interprets
-                        on-screen state to autonomously drive mouse and keyboard interactions.</li>
-                    <li><strong>Key Feature/Integration:</strong> Integrated Agent Mode capabilities to autonomously
-                        launch apps, control Spotify playback, and trigger complex system shortcuts.</li>
-                </ul>
+                    <h4>BLINKY</h4>
+                    <p>
+                        <em>Jun 2026 &ndash; Present</em><br>
+                        <strong>Tech Stack:</strong> Agentic AI, Text-to-Speech<br>
+                        <strong>Links:</strong> <a href="https://github.com/KingSahil/Blinky" target="_blank">GitHub</a>
+                    </p>
+                    <ul>
+                        <li><strong>Impact/Outcome:</strong> Achieved an autonomous cross-platform tutor capable of
+                            operating desktop interfaces as measured by its ability to execute safe-click loops and
+                            searches, by doing localized bounded AI inference based on screen reads.</li>
+                        <li><strong>Architecture/Execution:</strong> Orchestrated a local AI autopilot loop that
+                            interprets
+                            on-screen state to autonomously drive mouse and keyboard interactions.</li>
+                        <li><strong>Key Feature/Integration:</strong> Integrated Agent Mode capabilities to autonomously
+                            launch apps, control Spotify playback, and trigger complex system shortcuts.</li>
+                    </ul>
 
-                <h4>IOT-BASED SMART HELMET</h4>
-                <p>
-                    <em>Apr 2026 &ndash; Present</em><br>
-                    <strong>Tech Stack:</strong> IoT Protocols, C++<br>
-                </p>
-                <ul>
-                    <li><strong>Impact/Outcome:</strong> Achieved an automated emergency response system as measured by
-                        instantaneous SOS notification dispatch, by doing continuous collision detection and sensor
-                        monitoring.</li>
-                    <li><strong>Architecture/Execution:</strong> Designed physical computing edge logic to detect
-                        accidents and transmit emergency data via IoT protocols.</li>
-                    <li><strong>Key Feature/Integration:</strong> Integrated Strava data syncing capabilities alongside
-                        primary safety features.</li>
-                </ul>
+                    <h4>IOT-BASED SMART HELMET</h4>
+                    <p>
+                        <em>Apr 2026 &ndash; Present</em><br>
+                        <strong>Tech Stack:</strong> IoT Protocols, C++<br>
+                    </p>
+                    <ul>
+                        <li><strong>Impact/Outcome:</strong> Achieved an automated emergency response system as measured
+                            by
+                            instantaneous SOS notification dispatch, by doing continuous collision detection and sensor
+                            monitoring.</li>
+                        <li><strong>Architecture/Execution:</strong> Designed physical computing edge logic to detect
+                            accidents and transmit emergency data via IoT protocols.</li>
+                        <li><strong>Key Feature/Integration:</strong> Integrated Strava data syncing capabilities
+                            alongside
+                            primary safety features.</li>
+                    </ul>
 
-                <h4>WORDPRESS PROJECTS</h4>
-                <p>
-                    <em>Aug 2025 &ndash; Present</em><br>
-                    <strong>Tech Stack:</strong> WordPress, UI/UX Design<br>
-                    <strong>Links:</strong> <a href="https://phenomenal-gnome-34cb87.netlify.app/"
-                        target="_blank">Tharoor Reimagined</a> | <a
-                        href="https://pyramid-realty-collective.netlify.app/" target="_blank">Pyramid Realty</a>
-                </p>
-                <ul>
-                    <li><strong>Impact/Outcome:</strong> Achieved engaging web presences for diverse clients as measured
-                        by rapid deployment of highly customized sites, by doing end-to-end CMS configuration.</li>
-                    <li><strong>Architecture/Execution:</strong> Deployed and styled scalable WordPress architectures to
-                        host political fiction content and a real estate collective.</li>
-                    <li><strong>Key Feature/Integration:</strong> Optimized site rendering and media assets for maximum
-                        responsiveness across devices.</li>
-                </ul>
+                    <h4>WORDPRESS PROJECTS</h4>
+                    <p>
+                        <em>Aug 2025 &ndash; Present</em><br>
+                        <strong>Tech Stack:</strong> WordPress, UI/UX Design<br>
+                        <strong>Links:</strong> <a href="https://phenomenal-gnome-34cb87.netlify.app/"
+                            target="_blank">Tharoor Reimagined</a> | <a
+                            href="https://pyramid-realty-collective.netlify.app/" target="_blank">Pyramid Realty</a>
+                    </p>
+                    <ul>
+                        <li><strong>Impact/Outcome:</strong> Achieved engaging web presences for diverse clients as
+                            measured
+                            by rapid deployment of highly customized sites, by doing end-to-end CMS configuration.</li>
+                        <li><strong>Architecture/Execution:</strong> Deployed and styled scalable WordPress
+                            architectures to
+                            host political fiction content and a real estate collective.</li>
+                        <li><strong>Key Feature/Integration:</strong> Optimized site rendering and media assets for
+                            maximum
+                            responsiveness across devices.</li>
+                    </ul>
 
-                <h4>Women SOS Portal</h4>
-                <p>
-                    <em>Aug 2024 &ndash; Sep 2024</em><br>
-                    <strong>Tech Stack:</strong> Next.js, Node.js, HTML/CSS, SQL, Git<br>
-                    <strong>Links:</strong> <a href="https://github.com/KhannaSparsh0001/women-sos-portal"
-                        target="_blank">GitHub</a>
-                </p>
-                <ul>
-                    <li><strong>Impact/Outcome:</strong> Achieved a rapid-response safety application as measured by
-                        successful deployment during Statusbrew SkillSprint v2, by doing real-time location sharing and
-                        emergency alert implementation.</li>
-                    <li><strong>Architecture/Execution:</strong> Built a full-stack Next.js web application backed by
-                        Node.js and SQL for handling geospatial user data.</li>
-                    <li><strong>Key Feature/Integration:</strong> Developed a real-time instant emergency alert system
-                        to immediately dispatch user coordinates.</li>
-                </ul>
+                    <h4>Women SOS Portal</h4>
+                    <p>
+                        <em>Aug 2024 &ndash; Sep 2024</em><br>
+                        <strong>Tech Stack:</strong> Next.js, Node.js, HTML/CSS, SQL, Git<br>
+                        <strong>Links:</strong> <a href="https://github.com/KhannaSparsh0001/women-sos-portal"
+                            target="_blank">GitHub</a>
+                    </p>
+                    <ul>
+                        <li><strong>Impact/Outcome:</strong> Achieved a rapid-response safety application as measured by
+                            successful deployment during Statusbrew SkillSprint v2, by doing real-time location sharing
+                            and
+                            emergency alert implementation.</li>
+                        <li><strong>Architecture/Execution:</strong> Built a full-stack Next.js web application backed
+                            by
+                            Node.js and SQL for handling geospatial user data.</li>
+                        <li><strong>Key Feature/Integration:</strong> Developed a real-time instant emergency alert
+                            system
+                            to immediately dispatch user coordinates.</li>
+                    </ul>
 
-                <h4>webNote</h4>
-                <p>
-                    <em>Jul 2025 &ndash; Aug 2025</em><br>
-                    <strong>Tech Stack:</strong> ReactJS, Django REST Framework, PostgreSQL, JWT<br>
-                    <strong>Links:</strong> <a href="https://github.com/KhannaSparsh0001/webnote"
-                        target="_blank">GitHub</a>
-                </p>
-                <ul>
-                    <li><strong>Impact/Outcome:</strong> Achieved a secure organizational tool for users as measured by
-                        robust session persistence, by doing full CRUD integration with token-based authentication.</li>
-                    <li><strong>Architecture/Execution:</strong> Engineered a decoupled React frontend and Django REST
-                        API backend, utilizing PostgreSQL for storage and Coro for CI/CD pipelines.</li>
-                    <li><strong>Key Feature/Integration:</strong> Implemented JWT authentication for secure login and
-                        encrypted session management.</li>
-                </ul>
+                    <h4>webNote</h4>
+                    <p>
+                        <em>Jul 2025 &ndash; Aug 2025</em><br>
+                        <strong>Tech Stack:</strong> ReactJS, Django REST Framework, PostgreSQL, JWT<br>
+                        <strong>Links:</strong> <a href="https://github.com/KhannaSparsh0001/webnote"
+                            target="_blank">GitHub</a>
+                    </p>
+                    <ul>
+                        <li><strong>Impact/Outcome:</strong> Achieved a secure organizational tool for users as measured
+                            by
+                            robust session persistence, by doing full CRUD integration with token-based authentication.
+                        </li>
+                        <li><strong>Architecture/Execution:</strong> Engineered a decoupled React frontend and Django
+                            REST
+                            API backend, utilizing PostgreSQL for storage and Coro for CI/CD pipelines.</li>
+                        <li><strong>Key Feature/Integration:</strong> Implemented JWT authentication for secure login
+                            and
+                            encrypted session management.</li>
+                    </ul>
 
-                <h4>AirPulse: Japan Edition</h4>
-                <p>
-                    <em>Jul 2025 &ndash; Jul 2025</em><br>
-                    <strong>Tech Stack:</strong> PowerBI, Data Modeling, CSV<br>
-                </p>
-                <ul>
-                    <li><strong>Impact/Outcome:</strong> Achieved actionable public health insights as measured by
-                        comprehensive hotspot mapping of the Kanto and Chubu regions, by doing analytical visualization
-                        of synthetic Kaggle datasets.</li>
-                    <li><strong>Architecture/Execution:</strong> Processed and joined multiple CSV data sources to graph
-                        the correlation between PM2.5 pollution spikes and respiratory hospital admissions.</li>
-                    <li><strong>Key Feature/Integration:</strong> Built an interactive dashboard that tracked the
-                        time-lag behavior between environmental shifts and economic activity.</li>
-                </ul>
+                    <h4>AirPulse: Japan Edition</h4>
+                    <p>
+                        <em>Jul 2025 &ndash; Jul 2025</em><br>
+                        <strong>Tech Stack:</strong> PowerBI, Data Modeling, CSV<br>
+                    </p>
+                    <ul>
+                        <li><strong>Impact/Outcome:</strong> Achieved actionable public health insights as measured by
+                            comprehensive hotspot mapping of the Kanto and Chubu regions, by doing analytical
+                            visualization
+                            of synthetic Kaggle datasets.</li>
+                        <li><strong>Architecture/Execution:</strong> Processed and joined multiple CSV data sources to
+                            graph
+                            the correlation between PM2.5 pollution spikes and respiratory hospital admissions.</li>
+                        <li><strong>Key Feature/Integration:</strong> Built an interactive dashboard that tracked the
+                            time-lag behavior between environmental shifts and economic activity.</li>
+                    </ul>
 
-                <h4>Cinematic Verse</h4>
-                <p>
-                    <em>Jul 2025 &ndash; Jul 2025</em><br>
-                    <strong>Tech Stack:</strong> React, Vite, React Router, Context API<br>
-                    <strong>Links:</strong> <a href="https://react-movie-ui.vercel.app" target="_blank">Live Demo</a> |
-                    <a href="https://github.com/KhannaSparsh0001/reactMovieUI" target="_blank">GitHub</a>
-                </p>
-                <ul>
-                    <li><strong>Impact/Outcome:</strong> Achieved a seamless media discovery platform as measured by
-                        instantaneous movie querying, by doing client-side routing and external API integration.</li>
-                    <li><strong>Architecture/Execution:</strong> Developed a responsive single-page application using
-                        React DOM Router and Context API for global state management.</li>
-                    <li><strong>Key Feature/Integration:</strong> Integrated a dynamic bookmarking system to manage a
-                        personalized favorites list.</li>
-                </ul>
+                    <h4>Cinematic Verse</h4>
+                    <p>
+                        <em>Jul 2025 &ndash; Jul 2025</em><br>
+                        <strong>Tech Stack:</strong> React, Vite, React Router, Context API<br>
+                        <strong>Links:</strong> <a href="https://react-movie-ui.vercel.app" target="_blank">Live
+                            Demo</a> |
+                        <a href="https://github.com/KhannaSparsh0001/reactMovieUI" target="_blank">GitHub</a>
+                    </p>
+                    <ul>
+                        <li><strong>Impact/Outcome:</strong> Achieved a seamless media discovery platform as measured by
+                            instantaneous movie querying, by doing client-side routing and external API integration.
+                        </li>
+                        <li><strong>Architecture/Execution:</strong> Developed a responsive single-page application
+                            using
+                            React DOM Router and Context API for global state management.</li>
+                        <li><strong>Key Feature/Integration:</strong> Integrated a dynamic bookmarking system to manage
+                            a
+                            personalized favorites list.</li>
+                    </ul>
 
-                <h4>Task Management System</h4>
-                <p>
-                    <em>Feb 2022 &ndash; Mar 2022</em><br>
-                    <strong>Tech Stack:</strong> Python, Pandas, NumPy, Matplotlib<br>
-                    <strong>Links:</strong> <a href="https://github.com/KhannaSparsh0001/TimeManagementSystem"
-                        target="_blank">GitHub</a>
-                </p>
-                <ul>
-                    <li><strong>Impact/Outcome:</strong> Achieved a data-driven productivity tracker as measured by
-                        visual task analytics, by doing local CSV logging and statistical aggregation.</li>
-                    <li><strong>Architecture/Execution:</strong> Created a CLI-based Python tool utilizing Pandas for
-                        data wrangling and Matplotlib for generating graphical insights.</li>
-                    <li><strong>Key Feature/Integration:</strong> Implemented visual charting to help users track time
-                        allocation over custom periods.</li>
-                </ul>
+                    <h4>Task Management System</h4>
+                    <p>
+                        <em>Feb 2022 &ndash; Mar 2022</em><br>
+                        <strong>Tech Stack:</strong> Python, Pandas, NumPy, Matplotlib<br>
+                        <strong>Links:</strong> <a href="https://github.com/KhannaSparsh0001/TimeManagementSystem"
+                            target="_blank">GitHub</a>
+                    </p>
+                    <ul>
+                        <li><strong>Impact/Outcome:</strong> Achieved a data-driven productivity tracker as measured by
+                            visual task analytics, by doing local CSV logging and statistical aggregation.</li>
+                        <li><strong>Architecture/Execution:</strong> Created a CLI-based Python tool utilizing Pandas
+                            for
+                            data wrangling and Matplotlib for generating graphical insights.</li>
+                        <li><strong>Key Feature/Integration:</strong> Implemented visual charting to help users track
+                            time
+                            allocation over custom periods.</li>
+                    </ul>
 
-                <h4>IoT-Based Smart Parking System</h4>
-                <p>
-                    <em>May 2025 &ndash; Jun 2025</em><br>
-                    <strong>Tech Stack:</strong> ESP32, IR/Ultrasonic Sensors, Servo Motors, C++<br>
-                </p>
-                <ul>
-                    <li><strong>Impact/Outcome:</strong> Achieved optimized parking lot utilization as measured by
-                        real-time slot availability metrics, by doing sensor data processing and cloud synchronization.
-                    </li>
-                    <li><strong>Architecture/Execution:</strong> Programmed an ESP32 microcontroller to interface with
-                        IR and ultrasonic sensors for precise spatial detection.</li>
-                    <li><strong>Key Feature/Integration:</strong> Actuated physical servo barriers conditionally based
-                        on cloud-based telemetry data.</li>
-                </ul>
+                    <h4>IoT-Based Smart Parking System</h4>
+                    <p>
+                        <em>May 2025 &ndash; Jun 2025</em><br>
+                        <strong>Tech Stack:</strong> ESP32, IR/Ultrasonic Sensors, Servo Motors, C++<br>
+                    </p>
+                    <ul>
+                        <li><strong>Impact/Outcome:</strong> Achieved optimized parking lot utilization as measured by
+                            real-time slot availability metrics, by doing sensor data processing and cloud
+                            synchronization.
+                        </li>
+                        <li><strong>Architecture/Execution:</strong> Programmed an ESP32 microcontroller to interface
+                            with
+                            IR and ultrasonic sensors for precise spatial detection.</li>
+                        <li><strong>Key Feature/Integration:</strong> Actuated physical servo barriers conditionally
+                            based
+                            on cloud-based telemetry data.</li>
+                    </ul>
 
-                <h4>Hackerwrath Hackathon</h4>
-                <p>
-                    <em>Oct 2024 &ndash; Oct 2024</em><br>
-                    Associated with CESS: Computer Engineering Student Society, GNDU.
-                    <br><br>
-                    <strong>Skills:</strong> Team Leadership, Git
-                </p>
+                    <h4>Hackerwrath Hackathon</h4>
+                    <p>
+                        <em>Oct 2024 &ndash; Oct 2024</em><br>
+                        Associated with CESS: Computer Engineering Student Society, GNDU.
+                        <br><br>
+                        <strong>Skills:</strong> Team Leadership, Git
+                    </p>
 
-                <h4>StatusBrew SkillSprint Hackathon v2</h4>
-                <p>
-                    <em>Aug 2024 &ndash; Sep 2024</em><br>
-                    Associated with Guru Nanak Dev University (GNDU), Amritsar.
-                    <br><br>
-                    <strong>Skills:</strong> Git, Responsive Web Design
-                </p>
+                    <h4>StatusBrew SkillSprint Hackathon v2</h4>
+                    <p>
+                        <em>Aug 2024 &ndash; Sep 2024</em><br>
+                        Associated with Guru Nanak Dev University (GNDU), Amritsar.
+                        <br><br>
+                        <strong>Skills:</strong> Git, Responsive Web Design
+                    </p>
                 </div>
 
                 <h3 id="experience">Experience &amp; Leadership</h3>
+                <div id="win95-experience-slot">
                 <h4>Placement Head, Electronics Forum, GNDU</h4>
                 <p>
                     <em>Apr 2024 &ndash; Present</em><br>
@@ -574,6 +626,7 @@
                     As Event Lead, spearheaded logistics and team coordination for a TCS event involving <strong>32
                         members</strong>. Managed schedules, communication, and documentation through Google Suite.
                 </p>
+                </div>
 
                 <h3 id="achievements">Volunteering &amp; Competitions</h3>
                 <ul>
@@ -693,7 +746,8 @@
             <button class="portal-sheet-close" id="portal-sheet-close-btn" aria-label="Close dialog">X</button>
         </div>
         <div class="portal-sheet-body">
-            <button class="portal-card-btn card-terminal" onclick="window.location.href='theme/terminal.html'" style="border-color:#39d353;">
+            <button class="portal-card-btn card-terminal" onclick="window.location.href='theme/terminal.html'"
+                style="border-color:#39d353;">
                 <div class="card-title-row">
                     <span style="color:#39d353;">$ LINUX BASH SHELL</span>
                     <span>→</span>
@@ -711,7 +765,8 @@
                 </div>
             </button>
 
-            <button class="portal-card-btn card-fintech" onclick="enterDimension('theme/modern-fintech.html', 'fintech')">
+            <button class="portal-card-btn card-fintech"
+                onclick="enterDimension('theme/modern-fintech.html', 'fintech')">
                 <div class="card-title-row">
                     <span>◈ FINTECH TERMINAL</span>
                     <span>→</span>
@@ -782,6 +837,33 @@
                     <div class="win95-rich-desc" style="margin-bottom:8px;">${renderRichMarkdown(proj.description)}</div>
                     ${proj.metrics ? `<p><strong>Metrics / Benchmark:</strong> ${escapeHtml(proj.metrics)}</p>` : ''}
                 `;
+            }
+        };
+
+        window.onProfileHydrated = function(p, theme) {
+            if (!p) return;
+            const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            const md = (window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.renderRichMarkdown) ? window.SPARSH_HYDRATOR.renderRichMarkdown : esc;
+            const expSlot = document.getElementById('win95-experience-slot');
+            if (expSlot && Array.isArray(p.experience) && p.experience.length) {
+                const matchingExp = p.experience.filter(exp => !exp.targetThemes || !exp.targetThemes.length || exp.targetThemes.includes('all') || exp.targetThemes.includes(theme));
+                if (matchingExp.length) {
+                    expSlot.innerHTML = matchingExp.map(exp => {
+                        const orgLabel = exp.org || exp.company || '';
+                        const bullets = Array.isArray(exp.bullets) && exp.bullets.length ? exp.bullets : (exp.summary ? [exp.summary] : []);
+                        const linksHtml = Array.isArray(exp.links) && exp.links.length
+                            ? `<br><br><strong>Document Link:</strong> ${exp.links.filter(l => l && l.url).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label || 'Link')}</a>`).join(' | ')}`
+                            : '';
+                        return `
+                            <h4>${esc(exp.role || '')}${orgLabel ? `, ${esc(orgLabel)}` : ''}</h4>
+                            <p>
+                                ${exp.period ? `<em>${esc(exp.period)}</em><br>` : ''}
+                                ${bullets.length === 1 ? md(bullets[0], true) : `<ul>${bullets.map(b => `<li>${md(b, true)}</li>`).join('')}</ul>`}
+                                ${linksHtml}
+                            </p>
+                        `;
+                    }).join('');
+                }
             }
         };
     </script>

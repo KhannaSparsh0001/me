@@ -2003,6 +2003,27 @@
                 </div>`;
             }
         };
+        window.onProfileHydrated = function(p, theme) {
+            if (!p) return;
+            const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            const md = (window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.renderRichMarkdown) ? window.SPARSH_HYDRATOR.renderRichMarkdown : esc;
+            // Find the Quest Chronicle section container if present
+            const chronicleHeading = Array.from(document.querySelectorAll('span, h2, h3')).find(el => /QUEST CHRONICLE/i.test(el.textContent || ''));
+            const questCard = chronicleHeading ? chronicleHeading.closest('.beveled-box, section, .panel, div') : null;
+            const questList = questCard && questCard.parentElement ? questCard.parentElement.querySelector('[data-profile-container="experience"]') : null;
+            if (questList && Array.isArray(p.experience) && p.experience.length) {
+                const matchingExp = p.experience.filter(exp => !exp.targetThemes || !exp.targetThemes.length || exp.targetThemes.includes('all') || exp.targetThemes.includes(theme));
+                questList.innerHTML = matchingExp.map(exp => {
+                    const orgLabel = exp.org || exp.company || '';
+                    const bullets = Array.isArray(exp.bullets) && exp.bullets.length ? exp.bullets : (exp.summary ? [exp.summary] : []);
+                    return `<div class="beveled-box" style="margin-bottom:8px;">
+                        <div style="color:var(--gold-bright); font-weight:700;">⚔ ${esc((exp.role || '').toUpperCase())}${orgLabel ? ` · ${esc(orgLabel)}` : ''}</div>
+                        ${exp.period ? `<div style="color:var(--bezel-gold); font-size:0.6rem;">[${esc(exp.period)}]</div>` : ''}
+                        <div style="color:#DDD; margin-top:4px; font-size:0.62rem;">${bullets.map(b => `• ${md(b, true)}`).join('<br>')}</div>
+                    </div>`;
+                }).join('');
+            }
+        };
     </script>
     <!-- SPARSH Multiverse // Chameleon Realm Switcher (Option 3) -->
     <script src="../shared/realm-switcher.js"></script>

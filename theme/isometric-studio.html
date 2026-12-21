@@ -1115,10 +1115,40 @@
             }
         };
 
-        window.onProfileHydrated = function() {
+        window.onProfileHydrated = function(p, theme) {
             const nb = document.getElementById('node-body');
-            if (nb && nodeData && nodeData[1]) {
+            if (nb && typeof nodeData !== 'undefined' && nodeData && nodeData[1]) {
                 nodeData[1].body = nb.innerHTML;
+            }
+            if (!p || typeof nodeData === 'undefined' || !nodeData) return;
+            const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            const md = (window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.renderRichMarkdown) ? window.SPARSH_HYDRATOR.renderRichMarkdown : esc;
+
+            if (nodeData[2] && Array.isArray(p.experience) && p.experience.length) {
+                const matchingExp = p.experience.filter(exp => !exp.targetThemes || !exp.targetThemes.length || exp.targetThemes.includes('all') || exp.targetThemes.includes(theme));
+                if (matchingExp.length) {
+                    nodeData[2].body = matchingExp.map(exp => {
+                        const orgLabel = exp.org || exp.company || '';
+                        const bullets = Array.isArray(exp.bullets) && exp.bullets.length ? exp.bullets : (exp.summary ? [exp.summary] : []);
+                        const linksHtml = Array.isArray(exp.links) && exp.links.length
+                            ? `<div style="margin-top:6px;">${exp.links.filter(l => l && l.url).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--lamp-cyan); font-size:0.65rem; text-decoration:underline; margin-right:8px;">↗ ${esc(l.label || 'Link')}</a>`).join('')}</div>`
+                            : '';
+                        return `<div class="content-card">
+                            <div class="card-title">${esc(exp.role || '')}${orgLabel ? ` · ${esc(orgLabel)}` : ''}</div>
+                            ${exp.period ? `<div style="font-size:0.65rem; color:var(--lamp-amber); margin-bottom:4px;">${esc(exp.period)}</div>` : ''}
+                            <div class="card-desc">${bullets.map(b => `• ${md(b, true)}`).join('<br>')}</div>
+                            ${linksHtml}
+                        </div>`;
+                    }).join('');
+                }
+            }
+
+            if (nodeData[3] && Array.isArray(p.skillsList) && p.skillsList.length) {
+                const stashed = new Set((Array.isArray(p.stashedSkills) ? p.stashedSkills : []).map(s => String(s).trim().toLowerCase()));
+                const active = p.skillsList.filter(s => s && !stashed.has(String(s).trim().toLowerCase()));
+                if (active.length) {
+                    nodeData[3].body = `<div class="content-card"><div class="card-title">ACTIVE STACK (${active.length})</div><div class="badge-cloud" style="margin-top:8px;">${active.map(s => `<span class="tech-badge">${esc(s)}</span>`).join('')}</div></div>`;
+                }
             }
         };
     </script>
