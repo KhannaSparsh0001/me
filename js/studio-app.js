@@ -2224,6 +2224,56 @@
             return diffSections.join('');
         }
 
+        async function copyDiffAsCommitMessage() {
+            const diffEl = document.getElementById('implement-diff-view');
+            if (!diffEl) return;
+
+            const lines = [];
+            const sections = diffEl.querySelectorAll(':scope > div');
+            sections.forEach(sec => {
+                const text = (sec.innerText || sec.textContent || '')
+                    .replace(/\s*\n\s*/g, '\n')
+                    .split('\n')
+                    .map(l => l.trim())
+                    .filter(Boolean);
+                text.forEach((line, idx) => {
+                    if (idx === 0 && /:$/.test(line)) {
+                        lines.push(line.replace(/:\s*$/, ''));
+                    } else if (/^[+~-]\s/.test(line)) {
+                        lines.push(`- ${line.replace(/^[+~-]\s*/, '')}`);
+                    } else {
+                        lines.push(line);
+                    }
+                });
+                if (lines.length && lines[lines.length - 1] !== '') lines.push('');
+            });
+
+            const body = lines.join('\n').trim();
+            if (!body || /No pending content changes/i.test(body)) {
+                showSnackbar('No pending changes to copy.');
+                return;
+            }
+
+            const commitMsg = `chore(portfolio): update profile content via SPARSH Studio\n\n${body}`;
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(commitMsg);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = commitMsg;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                }
+                showSnackbar('✔ Copied commit message to clipboard!');
+            } catch (err) {
+                showSnackbar(`Copy failed: ${err.message}`);
+            }
+        }
+
         function getThemeSyncMode(theme) {
             if (theme.id === 'resume') {
                 return { label: 'Baked', bg: '#dbeafe', color: '#1d4ed8' };
