@@ -84,6 +84,10 @@
                 <button type="button" class="win-btn" id="btn-flip">Flip</button>
             </div>
             <div class="win-toolbar-group">
+                <select id="side-select" class="win-select" aria-label="Play As">
+                    <option value="w" selected>Play White</option>
+                    <option value="b">Play Black</option>
+                </select>
                 <select id="mode-select" class="win-select" aria-label="Game Mode">
                     <option value="ai-1">vs AI (Easy)</option>
                     <option value="ai-2" selected>vs AI (Medium)</option>
@@ -468,6 +472,7 @@
         var statusEl = document.getElementById('chess-status');
         var metaEl = document.getElementById('chess-meta');
         var modeSel = document.getElementById('mode-select');
+        var sideSel = document.getElementById('side-select');
         var promoModal = document.getElementById('promo-modal');
         var promoChoices = document.getElementById('promo-choices');
 
@@ -475,6 +480,14 @@
         var selected = null;
         var flipped = false;
         var aiBusy = false;
+
+        function getAiColor() {
+            return sideSel.value === 'b' ? 'w' : 'b';
+        }
+
+        function syncSideControl() {
+            sideSel.disabled = !modeSel.value.startsWith('ai-');
+        }
 
         function persist() {
             GameBridge.saveState('chess', {
@@ -487,6 +500,7 @@
                 lastMove: state.lastMove,
                 history: state.history.slice(-30),
                 mode: modeSel.value,
+                humanSide: sideSel.value,
                 flipped: flipped
             });
         }
@@ -505,8 +519,10 @@
                     history: Array.isArray(saved.history) ? saved.history : []
                 };
                 if (saved.mode) modeSel.value = saved.mode;
+                if (saved.humanSide === 'w' || saved.humanSide === 'b') sideSel.value = saved.humanSide;
                 flipped = !!saved.flipped;
             }
+            syncSideControl();
         }
 
         function commitMove(move) {
@@ -521,8 +537,9 @@
 
         function maybeTriggerAi() {
             var mode = modeSel.value;
-            if (!mode.startsWith('ai-') || state.turn !== 'b') return;
-            var legal = getLegalMoves(state, 'b');
+            var aiColor = getAiColor();
+            if (!mode.startsWith('ai-') || state.turn !== aiColor) return;
+            var legal = getLegalMoves(state, aiColor);
             if (!legal.length) return;
             aiBusy = true;
             statusEl.textContent = 'AI thinking...';
@@ -558,6 +575,7 @@
 
         function onSquareClick(r, c) {
             if (aiBusy) return;
+            if (modeSel.value.startsWith('ai-') && state.turn === getAiColor()) return;
             var legal = getLegalMoves(state, state.turn);
             if (!legal.length) return;
 
@@ -669,11 +687,15 @@
             selected = null;
             persist();
             render();
+            maybeTriggerAi();
         };
 
         document.getElementById('btn-undo').onclick = function () {
             if (aiBusy || !state.history.length) return;
-            var steps = (modeSel.value.startsWith('ai-') && state.turn === 'w' && state.history.length >= 2) ? 2 : 1;
+            var isAi = modeSel.value.startsWith('ai-');
+            var humanColor = sideSel.value;
+            if (isAi && humanColor === 'b' && state.turn === 'b' && state.history.length < 2) return;
+            var steps = (isAi && state.turn === humanColor && state.history.length >= 2) ? 2 : 1;
             for (var i = 0; i < steps && state.history.length; i++) {
                 var prev = state.history.pop();
                 state = Object.assign(prev, { history: state.history });
@@ -681,6 +703,7 @@
             selected = null;
             persist();
             render();
+            maybeTriggerAi();
         };
 
         document.getElementById('btn-flip').onclick = function () {
@@ -689,10 +712,24 @@
             render();
         };
 
-        modeSel.onchange = persist;
+        sideSel.onchange = function () {
+            flipped = (sideSel.value === 'b');
+            selected = null;
+            persist();
+            render();
+            if (!aiBusy) maybeTriggerAi();
+        };
+
+        modeSel.onchange = function () {
+            syncSideControl();
+            persist();
+            render();
+            if (!aiBusy) maybeTriggerAi();
+        };
 
         restore();
         render();
+        maybeTriggerAi();
     })();
     </script>
 </body>
