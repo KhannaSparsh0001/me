@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="hn">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -624,8 +624,59 @@
             document.body.classList.add('dark-theme');
             document.getElementById('theme-btn').innerText = "light mode";
         }
+
+        window.onProfileHydrated = function(p, theme, data) {
+            if (!p) return;
+            const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            const matches = (it) => !it || !Array.isArray(it.targetThemes) || !it.targetThemes.length || it.targetThemes.includes('all') || it.targetThemes.includes(theme);
+            const hidden = (data && data.themeConfigs && data.themeConfigs[theme] && Array.isArray(data.themeConfigs[theme].hiddenSections)) ? data.themeConfigs[theme].hiddenSections : [];
+
+            const bodyText = document.querySelector('.post-body-text');
+            if (bodyText && !hidden.includes('identity')) {
+                const extraLinks = (p.contact && Array.isArray(p.contact.extraLinks))
+                    ? p.contact.extraLinks.filter(l => l && l.url && matches(l)).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label || 'Link')}</a>`).join(' | ')
+                    : '';
+                bodyText.innerHTML = `<p>${esc(p.summary || '')}</p>${extraLinks ? `<p style="margin-top:6px;">Links: ${extraLinks}</p>` : ''}`;
+            }
+
+            const t1 = document.getElementById('thread-1');
+            if (t1) {
+                t1.style.display = hidden.includes('experience') ? 'none' : '';
+                const t1Body = t1.querySelector('.comment-text');
+                if (t1Body && Array.isArray(p.experience)) {
+                    t1Body.innerHTML = p.experience.filter(matches).map(ex => `<div style="margin-bottom:8px;"><strong>${esc(ex.role || '')}</strong> · ${esc(ex.org || ex.company || '')} (${esc(ex.period || '')})<br>${esc((ex.bullets && ex.bullets[0]) || ex.summary || '')}</div>`).join('');
+                }
+            }
+
+            const t2 = document.getElementById('thread-2');
+            if (t2) {
+                t2.style.display = hidden.includes('projects') ? 'none' : '';
+                const t2Body = t2.querySelector('.comment-text');
+                if (t2Body && Array.isArray(p.projects)) {
+                    t2Body.innerHTML = p.projects.filter(matches).map(pr => `<div style="margin-bottom:8px;"><strong>${esc(pr.title || '')}</strong> [${esc(pr.tech || '')}]<br>${esc(pr.description || '')}</div>`).join('');
+                }
+            }
+
+            const t3 = document.getElementById('thread-3');
+            if (t3) {
+                const hideAll3 = hidden.includes('skills') && hidden.includes('education') && hidden.includes('achievements');
+                t3.style.display = hideAll3 ? 'none' : '';
+                const t3Body = t3.querySelector('.comment-text');
+                if (t3Body) {
+                    const stashed = new Set((Array.isArray(p.stashedSkills) ? p.stashedSkills : []).map(s => String(s).trim().toLowerCase()));
+                    const skillsHtml = (!hidden.includes('skills') && Array.isArray(p.skillsList))
+                        ? `<div><strong>Stack:</strong> ${p.skillsList.filter(s => s && !stashed.has(String(s).trim().toLowerCase())).map(s => esc(s)).join(', ')}</div>` : '';
+                    const eduHtml = (!hidden.includes('education') && Array.isArray(p.education))
+                        ? p.education.filter(matches).map(ed => `<div style="margin-top:6px;"><strong>${esc(ed.degree || '')}</strong> — ${esc(ed.institution || '')} ${ed.score ? `(${esc(ed.score)})` : ''}</div>`).join('') : '';
+                    const achHtml = (!hidden.includes('achievements') && Array.isArray(p.achievements))
+                        ? p.achievements.filter(matches).map(ac => `<div style="margin-top:6px;">★ <strong>${esc(ac.title || '')}:</strong> ${esc(ac.detail || '')}</div>`).join('') : '';
+                    if (skillsHtml || eduHtml || achHtml) t3Body.innerHTML = skillsHtml + eduHtml + achHtml;
+                }
+            }
+        };
     </script>
     <!-- SPARSH Multiverse // Chameleon Realm Switcher (Option 3) -->
+    <script src="../shared/hydrator.js"></script>
     <script src="../shared/realm-switcher.js"></script>
 </body>
 </html>

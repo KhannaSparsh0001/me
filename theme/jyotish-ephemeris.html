@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="jyotish">
 
 <head>
     <meta charset="UTF-8">
@@ -1194,8 +1194,46 @@
                 else p.classList.remove('active');
             });
         }
+
+        window.onProfileHydrated = function(p, theme, data) {
+            if (!p) return;
+            const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            const matches = (it) => !it || !Array.isArray(it.targetThemes) || !it.targetThemes.length || it.targetThemes.includes('all') || it.targetThemes.includes(theme);
+            const hidden = (data && data.themeConfigs && data.themeConfigs[theme] && Array.isArray(data.themeConfigs[theme].hiddenSections)) ? data.themeConfigs[theme].hiddenSections : [];
+
+            const idText = document.querySelector('.identity-text');
+            if (idText) {
+                idText.style.display = hidden.includes('identity') ? 'none' : '';
+                const h1 = idText.querySelector('h1');
+                const tag = idText.querySelector('.tagline');
+                if (h1 && p.name) h1.textContent = p.name;
+                if (tag && p.tagline) tag.textContent = p.tagline;
+            }
+
+            const dashaTrack = document.querySelector('.dasha-track');
+            if (dashaTrack) {
+                const items = [];
+                if (!hidden.includes('experience') && Array.isArray(p.experience)) {
+                    p.experience.filter(matches).forEach(ex => {
+                        items.push(`<div class="dasha-period"><div class="dasha-era">${esc(ex.period || '')}</div><div class="dasha-glyph">${esc(ex.role || '')} · ${esc(ex.org || ex.company || '')}</div></div>`);
+                    });
+                }
+                if (!hidden.includes('education') && Array.isArray(p.education)) {
+                    p.education.filter(matches).forEach(ed => {
+                        items.push(`<div class="dasha-period"><div class="dasha-era">${esc(ed.period || '')}</div><div class="dasha-glyph">${esc(ed.degree || '')} · ${esc(ed.institution || '')}</div></div>`);
+                    });
+                }
+                if (!hidden.includes('achievements') && Array.isArray(p.achievements)) {
+                    p.achievements.filter(matches).forEach(ac => {
+                        items.push(`<div class="dasha-period"><div class="dasha-era">${esc(ac.year || 'HONOR')}</div><div class="dasha-glyph">★ ${esc(ac.title || '')}</div></div>`);
+                    });
+                }
+                if (items.length) dashaTrack.innerHTML = items.join('');
+            }
+        };
     </script>
     <!-- SPARSH Multiverse // Chameleon Realm Switcher (Option 3) -->
+    <script src="../shared/hydrator.js"></script>
     <script src="../shared/realm-switcher.js"></script>
 </body>
 

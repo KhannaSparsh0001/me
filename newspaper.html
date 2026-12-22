@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="newspaper">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1082,7 +1082,49 @@
         } catch (_) {
             window.SPARSH_DISABLE_REALM_SWITCHER = true;
         }
+
+        window.onProfileHydrated = function(p, theme, data) {
+            if (!p) return;
+            const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            const matches = (it) => !it || !Array.isArray(it.targetThemes) || !it.targetThemes.length || it.targetThemes.includes('all') || it.targetThemes.includes(theme);
+            const hidden = (data && data.themeConfigs && data.themeConfigs[theme] && Array.isArray(data.themeConfigs[theme].hiddenSections)) ? data.themeConfigs[theme].hiddenSections : [];
+
+            const leadTitle = document.getElementById('gh-lead-story');
+            const leadBody = document.getElementById('gh-lead-body');
+            if (leadTitle && !hidden.includes('identity')) {
+                leadTitle.textContent = `${p.name || 'Sparsh Khanna'} — ${p.title || 'Software Developer'}`;
+            }
+            if (leadBody && !hidden.includes('identity')) {
+                leadBody.textContent = p.summary || '';
+            }
+            const dispatchList = document.getElementById('gh-dispatch-list');
+            if (dispatchList) {
+                const blocks = [];
+                if (!hidden.includes('experience') && Array.isArray(p.experience)) {
+                    p.experience.filter(matches).forEach(ex => {
+                        blocks.push(`<div class="gh-dispatch-item" data-section="experience"><strong>${esc(ex.role || '')}</strong> · ${esc(ex.org || ex.company || '')} <em>(${esc(ex.period || '')})</em><br>${esc((ex.bullets && ex.bullets[0]) || ex.summary || '')}</div>`);
+                    });
+                }
+                if (!hidden.includes('projects') && Array.isArray(p.projects)) {
+                    p.projects.filter(matches).slice(0, 6).forEach(pr => {
+                        blocks.push(`<div class="gh-dispatch-item" data-section="projects"><strong>${esc(pr.title || '')}</strong> <em>(${esc(pr.tech || '')})</em><br>${esc(pr.description || '')}</div>`);
+                    });
+                }
+                if (!hidden.includes('education') && Array.isArray(p.education)) {
+                    p.education.filter(matches).forEach(ed => {
+                        blocks.push(`<div class="gh-dispatch-item" data-section="education"><strong>${esc(ed.degree || '')}</strong> · ${esc(ed.institution || '')} ${ed.score ? `(${esc(ed.score)})` : ''}</div>`);
+                    });
+                }
+                if (!hidden.includes('achievements') && Array.isArray(p.achievements)) {
+                    p.achievements.filter(matches).forEach(ac => {
+                        blocks.push(`<div class="gh-dispatch-item" data-section="achievements"><strong>★ ${esc(ac.title || '')}</strong><br>${esc(ac.detail || '')}</div>`);
+                    });
+                }
+                if (blocks.length) dispatchList.innerHTML = blocks.join('');
+            }
+        };
     </script>
+    <script src="shared/hydrator.js"></script>
     <script src="shared/realm-switcher.js"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="arcade">
 
 <head>
     <meta charset="UTF-8">
@@ -1249,8 +1249,63 @@
             }
         });
     </script>
+    <script>
+        window.onProfileHydrated = function(p, theme, data) {
+            if (!p) return;
+            const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            const matches = (it) => !it || !Array.isArray(it.targetThemes) || !it.targetThemes.length || it.targetThemes.includes('all') || it.targetThemes.includes(theme);
+            const hidden = (data && data.themeConfigs && data.themeConfigs[theme] && Array.isArray(data.themeConfigs[theme].hiddenSections)) ? data.themeConfigs[theme].hiddenSections : [];
+
+            const story = document.getElementById('panel-story');
+            if (story) {
+                story.style.display = hidden.includes('identity') ? 'none' : '';
+                const eduHtml = (!hidden.includes('education') && Array.isArray(p.education))
+                    ? p.education.filter(matches).map(ed => `<p style="margin-top:8px;"><strong>${esc(ed.degree || '')}</strong> · ${esc(ed.institution || '')} (${esc(ed.period || '')})</p>`).join('')
+                    : '';
+                const body = story.querySelector('.panel-body, .story-text') || story;
+                if (body && body !== story) body.innerHTML = `<p>${esc(p.summary || '')}</p>${eduHtml}`;
+            }
+
+            const boss = document.getElementById('panel-boss');
+            if (boss) {
+                boss.style.display = hidden.includes('experience') ? 'none' : '';
+                if (!hidden.includes('experience') && Array.isArray(p.experience)) {
+                    const list = boss.querySelector('.panel-body, ul') || boss;
+                    if (list !== boss) {
+                        list.innerHTML = p.experience.filter(matches).map(ex => `<div style="margin-bottom:10px;"><strong>${esc(ex.role || '')}</strong> @ ${esc(ex.org || ex.company || '')} [${esc(ex.period || '')}]<br><span>${esc((ex.bullets && ex.bullets[0]) || ex.summary || '')}</span></div>`).join('');
+                    }
+                }
+            }
+
+            const projPanel = document.getElementById('panel-projects');
+            if (projPanel) {
+                projPanel.style.display = hidden.includes('projects') ? 'none' : '';
+                if (!hidden.includes('projects') && Array.isArray(p.projects)) {
+                    const grid = projPanel.querySelector('.projects-grid, .panel-body') || projPanel;
+                    if (grid !== projPanel) {
+                        grid.innerHTML = p.projects.filter(matches).map(pr => `<div style="margin-bottom:10px;"><strong>${esc(pr.title || '')}</strong> (${esc(pr.tech || '')})<br><span>${esc(pr.description || '')}</span></div>`).join('');
+                    }
+                }
+            }
+
+            const scores = document.getElementById('panel-scores');
+            if (scores) {
+                scores.style.display = (hidden.includes('achievements') && hidden.includes('skills')) ? 'none' : '';
+                const achHtml = (!hidden.includes('achievements') && Array.isArray(p.achievements))
+                    ? p.achievements.filter(matches).map(ac => `<div style="margin-bottom:6px;">★ <strong>${esc(ac.title || '')}</strong> — ${esc(ac.detail || '')}</div>`).join('')
+                    : '';
+                const stashed = new Set((Array.isArray(p.stashedSkills) ? p.stashedSkills : []).map(s => String(s).trim().toLowerCase()));
+                const skillsHtml = (!hidden.includes('skills') && Array.isArray(p.skillsList))
+                    ? `<div style="margin-top:8px;"><strong>ACTIVE STACK:</strong> ${p.skillsList.filter(s => s && !stashed.has(String(s).trim().toLowerCase())).map(s => esc(s)).join(' · ')}</div>`
+                    : '';
+                const body = scores.querySelector('.panel-body') || scores;
+                if (body !== scores && (achHtml || skillsHtml)) body.innerHTML = achHtml + skillsHtml;
+            }
+        };
+    </script>
     <!-- SPARSH Multiverse // Chameleon Realm Switcher (Option 3) -->
     <script src="../shared/appRegistry.js"></script>
+    <script src="../shared/hydrator.js"></script>
     <script src="../shared/realm-switcher.js"></script>
 </body>
 
