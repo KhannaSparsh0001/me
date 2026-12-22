@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="codex">
 
 <head>
     <meta charset="UTF-8">
@@ -1272,12 +1272,12 @@
 
                 <!-- ── VIEW 3: COMPLETED QUESTS (Full Campaign Chronicle) ── -->
                 <div class="tab-view-container" id="view-QUESTS">
-                    <div class="beveled-box">
+                    <div class="beveled-box" data-section="experience">
                         <div class="box-title-bar">
                             <span>QUEST CHRONICLE // EXPERIENCE &amp; EXPEDITIONS</span>
                             <span style="color: #4CD964;">ALL QUESTS VERIFIED</span>
                         </div>
-                        <div style="display: flex; flex-direction: column; gap: 10px; font-size: 0.62rem; line-height: 1.6;">
+                        <div data-profile-container="experience" style="display: flex; flex-direction: column; gap: 10px; font-size: 0.62rem; line-height: 1.6;">
                             
                             <div class="beveled-box">
                                 <div style="display: flex; justify-content: space-between;">
@@ -2007,13 +2007,14 @@
             if (!p) return;
             const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
             const md = (window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.renderRichMarkdown) ? window.SPARSH_HYDRATOR.renderRichMarkdown : esc;
-            // Find the Quest Chronicle section container if present
-            const chronicleHeading = Array.from(document.querySelectorAll('span, h2, h3')).find(el => /QUEST CHRONICLE/i.test(el.textContent || ''));
-            const questCard = chronicleHeading ? chronicleHeading.closest('.beveled-box, section, .panel, div') : null;
-            const questList = questCard && questCard.parentElement ? questCard.parentElement.querySelector('[data-profile-container="experience"]') : null;
-            if (questList && Array.isArray(p.experience) && p.experience.length) {
-                const matchingExp = p.experience.filter(exp => !exp.targetThemes || !exp.targetThemes.length || exp.targetThemes.includes('all') || exp.targetThemes.includes(theme));
-                questList.innerHTML = matchingExp.map(exp => {
+            const matches = (it) => !it || !Array.isArray(it.targetThemes) || !it.targetThemes.length || it.targetThemes.includes('all') || it.targetThemes.includes(theme);
+
+            const questList = document.querySelector('[data-profile-container="experience"]');
+            if (questList) {
+                const matchingExp = Array.isArray(p.experience) ? p.experience.filter(matches) : [];
+                const matchingEdu = Array.isArray(p.education) ? p.education.filter(matches) : [];
+                const matchingAch = Array.isArray(p.achievements) ? p.achievements.filter(matches) : [];
+                const expCards = matchingExp.map(exp => {
                     const orgLabel = exp.org || exp.company || '';
                     const bullets = Array.isArray(exp.bullets) && exp.bullets.length ? exp.bullets : (exp.summary ? [exp.summary] : []);
                     return `<div class="beveled-box" style="margin-bottom:8px;">
@@ -2021,7 +2022,18 @@
                         ${exp.period ? `<div style="color:var(--bezel-gold); font-size:0.6rem;">[${esc(exp.period)}]</div>` : ''}
                         <div style="color:#DDD; margin-top:4px; font-size:0.62rem;">${bullets.map(b => `• ${md(b, true)}`).join('<br>')}</div>
                     </div>`;
-                }).join('');
+                });
+                const eduCards = matchingEdu.map(ed => `<div class="beveled-box" style="margin-bottom:8px;">
+                    <div style="color:var(--gold-bright); font-weight:700;">📜 ${esc((ed.degree || '').toUpperCase())}</div>
+                    <div style="color:var(--bezel-gold); font-size:0.6rem;">[${esc(ed.institution || '')}${ed.period ? ` · ${esc(ed.period)}` : ''}]</div>
+                    ${ed.score ? `<div style="color:#DDD; margin-top:4px; font-size:0.62rem;">${esc(ed.score)}</div>` : ''}
+                </div>`);
+                const achCards = matchingAch.map(ac => `<div class="beveled-box" style="margin-bottom:8px;">
+                    <div style="color:var(--gold-bright); font-weight:700;">★ ${esc((ac.title || '').toUpperCase())}</div>
+                    <div style="color:#DDD; margin-top:4px; font-size:0.62rem;">${md(ac.detail || '', true)}</div>
+                </div>`);
+                const allCards = [...expCards, ...eduCards, ...achCards];
+                if (allCards.length) questList.innerHTML = allCards.join('');
             }
         };
     </script>

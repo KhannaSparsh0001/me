@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="fintech">
 
 <head>
     <meta charset="UTF-8">
@@ -88,7 +88,7 @@
     <main class="dashboard-shell">
 
         <!-- ROW 1 LEFT (7 cols): Executive Identity & Equity Curve -->
-        <section id="overview" class="panel panel-live span-7 reveal">
+        <section id="overview" class="panel panel-live span-7 reveal" data-section="identity">
             <div class="panel-header">
                 <div class="panel-title"><span>●</span> EXECUTIVE TERMINAL // PROFILE</div>
                 <span class="panel-meta">ID: SK-2209 · GNDU</span>
@@ -172,7 +172,7 @@
         </aside>
 
         <!-- ROW 2 LEFT (4 cols): Asset Allocation / Stack Matrix -->
-        <section id="allocation" class="panel panel-cyan span-4 reveal">
+        <section id="allocation" class="panel panel-cyan span-4 reveal" data-section="skills">
             <div class="panel-header">
                 <div class="panel-title cyan">PORTFOLIO ALLOCATION</div>
                 <span class="panel-meta">4 SECTORS</span>
@@ -249,7 +249,7 @@
         </section>
 
         <!-- ROW 2 RIGHT (8 cols): Active Positions / Project Orderbook -->
-        <section id="orderbook" class="panel span-8 reveal">
+        <section id="orderbook" class="panel span-8 reveal" data-section="projects">
             <div class="panel-header">
                 <div class="panel-title">ACTIVE POSITIONS // PROJECTS</div>
                 <div class="filter-tabs" role="tablist" aria-label="Filter projects">
@@ -468,7 +468,7 @@
         </section>
 
         <!-- ROW 3 LEFT (7 cols): Execution Ledger (Experience & Education) -->
-        <section id="ledger" class="panel span-7 reveal">
+        <section id="ledger" class="panel span-7 reveal" data-section="experience">
             <div class="panel-header">
                 <div class="panel-title">EXECUTION LEDGER // EXPERIENCE</div>
                 <span class="panel-meta">CANDLESTICK LOG</span>
@@ -518,7 +518,7 @@
         </section>
 
         <!-- ROW 3 RIGHT (5 cols): Credentials & Comms -->
-        <section id="comms" class="panel span-5 reveal">
+        <section id="comms" class="panel span-5 reveal" data-section="achievements">
             <div class="panel-header">
                 <div class="panel-title cyan">CERTIFICATIONS &amp; COMMS</div>
                 <span class="panel-meta">MS ID: SparshKhanna-2209</span>
@@ -654,31 +654,54 @@
         };
 
         window.onProfileHydrated = function(p, theme) {
+            const matches = (it) => !it || !Array.isArray(it.targetThemes) || !it.targetThemes.length || it.targetThemes.includes('all') || it.targetThemes.includes(theme);
+            const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            const md = (window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.renderRichMarkdown) ? window.SPARSH_HYDRATOR.renderRichMarkdown : esc;
+
             const allBtn = document.querySelector('.filter-btn[data-filter="all"]');
             if (allBtn && Array.isArray(p.projects)) {
                 allBtn.textContent = `ALL (${document.querySelectorAll('.order-card').length})`;
             }
+
+            // Sync ticker skills from profile.json (respecting stashedSkills)
+            const tickerGroups = document.querySelectorAll('.ticker-track .ticker-group');
+            if (tickerGroups.length && Array.isArray(p.skillsList) && p.skillsList.length) {
+                const stashed = new Set((Array.isArray(p.stashedSkills) ? p.stashedSkills : []).map(s => String(s).trim().toLowerCase()));
+                const active = p.skillsList.filter(s => s && !stashed.has(String(s).trim().toLowerCase()));
+                if (active.length) {
+                    const itemsHtml = active.map(s => `<span class="ticker-item"><strong>${esc(s.toUpperCase())}</strong> <span class="up">▲ ACTIVE</span></span>`).join('');
+                    tickerGroups.forEach(g => { g.innerHTML = itemsHtml; });
+                }
+            }
+
             const candleList = document.querySelector('#ledger .candle-list');
-            if (candleList && p && Array.isArray(p.experience) && p.experience.length) {
-                const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-                const md = (window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.renderRichMarkdown) ? window.SPARSH_HYDRATOR.renderRichMarkdown : esc;
-                const matchingExp = p.experience.filter(exp => !exp.targetThemes || !exp.targetThemes.length || exp.targetThemes.includes('all') || exp.targetThemes.includes(theme));
-                if (matchingExp.length) {
-                    candleList.innerHTML = matchingExp.map(exp => {
-                        const orgLabel = exp.org || exp.company || '';
-                        const bullets = Array.isArray(exp.bullets) && exp.bullets.length ? exp.bullets : (exp.summary ? [exp.summary] : []);
-                        const linksHtml = Array.isArray(exp.links) && exp.links.length
-                            ? `<div style="margin-top: 6px; display:flex; flex-wrap:wrap; gap:10px;">${exp.links.filter(l => l && l.url).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener" style="color: var(--neon-cyan); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">↗ ${esc(l.label || 'Document')}</a>`).join('')}</div>`
-                            : '';
-                        return `<li>
-                            <div class="ledger-row">
-                                <strong>${esc(exp.role || '')}${orgLabel ? ` — ${esc(orgLabel)}` : ''}</strong>
-                                <span class="ledger-date">${esc((exp.period || '').toUpperCase())}</span>
-                            </div>
-                            ${bullets.map(b => md(b, true)).join(' ')}
-                            ${linksHtml}
-                        </li>`;
-                    }).join('');
+            if (candleList && p) {
+                const matchingExp = Array.isArray(p.experience) ? p.experience.filter(matches) : [];
+                const matchingEdu = Array.isArray(p.education) ? p.education.filter(matches) : [];
+                const expItems = matchingExp.map(exp => {
+                    const orgLabel = exp.org || exp.company || '';
+                    const bullets = Array.isArray(exp.bullets) && exp.bullets.length ? exp.bullets : (exp.summary ? [exp.summary] : []);
+                    const linksHtml = Array.isArray(exp.links) && exp.links.length
+                        ? `<div style="margin-top: 6px; display:flex; flex-wrap:wrap; gap:10px;">${exp.links.filter(l => l && l.url).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener" style="color: var(--neon-cyan); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">↗ ${esc(l.label || 'Document')}</a>`).join('')}</div>`
+                        : '';
+                    return `<li>
+                        <div class="ledger-row">
+                            <strong>${esc(exp.role || '')}${orgLabel ? ` — ${esc(orgLabel)}` : ''}</strong>
+                            <span class="ledger-date">${esc((exp.period || '').toUpperCase())}</span>
+                        </div>
+                        ${bullets.map(b => md(b, true)).join(' ')}
+                        ${linksHtml}
+                    </li>`;
+                });
+                const eduItems = matchingEdu.map(ed => `<li>
+                    <div class="ledger-row">
+                        <strong>${esc(ed.degree || '')}${ed.institution ? ` — ${esc(ed.institution)}` : ''}</strong>
+                        <span class="ledger-date">${esc((ed.period || '').toUpperCase())}</span>
+                    </div>
+                    ${ed.score ? esc(ed.score) : ''}
+                </li>`);
+                if (expItems.length || eduItems.length) {
+                    candleList.innerHTML = [...expItems, ...eduItems].join('');
                 }
             }
         };

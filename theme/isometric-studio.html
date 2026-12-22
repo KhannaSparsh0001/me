@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="studio">
 
 <head>
     <meta charset="UTF-8">
@@ -1115,7 +1115,7 @@
             }
         };
 
-        window.onProfileHydrated = function(p, theme) {
+        window.onProfileHydrated = function(p, theme, data) {
             const nb = document.getElementById('node-body');
             if (nb && typeof nodeData !== 'undefined' && nodeData && nodeData[1]) {
                 nodeData[1].body = nb.innerHTML;
@@ -1123,11 +1123,21 @@
             if (!p || typeof nodeData === 'undefined' || !nodeData) return;
             const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
             const md = (window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.renderRichMarkdown) ? window.SPARSH_HYDRATOR.renderRichMarkdown : esc;
+            const matches = (it) => !it || !Array.isArray(it.targetThemes) || !it.targetThemes.length || it.targetThemes.includes('all') || it.targetThemes.includes(theme);
+            const hiddenSecs = (data && data.themeConfigs && data.themeConfigs[theme] && Array.isArray(data.themeConfigs[theme].hiddenSections))
+                ? data.themeConfigs[theme].hiddenSections : [];
+
+            const navMap = { 1: 'projects', 2: 'experience', 3: 'skills', 4: 'identity' };
+            Object.keys(navMap).forEach(k => {
+                const btn = document.getElementById(`hud-nav-${k}`);
+                if (btn) btn.style.display = hiddenSecs.includes(navMap[k]) ? 'none' : '';
+            });
 
             if (nodeData[2] && Array.isArray(p.experience) && p.experience.length) {
-                const matchingExp = p.experience.filter(exp => !exp.targetThemes || !exp.targetThemes.length || exp.targetThemes.includes('all') || exp.targetThemes.includes(theme));
-                if (matchingExp.length) {
-                    nodeData[2].body = matchingExp.map(exp => {
+                const matchingExp = p.experience.filter(matches);
+                const matchingEdu = Array.isArray(p.education) ? p.education.filter(matches) : [];
+                if (matchingExp.length || matchingEdu.length) {
+                    const expHtml = matchingExp.map(exp => {
                         const orgLabel = exp.org || exp.company || '';
                         const bullets = Array.isArray(exp.bullets) && exp.bullets.length ? exp.bullets : (exp.summary ? [exp.summary] : []);
                         const linksHtml = Array.isArray(exp.links) && exp.links.length
@@ -1139,7 +1149,13 @@
                             <div class="card-desc">${bullets.map(b => `• ${md(b, true)}`).join('<br>')}</div>
                             ${linksHtml}
                         </div>`;
-                    }).join('');
+                    });
+                    const eduHtml = matchingEdu.map(ed => `<div class="content-card">
+                        <div class="card-title">${esc(ed.degree || '')}</div>
+                        <div style="font-size:0.65rem; color:var(--lamp-amber); margin-bottom:4px;">${esc(ed.institution || '')}${ed.period ? ` · ${esc(ed.period)}` : ''}</div>
+                        ${ed.score ? `<div class="card-desc">${esc(ed.score)}</div>` : ''}
+                    </div>`);
+                    nodeData[2].body = [...expHtml, ...eduHtml].join('');
                 }
             }
 
@@ -1149,6 +1165,14 @@
                 if (active.length) {
                     nodeData[3].body = `<div class="content-card"><div class="card-title">ACTIVE STACK (${active.length})</div><div class="badge-cloud" style="margin-top:8px;">${active.map(s => `<span class="tech-badge">${esc(s)}</span>`).join('')}</div></div>`;
                 }
+            }
+
+            if (nodeData[4]) {
+                const achList = Array.isArray(p.achievements) ? p.achievements.filter(matches) : [];
+                const extraLinks = (p.contact && Array.isArray(p.contact.extraLinks)) ? p.contact.extraLinks.filter(l => l && l.url && matches(l)) : [];
+                const achHtml = achList.map(ac => `<div class="content-card"><div class="card-title">🏆 ${esc(ac.title || '')}</div><div class="card-desc">${md(ac.detail || '', true)}</div></div>`).join('');
+                const contactHtml = p.contact ? `<div class="content-card"><div class="card-title">${esc(p.name || 'Sparsh Khanna')} · ${esc(p.title || '')}</div><div class="card-desc">${esc(p.summary || '')}</div><div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:8px;">${p.contact.email ? `<a href="mailto:${esc(p.contact.email)}" style="color:var(--lamp-cyan); font-size:0.65rem;">Email</a>` : ''}${p.contact.github ? `<a href="${esc(p.contact.github)}" target="_blank" style="color:var(--lamp-cyan); font-size:0.65rem;">GitHub</a>` : ''}${p.contact.linkedin ? `<a href="${esc(p.contact.linkedin)}" target="_blank" style="color:var(--lamp-cyan); font-size:0.65rem;">LinkedIn</a>` : ''}${extraLinks.map(l => `<a href="${esc(l.url)}" target="_blank" style="color:var(--lamp-amber); font-size:0.65rem;">${esc(l.label || 'Link')}</a>`).join('')}</div></div>` : '';
+                if (contactHtml || achHtml) nodeData[4].body = contactHtml + achHtml;
             }
         };
     </script>

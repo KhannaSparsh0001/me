@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="space">
 
 <head>
     <meta charset="UTF-8">
@@ -49,7 +49,7 @@
             </header>
 
         <!-- ── Hero ── -->
-        <section id="about" class="hero-cosmos reveal">
+        <section id="about" class="hero-cosmos reveal" data-section="identity">
             <div class="eclipse-avatar">
                 <div class="eclipse-corona"></div>
                 <div class="eclipse-ring"></div>
@@ -92,7 +92,7 @@
         </div>
 
         <!-- ── 01 // Capabilities ── -->
-        <section id="skills" class="reveal">
+        <section id="skills" class="reveal" data-section="skills">
             <div class="section-kicker">01 // Telemetry &amp; Capabilities</div>
             <h2 class="section-heading">Technical Stack</h2>
             <div class="capabilities-grid">
@@ -147,7 +147,7 @@
         </section>
 
         <!-- ── 02 // Mission Catalog (All 9 Projects) ── -->
-        <section id="projects" class="reveal">
+        <section id="projects" class="reveal" data-section="projects">
             <div class="section-kicker">02 // Mission Catalog</div>
             <h2 class="section-heading">Orbiting Projects</h2>
             <div class="missions-grid">
@@ -289,7 +289,7 @@
         </section>
 
         <!-- ── 03 // Flight Log & Education ── -->
-        <section id="experience" class="reveal">
+        <section id="experience" class="reveal" data-section="experience">
             <div class="section-kicker">03 // Flight Log &amp; Education</div>
             <h2 class="section-heading">Service Record</h2>
             <div class="cosmic-card">
@@ -629,23 +629,36 @@
             }
 
             const flightLog = document.querySelector('#experience .flight-log');
-            if (flightLog && Array.isArray(p.experience) && p.experience.length) {
-                const matchingExp = p.experience.filter(exp => !exp.targetThemes || !exp.targetThemes.length || exp.targetThemes.includes('all') || exp.targetThemes.includes(theme));
-                if (matchingExp.length) {
-                    flightLog.innerHTML = matchingExp.map(exp => {
-                        const orgLabel = exp.org || exp.company || '';
-                        const bullets = Array.isArray(exp.bullets) && exp.bullets.length ? exp.bullets : (exp.summary ? [exp.summary] : []);
-                        const linksHtml = Array.isArray(exp.links) && exp.links.length
-                            ? `<div style="margin-top: 8px; display:flex; flex-wrap:wrap; gap:12px;">${exp.links.filter(l => l && l.url).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener" style="color: var(--starlight); text-decoration: none; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 4px; border-bottom: 1px dashed rgba(255,255,255,0.4);">↗ ${esc(l.label || 'Document')}</a>`).join('')}</div>`
-                            : '';
-                        return `<div class="flight-entry">
-                            <div class="flight-role">${esc(exp.role || '')}${orgLabel ? ` — ${esc(orgLabel)}` : ''}</div>
-                            <div class="flight-period">${esc((exp.period || '').toUpperCase())}</div>
-                            <p class="flight-notes">${bullets.map(b => md(b, true)).join(' ')}</p>
-                            ${linksHtml}
-                        </div>`;
-                    }).join('');
-                }
+            const matches = (it) => !it || !Array.isArray(it.targetThemes) || !it.targetThemes.length || it.targetThemes.includes('all') || it.targetThemes.includes(theme);
+            if (flightLog) {
+                const matchingExp = Array.isArray(p.experience) ? p.experience.filter(matches) : [];
+                const matchingEdu = Array.isArray(p.education) ? p.education.filter(matches) : [];
+                const matchingAch = Array.isArray(p.achievements) ? p.achievements.filter(matches) : [];
+                const expEntries = matchingExp.map(exp => {
+                    const orgLabel = exp.org || exp.company || '';
+                    const bullets = Array.isArray(exp.bullets) && exp.bullets.length ? exp.bullets : (exp.summary ? [exp.summary] : []);
+                    const linksHtml = Array.isArray(exp.links) && exp.links.length
+                        ? `<div style="margin-top: 8px; display:flex; flex-wrap:wrap; gap:12px;">${exp.links.filter(l => l && l.url).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener" style="color: var(--starlight); text-decoration: none; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 4px; border-bottom: 1px dashed rgba(255,255,255,0.4);">↗ ${esc(l.label || 'Document')}</a>`).join('')}</div>`
+                        : '';
+                    return `<div class="flight-entry">
+                        <div class="flight-role">${esc(exp.role || '')}${orgLabel ? ` — ${esc(orgLabel)}` : ''}</div>
+                        <div class="flight-period">${esc((exp.period || '').toUpperCase())}</div>
+                        <p class="flight-notes">${bullets.map(b => md(b, true)).join(' ')}</p>
+                        ${linksHtml}
+                    </div>`;
+                });
+                const eduEntries = matchingEdu.map(ed => `<div class="flight-entry">
+                    <div class="flight-role">${esc(ed.degree || '')}${ed.institution ? ` — ${esc(ed.institution)}` : ''}</div>
+                    <div class="flight-period">${esc((ed.period || '').toUpperCase())}</div>
+                    <p class="flight-notes">${ed.score ? esc(ed.score) : ''}</p>
+                </div>`);
+                const achEntries = matchingAch.map(ac => `<div class="flight-entry">
+                    <div class="flight-role">✦ ${esc(ac.title || '')}</div>
+                    ${ac.year ? `<div class="flight-period">${esc(ac.year)}</div>` : ''}
+                    <p class="flight-notes">${md(ac.detail || '', true)}</p>
+                </div>`);
+                const allEntries = [...expEntries, ...eduEntries, ...achEntries];
+                if (allEntries.length) flightLog.innerHTML = allEntries.join('');
             }
         };
     </script>
