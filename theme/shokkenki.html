@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="shokkenki">
 
 <head>
     <meta charset="UTF-8">
@@ -1083,11 +1083,35 @@
             // If button 6 (Download), automatically trigger resume download in new tab
             if (id === 6) {
                 setTimeout(() => {
-                    window.open('docs/Sparsh_khanna_Resume_gndu-18.pdf', '_blank');
+                    window.open('../resume.html', '_blank');
                 }, 400);
             }
         }
+
+        window.onProfileHydrated = function(p, theme, data) {
+            if (!p) return;
+            const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            const matches = (it) => !it || !Array.isArray(it.targetThemes) || !it.targetThemes.length || it.targetThemes.includes('all') || it.targetThemes.includes(theme);
+            const hidden = (data && data.themeConfigs && data.themeConfigs[theme] && Array.isArray(data.themeConfigs[theme].hiddenSections)) ? data.themeConfigs[theme].hiddenSections : [];
+
+            const rc = document.getElementById('receipt-content');
+            if (rc && !rc.dataset.hydratedOnce) {
+                rc.dataset.hydratedOnce = '1';
+                const expRows = (!hidden.includes('experience') && Array.isArray(p.experience))
+                    ? p.experience.filter(matches).map(ex => `<div style="margin-bottom:4px;">• <strong>${esc(ex.role || '')}</strong> (${esc(ex.org || ex.company || '')})</div>`).join('') : '';
+                const projRows = (!hidden.includes('projects') && Array.isArray(p.projects))
+                    ? p.projects.filter(matches).slice(0, 4).map(pr => `<div style="margin-bottom:4px;">• <strong>${esc(pr.title || '')}</strong></div>`).join('') : '';
+                if (expRows || projRows) {
+                    rc.innerHTML = `<div style="font-size:11px; line-height:1.45;">
+                        ${!hidden.includes('identity') ? `<div style="font-weight:bold; margin-bottom:6px;">${esc((p.name || '').toUpperCase())} // ${esc(p.title || '')}</div>` : ''}
+                        ${expRows ? `<div style="margin-bottom:6px;"><strong>EXPERIENCE:</strong>${expRows}</div>` : ''}
+                        ${projRows ? `<div><strong>PROJECTS:</strong>${projRows}</div>` : ''}
+                    </div>`;
+                }
+            }
+        };
     </script>
+    <script src="../shared/hydrator.js"></script>
     <!-- SPARSH Multiverse // Chameleon Realm Switcher (Option 3) -->
     <script src="../shared/realm-switcher.js"></script>
 </body>

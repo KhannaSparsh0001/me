@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="blueprint_pcb">
 
 <head>
     <meta charset="UTF-8">
@@ -1099,7 +1099,38 @@
         window.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') closeComponentModal();
         });
+
+        window.onProfileHydrated = function(p, theme, data) {
+            if (!p) return;
+            const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            const matches = (it) => !it || !Array.isArray(it.targetThemes) || !it.targetThemes.length || it.targetThemes.includes('all') || it.targetThemes.includes(theme);
+            const hidden = (data && data.themeConfigs && data.themeConfigs[theme] && Array.isArray(data.themeConfigs[theme].hiddenSections)) ? data.themeConfigs[theme].hiddenSections : [];
+
+            const mcu = document.getElementById('mcu-card');
+            if (mcu) {
+                mcu.style.display = hidden.includes('identity') ? 'none' : '';
+                const nameEl = mcu.querySelector('.ic-title, h1, h2');
+                if (nameEl && p.name) nameEl.textContent = p.name.toUpperCase();
+            }
+            const karma = document.getElementById('ic-karma');
+            if (karma) {
+                karma.style.display = (hidden.includes('experience') && hidden.includes('education')) ? 'none' : '';
+                const list = karma.querySelector('.ic-body, ul') || karma;
+                if (list !== karma) {
+                    const expRows = (!hidden.includes('experience') && Array.isArray(p.experience))
+                        ? p.experience.filter(matches).map(ex => `<div style="margin-bottom:6px;"><strong>${esc(ex.role || '')}</strong> · ${esc(ex.org || ex.company || '')} (${esc(ex.period || '')})</div>`) : [];
+                    const eduRows = (!hidden.includes('education') && Array.isArray(p.education))
+                        ? p.education.filter(matches).map(ed => `<div style="margin-bottom:4px;">${esc(ed.degree || '')} · ${esc(ed.institution || '')}</div>`) : [];
+                    if (expRows.length || eduRows.length) list.innerHTML = [...expRows, ...eduRows].join('');
+                }
+            }
+            const creations = document.getElementById('ic-creations-main');
+            if (creations) creations.style.display = hidden.includes('projects') ? 'none' : '';
+            const acq = document.getElementById('ic-acquisitions');
+            if (acq) acq.style.display = hidden.includes('achievements') ? 'none' : '';
+        };
     </script>
+    <script src="../shared/hydrator.js"></script>
     <!-- SPARSH Multiverse // Chameleon Realm Switcher (Option 3) -->
     <script src="../shared/realm-switcher.js"></script>
 </body>

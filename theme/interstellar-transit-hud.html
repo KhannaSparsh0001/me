@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="interstellar_transit_hud">
 
 <head>
     <meta charset="UTF-8">
@@ -1712,7 +1712,19 @@
             playSound('chirp');
             appendTerminal(`query stack [${name}]: active in flight architecture`);
         }
+
+        window.onProfileHydrated = function(p, theme, data) {
+            if (!p) return;
+            const hidden = (data && data.themeConfigs && data.themeConfigs[theme] && Array.isArray(data.themeConfigs[theme].hiddenSections)) ? data.themeConfigs[theme].hiddenSections : [];
+            const crew = document.getElementById('screen-crew-data');
+            if (crew) crew.style.display = hidden.includes('identity') ? 'none' : '';
+            const sys = document.getElementById('screen-systems');
+            if (sys) sys.style.display = hidden.includes('skills') ? 'none' : '';
+            const stage = document.getElementById('trajectory-stage');
+            if (stage) stage.style.display = hidden.includes('projects') ? 'none' : '';
+        };
     </script>
+    <script src="../shared/hydrator.js"></script>
     <!-- SPARSH Multiverse // Chameleon Realm Switcher (Option 3) -->
     <script src="../shared/realm-switcher.js"></script>
 </body>

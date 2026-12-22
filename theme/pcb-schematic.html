@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="pcb_schematic">
 
 <head>
     <meta charset="UTF-8">
@@ -1360,7 +1360,27 @@
                 switchEdaTab('schematic');
             }
         });
+
+        window.onProfileHydrated = function(p, theme, data) {
+            if (!p) return;
+            const hidden = (data && data.themeConfigs && data.themeConfigs[theme] && Array.isArray(data.themeConfigs[theme].hiddenSections)) ? data.themeConfigs[theme].hiddenSections : [];
+            const mcu = document.getElementById('node-mcu');
+            if (mcu) {
+                mcu.style.display = hidden.includes('identity') ? 'none' : '';
+                const label = mcu.querySelector('.ic-title, h1, h2');
+                if (label && p.name) label.textContent = p.name.toUpperCase();
+            }
+            const ic1 = document.getElementById('ic-1');
+            if (ic1) ic1.style.display = hidden.includes('experience') ? 'none' : '';
+            const ic2 = document.getElementById('ic-2');
+            if (ic2) ic2.style.display = hidden.includes('projects') ? 'none' : '';
+            const ic3 = document.getElementById('ic-3');
+            if (ic3) ic3.style.display = hidden.includes('achievements') ? 'none' : '';
+            const bus = document.getElementById('power-bus');
+            if (bus) bus.style.display = hidden.includes('skills') ? 'none' : '';
+        };
     </script>
+    <script src="../shared/hydrator.js"></script>
     <!-- SPARSH Multiverse // Chameleon Realm Switcher (Option 3) -->
     <script src="../shared/realm-switcher.js"></script>
 </body>
