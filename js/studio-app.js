@@ -1320,13 +1320,16 @@
             if (!state.themeConfigs) state.themeConfigs = {};
             if (!state.themeConfigs[themeId]) {
                 state.themeConfigs[themeId] = {
-                    sectionOrder: ['identity', 'experience', 'projects', 'skills'],
+                    sectionOrder: ['identity', 'experience', 'projects', 'skills', 'education', 'achievements'],
                     hiddenSections: []
                 };
             }
 
             const config = state.themeConfigs[themeId];
-            const order = config.sectionOrder || ['identity', 'experience', 'projects', 'skills'];
+            const order = config.sectionOrder || ['identity', 'experience', 'projects', 'skills', 'education', 'achievements'];
+            ['education', 'achievements'].forEach(coreSec => {
+                if (!order.includes(coreSec)) order.push(coreSec);
+            });
             const hidden = config.hiddenSections || [];
             const secInfo = themeSectionsMap[themeId] || { sections: [], missing: [] };
 
@@ -1342,7 +1345,7 @@
             // Populate always-visible Core Section Add Panel
             const addPanel = document.getElementById('core-section-add-panel');
             if (addPanel) {
-                const coreList = ['identity', 'experience', 'projects', 'skills'];
+                const coreList = ['identity', 'experience', 'projects', 'skills', 'education', 'achievements'];
                 addPanel.innerHTML = `<span style="font-size:12px; font-weight:700; color:#334155; margin-right:4px;">Core Sections:</span>` +
                     coreList.map(sec => {
                         const present = secInfo.sections.includes(sec);
@@ -1357,7 +1360,9 @@
                 identity: { label: 'Candidate Identity & Summary', icon: 'badge', color: '#0b57d0' },
                 experience: { label: 'Work Experience & Leadership', icon: 'work', color: '#137333' },
                 projects: { label: 'Portfolio Technical Projects', icon: 'rocket_launch', color: '#ea580c' },
-                skills: { label: 'Core Skills & Competencies', icon: 'psychology', color: '#7c3aed' }
+                skills: { label: 'Core Skills & Competencies', icon: 'psychology', color: '#7c3aed' },
+                education: { label: 'Education & Academic Degrees', icon: 'school', color: '#0284c7' },
+                achievements: { label: 'Honors, Hackathons & Certifications', icon: 'emoji_events', color: '#b45309' }
             };
             customSecs.forEach(cs => {
                 if (cs && cs.id) {
@@ -2868,10 +2873,25 @@
             if (typeof renderProjects === 'function') renderProjects();
         }
 
+        let singleThemePreviewMode = 'buffer';
+
+        function setSingleThemePreviewMode(mode, btn) {
+            singleThemePreviewMode = mode === 'live' ? 'live' : 'buffer';
+            document.querySelectorAll('.ste-mode-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            refreshSingleThemePreview();
+        }
+
         function refreshSingleThemePreview() {
             const frame = document.getElementById('ste-preview-frame');
             if (!frame) return;
-            frame.srcdoc = singleThemeEditorState.html || '';
+            if (singleThemePreviewMode === 'live' && singleThemeEditorState.file) {
+                frame.removeAttribute('srcdoc');
+                frame.src = `${singleThemeEditorState.file}?preview=studio&t=${Date.now()}`;
+            } else {
+                frame.removeAttribute('src');
+                frame.srcdoc = singleThemeEditorState.html || '';
+            }
         }
 
         function setSingleThemeViewport(vp, btn) {

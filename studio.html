@@ -609,7 +609,13 @@
                         <div class="ste-preview-pane">
                             <div class="ste-preview-bar">
                                 <span style="font-size:12px; font-weight:700; color:#334155;">Live Theme Preview</span>
-                                <div style="display:flex; gap:6px;">
+                                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                    <button type="button" class="m3-btn m3-btn-outlined ste-mode-btn active"
+                                        data-mode="buffer" onclick="setSingleThemePreviewMode('buffer', this)"
+                                        style="padding:3px 10px; font-size:11px;">Draft HTML</button>
+                                    <button type="button" class="m3-btn m3-btn-outlined ste-mode-btn"
+                                        data-mode="live" onclick="setSingleThemePreviewMode('live', this)"
+                                        style="padding:3px 10px; font-size:11px;" title="Loads real URL with live data/profile.json hydration">Live Hydrated</button>
                                     <button type="button" class="m3-btn m3-btn-outlined ste-vp-btn active"
                                         data-vp="desktop" onclick="setSingleThemeViewport('desktop', this)"
                                         style="padding:3px 10px; font-size:11px;">Desktop</button>

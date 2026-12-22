@@ -385,34 +385,51 @@ function generateTargetedResumeHtml(data) {
 
             <section class="resume-section" aria-labelledby="sec-experience">
                 <h2 id="sec-experience" class="section-title">Experience &amp; Leadership</h2>
-                <article class="experience-item">
+                ${(() => {
+                    let profileJson = {};
+                    try {
+                        if (fs.existsSync(PROFILE_PATH)) {
+                            profileJson = (JSON.parse(fs.readFileSync(PROFILE_PATH, 'utf8')) || {}).profile || {};
+                        }
+                    } catch (_) { }
+                    const expList = Array.isArray(data.experience) ? data.experience : (Array.isArray(profileJson.experience) ? profileJson.experience : []);
+                    const eduList = Array.isArray(data.education) ? data.education : (Array.isArray(profileJson.education) ? profileJson.education : []);
+                    const achList = Array.isArray(data.achievements) ? data.achievements : (Array.isArray(profileJson.achievements) ? profileJson.achievements : []);
+                    const expHtml = expList.map(ex => {
+                        const org = ex.org || ex.company || '';
+                        const bullets = Array.isArray(ex.bullets) && ex.bullets.length ? ex.bullets : (ex.summary ? [ex.summary] : []);
+                        const linksLine = Array.isArray(ex.links) && ex.links.length
+                            ? `<li><strong>Links:</strong> ${ex.links.filter(l => l && l.url).map(l => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener">${escapeHtml(l.label || 'Document')}</a>`).join(' &bull; ')}</li>`
+                            : '';
+                        return `<article class="experience-item">
                     <div class="item-header">
                         <div class="item-role-org">
-                            <h3 class="item-role">Generative AI Intern</h3>
-                            <span class="item-org">PG Tech Solutions</span>
+                            <h3 class="item-role">${escapeHtml(ex.role || '')}</h3>
+                            ${org ? `<span class="item-org">${escapeHtml(org)}</span>` : ''}
                         </div>
-                        <span class="item-date">Nov 2025 &ndash; Present</span>
+                        <span class="item-date">${escapeHtml(ex.period || '')}</span>
                     </div>
                     <ul class="bullet-list">
-                        <li>Architecting production-grade Generative AI workflows with LangGraph and stateful RAG pipelines.</li>
-                        <li>Integrating pgvector with Supabase and FastAPI backends for vector similarity search.</li>
+                        ${bullets.map(b => `<li>${renderRichMarkdown(b, true)}</li>`).join('\n                        ')}
+                        ${linksLine}
                     </ul>
-                </article>
-
-                <article class="experience-item">
-                    <div class="item-header">
-                        <div class="item-role-org">
-                            <h3 class="item-role">Placement Head</h3>
-                            <span class="item-org">Electronics Forum, Guru Nanak Dev University</span>
-                        </div>
-                        <span class="item-date">Apr 2024 &ndash; Present</span>
-                    </div>
-                    <ul class="bullet-list">
-                        <li>Boosted placement drive throughput by <strong>200%</strong> across 10+ recruitment drives (TCS, KPMG, Nagarro).</li>
-                        <li>Awarded an official <a href="${escapeHtml(contact.lor)}" target="_blank" rel="noopener"><strong>Letter of Recommendation (LOR)</strong></a> from the University Placement Office.</li>
-                    </ul>
-                </article>
+                </article>`;
+                    }).join('\n');
+                    return expHtml;
+                })()}
             </section>
+            ${(() => {
+                let profileJson = {};
+                try {
+                    if (fs.existsSync(PROFILE_PATH)) {
+                        profileJson = (JSON.parse(fs.readFileSync(PROFILE_PATH, 'utf8')) || {}).profile || {};
+                    }
+                } catch (_) { }
+                const eduList = Array.isArray(data.education) ? data.education : (Array.isArray(profileJson.education) ? profileJson.education : []);
+                const achList = Array.isArray(data.achievements) ? data.achievements : (Array.isArray(profileJson.achievements) ? profileJson.achievements : []);
+                if (!eduList.length && !achList.length) return '';
+                return `<section class="resume-section" aria-labelledby="sec-education"><h2 id="sec-education" class="section-title">Education &amp; Honors</h2>${eduList.map(ed => `<article class="education-item"><div class="item-header"><div class="item-role-org"><h3 class="item-role">${escapeHtml(ed.degree || '')}</h3><span class="item-org">${escapeHtml(ed.institution || '')}</span></div><span class="item-date">${escapeHtml(ed.period || '')}</span></div>${ed.score ? `<p class="edu-details">${escapeHtml(ed.score)}</p>` : ''}</article>`).join('')}${achList.length ? `<div class="honors-block"><h4 class="honors-subtitle">Honors &amp; Certifications</h4><ul class="bullet-list">${achList.map(ac => `<li><strong>${escapeHtml(ac.title || '')}:</strong> ${renderRichMarkdown(ac.detail || '', true)}</li>`).join('')}</ul></div>` : ''}</section>`;
+            })()}
 
         </main>
     </div>
@@ -595,23 +612,13 @@ function injectThemeSection(themeId, rawSection, customTitle = '') {
         sectionMarkup = `\n        <section class="theme-section-block" data-section="${section}" id="sec-${section}">\n            <h3 class="section-title">${title}</h3>\n            <div data-profile-container="${containerAttr}"></div>\n        </section>\n`;
     }
 
-    if (html.includes('<div class="nav-links">')) {
+    const STUDIO_MARKER = '<!-- STUDIO:SECTIONS -->';
+    if (html.includes(STUDIO_MARKER)) {
+        html = html.replace(STUDIO_MARKER, `${sectionMarkup}\n    ${STUDIO_MARKER}`);
+    } else if (html.includes('<div class="nav-links">') && info.file === 'theme/false-theme.html') {
         html = html.replace('<div class="nav-links">', `${sectionMarkup}        <div class="nav-links">`);
-    } else if (html.includes('</main>')) {
-        html = html.replace('</main>', `${sectionMarkup}    </main>`);
     } else {
-        // Never inject markup inside <head> — only search for <script> or </body> inside the body
-        const bodyMatch = html.match(/<body[^>]*>/i);
-        const searchFrom = bodyMatch ? (bodyMatch.index + bodyMatch[0].length) : 0;
-        const bodyScriptIdx = html.toLowerCase().indexOf('<script', searchFrom);
-        const bodyCloseIdx = html.toLowerCase().lastIndexOf('</body>');
-        if (bodyScriptIdx !== -1 && (bodyCloseIdx === -1 || bodyScriptIdx < bodyCloseIdx)) {
-            html = html.slice(0, bodyScriptIdx) + sectionMarkup + html.slice(bodyScriptIdx);
-        } else if (bodyCloseIdx !== -1) {
-            html = html.slice(0, bodyCloseIdx) + sectionMarkup + html.slice(bodyCloseIdx);
-        } else {
-            html += sectionMarkup;
-        }
+        throw new Error(`Theme '${info.file}' has no ${STUDIO_MARKER} marker. Refusing blind HTML injection to keep layout safe.`);
     }
 
     fs.writeFileSync(filePath, html, 'utf8');

@@ -28,18 +28,20 @@ Whenever creating or modifying a theme in this repository, follow every rule bel
 Every theme must stay in sync with `data/profile.json` using one of two patterns:
 - **Pattern A — Declarative DOM Themes:**
   - Identity fields: `data-profile="name"`, `title`, `tagline`, `location`, `summary`, `email`, `github`, `linkedin`, `lor`.
-  - Dynamic containers: `data-profile-container="projects"`, `experience`, `skills`, `extra-links`.
-  - Section reordering/visibility: `data-section="identity"`, `experience`, `projects`, `skills`.
+  - Dynamic containers: `data-profile-container="projects"`, `experience`, `skills`, `education`, `achievements`, `extra-links`.
+  - Section visibility/reordering: `data-section="identity"`, `experience`, `projects`, `skills`, `education`, `achievements`, or custom section IDs.
 - **Pattern B — Canvas / Interactive / Custom-Rendered Themes (like `theme/neural.html`):**
-  - Implement `window.onProfileHydrated = function(p, theme) { ... }` to hydrate identity, `p.projects`, `p.experience`, and `p.skillsList`.
-  - Filter `p.projects` and `p.experience` by `targetThemes`:
+  - Implement `window.onProfileHydrated = function(p, theme, data) { ... }` to hydrate identity (with `themeOverrides` already merged into `p`), `p.projects`, `p.experience` (`ex.org || ex.company`), `p.education`, `p.achievements`, `p.skills` / `p.skillsList` (respecting `p.stashedSkills`), and `p.contact.extraLinks`.
+  - Filter every array item by `targetThemes`:
     ```js
     !item.targetThemes || !item.targetThemes.length || item.targetThemes.includes('all') || item.targetThemes.includes(theme)
     ```
+  - Respect `data.themeConfigs?.[theme]?.hiddenSections` so Studio can hide any section cleanly.
   - Use `window.SPARSH_HYDRATOR.getProjectLinks(proj)` (if available) for links.
 
 ## 5. Image & Media Handling
 - Because theme files live under `theme/`, resolve any relative `img.src` from `data/profile.json` by prefixing `../` unless it already starts with `http://`, `https://`, `data:`, `/`, or `../`.
+- Filter each image by its own `img.targetThemes` (defaulting to `["all"]`).
 - For graph/canvas or dense HUD themes, keep the main stage clean and display `images` only inside the active selection/inspection view when a node or item is selected.
 
 ## 6. Realm Switcher & Preview
@@ -47,5 +49,5 @@ Every theme must stay in sync with `data/profile.json` using one of two patterns
 - Only add a custom entry to `THEME_PREVIEWS` in `shared/realm-switcher.js` if a bespoke lightweight mockup is explicitly wanted.
 
 ## 7. Verification Before Finishing
-- Verify inline `<script>` syntax with `node` (`vm.Script`) and ensure no console errors.
+- Run `node scripts/verify-themes.js` (also wired into `.git/hooks/pre-commit`) to confirm clean `<head>`, valid inline `<script>` syntax, valid `data/profile.json`, `data-theme`, and `shared/hydrator.js` presence across all themes.
 - Confirm the theme works both standalone and via `studio-server.js` (appears unselected in Studio's Realm Switcher after **Re-Scan Themes**, and renders/previews cleanly when enabled).
