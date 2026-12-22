@@ -226,14 +226,138 @@
         /* The Actual Resume Page */
         .resume-container {
             background-color: var(--doc-bg);
-            max-width: 800px;
-            margin: 0 auto;
+            max-width: 760px;
+            margin: 0 auto 28px auto;
             border: 1px solid var(--text-main);
-            padding: 40px;
+            box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.25);
+            padding: 36px 40px 44px 40px;
             font-family: "Times New Roman", Times, serif;
             font-smooth: auto;
             -webkit-font-smoothing: auto;
             color: var(--text-main);
+        }
+
+        /* Vintage Netscape Quick-Action Strip */
+        .resume-action-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 0 0 22px 0;
+            padding-bottom: 14px;
+            border-bottom: 1px dotted #666;
+            font-family: 'MS Sans Serif', Arial, Helvetica, sans-serif;
+            font-size: 12px;
+        }
+
+        .resume-action-strip a {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            background: #e8e8e8;
+            color: #000;
+            text-decoration: none;
+            font-weight: bold;
+            border: 2px solid;
+            border-color: var(--border-light) var(--border-dark) var(--border-dark) var(--border-light);
+        }
+
+        .resume-action-strip a:hover {
+            background: #d8d8d8;
+        }
+
+        .resume-action-strip a.primary-action {
+            background: #000080;
+            color: #fff;
+            border-color: #3a5bc7 #000040 #000040 #3a5bc7;
+        }
+
+        .resume-action-strip a.primary-action:hover {
+            background: #1020a0;
+        }
+
+        /* Scoped Readability & Section Separation inside Netscape Resume */
+        .resume-container h3 {
+            font-size: 19px;
+            letter-spacing: 0.8px;
+            margin-top: 28px;
+            margin-bottom: 12px;
+            padding-bottom: 4px;
+            border-bottom: 2px solid var(--text-main);
+            text-transform: uppercase;
+        }
+
+        .resume-container h4 {
+            font-size: 17px;
+            margin-top: 18px;
+            margin-bottom: 4px;
+            text-decoration: none;
+            font-weight: bold;
+            color: #000080;
+        }
+
+        .resume-container p {
+            font-size: 15.5px;
+            line-height: 1.55;
+            margin-top: 4px;
+            margin-bottom: 12px;
+        }
+
+        .resume-container ul {
+            margin-top: 6px;
+            margin-bottom: 14px;
+            padding-left: 22px;
+        }
+
+        .resume-container li {
+            font-size: 15px;
+            line-height: 1.5;
+            margin-bottom: 5px;
+        }
+
+        .resume-container em {
+            font-family: "Courier New", monospace;
+            font-size: 12.5px;
+            font-style: normal;
+            color: #333;
+            background: #f0f0f0;
+            padding: 1px 6px;
+            border: 1px solid #ccc;
+            display: inline-block;
+            margin-bottom: 4px;
+        }
+
+        .resume-container code {
+            font-family: "Courier New", monospace;
+            font-size: 13px;
+            background: #efefef;
+            padding: 1px 4px;
+            border: 1px solid #d4d4d4;
+        }
+
+        /* Distinct framing for Projects & Experience blocks */
+        .resume-container [data-profile-container="projects"] > h4,
+        .resume-container #win95-experience-slot > h4 {
+            padding-left: 10px;
+            border-left: 3px solid #000080;
+        }
+
+        .resume-container [data-profile-container="projects"] > p,
+        .resume-container #win95-experience-slot > p,
+        .resume-container [data-profile-container="projects"] > .win95-rich-desc {
+            padding-left: 13px;
+            border-left: 3px solid #d0d0d0;
+            margin-bottom: 14px;
+        }
+
+        .resume-container table td {
+            border-bottom: 1px dotted #d0d0d0;
+            vertical-align: top;
+            line-height: 1.45;
+        }
+
+        .resume-container table tr:last-child td {
+            border-bottom: none;
         }
 
         /* Image and Header Layout */
