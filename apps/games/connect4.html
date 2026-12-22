@@ -38,6 +38,13 @@
             box-shadow: 0 0 0 3px #ffffff, 0 0 12px #ffffff;
             transform: scale(1.06);
         }
+        @keyframes c4-drop {
+            from { transform: translateY(-220%); opacity: 0.5; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .c4-cell.dropping {
+            animation: c4-drop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        }
     </style>
 </head>
 <body>
@@ -237,6 +244,9 @@
 
         var state = createInitialState();
         var aiBusy = false;
+        var lastDropKey = null;
+        var scoreboard = GameBridge.loadState('connect4_score') || { r: 0, y: 0, d: 0 };
+        var scoredThisGame = false;
 
         function persist() {
             GameBridge.saveState('connect4', {
@@ -267,6 +277,7 @@
             if (!next) return;
             state.history.push({ board: cloneBoard(state.board), turn: state.turn, moves: state.moves });
             state.board = next.board;
+            lastDropKey = next.row + ',' + col;
             state.turn = next.turn;
             state.moves = next.moves;
             GameBridge.playSound('click');
@@ -296,30 +307,44 @@
             if (win) {
                 win.cells.forEach(function (rc) { winSet[rc[0] + ',' + rc[1]] = true; });
                 statusEl.textContent = (win.winner === 'r' ? 'Red' : 'Yellow') + ' Wins!';
+                if (!scoredThisGame) {
+                    scoredThisGame = true;
+                    scoreboard[win.winner] = (scoreboard[win.winner] || 0) + 1;
+                    GameBridge.saveState('connect4_score', scoreboard);
+                }
             } else if (!legal.length) {
                 statusEl.textContent = 'Draw Game!';
+                if (!scoredThisGame) {
+                    scoredThisGame = true;
+                    scoreboard.d = (scoreboard.d || 0) + 1;
+                    GameBridge.saveState('connect4_score', scoreboard);
+                }
             } else {
                 statusEl.textContent = (state.turn === 'r' ? 'Red' : 'Yellow') + ' to move';
             }
-            movesEl.textContent = 'Moves: ' + state.moves;
+            movesEl.textContent = 'Moves: ' + state.moves + ' · Score R:' + (scoreboard.r || 0) + ' Y:' + (scoreboard.y || 0) + ' D:' + (scoreboard.d || 0);
 
             boardEl.innerHTML = '';
             for (var r = 0; r < ROWS; r++) {
                 for (var c = 0; c < COLS; c++) {
                     var cell = document.createElement('div');
                     var v = state.board[r][c];
-                    cell.className = 'c4-cell' + (v ? (' ' + v) : '') + (winSet[r + ',' + c] ? ' win' : '');
+                    var key = r + ',' + c;
+                    cell.className = 'c4-cell' + (v ? (' ' + v) : '') + (winSet[key] ? ' win' : '') + (lastDropKey === key ? ' dropping' : '');
                     (function (cc) {
                         cell.onclick = function () { playCol(cc); };
                     })(c);
                     boardEl.appendChild(cell);
                 }
             }
+            lastDropKey = null;
         }
 
         document.getElementById('btn-new').onclick = function () {
             if (aiBusy) return;
             state = createInitialState();
+            scoredThisGame = false;
+            lastDropKey = null;
             persist();
             render();
         };

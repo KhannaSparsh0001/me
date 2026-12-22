@@ -31,6 +31,9 @@
             position: absolute;
             pointer-events: none;
         }
+        .csq.forced-piece {
+            box-shadow: inset 0 0 0 3px #f59e0b;
+        }
         .checker-piece {
             width: 76%;
             height: 76%;
@@ -336,13 +339,20 @@
                     else if (owner(p) === 'b') bCount++;
                 }
             }
-            countsEl.textContent = 'Red: ' + rCount + ' · Black: ' + bCount;
+            countsEl.textContent = 'Red: ' + rCount + ' (Cap ' + Math.max(0, 12 - bCount) + ') · Black: ' + bCount + ' (Cap ' + Math.max(0, 12 - rCount) + ')';
+
+            var mustJump = moves.length > 0 && moves[0].capR !== undefined;
+            var forcedMap = {};
+            if (mustJump) {
+                moves.forEach(function (m) {
+                    forcedMap[m.fr + ',' + m.fc] = true;
+                });
+            }
 
             if (!moves.length) {
                 statusEl.textContent = (state.turn === 'r' ? 'Black' : 'Red') + ' Wins!';
             } else {
-                var mustJump = moves[0].capR !== undefined;
-                statusEl.textContent = (state.turn === 'r' ? 'Red' : 'Black') + ' to move' + (mustJump ? ' (Jump!)' : '');
+                statusEl.textContent = (state.turn === 'r' ? 'Red' : 'Black') + ' to move' + (mustJump ? ' (Mandatory Jump!)' : '');
             }
 
             var targetMap = {};
@@ -361,6 +371,7 @@
                     var isDark = (r + c) % 2 === 1;
                     sq.className = 'csq ' + (isDark ? 'dark' : 'light');
                     if (selected && selected[0] === r && selected[1] === c) sq.classList.add('selected');
+                    if (forcedMap[r + ',' + c]) sq.classList.add('forced-piece');
                     if (targetMap[r + ',' + c]) sq.classList.add('legal-target');
 
                     var p = state.board[r][c];
