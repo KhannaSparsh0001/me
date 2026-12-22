@@ -1410,9 +1410,201 @@
                 `;
             }).join('');
             renderCustomSectionsList();
+            renderCustomSectionTargetThemes();
+            renderCustomSectionImagesDraft();
         }
 
         let editingCustomSectionId = null;
+        let customSectionImagesDraft = [];
+        let customSectionTargetThemesDraft = ['all'];
+
+        async function uploadStudioImageFile(file, scope, slug) {
+            if (!file || !file.type.startsWith('image/')) {
+                throw new Error('Only image files are supported.');
+            }
+            if (file.size > 8 * 1024 * 1024) {
+                throw new Error(`${file.name} exceeds 8 MB limit.`);
+            }
+            const dataUrl = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(new Error('Failed to read image file.'));
+                reader.readAsDataURL(file);
+            });
+            const res = await fetch('/api/upload-image', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ scope, slug, filename: file.name, dataUrl })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.src) {
+                throw new Error(data.error || `Upload failed (HTTP ${res.status})`);
+            }
+            return data.src;
+        }
+
+        function handleCustomSectionDrop(event) {
+            event.preventDefault();
+            const dz = document.getElementById('cs-dropzone');
+            if (dz) {
+                dz.style.borderColor = '#94a3b8';
+                dz.style.background = '#ffffff';
+            }
+            if (event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files.length) {
+                handleCustomSectionFiles(event.dataTransfer.files);
+            }
+        }
+
+        async function handleCustomSectionFiles(fileList) {
+            const files = Array.from(fileList || []).filter(f => f.type && f.type.startsWith('image/'));
+            if (!files.length) {
+                showSnackbar('Please drop valid image files (PNG, JPG, WebP, GIF).');
+                return;
+            }
+            const rawSlug = (document.getElementById('cs-id')?.value || document.getElementById('cs-title')?.value || 'draft')
+                .trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-') || 'draft';
+
+            showSnackbar(`Uploading ${files.length} image${files.length > 1 ? 's' : ''}...`);
+            let uploaded = 0;
+            for (const f of files) {
+                try {
+                    const src = await uploadStudioImageFile(f, 'sections', rawSlug);
+                    customSectionImagesDraft.push({
+                        src,
+                        alt: f.name.replace(/\.[^.]+$/, ''),
+                        caption: '',
+                        targetThemes: ['all']
+                    });
+                    uploaded++;
+                } catch (err) {
+                    showSnackbar(`Upload error (${f.name}): ${err.message}`);
+                }
+            }
+            renderCustomSectionImagesDraft();
+            if (uploaded > 0) {
+                showSnackbar(`✔ Uploaded ${uploaded} image${uploaded > 1 ? 's' : ''} to assets/uploads/sections/${rawSlug}/`);
+            }
+        }
+
+        function addCustomSectionImageUrl() {
+            const urlEl = document.getElementById('cs-image-url');
+            const src = (urlEl?.value || '').trim();
+            if (!src) return;
+            customSectionImagesDraft.push({
+                src,
+                alt: (document.getElementById('cs-title')?.value || '').trim() || 'Section image',
+                caption: '',
+                targetThemes: ['all']
+            });
+            urlEl.value = '';
+            renderCustomSectionImagesDraft();
+        }
+
+        function updateCustomSectionImageField(idx, field, val) {
+            if (!customSectionImagesDraft[idx]) return;
+            customSectionImagesDraft[idx][field] = val;
+        }
+
+        function toggleCustomSectionImageTheme(idx, themeId, checked) {
+            const img = customSectionImagesDraft[idx];
+            if (!img) return;
+            let targets = Array.isArray(img.targetThemes) ? [...img.targetThemes] : ['all'];
+            if (themeId === 'all') {
+                targets = checked ? ['all'] : [];
+            } else {
+                targets = targets.filter(t => t !== 'all');
+                if (checked && !targets.includes(themeId)) targets.push(themeId);
+                if (!checked) targets = targets.filter(t => t !== themeId);
+                if (!targets.length) targets = ['all'];
+            }
+            img.targetThemes = targets;
+            renderCustomSectionImagesDraft();
+        }
+
+        function moveCustomSectionImage(idx, dir) {
+            const next = idx + dir;
+            if (next < 0 || next >= customSectionImagesDraft.length) return;
+            const tmp = customSectionImagesDraft[idx];
+            customSectionImagesDraft[idx] = customSectionImagesDraft[next];
+            customSectionImagesDraft[next] = tmp;
+            renderCustomSectionImagesDraft();
+        }
+
+        function removeCustomSectionImage(idx) {
+            customSectionImagesDraft.splice(idx, 1);
+            renderCustomSectionImagesDraft();
+        }
+
+        function renderCustomSectionImagesDraft() {
+            const box = document.getElementById('cs-images-preview');
+            if (!box) return;
+            if (!customSectionImagesDraft.length) {
+                box.innerHTML = '';
+                return;
+            }
+            const themeChoices = AVAILABLE_THEMES.slice(0, 10);
+            box.innerHTML = customSectionImagesDraft.map((img, idx) => {
+                const targets = Array.isArray(img.targetThemes) && img.targetThemes.length ? img.targetThemes : ['all'];
+                const isAll = targets.includes('all');
+                return `
+                    <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:8px;">
+                        <div style="position:relative; border-radius:6px; overflow:hidden; background:#0f172a; height:110px;">
+                            <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt || '')}" style="width:100%; height:100%; object-fit:cover; display:block;">
+                            <div style="position:absolute; top:6px; right:6px; display:flex; gap:4px;">
+                                <button type="button" onclick="moveCustomSectionImage(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} style="background:rgba(15,23,42,0.8); color:#fff; border:0; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:11px;">←</button>
+                                <button type="button" onclick="moveCustomSectionImage(${idx}, 1)" ${idx === customSectionImagesDraft.length - 1 ? 'disabled' : ''} style="background:rgba(15,23,42,0.8); color:#fff; border:0; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:11px;">→</button>
+                                <button type="button" onclick="removeCustomSectionImage(${idx})" style="background:#dc2626; color:#fff; border:0; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:11px;">×</button>
+                            </div>
+                        </div>
+                        <div style="font-size:10.5px; color:#64748b; word-break:break-all;"><code>${escapeHtml(img.src)}</code></div>
+                        <input type="text" class="m3-input" style="width:100%; box-sizing:border-box; padding:5px 8px; font-size:11.5px;" placeholder="Caption (optional)" value="${escapeHtml(img.caption || '')}" oninput="updateCustomSectionImageField(${idx}, 'caption', this.value)">
+                        <div style="border-top:1px solid #e2e8f0; padding-top:6px;">
+                            <div style="font-size:10.5px; font-weight:700; color:#334155; margin-bottom:4px;">Show in themes:</div>
+                            <div style="display:flex; flex-wrap:wrap; gap:4px;">
+                                <label style="display:inline-flex; align-items:center; gap:3px; font-size:10.5px; background:${isAll ? '#dbeafe' : '#f1f5f9'}; padding:2px 6px; border-radius:999px; cursor:pointer;">
+                                    <input type="checkbox" ${isAll ? 'checked' : ''} onchange="toggleCustomSectionImageTheme(${idx}, 'all', this.checked)" style="accent-color:#0b57d0;"> All
+                                </label>
+                                ${themeChoices.map(t => {
+                                    const active = !isAll && targets.includes(t.id);
+                                    return `<label style="display:inline-flex; align-items:center; gap:3px; font-size:10.5px; background:${active ? '#dcfce7' : '#f8fafc'}; border:1px solid #e2e8f0; padding:2px 6px; border-radius:999px; cursor:pointer;">
+                                        <input type="checkbox" ${active ? 'checked' : ''} onchange="toggleCustomSectionImageTheme(${idx}, '${t.id}', this.checked)" style="accent-color:#15803d;"> ${escapeHtml(t.id)}
+                                    </label>`;
+                                }).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleCustomSectionTheme(themeId, checked) {
+            let targets = Array.isArray(customSectionTargetThemesDraft) ? [...customSectionTargetThemesDraft] : ['all'];
+            if (themeId === 'all') {
+                targets = checked ? ['all'] : [];
+            } else {
+                targets = targets.filter(t => t !== 'all');
+                if (checked && !targets.includes(themeId)) targets.push(themeId);
+                if (!checked) targets = targets.filter(t => t !== themeId);
+                if (!targets.length) targets = ['all'];
+            }
+            customSectionTargetThemesDraft = targets;
+            renderCustomSectionTargetThemes();
+        }
+
+        function renderCustomSectionTargetThemes() {
+            const box = document.getElementById('cs-target-themes');
+            if (!box) return;
+            const targets = Array.isArray(customSectionTargetThemesDraft) && customSectionTargetThemesDraft.length ? customSectionTargetThemesDraft : ['all'];
+            const isAll = targets.includes('all');
+            box.innerHTML = `<label style="display:inline-flex; align-items:center; gap:4px; font-size:11.5px; font-weight:600; background:${isAll ? '#dbeafe' : '#ffffff'}; border:1px solid #cbd5e1; padding:3px 9px; border-radius:999px; cursor:pointer;">
+                <input type="checkbox" ${isAll ? 'checked' : ''} onchange="toggleCustomSectionTheme('all', this.checked)" style="accent-color:#0b57d0;"> All Themes
+            </label>` + AVAILABLE_THEMES.map(t => {
+                const checked = !isAll && targets.includes(t.id);
+                return `<label style="display:inline-flex; align-items:center; gap:4px; font-size:11.5px; background:${checked ? '#dcfce7' : '#ffffff'}; border:1px solid #cbd5e1; padding:3px 9px; border-radius:999px; cursor:pointer;">
+                    <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCustomSectionTheme('${t.id}', this.checked)" style="accent-color:#15803d;"> ${escapeHtml(t.name)}
+                </label>`;
+            }).join('');
+        }
 
         function autoSlugCustomSection(title) {
             if (editingCustomSectionId) return;
@@ -1423,10 +1615,14 @@
 
         function resetCustomSectionForm() {
             editingCustomSectionId = null;
-            const ids = ['cs-title', 'cs-id', 'cs-body', 'cs-image-url', 'cs-image-caption'];
+            customSectionImagesDraft = [];
+            customSectionTargetThemesDraft = ['all'];
+            const ids = ['cs-title', 'cs-id', 'cs-body', 'cs-image-url'];
             ids.forEach(i => { const el = document.getElementById(i); if (el) el.value = ''; });
             const lbl = document.getElementById('cs-save-label');
             if (lbl) lbl.textContent = 'Save Custom Section';
+            renderCustomSectionTargetThemes();
+            renderCustomSectionImagesDraft();
         }
 
         function editCustomSection(secId) {
@@ -1437,11 +1633,18 @@
             document.getElementById('cs-title').value = sec.title || '';
             document.getElementById('cs-id').value = sec.id || '';
             document.getElementById('cs-body').value = sec.body || '';
-            const firstImg = Array.isArray(sec.images) && sec.images[0] ? sec.images[0] : null;
-            document.getElementById('cs-image-url').value = firstImg ? (firstImg.src || '') : '';
-            document.getElementById('cs-image-caption').value = firstImg ? (firstImg.caption || '') : '';
+            document.getElementById('cs-image-url').value = '';
+            customSectionTargetThemesDraft = Array.isArray(sec.targetThemes) && sec.targetThemes.length ? [...sec.targetThemes] : ['all'];
+            customSectionImagesDraft = Array.isArray(sec.images) ? sec.images.map(im => ({
+                src: im.src || '',
+                alt: im.alt || sec.title || '',
+                caption: im.caption || '',
+                targetThemes: Array.isArray(im.targetThemes) && im.targetThemes.length ? [...im.targetThemes] : ['all']
+            })) : [];
             const lbl = document.getElementById('cs-save-label');
             if (lbl) lbl.textContent = 'Update Custom Section';
+            renderCustomSectionTargetThemes();
+            renderCustomSectionImagesDraft();
         }
 
         function saveCustomSection() {
@@ -1451,24 +1654,32 @@
             const title = (document.getElementById('cs-title')?.value || '').trim();
             const rawId = (document.getElementById('cs-id')?.value || title).trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '');
             const body = (document.getElementById('cs-body')?.value || '').trim();
-            const imgSrc = (document.getElementById('cs-image-url')?.value || '').trim();
-            const imgCap = (document.getElementById('cs-image-caption')?.value || '').trim();
 
             if (!title || !rawId) {
                 showSnackbar('Please enter a Section Title and ID.');
                 return;
             }
-            if (['identity', 'experience', 'projects', 'skills'].includes(rawId)) {
+            if (['identity', 'experience', 'projects', 'skills', 'education', 'achievements'].includes(rawId)) {
                 showSnackbar(`'${rawId}' is a core section ID — please pick a custom ID.`);
                 return;
+            }
+
+            const pendingUrl = (document.getElementById('cs-image-url')?.value || '').trim();
+            if (pendingUrl) {
+                customSectionImagesDraft.push({ src: pendingUrl, alt: title, caption: '', targetThemes: ['all'] });
             }
 
             const entry = {
                 id: rawId,
                 title,
                 body,
-                targetThemes: ['all'],
-                images: imgSrc ? [{ src: imgSrc, alt: title, caption: imgCap }] : []
+                targetThemes: (Array.isArray(customSectionTargetThemesDraft) && customSectionTargetThemesDraft.length) ? [...customSectionTargetThemesDraft] : ['all'],
+                images: customSectionImagesDraft.map(im => ({
+                    src: im.src,
+                    alt: im.alt || title,
+                    caption: im.caption || '',
+                    targetThemes: (Array.isArray(im.targetThemes) && im.targetThemes.length) ? [...im.targetThemes] : ['all']
+                }))
             };
 
             const existingIdx = state.profile.customSections.findIndex(s => s && s.id === (editingCustomSectionId || rawId));

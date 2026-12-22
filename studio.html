@@ -461,30 +461,43 @@
                         </button>
                     </div>
 
-                    <div style="display:flex; flex-direction:column; gap:10px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:14px; margin-top:8px;">
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-                            <div>
+                    <div style="display:flex; flex-direction:column; gap:12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:16px; margin-top:8px;">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
+                            <div style="min-width:0;">
                                 <label for="cs-title" style="display:block; font-size:11.5px; font-weight:600; color:#334155; margin-bottom:4px;">Section Title</label>
-                                <input type="text" id="cs-title" class="m3-input" placeholder="e.g. Certifications & Awards" oninput="autoSlugCustomSection(this.value)">
+                                <input type="text" id="cs-title" class="m3-input" style="width:100%; box-sizing:border-box;" placeholder="e.g. Certifications & Awards" oninput="autoSlugCustomSection(this.value)">
                             </div>
-                            <div>
+                            <div style="min-width:0;">
                                 <label for="cs-id" style="display:block; font-size:11.5px; font-weight:600; color:#334155; margin-bottom:4px;">Section ID (slug)</label>
-                                <input type="text" id="cs-id" class="m3-input" placeholder="e.g. certifications">
+                                <input type="text" id="cs-id" class="m3-input" style="width:100%; box-sizing:border-box;" placeholder="e.g. certifications">
                             </div>
                         </div>
                         <div>
                             <label for="cs-body" style="display:block; font-size:11.5px; font-weight:600; color:#334155; margin-bottom:4px;">Content (Markdown supported: **bold**, *italic*, - bullets, [links](https://...))</label>
-                            <textarea id="cs-body" class="m3-input" rows="4" placeholder="- India Skill Competition 2024 — State Winner&#10;- Official GNDU Placement LOR"></textarea>
+                            <textarea id="cs-body" class="m3-input" rows="4" style="width:100%; box-sizing:border-box; resize:vertical;" placeholder="- India Skill Competition 2024 — State Winner&#10;- Official GNDU Placement LOR"></textarea>
                         </div>
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-                            <div>
-                                <label for="cs-image-url" style="display:block; font-size:11.5px; font-weight:600; color:#334155; margin-bottom:4px;">Optional Image Path / URL</label>
-                                <input type="text" id="cs-image-url" class="m3-input" placeholder="assets/cert.png or https://...">
+                        <div>
+                            <span style="display:block; font-size:11.5px; font-weight:600; color:#334155; margin-bottom:6px;">Section Target Themes</span>
+                            <div id="cs-target-themes" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+                        </div>
+                        <div>
+                            <span style="display:block; font-size:11.5px; font-weight:600; color:#334155; margin-bottom:6px;">Section Images (stored in <code>assets/uploads/sections/&lt;id&gt;/</code> with per-image <code>targetThemes</code>)</span>
+                            <div id="cs-dropzone"
+                                onclick="document.getElementById('cs-file-input').click()"
+                                ondragover="event.preventDefault(); this.style.borderColor='#0b57d0'; this.style.background='#eff6ff';"
+                                ondragleave="this.style.borderColor='#94a3b8'; this.style.background='#ffffff';"
+                                ondrop="handleCustomSectionDrop(event)"
+                                style="border:2px dashed #94a3b8; border-radius:10px; background:#ffffff; padding:18px 14px; text-align:center; cursor:pointer; transition:all 0.15s ease;">
+                                <span class="material-symbols-outlined" style="font-size:28px; color:#0b57d0; display:block; margin-bottom:4px;">cloud_upload</span>
+                                <div style="font-size:12.5px; font-weight:600; color:#0f172a;">Drag &amp; drop images here, or click to browse</div>
+                                <div style="font-size:11px; color:#64748b; margin-top:2px;">PNG, JPG, WebP, GIF · max 8 MB each · supports multiple images</div>
+                                <input type="file" id="cs-file-input" accept="image/png,image/jpeg,image/webp,image/gif" multiple style="display:none;" onchange="handleCustomSectionFiles(this.files); this.value='';">
                             </div>
-                            <div>
-                                <label for="cs-image-caption" style="display:block; font-size:11.5px; font-weight:600; color:#334155; margin-bottom:4px;">Optional Image Caption</label>
-                                <input type="text" id="cs-image-caption" class="m3-input" placeholder="State Winner Certificate">
+                            <div style="display:flex; gap:8px; margin-top:8px; align-items:center;">
+                                <input type="text" id="cs-image-url" class="m3-input" style="flex:1; box-sizing:border-box;" placeholder="Or paste an image URL / path (e.g. https://... or assets/cert.png)">
+                                <button type="button" class="m3-btn m3-btn-outlined" onclick="addCustomSectionImageUrl()" style="white-space:nowrap;">+ Add URL</button>
                             </div>
+                            <div id="cs-images-preview" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px; margin-top:10px;"></div>
                         </div>
                         <div style="display:flex; justify-content:flex-end; gap:8px;">
                             <button type="button" class="m3-btn m3-btn-outlined" onclick="resetCustomSectionForm()">Clear</button>
