@@ -79,6 +79,7 @@
         <div class="win-toolbar">
             <div class="win-toolbar-group">
                 <button type="button" class="win-btn" id="btn-new">New</button>
+                <button type="button" class="win-btn" id="btn-undo">Undo</button>
                 <button type="button" class="win-btn" id="btn-notes">Notes: OFF</button>
                 <button type="button" class="win-btn" id="btn-hint">Hint</button>
             </div>
@@ -261,6 +262,27 @@
         var state = generatePuzzle('medium');
         var selected = null;
         var notesMode = false;
+        var undoStack = [];
+        if (typeof state.mistakes !== 'number') state.mistakes = 0;
+        if (typeof state.elapsedSec !== 'number') state.elapsedSec = 0;
+
+        function pushUndo() {
+            undoStack.push({
+                board: state.board.map(function (row) { return row.slice(); }),
+                notes: state.notes.map(function (row) { return row.map(function (n) { return n.slice(); }); })
+            });
+            if (undoStack.length > 60) undoStack.shift();
+        }
+
+        function clearPeerNotes(r, c, num) {
+            var br = Math.floor(r / 3) * 3, bc = Math.floor(c / 3) * 3;
+            for (var i = 0; i < 9; i++) {
+                state.notes[r][i] = state.notes[r][i].filter(function (v) { return v !== num; });
+                state.notes[i][c] = state.notes[i][c].filter(function (v) { return v !== num; });
+                var rr = br + Math.floor(i / 3), cc = bc + (i % 3);
+                state.notes[rr][cc] = state.notes[rr][cc].filter(function (v) { return v !== num; });
+            }
+        }
 
         function persist() {
             GameBridge.saveState('sudoku', state);
@@ -270,6 +292,8 @@
             var saved = GameBridge.loadState('sudoku');
             if (saved && Array.isArray(saved.board) && saved.board.length === 9 && Array.isArray(saved.puzzle)) {
                 state = saved;
+                if (typeof state.mistakes !== 'number') state.mistakes = 0;
+                if (typeof state.elapsedSec !== 'number') state.elapsedSec = 0;
                 if (state.difficulty) diffSel.value = state.difficulty;
             }
         }
@@ -279,6 +303,7 @@
             var r = selected[0], c = selected[1];
             if (state.puzzle[r][c] !== 0) return;
 
+            pushUndo();
             if (num === 0) {
                 state.board[r][c] = 0;
                 state.notes[r][c] = [];
@@ -292,6 +317,10 @@
             } else {
                 state.board[r][c] = num;
                 state.notes[r][c] = [];
+                clearPeerNotes(r, c, num);
+                if (state.solution && state.solution[r][c] !== num) {
+                    state.mistakes = (state.mistakes || 0) + 1;
+                }
             }
             GameBridge.playSound('click');
             persist();
@@ -325,7 +354,9 @@
                     if (state.board[r][c] === 0) emptyCount++;
                 }
             }
-            metaEl.textContent = 'Empty: ' + emptyCount;
+            var mins = String(Math.floor((state.elapsedSec || 0) / 60)).padStart(2, '0');
+            var secs = String((state.elapsedSec || 0) % 60).padStart(2, '0');
+            metaEl.textContent = 'Empty: ' + emptyCount + ' · Mistakes: ' + (state.mistakes || 0) + ' · ' + mins + ':' + secs;
 
             if (isSolved(state.board)) {
                 statusEl.textContent = 'Solved! Puzzle Complete!';
@@ -389,7 +420,20 @@
 
         document.getElementById('btn-new').onclick = function () {
             state = generatePuzzle(diffSel.value);
+            state.mistakes = 0;
+            state.elapsedSec = 0;
+            undoStack = [];
             selected = null;
+            persist();
+            render();
+        };
+
+        document.getElementById('btn-undo').onclick = function () {
+            if (!undoStack.length) return;
+            var prev = undoStack.pop();
+            state.board = prev.board;
+            state.notes = prev.notes;
+            GameBridge.playSound('click');
             persist();
             render();
         };
@@ -442,6 +486,21 @@
         restore();
         renderPad();
         render();
+
+        setInterval(function () {
+            if (!isSolved(state.board)) {
+                state.elapsedSec = (state.elapsedSec || 0) + 1;
+                var mins = String(Math.floor(state.elapsedSec / 60)).padStart(2, '0');
+                var secs = String(state.elapsedSec % 60).padStart(2, '0');
+                var emptyCount = 0;
+                for (var tr = 0; tr < 9; tr++) {
+                    for (var tc = 0; tc < 9; tc++) {
+                        if (state.board[tr][tc] === 0) emptyCount++;
+                    }
+                }
+                metaEl.textContent = 'Empty: ' + emptyCount + ' · Mistakes: ' + (state.mistakes || 0) + ' · ' + mins + ':' + secs;
+            }
+        }, 1000);
     })();
     </script>
 </body>

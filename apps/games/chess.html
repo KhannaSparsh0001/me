@@ -600,7 +600,27 @@
             } else {
                 statusEl.textContent = (state.turn === 'w' ? 'White' : 'Black') + ' to move' + (inCheck ? ' (CHECK!)' : '');
             }
-            metaEl.textContent = 'Move ' + state.fullmove;
+            var matStart = { P: 8, N: 2, B: 2, R: 2, Q: 1 };
+            var matVals = { P: 1, N: 3, B: 3, R: 5, Q: 9 };
+            var counts = { w: { P:0, N:0, B:0, R:0, Q:0 }, b: { P:0, N:0, B:0, R:0, Q:0 } };
+            for (var mr = 0; mr < 8; mr++) {
+                for (var mc = 0; mc < 8; mc++) {
+                    var mp = state.board[mr][mc];
+                    if (mp && mp[1] !== 'K') counts[mp[0]][mp[1]]++;
+                }
+            }
+            var wScore = 0, bScore = 0, wCap = '', bCap = '';
+            ['Q','R','B','N','P'].forEach(function (t) {
+                wScore += counts.w[t] * matVals[t];
+                bScore += counts.b[t] * matVals[t];
+                for (var i = 0; i < Math.max(0, matStart[t] - counts.b[t]); i++) wCap += UNICODE['b' + t];
+                for (var j = 0; j < Math.max(0, matStart[t] - counts.w[t]); j++) bCap += UNICODE['w' + t];
+            });
+            var diff = wScore - bScore;
+            var matStr = (wCap || bCap)
+                ? ' · ' + (wCap ? 'W:' + wCap : '') + (bCap ? ' B:' + bCap : '') + (diff !== 0 ? ' (' + (diff > 0 ? '+' + diff : diff) + ')' : '')
+                : '';
+            metaEl.textContent = 'Move ' + state.fullmove + matStr;
 
             var legalTargets = {};
             if (selected) {
