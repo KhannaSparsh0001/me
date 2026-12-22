@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="win95">
 
 <head>
     <meta charset="UTF-8">
@@ -296,12 +296,22 @@
                 <div class="clear"></div>
                 <hr class="doc-divider">
 
-                <h3 id="overview" style="margin-top: 0; margin-bottom: 5px;">Overview</h3>
-                <p><strong>Professional Summary:</strong> Systems &amp; Software Engineer specializing in Agentic AI
+                <div class="resume-action-strip" aria-label="Quick Resume Links">
+                    <a href="resume.html" class="primary-action">Print / PDF Resume</a>
+                    <a href="https://github.com/KhannaSparsh0001" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    <a href="https://www.linkedin.com/in/khannasparsh/" target="_blank"
+                        rel="noopener noreferrer">LinkedIn</a>
+                    <a href="mailto:khannasparsh0001@gmail.com">Email</a>
+                </div>
+
+                <h3 id="overview" style="margin-top: 0; margin-bottom: 8px;">Overview</h3>
+                <div data-section="identity">
+                <p><strong>Professional Summary:</strong> <span data-profile="summary">Systems &amp; Software Engineer specializing in Agentic AI
                     architectures (LangGraph, Stateful RAG) and edge physical computing (ESP32). Proven track record
                     leading GNDU placement operations&mdash;boosting drive productivity by 200% and managing 10+
                     recruitment drives with an official Placement Office LOR&mdash;and recognized as a State Winner in
-                    the India Skill Competition 2024.</p>
+                    the India Skill Competition 2024.</span></p>
+                </div>
 
                 <h3 id="core-capabilities">Core Capabilities</h3>
                 <ul>
@@ -312,26 +322,20 @@
                     <li>Embedded <code>ESP32</code> physical computing and sensor fusion algorithms in C++.</li>
                 </ul>
 
+                <div data-section="education">
                 <h3 id="education">Education</h3>
+                <div id="win95-education-slot">
                 <h4>Guru Nanak Dev University</h4>
                 <p>
                     <em>B.Tech ECM &mdash; August 2022 &ndash; Present</em><br>
-                    CGPA: <strong>7.01</strong> / Percentage: <strong>70.1%</strong>
+                    CGPA: <strong>7.31</strong> / Percentage: <strong>73.1%</strong>
                 </p>
+                </div>
+                </div>
 
-                <h4>Bhavan's SL Public School, Amritsar</h4>
-                <p>
-                    <em>10+2 CBSE &mdash; 2021 &ndash; 2022</em><br>
-                    Percentage: <strong>89.4%</strong>
-                </p>
-
-                <h4>Bhavan's SL Public School, Amritsar</h4>
-                <p>
-                    <em>Matriculation CBSE &mdash; 2019 &ndash; 2020</em><br>
-                    Percentage: <strong>92.8%</strong>
-                </p>
-
+                <div data-section="skills">
                 <h3 id="skills">Technical &amp; Professional Skills</h3>
+                <div id="win95-skills-slot">
                 <table width="100%" border="0" cellpadding="5" cellspacing="0" style="margin-bottom: 20px;">
                     <tr>
                         <td valign="top" width="33%">
@@ -400,8 +404,10 @@
                         </td>
                     </tr>
                 </table>
+                </div>
+                </div>
 
-                <h3 id="projects">Projects / Case Studies</h3>
+                <h3 id="projects" data-section="projects">Projects / Case Studies</h3>
                 <div data-profile-container="projects">
 
                     <h4>BLINKY</h4>
@@ -588,47 +594,24 @@
                     </p>
                 </div>
 
+                <div data-section="experience">
                 <h3 id="experience">Experience &amp; Leadership</h3>
                 <div id="win95-experience-slot">
                     <h4>Placement Head, Electronics Forum, GNDU</h4>
                     <p>
                         <em>Apr 2024 &ndash; Present</em><br>
-                        Boosted placement productivity by <strong>200%</strong> through better delegation, interviews,
-                        and
-                        recruiter outreach. Coordinated <strong>10+ recruitment drives</strong> for firms including TCS,
-                        KPMG, and Nagarro. Managed 6 teams ranging from 4 to 50 members, interviewed <strong>45+
-                            candidates</strong> for team selection, and earned a Letter of Recommendation from The
-                        Placement
-                        Office for leadership and performance.
-                        <br><br>
-                        <strong>Document Link:</strong> <a
-                            href="https://drive.google.com/drive/folders/1dt9hjfUmlBzcIeVf16jTz26QtQQYuks-?usp=sharing"
-                            target="_blank">Placement Office LOR</a>
-                    </p>
-
-                    <h4>Java Intern, ApTech Institute</h4>
-                    <p>
-                        <em>Jun 2024 &ndash; Jul 2024</em><br>
-                        Completed training-cum-internship work and developed a Tender Management System using HTML, CSS,
-                        SQL, and Java.
-                    </p>
-
-                    <h4>TCS Leadership Connect</h4>
-                    <p>
-                        As Event Lead, spearheaded logistics and team coordination for a TCS event involving <strong>32
-                            members</strong>. Managed schedules, communication, and documentation through Google Suite.
+                        Synced dynamically from <code>data/profile.json</code>.
                     </p>
                 </div>
+                </div>
 
+                <div data-section="achievements">
                 <h3 id="achievements">Volunteering &amp; Competitions</h3>
-                <ul>
+                <ul id="win95-achievements-slot">
                     <li>State Winner: India Skill Competition 2024 (IITSB).</li>
                     <li>Finalist at HackerWrath among 42 teams and SkillSprint among 14 teams.</li>
-                    <li>Selected for SIH Internal Hackathon as part of CodeXcelerators.</li>
-                    <li>Hackerwrath 2.0 Top 5 Finalist Team.</li>
-                    <li>Hacktoberfest and GirlScript Summer of Code contributor.</li>
-                    <li>GJCEI Student Club Member and Tachyon 5.0 Event Ticket Sales Lead.</li>
                 </ul>
+                </div>
 
                 <h3 id="certifications">Certifications</h3>
                 <ul>
@@ -836,9 +819,54 @@
             if (!p) return;
             const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
             const md = (window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.renderRichMarkdown) ? window.SPARSH_HYDRATOR.renderRichMarkdown : esc;
+            const matches = (it) => !it || !Array.isArray(it.targetThemes) || !it.targetThemes.length || it.targetThemes.includes('all') || it.targetThemes.includes(theme);
+
+            // Action strip contact links
+            const strip = document.querySelector('.resume-action-strip');
+            if (strip && p.contact) {
+                const links = [`<a href="resume.html" class="primary-action">Print / PDF Resume</a>`];
+                if (p.contact.github) links.push(`<a href="${esc(p.contact.github)}" target="_blank" rel="noopener noreferrer">GitHub</a>`);
+                if (p.contact.linkedin) links.push(`<a href="${esc(p.contact.linkedin)}" target="_blank" rel="noopener noreferrer">LinkedIn</a>`);
+                if (p.contact.email) links.push(`<a href="mailto:${esc(p.contact.email)}">Email</a>`);
+                if (Array.isArray(p.contact.extraLinks)) {
+                    p.contact.extraLinks.filter(l => l && l.url && matches(l)).forEach(l => {
+                        links.push(`<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label || 'Link')}</a>`);
+                    });
+                }
+                strip.innerHTML = links.join('');
+            }
+
+            // Education
+            const eduSlot = document.getElementById('win95-education-slot');
+            if (eduSlot && Array.isArray(p.education) && p.education.length) {
+                const matchingEdu = p.education.filter(matches);
+                if (matchingEdu.length) {
+                    eduSlot.innerHTML = matchingEdu.map(ed => `
+                        <h4>${esc(ed.institution || '')}</h4>
+                        <p>
+                            <em>${esc(ed.degree || '')}${ed.period ? ` — ${esc(ed.period)}` : ''}</em><br>
+                            ${ed.score ? `<strong>${esc(ed.score)}</strong>` : ''}
+                        </p>
+                    `).join('');
+                }
+            }
+
+            // Skills table
+            const skillsSlot = document.getElementById('win95-skills-slot');
+            if (skillsSlot && (Array.isArray(p.skills) || Array.isArray(p.skillsList))) {
+                const stashed = new Set((Array.isArray(p.stashedSkills) ? p.stashedSkills : []).map(s => String(s).trim().toLowerCase()));
+                const cats = Array.isArray(p.skills) && p.skills.length
+                    ? p.skills.map(c => ({ category: c.category, items: (c.items || []).filter(i => !stashed.has(String(i).trim().toLowerCase())) })).filter(c => c.items.length)
+                    : [{ category: 'Core Stack', items: (p.skillsList || []).filter(i => !stashed.has(String(i).trim().toLowerCase())) }];
+                if (cats.length) {
+                    skillsSlot.innerHTML = `<table width="100%" border="0" cellpadding="5" cellspacing="0" style="margin-bottom: 20px;"><tr>${cats.slice(0, 3).map(c => `<td valign="top" width="${Math.floor(100 / Math.min(3, cats.length))}%"><h4>${esc(c.category)}</h4><ul>${c.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></td>`).join('')}</tr></table>`;
+                }
+            }
+
+            // Experience
             const expSlot = document.getElementById('win95-experience-slot');
             if (expSlot && Array.isArray(p.experience) && p.experience.length) {
-                const matchingExp = p.experience.filter(exp => !exp.targetThemes || !exp.targetThemes.length || exp.targetThemes.includes('all') || exp.targetThemes.includes(theme));
+                const matchingExp = p.experience.filter(matches);
                 if (matchingExp.length) {
                     expSlot.innerHTML = matchingExp.map(exp => {
                         const orgLabel = exp.org || exp.company || '';
@@ -855,6 +883,15 @@
                             </p>
                         `;
                     }).join('');
+                }
+            }
+
+            // Achievements
+            const achSlot = document.getElementById('win95-achievements-slot');
+            if (achSlot && Array.isArray(p.achievements) && p.achievements.length) {
+                const matchingAch = p.achievements.filter(matches);
+                if (matchingAch.length) {
+                    achSlot.innerHTML = matchingAch.map(ac => `<li><strong>${esc(ac.title || '')}:</strong> ${md(ac.detail || '', true)}</li>`).join('');
                 }
             }
         };

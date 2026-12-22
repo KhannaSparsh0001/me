@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="terminal">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -1223,6 +1223,64 @@ sparsh     101  0.0  0.1   5201  1840 pts/0    Ss   09:50   0:01 bash
                 closeGameModal();
             }
         });
+
+        window.onProfileHydrated = function(p, theme, data) {
+            if (!p) return;
+            const matches = (it) => !it || !Array.isArray(it.targetThemes) || !it.targetThemes.length || it.targetThemes.includes('all') || it.targetThemes.includes(theme);
+            const rootFiles = VFS['~'] && VFS['~'].files ? VFS['~'].files : null;
+            if (!rootFiles) return;
+
+            const eduLines = Array.isArray(p.education) ? p.education.filter(matches).map(ed => `[${ed.period || ''}] ${ed.degree || ''} // ${ed.institution || ''}${ed.score ? ` (${ed.score})` : ''}`) : [];
+            const achLines = Array.isArray(p.achievements) ? p.achievements.filter(matches).map(ac => `• ${ac.title || ''}${ac.detail ? ` — ${ac.detail}` : ''}`) : [];
+            rootFiles['about.txt'] = {
+                type: 'file',
+                content: `${(p.name || 'SPARSH KHANNA').toUpperCase()} — ${p.title || ''}\n${p.summary || ''}\nLocation: ${p.location || ''}${achLines.length ? `\n\n[ACHIEVEMENTS]\n${achLines.join('\n')}` : ''}`
+            };
+
+            if (p.contact) {
+                const extraLines = Array.isArray(p.contact.extraLinks)
+                    ? p.contact.extraLinks.filter(l => l && l.url && matches(l)).map(l => `${l.label}: ${l.url}`).join('\n')
+                    : '';
+                rootFiles['contact.txt'] = {
+                    type: 'file',
+                    content: `Email:    ${p.contact.email || ''}\nGitHub:   ${p.contact.github || ''}\nLinkedIn: ${p.contact.linkedin || ''}${extraLines ? `\n${extraLines}` : ''}`
+                };
+            }
+
+            if (Array.isArray(p.experience) || eduLines.length) {
+                const expBlocks = (p.experience || []).filter(matches).map(ex => {
+                    const org = ex.org || ex.company || '';
+                    const bullets = (ex.bullets || []).map(b => `  - ${b}`).join('\n');
+                    return `[${ex.period || ''}] ${ex.role || ''}${org ? ` // ${org}` : ''}\n${bullets}`;
+                });
+                const combined = [...expBlocks, ...(eduLines.length ? ['\n[EDUCATION]\n' + eduLines.join('\n')] : [])];
+                if (combined.length) rootFiles['experience.log'] = { type: 'file', content: combined.join('\n\n') };
+            }
+
+            if (Array.isArray(p.projects) && p.projects.length && rootFiles.projects && rootFiles.projects.files) {
+                const nextProjs = {};
+                p.projects.filter(matches).forEach(pr => {
+                    const slug = (pr.id || pr.title || 'project').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+                    nextProjs[slug] = {
+                        type: 'file',
+                        content: `[${pr.title || ''} ${pr.year ? `(${pr.year})` : ''}]\n• Stack: ${pr.tech || ''}\n• Summary: ${pr.description || ''}${pr.metrics ? `\n• Metrics: ${pr.metrics}` : ''}${pr.github ? `\n• Repo: ${pr.github}` : ''}`
+                    };
+                });
+                if (Object.keys(nextProjs).length) rootFiles.projects.files = nextProjs;
+            }
+
+            if (Array.isArray(p.skills) && p.skills.length && rootFiles.skills && rootFiles.skills.files) {
+                const stashed = new Set((Array.isArray(p.stashedSkills) ? p.stashedSkills : []).map(s => String(s).trim().toLowerCase()));
+                const nextSkills = {};
+                p.skills.forEach(cat => {
+                    const visible = (cat.items || []).filter(i => !stashed.has(String(i).trim().toLowerCase()));
+                    if (!visible.length) return;
+                    const key = (cat.category || 'stack').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+                    nextSkills[key] = { type: 'file', content: `[${(cat.category || '').toUpperCase()}]\n• ${visible.join(', ')}` };
+                });
+                if (Object.keys(nextSkills).length) rootFiles.skills.files = nextSkills;
+            }
+        };
 
         // Initialize on load
         window.addEventListener('DOMContentLoaded', () => {

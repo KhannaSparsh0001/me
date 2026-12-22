@@ -1190,38 +1190,46 @@
             if (eEl) eEl.textContent = String(rawEdges.length);
         }
 
-        window.onProfileHydrated = function(p, theme) {
+        window.onProfileHydrated = function(p, theme, data) {
             if (!p) return;
             const prevById = new Map(rawNodes.map(n => [n.id, n]));
             const cx = width * 0.5;
             const cy = height * 0.5;
             const minDim = Math.min(width, height);
+            const hiddenSecs = (data && data.themeConfigs && data.themeConfigs[theme] && Array.isArray(data.themeConfigs[theme].hiddenSections))
+                ? data.themeConfigs[theme].hiddenSections
+                : [];
+            const matches = (it) => !it || !Array.isArray(it.targetThemes) || !it.targetThemes.length || it.targetThemes.includes('all') || it.targetThemes.includes(theme);
 
             const nextNodes = [];
             const nextEdges = [];
 
             // 1. Center Identity Node
-            const coreDesc = p.summary || (prevById.get('sparsh') && prevById.get('sparsh').desc) || '';
-            const coreImages = Array.isArray(p.images) ? p.images : (p.avatar ? [{ src: p.avatar, caption: p.name || 'Sparsh Khanna' }] : []);
-            nextNodes.push({
-                id: 'sparsh',
-                label: (p.name || 'SPARSH KHANNA').toUpperCase(),
-                cat: 'core',
-                r: 24,
-                x: cx,
-                y: cy,
-                desc: coreDesc,
-                strength: '100%',
-                images: coreImages
-            });
+            if (!hiddenSecs.includes('identity')) {
+                const coreDesc = p.summary || (prevById.get('sparsh') && prevById.get('sparsh').desc) || '';
+                const coreImages = Array.isArray(p.images) ? p.images : (p.avatar ? [{ src: p.avatar, caption: p.name || 'Sparsh Khanna' }] : []);
+                nextNodes.push({
+                    id: 'sparsh',
+                    label: (p.name || 'SPARSH KHANNA').toUpperCase(),
+                    cat: 'core',
+                    r: 24,
+                    x: cx,
+                    y: cy,
+                    desc: coreDesc,
+                    strength: '100%',
+                    images: coreImages
+                });
+            }
 
             // 2. Keep / build Skill nodes (ai & systems)
-            const skillNodes = prevById.size
+            const skillNodes = (!hiddenSecs.includes('skills') && prevById.size)
                 ? rawNodes.filter(n => n.cat === 'ai' || n.cat === 'systems')
                 : [];
             const knownSkillLabels = new Set(skillNodes.map(n => n.label.toLowerCase()));
             const stashedSkillSet = new Set((Array.isArray(p.stashedSkills) ? p.stashedSkills : []).map(s => String(s).trim().toLowerCase()));
-            const activeSkills = (Array.isArray(p.skillsList) ? p.skillsList : []).filter(s => s && !stashedSkillSet.has(String(s).trim().toLowerCase()));
+            const activeSkills = hiddenSecs.includes('skills')
+                ? []
+                : (Array.isArray(p.skillsList) ? p.skillsList : []).filter(s => s && !stashedSkillSet.has(String(s).trim().toLowerCase()));
             const extraSkills = activeSkills.filter(s => s && !knownSkillLabels.has(s.toLowerCase()));
 
             skillNodes.forEach(s => nextNodes.push({ ...s }));
@@ -1242,10 +1250,7 @@
             });
 
             // 3. Projects from profile.json (with images attached ONLY for node selection)
-            const matchingProjects = Array.isArray(p.projects) ? p.projects.filter(proj => {
-                if (!proj.targetThemes || !proj.targetThemes.length || proj.targetThemes.includes('all')) return true;
-                return proj.targetThemes.includes(theme);
-            }) : [];
+            const matchingProjects = (!hiddenSecs.includes('projects') && Array.isArray(p.projects)) ? p.projects.filter(matches) : [];
 
             matchingProjects.forEach((proj, idx) => {
                 const angle = (idx / Math.max(1, matchingProjects.length)) * Math.PI * 2 - Math.PI / 2;
@@ -1270,28 +1275,52 @@
                 });
             });
 
-            // 4. Career / Experience from profile.json
-            const matchingExp = Array.isArray(p.experience) ? p.experience.filter(exp => {
-                if (!exp.targetThemes || !exp.targetThemes.length || exp.targetThemes.includes('all')) return true;
-                return exp.targetThemes.includes(theme);
-            }) : [];
+            // 4. Career / Experience + Education + Achievements from profile.json
+            const matchingExp = (!hiddenSecs.includes('experience') && Array.isArray(p.experience)) ? p.experience.filter(matches) : [];
+            const matchingEdu = (!hiddenSecs.includes('education') && Array.isArray(p.education)) ? p.education.filter(matches) : [];
+            const matchingAch = (!hiddenSecs.includes('achievements') && Array.isArray(p.achievements)) ? p.achievements.filter(matches) : [];
 
-            matchingExp.forEach((exp, idx) => {
-                const angle = (idx / Math.max(1, matchingExp.length)) * Math.PI * 2 + 0.6;
+            const careerEntries = [
+                ...matchingExp.map((exp, idx) => {
+                    const orgLabel = exp.org || exp.company || '';
+                    const bullets = Array.isArray(exp.bullets) && exp.bullets.length ? '\n\n• ' + exp.bullets.join('\n• ') : '';
+                    return {
+                        id: 'exp_' + (exp.id || idx),
+                        label: exp.role || orgLabel || 'Experience',
+                        desc: `${orgLabel}${exp.period ? ` (${exp.period})` : ''}${exp.summary ? `\n${exp.summary}` : ''}${bullets}`.trim(),
+                        strength: exp.period || 'CAREER',
+                        images: Array.isArray(exp.images) ? exp.images.filter(im => im && im.src && (!Array.isArray(im.targetThemes) || !im.targetThemes.length || im.targetThemes.includes('all') || im.targetThemes.includes(theme))) : []
+                    };
+                }),
+                ...matchingEdu.map((ed, idx) => ({
+                    id: 'edu_' + (ed.id || idx),
+                    label: (ed.institution || ed.degree || 'Education').split(',')[0].trim(),
+                    desc: `${ed.degree || ''}\n${ed.institution || ''}${ed.period ? ` (${ed.period})` : ''}${ed.score ? `\n${ed.score}` : ''}`.trim(),
+                    strength: ed.period || 'EDUCATION',
+                    images: []
+                })),
+                ...matchingAch.map((ac, idx) => ({
+                    id: 'ach_' + (ac.id || idx),
+                    label: (ac.title || 'Achievement').split(/[—–]/)[0].trim(),
+                    desc: `${ac.title || ''}${ac.detail ? `\n\n${ac.detail}` : ''}`.trim(),
+                    strength: ac.year || 'HONOR',
+                    images: []
+                }))
+            ];
+
+            careerEntries.forEach((ce, idx) => {
+                const angle = (idx / Math.max(1, careerEntries.length)) * Math.PI * 2 + 0.6;
                 const dist = minDim * 0.25;
-                const id = 'exp_' + (exp.id || idx);
-                const orgLabel = exp.org || exp.company || '';
-                const bullets = Array.isArray(exp.bullets) && exp.bullets.length ? '\n\n• ' + exp.bullets.join('\n• ') : '';
                 nextNodes.push({
-                    id,
-                    label: exp.role || orgLabel || 'Experience',
+                    id: ce.id,
+                    label: ce.label,
                     cat: 'career',
                     r: 15,
                     x: cx + Math.cos(angle) * dist,
                     y: cy + Math.sin(angle) * dist,
-                    desc: `${orgLabel}${exp.period ? ` (${exp.period})` : ''}${exp.summary ? `\n${exp.summary}` : ''}${bullets}`.trim(),
-                    strength: exp.period || 'CAREER',
-                    images: Array.isArray(exp.images) ? exp.images.filter(im => im && im.src && (!Array.isArray(im.targetThemes) || !im.targetThemes.length || im.targetThemes.includes('all') || im.targetThemes.includes(theme))) : []
+                    desc: ce.desc,
+                    strength: ce.strength,
+                    images: ce.images
                 });
             });
 
