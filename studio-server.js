@@ -652,7 +652,11 @@ function replaceBalancedDivByAttr(html, attrSnippet, newInnerHtml) {
 function bakeThemeHtmlFiles(profileData, targetThemes = [], passedThemeConfigs = null) {
     const altered = [];
     if (!profileData) return altered;
-    const p = profileData;
+    const rawP = profileData;
+    const matchesTheme = (item, themeId) => {
+        if (!item || !Array.isArray(item.targetThemes) || !item.targetThemes.length || item.targetThemes.includes('all')) return true;
+        return item.targetThemes.includes(themeId);
+    };
 
     targetThemes.forEach(themeId => {
         const info = THEME_MAP[themeId];
@@ -662,6 +666,10 @@ function bakeThemeHtmlFiles(profileData, targetThemes = [], passedThemeConfigs =
         if (info.file !== 'resume.html') return;
         const filePath = path.join(ROOT_DIR, info.file);
         if (!fs.existsSync(filePath)) return;
+
+        const p = (rawP.themeOverrides && rawP.themeOverrides.resume)
+            ? { ...rawP, ...rawP.themeOverrides.resume }
+            : rawP;
 
         const beforeHtml = fs.readFileSync(filePath, 'utf8');
         let html = beforeHtml;
@@ -686,10 +694,8 @@ function bakeThemeHtmlFiles(profileData, targetThemes = [], passedThemeConfigs =
                 if (p.contact.github) links.push(`<a href="${escapeHtml(p.contact.github)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.contact.github.replace(/^https?:\/\//, ''))}</a>`);
                 if (p.contact.linkedin) links.push(`<a href="${escapeHtml(p.contact.linkedin)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.contact.linkedin.replace(/^https?:\/\//, ''))}</a>`);
                 if (p.contact.extraLinks && Array.isArray(p.contact.extraLinks)) {
-                    p.contact.extraLinks.forEach(ex => {
-                        if (ex.label && ex.url) {
-                            links.push(`<a href="${escapeHtml(ex.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ex.label)}</a>`);
-                        }
+                    p.contact.extraLinks.filter(ex => ex && ex.label && ex.url && matchesTheme(ex, 'resume')).forEach(ex => {
+                        links.push(`<a href="${escapeHtml(ex.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ex.label)}</a>`);
                     });
                 } else if (p.contact.lor) {
                     links.push(`<a href="${escapeHtml(p.contact.lor)}" target="_blank" rel="noopener noreferrer">Placement LOR</a>`);
@@ -780,6 +786,47 @@ function bakeThemeHtmlFiles(profileData, targetThemes = [], passedThemeConfigs =
                     if (skillsGridRep.changed) html = skillsGridRep.html;
                 }
             }
+            // 8. Education & Achievements in resume.html
+            const matchingEdu = Array.isArray(p.education) ? p.education.filter(ed => matchesTheme(ed, 'resume')) : [];
+            const matchingAch = Array.isArray(p.achievements) ? p.achievements.filter(ac => matchesTheme(ac, 'resume')) : [];
+            if (matchingEdu.length || matchingAch.length) {
+                const eduArticles = matchingEdu.map(ed => `
+                <article class="education-item">
+                    <div class="item-header">
+                        <div class="item-role-org">
+                            <h3 class="item-role">${escapeHtml(ed.degree || '')}</h3>
+                            <span class="item-org">${escapeHtml(ed.institution || '')}</span>
+                        </div>
+                        <span class="item-date">${escapeHtml(ed.period || '')}</span>
+                    </div>
+                    ${ed.score ? `<p class="edu-details">${escapeHtml(ed.score)}</p>` : ''}
+                </article>`).join('\n');
+
+                const achBlock = matchingAch.length ? `
+                <div class="honors-block">
+                    <h4 class="honors-subtitle">Honors &amp; Certifications</h4>
+                    <ul class="bullet-list">
+                        ${matchingAch.map(ac => `<li><strong>${escapeHtml(ac.title || '')}:</strong> ${renderRichMarkdown(ac.detail || '', true)}</li>`).join('\n                        ')}
+                    </ul>
+                </div>` : '';
+
+                html = html.replace(
+                    /(<section class="resume-section" aria-labelledby="sec-education">[\s\S]*?<h2[^>]*>[\s\S]*?<\/h2>)([\s\S]*?)(<\/section>)/i,
+                    `$1\n${eduArticles}\n${achBlock}\n            $3`
+                );
+            }
+            // 9. Honor hiddenSections for resume.html
+            const resumeHidden = (passedThemeConfigs && passedThemeConfigs.resume && Array.isArray(passedThemeConfigs.resume.hiddenSections))
+                ? passedThemeConfigs.resume.hiddenSections
+                : [];
+            ['identity', 'skills', 'experience', 'projects', 'education'].forEach(secKey => {
+                const secRe = new RegExp(`(<section\\s+class="resume-section"[^>]*aria-labelledby="sec-${secKey}")([^>]*)(>)`, 'i');
+                if (resumeHidden.includes(secKey)) {
+                    html = html.replace(secRe, (_, a, b, c) => b.includes('hidden') ? `${a}${b}${c}` : `${a}${b} hidden style="display:none;"${c}`);
+                } else {
+                    html = html.replace(secRe, (_, a, b, c) => `${a}${b.replace(/\s*hidden/gi, '').replace(/\s*style="display:none;"/gi, '')}${c}`);
+                }
+            });
         } else if (info.file === 'theme/false-theme.html') {
             // False theme testing realm (Card Dialect)
             if (p.name) {

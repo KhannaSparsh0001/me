@@ -1,31 +1,21 @@
 {
   "activeThemes": [
     "win95",
-    "terminal",
     "fintech",
     "space",
-    "newspaper",
-    "neural",
-    "arcade",
-    "hn",
+    "terminal",
+    "resume",
     "studio",
     "codex",
-    "resume",
-    "secret",
-    "jyotish",
-    "false_test"
+    "neural"
   ],
   "profile": {
     "name": "Sparsh Khanna",
     "title": "Software Developer",
-    "tagline": "Systems &amp; AI Engineer • Agentic Workflows • Edge Computing • Amritsar, Punjab, India",
+    "tagline": "Systems & AI Engineer • Agentic Workflows • Edge Computing • Amritsar, Punjab, India",
     "location": "Amritsar, Punjab, India",
     "summary": "Software & Systems Developer specializing in Agentic AI architectures (LangGraph, Stateful RAG) and physical edge computing (ESP32). Proven execution in architecting autonomous desktop agent loops, asynchronous data-pipeline engines, and high-performance full-stack web applications. State Winner at India Skill Competition 2024.",
     "contact": {
-      "name": "Sparsh Khanna",
-      "title": "Software Developer",
-      "tagline": "Systems &amp; AI Engineer • Agentic Workflows • Edge Computing • Amritsar, Punjab, India",
-      "location": "Amritsar, Punjab, India",
       "email": "khannasparsh0001@gmail.com",
       "github": "https://github.com/KhannaSparsh0001",
       "linkedin": "https://www.linkedin.com/in/khannasparsh/",
@@ -33,7 +23,10 @@
       "extraLinks": [
         {
           "label": "Official Placement Letter of Recommendation (LOR)",
-          "url": "https://drive.google.com/drive/folders/1dt9hjfUmlBzcIeVf16jTz26QtQQYuks-?usp=sharing"
+          "url": "https://drive.google.com/drive/folders/1dt9hjfUmlBzcIeVf16jTz26QtQQYuks-?usp=sharing",
+          "targetThemes": [
+            "all"
+          ]
         }
       ]
     },
@@ -96,10 +89,6 @@
         ],
         "metrics": "Designed a Next.js / TypeScript frontend visualizer to model dependencies, stream task state in real time, and monitor concurrent thread pools.",
         "github": "https://github.com/KhannaSparsh0001",
-        "foundIn": [
-          "resume.html"
-        ],
-        "locked": false,
         "targetThemes": [
           "win95",
           "terminal",
@@ -124,7 +113,7 @@
       },
       {
         "id": "blinky___autonomous_desk",
-        "title": "Blinky – Autonomous Desktop Voice OS &amp; AI Tutor",
+        "title": "Blinky – Autonomous Desktop Voice OS & AI Tutor",
         "tech": "Agentic AI, Python, Screen Perception, Text-to-Speech",
         "year": "Jun 2026 – Present",
         "description": "Constructed a cross-platform autonomous AI desktop agent executing real-time GUI automation loops through bounded vision inference and screen reads.",
@@ -135,11 +124,6 @@
         ],
         "metrics": "Engineered safe-click routines and multimodal intent decoders, enabling the agent to launch applications, navigate browser flows, and control system utilities.",
         "github": "https://github.com/KhannaSparsh0001",
-        "foundIn": [
-          "resume.html",
-          "modern-fintech.html"
-        ],
-        "locked": false,
         "targetThemes": [
           "win95",
           "terminal",
@@ -175,12 +159,6 @@
         ],
         "metrics": "Implemented instant fail-safe SOS alert dispatch over GSM/GPS within sub-second latencies upon confirmed collision events.",
         "github": "https://github.com/KhannaSparsh0001",
-        "foundIn": [
-          "resume.html",
-          "modern-fintech.html",
-          "index.html"
-        ],
-        "locked": false,
         "targetThemes": [
           "all"
         ],
@@ -203,11 +181,6 @@
         ],
         "metrics": "Implemented stateless JSON Web Token (JWT) authentication, rate limiting, and encrypted session handling for multi-tenant data isolation.",
         "github": "https://github.com/KhannaSparsh0001",
-        "foundIn": [
-          "resume.html",
-          "modern-fintech.html"
-        ],
-        "locked": false,
         "targetThemes": [
           "all"
         ],
@@ -229,11 +202,6 @@
         ],
         "metrics": "Verified across recruitment benchmark telemetry",
         "github": "https://github.com/KhannaSparsh0001",
-        "foundIn": [
-          "modern-fintech.html",
-          "index.html"
-        ],
-        "locked": false,
         "targetThemes": [
           "all"
         ],
@@ -255,11 +223,6 @@
         ],
         "metrics": "Verified across recruitment benchmark telemetry",
         "github": "https://github.com/KhannaSparsh0001",
-        "foundIn": [
-          "modern-fintech.html",
-          "index.html"
-        ],
-        "locked": false,
         "targetThemes": [
           "all"
         ],
@@ -281,11 +244,6 @@
         ],
         "metrics": "Verified across recruitment benchmark telemetry",
         "github": "https://github.com/KhannaSparsh0001",
-        "foundIn": [
-          "modern-fintech.html",
-          "index.html"
-        ],
-        "locked": false,
         "targetThemes": [
           "all"
         ],
@@ -307,11 +265,6 @@
         ],
         "metrics": "Verified across recruitment benchmark telemetry",
         "github": "https://github.com/KhannaSparsh0001",
-        "foundIn": [
-          "modern-fintech.html",
-          "index.html"
-        ],
-        "locked": false,
         "targetThemes": [
           "all"
         ],
@@ -333,11 +286,6 @@
         ],
         "metrics": "Verified across recruitment benchmark telemetry",
         "github": "https://github.com/KhannaSparsh0001",
-        "foundIn": [
-          "modern-fintech.html",
-          "index.html"
-        ],
-        "locked": false,
         "targetThemes": [
           "all"
         ],
@@ -359,10 +307,6 @@
         ],
         "metrics": "Verified across recruitment benchmark telemetry",
         "github": "https://github.com/KhannaSparsh0001",
-        "foundIn": [
-          "modern-fintech.html"
-        ],
-        "locked": false,
         "targetThemes": [
           "all"
         ],
@@ -465,6 +409,69 @@
       "Linux",
       "Vite",
       "Tailwind CSS"
+    ],
+    "avatar": "pfp.png",
+    "themeOverrides": {},
+    "education": [
+      {
+        "id": "edu_gndu_btech",
+        "degree": "Bachelor of Technology (B.Tech) in Electronics & Computer Engineering",
+        "institution": "Guru Nanak Dev University (GNDU), Amritsar",
+        "period": "Aug 2022 – Aug 2026",
+        "score": "CGPA: 7.31 / 10.0",
+        "targetThemes": [
+          "all"
+        ]
+      },
+      {
+        "id": "edu_12_cbse",
+        "degree": "Senior Secondary (10+2 CBSE)",
+        "institution": "Bhavan's SL Public School, Amritsar",
+        "period": "2021 – 2022",
+        "score": "Percentage: 89.4%",
+        "targetThemes": [
+          "win95"
+        ]
+      },
+      {
+        "id": "edu_10_cbse",
+        "degree": "Matriculation (10th CBSE)",
+        "institution": "Bhavan's SL Public School, Amritsar",
+        "period": "2019 – 2020",
+        "score": "Percentage: 92.8%",
+        "targetThemes": [
+          "win95"
+        ]
+      }
+    ],
+    "achievements": [
+      {
+        "id": "ach_isc2024",
+        "title": "State Winner — India Skill Competition 2024 (IITSB)",
+        "detail": "Rank #1 in IT Software Solutions; recognized for technical proficiency and systems engineering.",
+        "year": "2024",
+        "targetThemes": [
+          "all"
+        ]
+      },
+      {
+        "id": "ach_hackathons",
+        "title": "Hackathon Finalist — HackerWrath 2.0, SkillSprint v2 & SIH",
+        "detail": "Top-5 Finalist at Hackerwrath 2.0 (42 teams), Finalist at StatusBrew SkillSprint v2 (14 teams), and SIH Internal Hackathon (CodeXcelerators).",
+        "year": "2024",
+        "targetThemes": [
+          "all"
+        ]
+      },
+      {
+        "id": "ach_certs",
+        "title": "Industry Certifications & Open Source",
+        "detail": "Microsoft Certified: Azure Fundamentals (Microsoft Learn ID: SparshKhanna-2209), IBM Machine Learning with Python, Postman API Student Expert, OpenAI Prompt Engineering, Hacktoberfest & GSSoC Contributor.",
+        "year": "2024",
+        "targetThemes": [
+          "all"
+        ]
+      }
     ]
   },
   "themeConfigs": {
@@ -572,31 +579,31 @@
       },
       {
         "id": "blueprint_pcb",
-        "name": "◈ SPARSH KHANNA // SYSTEM DESIGN // EDA SCHEMATIC",
+        "name": "◈ System Design // EDA Schematic",
         "file": "theme/blueprint-pcb.html",
         "enabled": false
       },
       {
         "id": "interstellar_flight_deck",
-        "name": "◈ SPARSH KHANNA // INTERSTELLAR FLIGHT DECK HUD",
+        "name": "◈ Interstellar Flight Deck HUD",
         "file": "theme/interstellar-flight-deck.html",
         "enabled": false
       },
       {
         "id": "interstellar_transit_hud",
-        "name": "◈ SPARSH KHANNA // SCHEDULING INTERSTELLAR TRANSIT (WARP DECK 2.0)",
+        "name": "◈ Interstellar Transit (Warp Deck 2.0)",
         "file": "theme/interstellar-transit-hud.html",
         "enabled": false
       },
       {
         "id": "pcb_schematic",
-        "name": "◈ SPARSH KHANNA // EDA SCHEMATIC & PCB BLUEPRINT",
+        "name": "◈ EDA Schematic & PCB Blueprint",
         "file": "theme/pcb-schematic.html",
         "enabled": false
       },
       {
         "id": "shokkenki",
-        "name": "◈ SPARSH KHANNA // 食券 PORTFOLIO (SHOKKENKI VENDING MACHINE)",
+        "name": "◈ 食券 Portfolio (Shokkenki)",
         "file": "theme/shokkenki.html",
         "enabled": false
       }

@@ -162,45 +162,52 @@
             badge.title = `Theme '${theme}' dynamically synchronized with data/profile.json`;
         }
 
-        const p = data.profile;
+        const rawP = data.profile;
+        const override = (rawP.themeOverrides && rawP.themeOverrides[theme]) ? rawP.themeOverrides[theme] : {};
+        const p = { ...rawP, ...override };
+        const matchesTheme = (item) => {
+            if (!item || !Array.isArray(item.targetThemes) || !item.targetThemes.length || item.targetThemes.includes('all')) return true;
+            return item.targetThemes.includes(theme);
+        };
 
         // 1. Text Fields
-        document.querySelectorAll('[data-profile="name"]').forEach(el => el.textContent = p.name);
-        document.querySelectorAll('[data-profile="title"]').forEach(el => el.textContent = p.title);
-        document.querySelectorAll('[data-profile="tagline"]').forEach(el => el.textContent = p.tagline);
-        document.querySelectorAll('[data-profile="summary"]').forEach(el => el.textContent = p.summary);
-        document.querySelectorAll('[data-profile="location"]').forEach(el => el.textContent = p.location);
+        document.querySelectorAll('[data-profile="name"]').forEach(el => el.textContent = p.name || '');
+        document.querySelectorAll('[data-profile="title"]').forEach(el => el.textContent = p.title || '');
+        document.querySelectorAll('[data-profile="tagline"]').forEach(el => el.textContent = p.tagline || '');
+        document.querySelectorAll('[data-profile="summary"]').forEach(el => el.textContent = p.summary || '');
+        document.querySelectorAll('[data-profile="location"]').forEach(el => el.textContent = p.location || '');
 
         // 2. Contact Links
         if (p.contact) {
             document.querySelectorAll('[data-profile="email"]').forEach(el => {
-                el.textContent = p.contact.email;
-                if (el.tagName === 'A') el.href = `mailto:${p.contact.email}`;
+                el.textContent = p.contact.email || '';
+                if (el.tagName === 'A') el.href = `mailto:${p.contact.email || ''}`;
             });
             document.querySelectorAll('[data-profile="github"]').forEach(el => {
-                if (el.tagName === 'A') el.href = p.contact.github;
-                else el.textContent = p.contact.github;
+                if (el.tagName === 'A') el.href = p.contact.github || '#';
+                else el.textContent = p.contact.github || '';
             });
             document.querySelectorAll('[data-profile="linkedin"]').forEach(el => {
-                if (el.tagName === 'A') el.href = p.contact.linkedin;
-                else el.textContent = p.contact.linkedin;
+                if (el.tagName === 'A') el.href = p.contact.linkedin || '#';
+                else el.textContent = p.contact.linkedin || '';
             });
             document.querySelectorAll('[data-profile="lor"]').forEach(el => {
-                if (el.tagName === 'A') el.href = p.contact.lor;
+                if (el.tagName === 'A') el.href = p.contact.lor || '#';
             });
 
-            // Extra Links & Supporting Documents container
+            // Extra Links & Supporting Documents container (respects per-link targetThemes)
             const extraContainer = document.querySelector('[data-profile-container="extra-links"]');
             if (extraContainer && p.contact.extraLinks && Array.isArray(p.contact.extraLinks)) {
-                extraContainer.innerHTML = p.contact.extraLinks.map(link => `
-                    <a href="${link.url}" target="_blank" rel="noopener noreferrer" style="color:var(--accent, #58a6ff);">${link.label}</a>
+                const visibleLinks = p.contact.extraLinks.filter(l => l && l.url && matchesTheme(l));
+                extraContainer.innerHTML = visibleLinks.map(link => `
+                    <a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent, #58a6ff);">${escapeHtml(link.label || 'Link')}</a>
                 `).join(' &bull; ');
             }
         }
 
         // 3. Custom theme hook or default container injection
         if (typeof window.onProfileHydrated === 'function') {
-            window.onProfileHydrated(p, theme);
+            window.onProfileHydrated(p, theme, data);
         }
 
         const isInThemeDir = window.location.pathname.replace(/\\/g, '/').toLowerCase().includes('/theme/');
@@ -363,25 +370,59 @@
             });
         }
 
-        // 7. Dynamic Section Reordering (Phase 1)
-        if (data.themeConfigs && data.themeConfigs[theme] && Array.isArray(data.themeConfigs[theme].sectionOrder)) {
-            const desiredOrder = data.themeConfigs[theme].sectionOrder;
-            const hiddenSections = data.themeConfigs[theme].hiddenSections || [];
-
-            desiredOrder.forEach(secId => {
-                const el = document.querySelector(`[data-section="${secId}"]`);
-                if (el && el.parentNode) {
-                    if (hiddenSections.includes(secId)) {
-                        el.style.display = 'none';
-                    } else {
-                        el.style.display = '';
-                        el.parentNode.appendChild(el);
-                    }
-                }
-            });
+        // 6c. Default Education Container
+        const eduContainer = document.querySelector('[data-profile-container="education"]');
+        if (eduContainer && Array.isArray(p.education)) {
+            const matchingEdu = p.education.filter(matchesTheme);
+            eduContainer.innerHTML = matchingEdu.map(ed => `
+                <div class="hydrated-edu-card" style="margin-bottom:12px; padding:10px; border:1px solid rgba(255,255,255,0.14); border-radius:6px;">
+                    <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
+                        <h4 style="margin:0; font-size:14.5px; color:#58a6ff;">${escapeHtml(ed.degree || '')}</h4>
+                        <span style="font-size:11px; opacity:0.7;">${escapeHtml(ed.period || '')}</span>
+                    </div>
+                    <div style="font-size:12.5px; opacity:0.9; margin-top:2px;">${escapeHtml(ed.institution || '')}${ed.score ? ` · <strong>${escapeHtml(ed.score)}</strong>` : ''}</div>
+                </div>
+            `).join('');
         }
 
-        window.dispatchEvent(new CustomEvent('profile:hydrated', { detail: { profile: p, theme: theme } }));
+        // 6d. Default Achievements Container
+        const achContainer = document.querySelector('[data-profile-container="achievements"]');
+        if (achContainer && Array.isArray(p.achievements)) {
+            const matchingAch = p.achievements.filter(matchesTheme);
+            achContainer.innerHTML = matchingAch.map(ac => `
+                <div class="hydrated-ach-card" style="margin-bottom:10px; padding:8px 10px; border:1px solid rgba(255,255,255,0.12); border-radius:6px;">
+                    <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
+                        <strong style="font-size:13.5px; color:#f2cc60;">${escapeHtml(ac.title || '')}</strong>
+                        ${ac.year ? `<span style="font-size:11px; opacity:0.7;">${escapeHtml(ac.year)}</span>` : ''}
+                    </div>
+                    ${ac.detail ? `<div style="font-size:12px; opacity:0.85; margin-top:3px;">${renderRichMarkdown(ac.detail, true)}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        // 7. Section Visibility (decoupled from DOM reordering so hiding works on any layout)
+        const themeConf = (data.themeConfigs && data.themeConfigs[theme]) ? data.themeConfigs[theme] : null;
+        const hiddenSections = (themeConf && Array.isArray(themeConf.hiddenSections)) ? themeConf.hiddenSections : [];
+        document.querySelectorAll('[data-section]').forEach(el => {
+            const secId = el.getAttribute('data-section');
+            if (!secId) return;
+            if (hiddenSections.includes(secId)) {
+                el.style.display = 'none';
+            } else if (el.style.display === 'none' && !el.hasAttribute('data-theme-hidden-by-target')) {
+                el.style.display = '';
+            }
+        });
+
+        // 8. Dynamic Section Reordering (only among siblings sharing a single parent container)
+        if (themeConf && Array.isArray(themeConf.sectionOrder) && themeConf.sectionOrder.length) {
+            const els = themeConf.sectionOrder.map(secId => document.querySelector(`[data-section="${secId}"]`)).filter(Boolean);
+            const firstParent = els[0] && els[0].parentNode;
+            if (firstParent && els.every(el => el.parentNode === firstParent)) {
+                els.forEach(el => firstParent.appendChild(el));
+            }
+        }
+
+        window.dispatchEvent(new CustomEvent('profile:hydrated', { detail: { profile: p, theme: theme, data: data } }));
         console.log(`[Hydrator] Theme '${theme}' hydrated successfully.`);
     }
 
