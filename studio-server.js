@@ -579,6 +579,60 @@ function scanThemeSections() {
     return results;
 }
 
+function saveUploadedImage({ scope, slug, filename, dataUrl }) {
+    const ALLOWED_SCOPES = new Set(['identity', 'projects', 'experience', 'sections', 'misc']);
+    const ALLOWED_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif']);
+    const MAX_BYTES = 8 * 1024 * 1024;
+
+    const cleanScope = String(scope || 'misc').trim().toLowerCase();
+    if (!ALLOWED_SCOPES.has(cleanScope)) {
+        throw new Error(`Invalid upload scope: ${cleanScope}`);
+    }
+
+    const rawName = path.basename(String(filename || 'image.png'));
+    const origExt = path.extname(rawName).toLowerCase();
+    const match = String(dataUrl || '').match(/^data:image\/(png|jpeg|jpg|webp|gif);base64,([A-Za-z0-9+/=\s]+)$/i);
+    if (!match) {
+        throw new Error('Invalid image dataUrl payload.');
+    }
+
+    const mimeExt = match[1].toLowerCase() === 'jpeg' ? '.jpg' : `.${match[1].toLowerCase()}`;
+    const ext = ALLOWED_EXTS.has(origExt) ? origExt : mimeExt;
+    if (!ALLOWED_EXTS.has(ext)) {
+        throw new Error(`Unsupported image extension: ${ext}`);
+    }
+
+    const buffer = Buffer.from(match[2].replace(/\s+/g, ''), 'base64');
+    if (!buffer.length || buffer.length > MAX_BYTES) {
+        throw new Error(`Image size out of bounds (max ${Math.round(MAX_BYTES / (1024 * 1024))} MB).`);
+    }
+
+    const baseSlug = rawName.slice(0, rawName.length - path.extname(rawName).length)
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'img';
+    const uniqueName = `${baseSlug}-${Date.now().toString(36)}${ext}`;
+
+    const needsSubfolder = cleanScope === 'projects' || cleanScope === 'experience' || cleanScope === 'sections';
+    const cleanSlug = String(slug || 'default')
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'default';
+
+    const relParts = needsSubfolder
+        ? ['assets', 'uploads', cleanScope, cleanSlug, uniqueName]
+        : ['assets', 'uploads', cleanScope, uniqueName];
+    const relPath = relParts.join('/');
+    const fullPath = path.resolve(ROOT_DIR, ...relParts);
+    if (!fullPath.startsWith(path.resolve(ROOT_DIR, 'assets', 'uploads') + path.sep)) {
+        throw new Error('Invalid upload target path.');
+    }
+
+    fs.mkdirSync(path.dirname(fullPath), { recursive: true });
+    fs.writeFileSync(fullPath, buffer);
+    return { ok: true, src: relPath, bytes: buffer.length };
+}
+
 function injectThemeSection(themeId, rawSection, customTitle = '') {
     const info = THEME_MAP[themeId];
     if (!info) throw new Error(`Unknown theme: ${themeId}`);
@@ -1291,6 +1345,34 @@ const server = http.createServer((req, res) => {
         return;
     }
 
+    // API: POST /api/upload-image (Stores uploaded images under assets/uploads/<scope>/...)
+    if (pathname === '/api/upload-image' && req.method === 'POST') {
+        let body = '';
+        let aborted = false;
+        req.on('data', chunk => {
+            body += chunk;
+            if (body.length > 12 * 1024 * 1024) {
+                aborted = true;
+                res.writeHead(413, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ error: 'Upload payload too large (max 8 MB image).' }));
+                req.destroy();
+            }
+        });
+        req.on('end', () => {
+            if (aborted) return;
+            try {
+                const payload = JSON.parse(body || '{}');
+                const result = saveUploadedImage(payload);
+                res.writeHead(200, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify(result));
+            } catch (err) {
+                res.writeHead(400, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ error: err.message }));
+            }
+        });
+        return;
+    }
+
     // Static File Serving
     let filePath = path.join(ROOT_DIR, pathname === '/' ? 'studio.html' : pathname);
     filePath = path.normalize(filePath);
@@ -1335,4 +1417,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { scanThemePages, bakeThemeHtmlFiles, scanThemeSections, injectThemeSection, server };
+module.exports = { scanThemePages, bakeThemeHtmlFiles, scanThemeSections, injectThemeSection, saveUploadedImage, server };
