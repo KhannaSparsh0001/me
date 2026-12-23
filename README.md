@@ -173,6 +173,11 @@ The floating navigation orb features custom spring and momentum physics:
 - Screen coordinates snap to dynamic boundaries during window resizing and orientation changes.
 - Coordinates persist in `localStorage`, remembering exactly where the user docked the orb across dimensional jumps.
 
+### 4. Profile Hydration, Static Fallbacks & Baseline Reset (`shared/hydrator.js`, `scripts/reset-profile.js`)
+- **Single Source of Truth (`data/profile.json`):** Enabled themes hydrate dynamically from `data/profile.json` via `shared/hydrator.js` and each theme's `window.onProfileHydrated` hook, while disabled themes (`!activeThemes.includes(theme)`) are intentionally skipped so their static snapshot remains untouched.
+- **Static Fallback Guards After `reset-profile.js`:** Running `node scripts/reset-profile.js` backs up `data/profile.json` to `data/profile.backup.json` and resets collections (`projects`, `experience`, `education`, `achievements`, `skills`, `customSections`) to empty arrays. Themes such as `index.html` (`win95`) and `theme/neural.html` clear their slots unconditionally, whereas other themes guard `innerHTML` updates with `.length` checks (e.g., `p.projects.length`) so their hardcoded fallback HTML remains visible until new items are entered in Studio.
+- **Static Baking (`resume.html`):** `resume.html` is statically baked by `studio-server.js` (`bakeThemeHtmlFiles`) and updates when you click **Confirm & Implement** in SPARSH Studio.
+
 ---
 
 ## 📁 Repository Structure
