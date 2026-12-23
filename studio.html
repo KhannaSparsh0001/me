@@ -100,6 +100,10 @@
 
             <!-- Sidebar Footer Actions -->
             <div class="m3-sidebar-footer">
+                <div id="studio-draft-bar" style="display:none; align-items:center; justify-content:space-between; gap:6px; background:#fef3c7; border:1px solid #fcd34d; color:#92400e; border-radius:8px; padding:6px 10px; font-size:11.5px; font-weight:600; margin-bottom:2px;">
+                    <span id="studio-draft-status">Draft saved</span>
+                    <button type="button" id="btn-discard-draft" onclick="discardStudioDraft()" style="background:#ffffff; border:1px solid #f59e0b; color:#b45309; border-radius:6px; padding:2px 8px; font-size:11px; font-weight:700; cursor:pointer;">Discard</button>
+                </div>
                 <button class="m3-btn m3-btn-filled" onclick="openImplementModal()"
                     title="Review changes and selectively deploy to theme pages">
                     <span class="material-symbols-outlined">rocket_launch</span>

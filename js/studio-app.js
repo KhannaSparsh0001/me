@@ -60,6 +60,99 @@
             renderThemeSectionReorder();
             renderSwitcherDeck();
             initialSnapshot = JSON.parse(JSON.stringify(state));
+            restoreStudioDraftIfPresent();
+            initDraftAutosaveListeners();
+        }
+
+        const STUDIO_DRAFT_KEY = 'SPARSH_STUDIO_DRAFT_V1';
+        let draftSaveTimer = null;
+
+        function updateDraftBadge(savedAt) {
+            const bar = document.getElementById('studio-draft-bar');
+            const status = document.getElementById('studio-draft-status');
+            if (!bar || !status) return;
+            if (!savedAt) {
+                bar.style.display = 'none';
+                return;
+            }
+            const t = new Date(savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            status.textContent = `Draft saved • ${t}`;
+            bar.style.display = 'flex';
+        }
+
+        function saveStudioDraftNow() {
+            if (!initialSnapshot) return;
+            try {
+                collectFormData();
+                if (JSON.stringify(state) === JSON.stringify(initialSnapshot)) {
+                    clearStudioDraft();
+                    return;
+                }
+                const payload = { savedAt: Date.now(), state };
+                localStorage.setItem(STUDIO_DRAFT_KEY, JSON.stringify(payload));
+                updateDraftBadge(payload.savedAt);
+            } catch (e) {
+                console.warn('Draft autosave failed:', e);
+            }
+        }
+
+        function scheduleStudioDraftSave() {
+            clearTimeout(draftSaveTimer);
+            draftSaveTimer = setTimeout(saveStudioDraftNow, 350);
+        }
+
+        function clearStudioDraft() {
+            clearTimeout(draftSaveTimer);
+            try { localStorage.removeItem(STUDIO_DRAFT_KEY); } catch (_) {}
+            updateDraftBadge(null);
+        }
+
+        function restoreStudioDraftIfPresent() {
+            try {
+                const raw = localStorage.getItem(STUDIO_DRAFT_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (!parsed || !parsed.state || !parsed.state.profile) return;
+                if (JSON.stringify(parsed.state) === JSON.stringify(initialSnapshot)) {
+                    clearStudioDraft();
+                    return;
+                }
+                state = parsed.state;
+                ensureSkillsBucketsSeeded();
+                populateForm();
+                renderThemeSectionReorder();
+                renderSwitcherDeck();
+                updateDraftBadge(parsed.savedAt || Date.now());
+                showSnackbar('📝 Restored unsaved local draft. Click "Implement Changes" to apply or "Discard" to revert.');
+            } catch (e) {
+                console.warn('Draft restore failed:', e);
+            }
+        }
+
+        function discardStudioDraft() {
+            if (!initialSnapshot) return;
+            clearStudioDraft();
+            state = JSON.parse(JSON.stringify(initialSnapshot));
+            ensureSkillsBucketsSeeded();
+            populateForm();
+            renderThemeSectionReorder();
+            renderSwitcherDeck();
+            showSnackbar('Discarded local draft — restored last saved profile.json.');
+        }
+
+        function initDraftAutosaveListeners() {
+            const main = document.querySelector('.m3-main-content');
+            if (main && !main.dataset.draftBound) {
+                main.dataset.draftBound = '1';
+                main.addEventListener('input', scheduleStudioDraftSave);
+                main.addEventListener('change', scheduleStudioDraftSave);
+                main.addEventListener('click', (e) => {
+                    if (e.target.closest('button, .skill-pill-active, .skill-pill-stashed')) {
+                        scheduleStudioDraftSave();
+                    }
+                });
+            }
+            window.addEventListener('beforeunload', saveStudioDraftNow);
         }
 
         async function syncDiscoveredThemes(showToast = false) {
@@ -2793,6 +2886,7 @@
                     if (res.ok) {
                         const data = await res.json();
                         initialSnapshot = JSON.parse(JSON.stringify(state));
+                        clearStudioDraft();
                         closeImplementModal();
                         const altered = data.alteredFiles || [];
                         showSnackbar(`✔ Implemented successfully! Altered ${altered.length} theme HTML file${altered.length === 1 ? '' : 's'} directly on disk.`);
@@ -2867,6 +2961,7 @@
                     });
                     if (res.ok) {
                         initialSnapshot = JSON.parse(JSON.stringify(state));
+                        clearStudioDraft();
                         showSnackbar('✔ Profile saved to data/profile.json & synced to themes!');
                         return;
                     }
