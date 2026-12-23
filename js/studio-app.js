@@ -1555,35 +1555,45 @@
                 const meta = sectionMeta[sec] || { label: sec.toUpperCase(), icon: 'view_agenda', color: '#475569' };
                 const isPresent = secInfo.sections.includes(sec);
                 const isHidden = hidden.includes(sec);
+                const safeTheme = escapeHtml(themeId);
+                const safeSec = escapeHtml(sec);
 
                 return `
-                    <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px 16px; opacity:${isHidden ? '0.6' : '1'};">
-                        <div style="display:flex; align-items:center; gap:12px;">
-                            <span style="font-weight:700; color:#64748b; font-size:13px; min-width:20px;">#${idx + 1}</span>
-                            <span class="material-symbols-outlined" style="color:${meta.color}; font-size:22px;">${meta.icon}</span>
-                            <div>
-                                <div style="font-weight:600; font-size:13.5px; color:#0f172a;">${meta.label}</div>
-                                <div style="font-size:11px; color:#64748b;">Container Attribute: <code>data-section="${sec}"</code></div>
-                            </div>
+                    <div class="realm-row ${isHidden ? 'is-disabled' : ''}"
+                         data-section-idx="${idx}"
+                         data-theme-id="${safeTheme}">
+                        <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:0;">
+                            <span class="realm-drag-handle"
+                                  tabindex="0"
+                                  role="button"
+                                  aria-label="Reorder ${escapeHtml(meta.label)}. Press Up or Down arrow to move."
+                                  onpointerdown="handleRealmPointerDown(event, this)"
+                                  onkeydown="handleSectionHandleKeydown(event, '${safeTheme}', ${idx})"
+                                  title="Drag handle or use Up/Down arrows">⠿</span>
+                            <span style="font-weight:700; color:#64748b; font-size:12px; min-width:22px;">#${idx + 1}</span>
+                            <input type="checkbox" ${!isHidden ? 'checked' : ''} onchange="toggleSectionVisibility('${safeTheme}', '${safeSec}')" style="accent-color:#0b57d0; width:16px; height:16px; cursor:pointer;" title="${isHidden ? 'Show section' : 'Hide section'}">
+                            <span class="material-symbols-outlined" style="color:${meta.color}; font-size:20px;">${meta.icon}</span>
+                            <span style="font-weight:600; font-size:13px; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(meta.label)}</span>
+                            <code style="font-size:11px; color:#475569; background:#f1f5f9; padding:2px 8px; border-radius:4px;">data-section="${safeSec}"</code>
                         </div>
 
                         <div style="display:flex; align-items:center; gap:8px;">
                             ${isPresent ? `
-                                <span class="m3-status-chip online" style="font-size:11px; padding:2px 8px;">
-                                    <span class="material-symbols-outlined" style="font-size:12px;">check</span> Container Present
+                                <span style="font-size:10.5px; color:#4338ca; background:#e0e7ff; border-radius:9999px; padding:2px 8px; font-weight:600;">
+                                    ✓ Present
                                 </span>
                             ` : `
-                                <button type="button" class="m3-btn m3-btn-tonal" style="padding:4px 10px; font-size:11.5px;" onclick="injectMissingSection('${themeId}', '${sec}')">
-                                    <span class="material-symbols-outlined" style="font-size:14px;">add</span> Inject Container
+                                <button type="button" class="m3-btn m3-btn-tonal" style="padding:3px 9px; font-size:11px;" onclick="injectMissingSection('${safeTheme}', '${safeSec}')">
+                                    + Inject
                                 </button>
                             `}
-                            <button type="button" class="m3-btn m3-btn-outlined" style="padding:4px 8px; font-size:12px;" onclick="toggleSectionVisibility('${themeId}', '${sec}')" title="${isHidden ? 'Show section' : 'Hide section'}">
-                                <span class="material-symbols-outlined" style="font-size:16px;">${isHidden ? 'visibility_off' : 'visibility'}</span>
-                            </button>
-                            <button type="button" class="m3-btn m3-btn-outlined" style="padding:4px 8px; font-size:12px;" onclick="moveThemeSection('${themeId}', ${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Move section up">
+                            <span style="font-size:11px; padding:2px 8px; border-radius:9999px; font-weight:600; background:${!isHidden ? '#f0fdf4' : '#fef2f2'}; color:${!isHidden ? '#15803d' : '#b91c1c'}; border:1px solid ${!isHidden ? '#bbf7d0' : '#fecaca'};">
+                                ${!isHidden ? 'Visible' : 'Hidden'}
+                            </span>
+                            <button type="button" class="m3-btn m3-btn-outlined" style="padding:4px 8px; font-size:12px;" onclick="moveThemeSection('${safeTheme}', ${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Move section up">
                                 <span class="material-symbols-outlined" style="font-size:16px;">arrow_upward</span>
                             </button>
-                            <button type="button" class="m3-btn m3-btn-outlined" style="padding:4px 8px; font-size:12px;" onclick="moveThemeSection('${themeId}', ${idx}, 1)" ${idx === order.length - 1 ? 'disabled' : ''} title="Move section down">
+                            <button type="button" class="m3-btn m3-btn-outlined" style="padding:4px 8px; font-size:12px;" onclick="moveThemeSection('${safeTheme}', ${idx}, 1)" ${idx === order.length - 1 ? 'disabled' : ''} title="Move section down">
                                 <span class="material-symbols-outlined" style="font-size:16px;">arrow_downward</span>
                             </button>
                         </div>
@@ -2033,12 +2043,16 @@
             if (realmDragState) return;
 
             const row = handleEl.closest('.realm-row');
-            const container = document.getElementById('switcher-items-container');
+            const isSectionRow = row && row.dataset.sectionIdx !== undefined;
+            const container = isSectionRow
+                ? document.getElementById('theme-sections-container')
+                : document.getElementById('switcher-items-container');
             if (!row || !container) return;
 
             e.preventDefault();
 
-            const fromIdx = Number(row.dataset.realmIdx);
+            const fromIdx = Number(isSectionRow ? row.dataset.sectionIdx : row.dataset.realmIdx);
+            const sectionThemeId = isSectionRow ? row.dataset.themeId : null;
             const rect = row.getBoundingClientRect();
             const startY = e.clientY;
             const liftStartTime = performance.now();
@@ -2150,6 +2164,26 @@
                     realmDragState = null;
 
                     const toIdx = stateObj.currentIdx;
+                    if (isSectionRow && sectionThemeId) {
+                        const order = state.themeConfigs?.[sectionThemeId]?.sectionOrder;
+                        let movedSec = null;
+                        if (Array.isArray(order) && toIdx !== stateObj.fromIdx && order[stateObj.fromIdx]) {
+                            movedSec = order.splice(stateObj.fromIdx, 1)[0];
+                            order.splice(toIdx, 0, movedSec);
+                        }
+                        renderThemeSectionReorder();
+                        if (movedSec) {
+                            const updatedContainer = document.getElementById('theme-sections-container');
+                            const settledRow = updatedContainer?.querySelectorAll('.realm-row')[toIdx];
+                            if (settledRow) {
+                                settledRow.classList.add('is-settled');
+                                setTimeout(() => settledRow.classList.remove('is-settled'), 560);
+                            }
+                            showSnackbar(`Moved section "${movedSec}" to position #${toIdx + 1}`);
+                        }
+                        return;
+                    }
+
                     const items = state.realmSwitcher.items;
                     let movedItem = null;
                     if (toIdx !== stateObj.fromIdx && items[stateObj.fromIdx]) {
@@ -2186,6 +2220,19 @@
             } else if (e.key === 'ArrowDown') {
                 e.preventDefault();
                 moveSwitcherItem(idx, 1, true);
+            }
+        }
+
+        function handleSectionHandleKeydown(e, themeId, idx) {
+            if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                moveThemeSection(themeId, idx, -1);
+                document.getElementById('theme-sections-container')?.querySelectorAll('.realm-drag-handle')[Math.max(0, idx - 1)]?.focus();
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                moveThemeSection(themeId, idx, 1);
+                const handles = document.getElementById('theme-sections-container')?.querySelectorAll('.realm-drag-handle');
+                if (handles && handles.length) handles[Math.min(handles.length - 1, idx + 1)]?.focus();
             }
         }
 
