@@ -253,6 +253,11 @@
             document.getElementById('prof-tagline').value = p.tagline || '';
             document.getElementById('prof-location').value = p.location || '';
             document.getElementById('prof-summary').value = p.summary || '';
+            const avatarEl = document.getElementById('prof-avatar');
+            if (avatarEl) {
+                avatarEl.value = p.avatar || 'pfp.png';
+                updateIdentityAvatarPreview(avatarEl.value);
+            }
 
             if (p.contact) {
                 document.getElementById('prof-email').value = p.contact.email || '';
@@ -514,37 +519,14 @@
                             </div>
                         </div>
 
-                        <!-- Section Images / Media Repeater (opt-in per theme via hydrator.js) -->
-                        <div class="m3-field-box full" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-top:8px;">
-                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                                <span style="font-size:12px; font-weight:700; color:#0b57d0; text-transform:uppercase; letter-spacing:0.3px; display:flex; align-items:center; gap:6px;">
-                                    <span class="material-symbols-outlined" style="font-size:16px;">imagesmode</span>
-                                    <span>Section Images &amp; Screenshots</span>
-                                </span>
-                                ${!isLocked ? `
-                                    <button type="button" class="m3-btn m3-btn-outlined" style="padding:2px 10px; font-size:11px;" onclick="addProjectImage(${idx})">
-                                        + Add Image
-                                    </button>
-                                ` : ''}
-                            </div>
-                            <div style="display:flex; flex-direction:column; gap:8px;">
-                                ${(proj.images && proj.images.length) ? proj.images.map((img, iIdx) => `
-                                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:6px;">
-                                        <img src="${escapeHtml(img.src || '')}" alt="${escapeHtml(img.alt || '')}" style="width:44px; height:44px; object-fit:cover; border-radius:4px; border:1px solid #cbd5e1; background:#f1f5f9;" onerror="this.style.opacity='0.2'">
-                                        <input type="text" class="m3-input" style="flex:2; min-width:150px; padding:6px 8px; font-size:12px;" value="${escapeHtml(img.src || '')}" placeholder="assets/media/demo.png or https://..." ${isLocked ? 'disabled' : ''} onchange="updateProjectImage(${idx}, ${iIdx}, 'src', this.value)">
-                                        <input type="text" class="m3-input" style="flex:1; min-width:110px; padding:6px 8px; font-size:12px;" value="${escapeHtml(img.alt || '')}" placeholder="Alt text" ${isLocked ? 'disabled' : ''} onchange="updateProjectImage(${idx}, ${iIdx}, 'alt', this.value)">
-                                        <input type="text" class="m3-input" style="flex:1; min-width:110px; padding:6px 8px; font-size:12px;" value="${escapeHtml(img.caption || '')}" placeholder="Caption (optional)" ${isLocked ? 'disabled' : ''} onchange="updateProjectImage(${idx}, ${iIdx}, 'caption', this.value)">
-                                        ${!isLocked ? `
-                                            <button type="button" class="m3-btn m3-btn-outlined" style="padding:2px 6px; font-size:11px;" title="Move left" onclick="moveProjectImage(${idx}, ${iIdx}, -1)">↑</button>
-                                            <button type="button" class="m3-btn m3-btn-outlined" style="padding:2px 6px; font-size:11px;" title="Move right" onclick="moveProjectImage(${idx}, ${iIdx}, 1)">↓</button>
-                                            <button type="button" class="m3-btn-icon" style="color:#ef4444;" title="Remove image" onclick="removeProjectImage(${idx}, ${iIdx})">
-                                                <span class="material-symbols-outlined" style="font-size:16px;">delete</span>
-                                            </button>
-                                        ` : ''}
-                                    </div>
-                                `).join('') : `<div style="font-size:12px; color:#94a3b8; font-style:italic;">No images attached yet. Click '+ Add Image' to add screenshots or media paths (ignored harmlessly by strict themes that don't opt in).</div>`}
-                            </div>
-                        </div>
+                        <!-- Section Images / Media Dropzone (opt-in per theme via hydrator.js) -->
+                        ${renderMediaRepeaterHtml({
+                            kind: 'projects',
+                            idx,
+                            slug: proj.id || proj.title || 'project',
+                            images: proj.images,
+                            disabled: isLocked
+                        })}
                     </div>
                 </div>
             `;
@@ -639,36 +621,226 @@
             showSnackbar(`Deleted project: ${removed ? removed.title : ''}`);
         }
 
-        function addProjectImage(projIdx) {
-            const proj = state.profile.projects[projIdx];
-            if (!proj) return;
-            if (!Array.isArray(proj.images)) proj.images = [];
-            proj.images.push({ src: '', alt: proj.title || '', caption: '' });
-            renderProjects();
+        function getMediaCollection(kind) {
+            return kind === 'experience' ? state.profile.experience : state.profile.projects;
         }
 
-        function updateProjectImage(projIdx, imgIdx, field, value) {
-            const img = state.profile.projects[projIdx]?.images?.[imgIdx];
+        function rerenderMediaCollection(kind) {
+            if (kind === 'experience') renderExperience();
+            else renderProjects();
+        }
+
+        function renderMediaRepeaterHtml({ kind, idx, slug, images, disabled }) {
+            const list = Array.isArray(images) ? images : [];
+            const safeSlug = String(slug || kind).trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-') || kind;
+            const themeChoices = AVAILABLE_THEMES.slice(0, 10);
+            const urlInputId = `media-url-${kind}-${idx}`;
+            const fileInputId = `media-file-${kind}-${idx}`;
+            const dzId = `media-dz-${kind}-${idx}`;
+
+            return `
+                <div class="m3-field-box full" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-top:8px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+                        <span style="font-size:12px; font-weight:700; color:#0b57d0; text-transform:uppercase; letter-spacing:0.3px; display:flex; align-items:center; gap:6px;">
+                            <span class="material-symbols-outlined" style="font-size:16px;">imagesmode</span>
+                            <span>Section Images &amp; Screenshots (${list.length})</span>
+                        </span>
+                        ${!disabled ? `
+                            <div style="display:flex; gap:6px; align-items:center;">
+                                <input type="text" id="${urlInputId}" class="m3-input" style="width:200px; padding:4px 8px; font-size:11.5px;" placeholder="Or paste image URL / path...">
+                                <button type="button" class="m3-btn m3-btn-outlined" style="padding:3px 10px; font-size:11px;" onclick="addItemImageUrl('${kind}', ${idx})">+ Add URL</button>
+                            </div>
+                        ` : ''}
+                    </div>
+                    ${!disabled ? `
+                        <div id="${dzId}"
+                             onclick="document.getElementById('${fileInputId}').click()"
+                             ondragover="event.preventDefault(); this.style.borderColor='#0b57d0'; this.style.background='#eff6ff';"
+                             ondragleave="this.style.borderColor='#94a3b8'; this.style.background='#ffffff';"
+                             ondrop="handleItemMediaDrop(event, '${kind}', ${idx})"
+                             style="border:2px dashed #94a3b8; border-radius:8px; padding:12px; text-align:center; background:#ffffff; cursor:pointer; font-size:12px; color:#334155; margin-bottom:10px;">
+                            <strong>Drop images here</strong> or <span style="color:#0b57d0; text-decoration:underline;">browse</span> (uploads to <code>assets/uploads/${kind}/${escapeHtml(safeSlug)}/</code>)
+                            <input type="file" id="${fileInputId}" accept="image/*" multiple style="display:none;" onchange="handleItemMediaFiles('${kind}', ${idx}, this.files); this.value='';">
+                        </div>
+                    ` : ''}
+                    ${list.length ? `
+                        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:10px;">
+                            ${list.map((img, iIdx) => {
+                                const targets = Array.isArray(img.targetThemes) && img.targetThemes.length ? img.targetThemes : ['all'];
+                                const isAll = targets.includes('all');
+                                return `
+                                    <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:8px; display:flex; flex-direction:column; gap:6px;">
+                                        <div style="position:relative; border-radius:6px; overflow:hidden; background:#0f172a; height:100px;">
+                                            <img src="${escapeHtml(img.src || '')}" alt="${escapeHtml(img.alt || '')}" style="width:100%; height:100%; object-fit:cover; display:block;" onerror="this.style.opacity='0.25'">
+                                            ${!disabled ? `
+                                                <div style="position:absolute; top:5px; right:5px; display:flex; gap:4px;">
+                                                    <button type="button" onclick="moveItemImage('${kind}', ${idx}, ${iIdx}, -1)" ${iIdx === 0 ? 'disabled' : ''} style="background:rgba(15,23,42,0.8); color:#fff; border:0; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:11px;">←</button>
+                                                    <button type="button" onclick="moveItemImage('${kind}', ${idx}, ${iIdx}, 1)" ${iIdx === list.length - 1 ? 'disabled' : ''} style="background:rgba(15,23,42,0.8); color:#fff; border:0; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:11px;">→</button>
+                                                    <button type="button" onclick="removeItemImage('${kind}', ${idx}, ${iIdx})" style="background:#dc2626; color:#fff; border:0; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:11px;">×</button>
+                                                </div>
+                                            ` : ''}
+                                        </div>
+                                        <input type="text" class="m3-input" style="width:100%; box-sizing:border-box; padding:4px 7px; font-size:11px;" value="${escapeHtml(img.src || '')}" placeholder="Image path or URL" ${disabled ? 'disabled' : ''} onchange="updateItemImageField('${kind}', ${idx}, ${iIdx}, 'src', this.value)">
+                                        <input type="text" class="m3-input" style="width:100%; box-sizing:border-box; padding:4px 7px; font-size:11px;" value="${escapeHtml(img.caption || '')}" placeholder="Caption (optional)" ${disabled ? 'disabled' : ''} oninput="updateItemImageField('${kind}', ${idx}, ${iIdx}, 'caption', this.value)">
+                                        <div style="border-top:1px solid #e2e8f0; padding-top:5px;">
+                                            <div style="font-size:10px; font-weight:700; color:#475569; margin-bottom:3px;">Show in themes:</div>
+                                            <div style="display:flex; flex-wrap:wrap; gap:3px;">
+                                                <label style="display:inline-flex; align-items:center; gap:2px; font-size:10px; background:${isAll ? '#dbeafe' : '#f1f5f9'}; padding:2px 5px; border-radius:999px; cursor:pointer;">
+                                                    <input type="checkbox" ${isAll ? 'checked' : ''} ${disabled ? 'disabled' : ''} onchange="toggleItemImageTheme('${kind}', ${idx}, ${iIdx}, 'all', this.checked)" style="accent-color:#0b57d0;"> All
+                                                </label>
+                                                ${themeChoices.map(t => {
+                                                    const active = !isAll && targets.includes(t.id);
+                                                    return `<label style="display:inline-flex; align-items:center; gap:2px; font-size:10px; background:${active ? '#dcfce7' : '#f8fafc'}; border:1px solid #e2e8f0; padding:2px 5px; border-radius:999px; cursor:pointer;">
+                                                        <input type="checkbox" ${active ? 'checked' : ''} ${disabled ? 'disabled' : ''} onchange="toggleItemImageTheme('${kind}', ${idx}, ${iIdx}, '${t.id}', this.checked)" style="accent-color:#15803d;"> ${escapeHtml(t.id)}
+                                                    </label>`;
+                                                }).join('')}
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    ` : `<div style="font-size:12px; color:#94a3b8; font-style:italic;">No images attached yet. Drop files above or paste a URL (ignored harmlessly by themes that don't opt in).</div>`}
+                </div>
+            `;
+        }
+
+        function handleItemMediaDrop(event, kind, idx) {
+            event.preventDefault();
+            const dz = document.getElementById(`media-dz-${kind}-${idx}`);
+            if (dz) {
+                dz.style.borderColor = '#94a3b8';
+                dz.style.background = '#ffffff';
+            }
+            if (event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files.length) {
+                handleItemMediaFiles(kind, idx, event.dataTransfer.files);
+            }
+        }
+
+        async function handleItemMediaFiles(kind, idx, fileList) {
+            const item = getMediaCollection(kind)?.[idx];
+            if (!item) return;
+            const files = Array.from(fileList || []).filter(f => f.type && f.type.startsWith('image/'));
+            if (!files.length) {
+                showSnackbar('Please drop valid image files (PNG, JPG, WebP, GIF).');
+                return;
+            }
+            const rawSlug = String(item.id || item.title || item.org || item.role || kind)
+                .trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-') || kind;
+            if (!Array.isArray(item.images)) item.images = [];
+
+            showSnackbar(`Uploading ${files.length} image${files.length > 1 ? 's' : ''}...`);
+            let uploaded = 0;
+            for (const f of files) {
+                try {
+                    const src = await uploadStudioImageFile(f, kind, rawSlug);
+                    item.images.push({
+                        src,
+                        alt: f.name.replace(/\.[^.]+$/, ''),
+                        caption: '',
+                        targetThemes: ['all']
+                    });
+                    uploaded++;
+                } catch (err) {
+                    showSnackbar(`Upload error (${f.name}): ${err.message}`);
+                }
+            }
+            rerenderMediaCollection(kind);
+            if (uploaded > 0) {
+                showSnackbar(`✔ Uploaded ${uploaded} image${uploaded > 1 ? 's' : ''} to assets/uploads/${kind}/${rawSlug}/`);
+            }
+        }
+
+        function addItemImageUrl(kind, idx) {
+            const item = getMediaCollection(kind)?.[idx];
+            const urlEl = document.getElementById(`media-url-${kind}-${idx}`);
+            const src = (urlEl?.value || '').trim();
+            if (!item || !src) return;
+            if (!Array.isArray(item.images)) item.images = [];
+            item.images.push({
+                src,
+                alt: item.title || item.role || 'Section image',
+                caption: '',
+                targetThemes: ['all']
+            });
+            urlEl.value = '';
+            rerenderMediaCollection(kind);
+        }
+
+        function updateItemImageField(kind, idx, imgIdx, field, value) {
+            const img = getMediaCollection(kind)?.[idx]?.images?.[imgIdx];
             if (!img) return;
             img[field] = value;
-            if (field === 'src') renderProjects();
+            if (field === 'src') rerenderMediaCollection(kind);
         }
 
-        function moveProjectImage(projIdx, imgIdx, delta) {
-            const list = state.profile.projects[projIdx]?.images;
+        function toggleItemImageTheme(kind, idx, imgIdx, themeId, checked) {
+            const img = getMediaCollection(kind)?.[idx]?.images?.[imgIdx];
+            if (!img) return;
+            let targets = Array.isArray(img.targetThemes) ? [...img.targetThemes] : ['all'];
+            if (themeId === 'all') {
+                targets = checked ? ['all'] : [];
+            } else {
+                targets = targets.filter(t => t !== 'all');
+                if (checked && !targets.includes(themeId)) targets.push(themeId);
+                if (!checked) targets = targets.filter(t => t !== themeId);
+                if (!targets.length) targets = ['all'];
+            }
+            img.targetThemes = targets;
+            rerenderMediaCollection(kind);
+        }
+
+        function moveItemImage(kind, idx, imgIdx, delta) {
+            const list = getMediaCollection(kind)?.[idx]?.images;
             if (!Array.isArray(list)) return;
             const target = imgIdx + delta;
             if (target < 0 || target >= list.length) return;
-            const item = list.splice(imgIdx, 1)[0];
-            list.splice(target, 0, item);
-            renderProjects();
+            const moved = list.splice(imgIdx, 1)[0];
+            list.splice(target, 0, moved);
+            rerenderMediaCollection(kind);
         }
 
-        function removeProjectImage(projIdx, imgIdx) {
-            const list = state.profile.projects[projIdx]?.images;
+        function removeItemImage(kind, idx, imgIdx) {
+            const list = getMediaCollection(kind)?.[idx]?.images;
             if (!Array.isArray(list)) return;
             list.splice(imgIdx, 1);
-            renderProjects();
+            rerenderMediaCollection(kind);
+        }
+
+        function updateIdentityAvatarPreview(src) {
+            const prev = document.getElementById('prof-avatar-preview');
+            if (prev) prev.src = (src || '').trim() || 'pfp.png';
+        }
+
+        function handleIdentityAvatarDrop(event) {
+            event.preventDefault();
+            const dz = document.getElementById('identity-avatar-dropzone');
+            if (dz) {
+                dz.style.borderColor = '#94a3b8';
+                dz.style.background = '#ffffff';
+            }
+            if (event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files.length) {
+                handleIdentityAvatarFiles(event.dataTransfer.files);
+            }
+        }
+
+        async function handleIdentityAvatarFiles(fileList) {
+            const file = Array.from(fileList || []).find(f => f.type && f.type.startsWith('image/'));
+            if (!file) {
+                showSnackbar('Please drop a valid image file (PNG, JPG, WebP, GIF).');
+                return;
+            }
+            try {
+                showSnackbar('Uploading avatar...');
+                const src = await uploadStudioImageFile(file, 'identity', 'avatar');
+                const input = document.getElementById('prof-avatar');
+                if (input) input.value = src;
+                state.profile.avatar = src;
+                updateIdentityAvatarPreview(src);
+                showSnackbar(`✔ Uploaded avatar to ${src}`);
+            } catch (err) {
+                showSnackbar(`Avatar upload error: ${err.message}`);
+            }
         }
 
         function updateProjectField(idx, field, value) {
@@ -807,6 +979,15 @@
                                 ` : ''}
                             </div>
                         </div>
+
+                        <!-- Role Images / Media Dropzone -->
+                        ${renderMediaRepeaterHtml({
+                            kind: 'experience',
+                            idx,
+                            slug: exp.id || exp.org || exp.role || 'experience',
+                            images: exp.images,
+                            disabled: false
+                        })}
                     </div>
                 </div>
                 `;
@@ -2237,6 +2418,7 @@
             if (p.tagline !== bp.tagline) identityChanges.push(chipMod('Tagline updated'));
             if (p.location !== bp.location) identityChanges.push(chipMod(`Location: "${p.location || ''}"`));
             if (p.summary !== bp.summary) identityChanges.push(chipMod('Summary refined'));
+            if ((p.avatar || 'pfp.png') !== (bp.avatar || 'pfp.png')) identityChanges.push(chipMod(`Avatar: "${p.avatar || 'pfp.png'}"`));
             if (p.contact?.email !== bp.contact?.email) identityChanges.push(chipMod(`Email: "${p.contact?.email || ''}"`));
             if (p.contact?.lor !== bp.contact?.lor) identityChanges.push(chipMod('Placement LOR Link modified'));
 
@@ -2267,6 +2449,7 @@
                     if (JSON.stringify(cExp.bullets) !== JSON.stringify(bExp.bullets)) changedFields.push('bullets');
                     if (JSON.stringify(cExp.targetThemes) !== JSON.stringify(bExp.targetThemes)) changedFields.push('theme targets');
                     if (JSON.stringify(cExp.links) !== JSON.stringify(bExp.links)) changedFields.push('attached LOR/links');
+                    if (JSON.stringify(cExp.images) !== JSON.stringify(bExp.images)) changedFields.push('images');
                     if (changedFields.length) {
                         expActions.push(chipMod(`Modified Role: "${cExp.role}" (${changedFields.join(', ')})`));
                     }
@@ -2305,6 +2488,7 @@
                     if (cProj.tech !== bProj.tech) changes.push('tech');
                     if (JSON.stringify(cProj.targetThemes) !== JSON.stringify(bProj.targetThemes)) changes.push('theme targets');
                     if (JSON.stringify(cProj.links) !== JSON.stringify(bProj.links)) changes.push('custom links');
+                    if (JSON.stringify(cProj.images) !== JSON.stringify(bProj.images)) changes.push('images');
                     if (changes.length) {
                         projActions.push(chipMod(`Modified Project: "${cProj.title}" (${changes.join(', ')})`));
                     }
@@ -2606,6 +2790,8 @@
             state.profile.tagline = document.getElementById('prof-tagline').value;
             state.profile.location = document.getElementById('prof-location').value;
             state.profile.summary = document.getElementById('prof-summary').value;
+            const avatarInput = document.getElementById('prof-avatar');
+            if (avatarInput) state.profile.avatar = avatarInput.value.trim() || 'pfp.png';
 
             if (!state.profile.contact) state.profile.contact = {};
             state.profile.contact.email = document.getElementById('prof-email').value;

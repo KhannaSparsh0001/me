@@ -765,6 +765,27 @@
                     </div>
 
                     <div class="m3-form-grid">
+                        <div class="m3-field-box full" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px;">
+                            <label class="m3-field-label" style="display:flex; align-items:center; gap:6px; margin-bottom:8px;">
+                                <span class="material-symbols-outlined" style="font-size:17px; color:#0b57d0;">account_circle</span>
+                                <span>Profile Avatar / Photo</span>
+                            </label>
+                            <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
+                                <img id="prof-avatar-preview" src="pfp.png" alt="Avatar preview" style="width:68px; height:68px; border-radius:10px; object-fit:cover; border:2px solid #cbd5e1; background:#e2e8f0;" onerror="this.style.opacity='0.25'">
+                                <div style="flex:1; min-width:240px; display:flex; flex-direction:column; gap:8px;">
+                                    <div id="identity-avatar-dropzone"
+                                         onclick="document.getElementById('identity-avatar-file').click()"
+                                         ondragover="event.preventDefault(); this.style.borderColor='#0b57d0'; this.style.background='#eff6ff';"
+                                         ondragleave="this.style.borderColor='#94a3b8'; this.style.background='#ffffff';"
+                                         ondrop="handleIdentityAvatarDrop(event)"
+                                         style="border:2px dashed #94a3b8; border-radius:8px; padding:10px 14px; text-align:center; background:#ffffff; cursor:pointer; font-size:12px; color:#334155;">
+                                        <strong>Drop new avatar image here</strong> or <span style="color:#0b57d0; text-decoration:underline;">browse</span> (uploads to <code>assets/uploads/identity/</code>)
+                                        <input type="file" id="identity-avatar-file" accept="image/*" style="display:none;" onchange="handleIdentityAvatarFiles(this.files); this.value='';">
+                                    </div>
+                                    <input type="text" class="m3-input" id="prof-avatar" placeholder="pfp.png or assets/uploads/identity/..." oninput="updateIdentityAvatarPreview(this.value)">
+                                </div>
+                            </div>
+                        </div>
                         <div class="m3-field-box">
                             <label class="m3-field-label">Full Name</label>
                             <input type="text" class="m3-input" id="prof-name">
