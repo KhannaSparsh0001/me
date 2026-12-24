@@ -3,73 +3,53 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OS History Museum</title>
+    <title>OS Evolution — Dark Spotlight Gallery</title>
     <link rel="stylesheet" href="museum.css">
 </head>
 <body>
-    <div class="museum-shell">
-        <div class="museum-topbar">
-            <strong>🏛️ OPERATING SYSTEM HISTORY MUSEUM (1971–2026)</strong>
-            <div class="filter-row" id="filter-row">
-                <button type="button" class="m-btn active" data-cat="all">All</button>
-                <button type="button" class="m-btn" data-cat="cli">CLI / Kernel</button>
-                <button type="button" class="m-btn" data-cat="early-gui">Early GUI</button>
-                <button type="button" class="m-btn" data-cat="workstation">Workstation</button>
-                <button type="button" class="m-btn" data-cat="consumer">Consumer OS</button>
-                <button type="button" class="m-btn" id="btn-compare" title="Compare Two Eras (C)">⇄ Compare</button>
-                <button type="button" class="m-btn" id="btn-lineage" title="OS Family Tree (L)">🌳 Lineage</button>
+    <div class="museum-gallery" id="museum-gallery">
+        <header class="gallery-topbar">
+            <div class="gallery-brand">
+                <span class="gallery-kicker">OS EVOLUTION</span>
+                <span class="gallery-span">1971–2026</span>
             </div>
-        </div>
+            <div class="gallery-actions">
+                <button type="button" class="g-btn" id="btn-play" aria-label="Play Evolution Reel">▶ Play</button>
+                <button type="button" class="g-btn" id="btn-sound" aria-label="Toggle Transition Sound" aria-pressed="false">🔇</button>
+                <button type="button" class="g-btn" id="btn-info" aria-label="Technical Specs">i Specs</button>
+            </div>
+        </header>
 
-        <div class="timeline-rail" id="timeline-rail" role="tablist" aria-label="OS Timeline"></div>
+        <main class="gallery-stage" role="region" aria-roledescription="carousel" aria-label="Operating System Evolution">
+            <div class="spotlight-backdrop" id="spotlight-backdrop" aria-hidden="true"></div>
+            <div class="bg-year" id="bg-year" aria-hidden="true">1971</div>
 
-        <main class="exhibit-stage" id="exhibit-stage">
-            <section class="sandbox-pane" aria-label="Interactive OS Preview">
-                <div class="pane-head">
-                    <span id="sandbox-title">EXHIBIT VIEWPORT</span>
-                    <span id="sandbox-phase">PHASE 1 PREVIEW</span>
-                </div>
-                <div class="sandbox-viewport" id="sandbox-viewport"></div>
-            </section>
-
-            <aside class="placard-pane" id="placard-pane" aria-label="Curator Placard">
-                <div class="pane-head">
-                    <span>CURATOR PLACARD</span>
-                    <div style="display:flex;align-items:center;gap:6px;">
-                        <span id="placard-index">1 / 10</span>
-                        <button type="button" class="m-btn" id="btn-placard-toggle" style="padding:1px 6px;font-size:10px;" title="Collapse/Expand Placard">▾</button>
-                    </div>
-                </div>
-                <div class="placard-body" id="placard-body"></div>
-            </aside>
+            <button type="button" class="nav-arrow nav-prev" id="btn-prev" aria-label="Previous OS Era">‹</button>
+            <div class="carousel-viewport" id="carousel-viewport">
+                <div class="carousel-track" id="carousel-track"></div>
+            </div>
+            <button type="button" class="nav-arrow nav-next" id="btn-next" aria-label="Next OS Era">›</button>
         </main>
 
-        <section class="alt-view" id="compare-view" style="display:none;" aria-label="Compare Eras">
-            <div class="pane-head">
-                <span>ARCHITECTURE COMPARISON</span>
-                <button type="button" class="m-btn" id="btn-close-compare" style="padding:1px 6px;font-size:10px;">✕ Back to Exhibit</button>
+        <section class="gallery-caption" aria-live="polite">
+            <div class="caption-head">
+                <span class="caption-year" id="caption-year">1971</span>
+                <span class="caption-dot" aria-hidden="true">·</span>
+                <h1 class="caption-name" id="caption-name">UNIX V6 / V7</h1>
+                <button type="button" class="g-btn g-btn-accent" id="btn-interact" hidden>Interact</button>
             </div>
-            <div class="alt-view-body" id="compare-body"></div>
+            <p class="caption-tagline" id="caption-tagline">Everything is a file, and small tools compose via pipes.</p>
         </section>
 
-        <section class="alt-view" id="lineage-view" style="display:none;" aria-label="OS Lineage Tree">
-            <div class="pane-head">
-                <span>OPERATING SYSTEM FAMILY TREE (CLICK ANY ERA TO BOOT)</span>
-                <button type="button" class="m-btn" id="btn-close-lineage" style="padding:1px 6px;font-size:10px;">✕ Back to Exhibit</button>
-            </div>
-            <div class="alt-view-body" id="lineage-body"></div>
-        </section>
-
-        <footer class="museum-footer">
-            <button type="button" class="m-btn" id="btn-prev">← Previous Era</button>
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center;">
-                <span id="tour-progress" style="font-weight:bold;">Guided Tour</span>
-                <span id="passport-badge" style="font-size:11px; padding:2px 6px; background:#e2e8f0; border:1px solid #94a3b8;">Visited: 1 / 10</span>
-                <button type="button" class="m-btn" id="btn-sound" title="Toggle Web Audio Era Synth (M)">🔊 Synth: ON</button>
-            </div>
-            <button type="button" class="m-btn" id="btn-next">Next Era →</button>
+        <footer class="gallery-scrubber">
+            <div class="timeline-scrubber" id="timeline-scrubber" aria-label="OS Timeline Scrubber"></div>
         </footer>
     </div>
+
+    <!-- Phase 6 Placeholders: Opt-in Sandbox Overlay & Slide-over Specs Drawer -->
+    <div class="sandbox-overlay" id="sandbox-overlay" hidden></div>
+    <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+    <aside class="info-drawer" id="info-drawer" aria-label="Technical Specifications" hidden></aside>
 
     <script src="exhibits.js"></script>
     <script src="sandboxes.js"></script>
@@ -78,254 +58,63 @@
         'use strict';
 
         var exhibits = window.OS_MUSEUM_EXHIBITS || [];
-        var activeCat = 'all';
-        var activeId = exhibits[0] ? exhibits[0].id : null;
-        var soundOn = true;
-        var audioCtx = null;
+        if (!exhibits.length) return;
 
-        function playEraSynth(id) {
-            if (!soundOn) return;
-            try {
-                var AC = window.AudioContext || window.webkitAudioContext;
-                if (!AC) return;
-                if (!audioCtx) audioCtx = new AC();
-                if (audioCtx.state === 'suspended') audioCtx.resume();
-                var now = audioCtx.currentTime;
-                var freqs = (id === 'unix' || id === 'linux') ? [880]
-                    : (id === 'msdos') ? [520]
-                    : (id === 'mac1' || id === 'win95' || id === 'aqua') ? [392, 523.25, 659.25]
-                    : [440, 554.37];
-                freqs.forEach(function (f, idx) {
-                    var osc = audioCtx.createOscillator();
-                    var g = audioCtx.createGain();
-                    osc.type = (id === 'msdos') ? 'square' : 'sine';
-                    osc.frequency.setValueAtTime(f, now + idx * 0.04);
-                    g.gain.setValueAtTime(0.03, now + idx * 0.04);
-                    g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.04 + 0.14);
-                    osc.connect(g); g.connect(audioCtx.destination);
-                    osc.start(now + idx * 0.04);
-                    osc.stop(now + idx * 0.04 + 0.15);
-                });
-            } catch (e) { /* ignore audio errors */ }
-        }
-
-        var railEl = document.getElementById('timeline-rail');
-        var stageEl = document.getElementById('exhibit-stage');
-        var compareViewEl = document.getElementById('compare-view');
-        var compareBodyEl = document.getElementById('compare-body');
-        var lineageViewEl = document.getElementById('lineage-view');
-        var lineageBodyEl = document.getElementById('lineage-body');
-        var sandboxEl = document.getElementById('sandbox-viewport');
-        var sandboxTitleEl = document.getElementById('sandbox-title');
-        var placardPaneEl = document.getElementById('placard-pane');
-        var placardEl = document.getElementById('placard-body');
-        var indexEl = document.getElementById('placard-index');
-        var tourEl = document.getElementById('tour-progress');
-        var passportEl = document.getElementById('passport-badge');
-
-        var viewMode = 'exhibit'; // 'exhibit' | 'compare' | 'lineage'
-        var compareA = exhibits[2] ? exhibits[2].id : (exhibits[0] && exhibits[0].id);
-        var compareB = exhibits[6] ? exhibits[6].id : (exhibits[1] && exhibits[1].id);
-        var PASSPORT_KEY = 'os_museum_visited_v1';
-        var visitedSet = new Set();
-        try {
-            var savedVisits = JSON.parse(localStorage.getItem(PASSPORT_KEY) || '[]');
-            if (Array.isArray(savedVisits)) savedVisits.forEach(function (v) { visitedSet.add(v); });
-        } catch (_) {}
-
-        function markVisited(id) {
-            if (!id) return;
-            visitedSet.add(id);
-            try { localStorage.setItem(PASSPORT_KEY, JSON.stringify(Array.from(visitedSet))); } catch (_) {}
-            if (passportEl) passportEl.textContent = 'Visited: ' + visitedSet.size + ' / ' + exhibits.length;
-        }
-
-        function setViewMode(mode) {
-            viewMode = mode;
-            stageEl.style.display = mode === 'exhibit' ? '' : 'none';
-            compareViewEl.style.display = mode === 'compare' ? 'flex' : 'none';
-            lineageViewEl.style.display = mode === 'lineage' ? 'flex' : 'none';
-            document.getElementById('btn-compare').classList.toggle('active', mode === 'compare');
-            document.getElementById('btn-lineage').classList.toggle('active', mode === 'lineage');
-            if (mode === 'compare') renderCompare();
-            if (mode === 'lineage') renderLineage();
-        }
-
-        function renderCompare() {
-            var optsA = exhibits.map(function (e) {
-                return '<option value="' + e.id + '" ' + (e.id === compareA ? 'selected' : '') + '>' + escapeHtml(e.year + ' — ' + e.name) + '</option>';
-            }).join('');
-            var optsB = exhibits.map(function (e) {
-                return '<option value="' + e.id + '" ' + (e.id === compareB ? 'selected' : '') + '>' + escapeHtml(e.year + ' — ' + e.name) + '</option>';
-            }).join('');
-            var a = exhibits.find(function (e) { return e.id === compareA; }) || exhibits[0];
-            var b = exhibits.find(function (e) { return e.id === compareB; }) || exhibits[1];
-            var rows = [
-                ['Release Year', a.year, b.year],
-                ['Creator', a.creator, b.creator],
-                ['Kernel', a.kernel, b.kernel],
-                ['Min Hardware', a.minSpec, b.minSpec],
-                ['Multitasking', a.multitasking || '—', b.multitasking || '—'],
-                ['Filesystem', a.filesystem || '—', b.filesystem || '—'],
-                ['UI Paradigm', a.uiParadigm || '—', b.uiParadigm || '—'],
-                ['Legacy', a.legacy, b.legacy]
-            ];
-            compareBodyEl.innerHTML =
-                '<div class="compare-controls">' +
-                    '<label>Era A: <select id="cmp-a" class="compare-select">' + optsA + '</select></label>' +
-                    '<label>Era B: <select id="cmp-b" class="compare-select">' + optsB + '</select></label>' +
-                '</div>' +
-                '<table class="compare-table">' +
-                    '<thead><tr><th>Dimension</th><th>' + escapeHtml(a.name) + '</th><th>' + escapeHtml(b.name) + '</th></tr></thead>' +
-                    '<tbody>' + rows.map(function (r) {
-                        return '<tr><td><strong>' + r[0] + '</strong></td><td>' + escapeHtml(r[1]) + '</td><td>' + escapeHtml(r[2]) + '</td></tr>';
-                    }).join('') + '</tbody>' +
-                '</table>';
-            compareBodyEl.querySelector('#cmp-a').onchange = function () { compareA = this.value; renderCompare(); };
-            compareBodyEl.querySelector('#cmp-b').onchange = function () { compareB = this.value; renderCompare(); };
-        }
-
-        function renderLineage() {
-            var branches = [
-                { title: 'UNIX & POSIX Lineage', ids: ['unix', 'nextstep', 'linux', 'beos', 'aqua', 'sparsh'] },
-                { title: 'PARC & Graphical Desktop Lineage', ids: ['alto', 'mac1', 'nextstep', 'aqua'] },
-                { title: 'IBM PC / DOS / Windows Lineage', ids: ['msdos', 'win95', 'sparsh'] }
-            ];
-            lineageBodyEl.innerHTML = '<div class="lineage-grid">' + branches.map(function (br) {
-                var nodes = br.ids.map(function (id, i) {
-                    var ex = exhibits.find(function (e) { return e.id === id; });
-                    if (!ex) return '';
-                    var cls = 'lineage-node' + (ex.id === activeId ? ' active' : '') + (visitedSet.has(ex.id) ? ' visited' : '');
-                    return (i > 0 ? '<span style="color:#64748b;font-weight:bold;">→</span>' : '') +
-                        '<button type="button" class="' + cls + '" data-jump="' + ex.id + '">' + escapeHtml(ex.year + ' · ' + ex.name) + '</button>';
-                }).join('');
-                return '<div class="lineage-branch"><div class="lineage-branch-title">' + br.title + '</div><div class="lineage-row">' + nodes + '</div></div>';
-            }).join('') + '</div>';
-            lineageBodyEl.querySelectorAll('[data-jump]').forEach(function (btn) {
-                btn.onclick = function () {
-                    activeCat = 'all';
-                    document.querySelectorAll('#filter-row .m-btn[data-cat]').forEach(function (b) {
-                        b.classList.toggle('active', b.dataset.cat === 'all');
-                    });
-                    activeId = btn.dataset.jump;
-                    setViewMode('exhibit');
-                    render();
-                    playEraSynth(activeId);
-                };
-            });
-        }
-
-        function getFiltered() {
-            if (activeCat === 'all') return exhibits;
-            return exhibits.filter(function (e) { return e.category === activeCat; });
-        }
+        var activeIdx = 0;
+        var galleryEl = document.getElementById('museum-gallery');
+        var trackEl = document.getElementById('carousel-track');
+        var bgYearEl = document.getElementById('bg-year');
+        var capYearEl = document.getElementById('caption-year');
+        var capNameEl = document.getElementById('caption-name');
+        var capTagEl = document.getElementById('caption-tagline');
+        var interactBtn = document.getElementById('btn-interact');
+        var prevBtn = document.getElementById('btn-prev');
+        var nextBtn = document.getElementById('btn-next');
 
         function escapeHtml(str) {
             return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         }
 
-        function render() {
-            var list = getFiltered();
-            if (!list.length) return;
-            var idx = list.findIndex(function (e) { return e.id === activeId; });
-            if (idx === -1) { idx = 0; activeId = list[0].id; }
-            var ex = list[idx];
+        function renderActiveEra() {
+            var ex = exhibits[activeIdx];
+            if (!ex) return;
 
-            railEl.innerHTML = list.map(function (item) {
-                return '<button type="button" class="era-pill ' + (item.id === ex.id ? 'active' : '') + '" data-id="' + item.id + '">' +
-                    '<span class="era-year">' + escapeHtml(item.year) + '</span>' +
-                    '<span class="era-title">' + escapeHtml(item.name) + '</span>' +
-                    '</button>';
-            }).join('');
+            galleryEl.style.setProperty('--era-accent', ex.accent || '#4ade80');
+            galleryEl.style.setProperty('--era-glow', ex.glow || 'rgba(74, 222, 128, 0.22)');
 
-            railEl.querySelectorAll('.era-pill').forEach(function (btn) {
-                btn.onclick = function () {
-                    activeId = btn.dataset.id;
-                    render();
-                };
-            });
+            bgYearEl.textContent = ex.year;
+            capYearEl.textContent = ex.year;
+            capNameEl.textContent = ex.name;
+            capTagEl.textContent = ex.tagline;
 
-            sandboxTitleEl.textContent = ex.previewTitle || ex.name;
-            sandboxEl.className = 'sandbox-viewport ' + (ex.skinClass || '');
-            var mounted = window.OSMuseumSandboxes && window.OSMuseumSandboxes.mount(ex, sandboxEl);
-            document.getElementById('sandbox-phase').textContent = mounted ? 'INTERACTIVE SANDBOX' : 'PREVIEW';
-            if (!mounted) {
-                sandboxEl.innerHTML =
-                    '<div class="era-window-mock">' +
-                        '<div style="font-weight:bold; margin-bottom:6px; border-bottom:1px solid currentColor; padding-bottom:4px;">' + escapeHtml(ex.name) + ' (' + escapeHtml(ex.year) + ')</div>' +
-                        '<pre style="margin:0; white-space:pre-wrap; font-family:inherit; font-size:12px; line-height:1.45;">' + escapeHtml(ex.previewSample) + '</pre>' +
+            interactBtn.hidden = !ex.interactive;
+            prevBtn.disabled = activeIdx === 0;
+            nextBtn.disabled = activeIdx === exhibits.length - 1;
+
+            trackEl.innerHTML =
+                '<div class="carousel-slide is-active">' +
+                    '<div class="slide-placeholder ' + escapeHtml(ex.skinClass || '') + '">' +
+                        '<div class="slide-placeholder-title">' + escapeHtml(ex.previewTitle || ex.name) + '</div>' +
+                        '<pre class="slide-placeholder-sample">' + escapeHtml(ex.previewSample || '') + '</pre>' +
                     '</div>' +
-                    '<div style="margin-top:10px; font-size:11px; opacity:0.9;">' +
-                        '<strong>Tagline:</strong> ' + escapeHtml(ex.tagline) +
-                    '</div>';
+                '</div>';
+        }
+
+        prevBtn.addEventListener('click', function () {
+            if (activeIdx > 0) {
+                activeIdx--;
+                renderActiveEra();
             }
-
-            placardEl.innerHTML =
-                '<h2>' + escapeHtml(ex.name) + ' (' + escapeHtml(ex.year) + ')</h2>' +
-                '<div class="placard-sub">Created by ' + escapeHtml(ex.creator) + '</div>' +
-                '<div class="spec-grid">' +
-                    '<div class="spec-box"><span class="spec-label">Kernel</span>' + escapeHtml(ex.kernel) + '</div>' +
-                    '<div class="spec-box"><span class="spec-label">Min Hardware</span>' + escapeHtml(ex.minSpec) + '</div>' +
-                '</div>' +
-                '<strong>Key Innovations</strong>' +
-                '<ul class="placard-list">' +
-                    ex.innovations.map(function (pt) { return '<li>' + escapeHtml(pt) + '</li>'; }).join('') +
-                '</ul>' +
-                '<div><strong>Historical Legacy:</strong> ' + escapeHtml(ex.legacy) + '</div>';
-
-            indexEl.textContent = (idx + 1) + ' / ' + list.length;
-            tourEl.textContent = ex.year + ' · ' + ex.name;
-            markVisited(ex.id);
-        }
-
-        document.getElementById('filter-row').addEventListener('click', function (e) {
-            var btn = e.target.closest('.m-btn[data-cat]');
-            if (!btn) return;
-            activeCat = btn.dataset.cat;
-            document.querySelectorAll('#filter-row .m-btn[data-cat]').forEach(function (b) {
-                b.classList.toggle('active', b === btn);
-            });
-            setViewMode('exhibit');
-            render();
         });
 
-        document.getElementById('btn-compare').onclick = function () { setViewMode(viewMode === 'compare' ? 'exhibit' : 'compare'); };
-        document.getElementById('btn-lineage').onclick = function () { setViewMode(viewMode === 'lineage' ? 'exhibit' : 'lineage'); };
-        document.getElementById('btn-close-compare').onclick = function () { setViewMode('exhibit'); };
-        document.getElementById('btn-close-lineage').onclick = function () { setViewMode('exhibit'); };
-        document.getElementById('btn-placard-toggle').onclick = function () {
-            var collapsed = placardPaneEl.classList.toggle('collapsed');
-            this.textContent = collapsed ? '▸' : '▾';
-        };
-
-        function stepExhibit(delta) {
-            var list = getFiltered();
-            if (!list.length) return;
-            var idx = list.findIndex(function (e) { return e.id === activeId; });
-            var nextIdx = (idx + delta + list.length) % list.length;
-            activeId = list[nextIdx].id;
-            setViewMode('exhibit');
-            render();
-        }
-
-        document.getElementById('btn-prev').onclick = function () { stepExhibit(-1); playEraSynth(activeId); };
-        document.getElementById('btn-next').onclick = function () { stepExhibit(1); playEraSynth(activeId); };
-        document.getElementById('btn-sound').onclick = function () {
-            soundOn = !soundOn;
-            this.textContent = soundOn ? '🔊 Synth: ON' : '🔇 Synth: OFF';
-        };
-
-        document.addEventListener('keydown', function (e) {
-            if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
-            var k = e.key.toLowerCase();
-            if (e.key === 'ArrowLeft') { stepExhibit(-1); playEraSynth(activeId); }
-            else if (e.key === 'ArrowRight') { stepExhibit(1); playEraSynth(activeId); }
-            else if (k === 'm') document.getElementById('btn-sound').click();
-            else if (k === 'c') document.getElementById('btn-compare').click();
-            else if (k === 'l') document.getElementById('btn-lineage').click();
+        nextBtn.addEventListener('click', function () {
+            if (activeIdx < exhibits.length - 1) {
+                activeIdx++;
+                renderActiveEra();
+            }
         });
 
-        render();
+        renderActiveEra();
     })();
     </script>
 </body>
