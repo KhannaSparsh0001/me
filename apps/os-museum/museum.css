@@ -272,6 +272,460 @@ html, body {
     border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
+/* ── PHASE 3: ERA-AUTHENTIC HARDWARE BEZELS & MINI OS SCREENS ── */
+.hardware-bezel {
+    position: relative;
+    width: min(540px, 76vw);
+    height: min(320px, 46dvh);
+    display: flex;
+    flex-direction: column;
+    padding: 16px 16px 12px;
+    border-radius: 14px;
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.78), 0 0 42px var(--era-glow);
+    transition: box-shadow 380ms ease;
+    user-select: none;
+}
+
+.hardware-bezel::before {
+    content: '';
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    bottom: -18px;
+    height: 16px;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.72) 0%, transparent 72%);
+    pointer-events: none;
+}
+
+.bezel-screen {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 2px solid rgba(0, 0, 0, 0.65);
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.65);
+}
+
+.bezel-screen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(125deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 36%, transparent 56%);
+    pointer-events: none;
+    z-index: 6;
+}
+
+.bezel-chin {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 6px 0;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    opacity: 0.75;
+}
+
+.bezel-led {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 6px #22c55e;
+}
+
+/* CRT scanline overlay for early eras */
+.bezel-crt-mono .bezel-screen::before,
+.bezel-crt-pc .bezel-screen::before,
+.bezel-crt-tty .bezel-screen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 2px, rgba(0, 0, 0, 0.24) 3px);
+    pointer-events: none;
+    z-index: 5;
+}
+
+.bezel-crt-mono {
+    background: linear-gradient(180deg, #27272a, #18181b);
+    border: 2px solid #3f3f46;
+    border-radius: 18px;
+    color: #a1a1aa;
+}
+.bezel-crt-mono .bezel-screen { border-radius: 14px; }
+
+.bezel-crt-portrait {
+    width: min(330px, 64vw);
+    height: min(345px, 49dvh);
+    background: linear-gradient(180deg, #d6d3cb, #b8b3a8);
+    border: 2px solid #e7e5df;
+    border-radius: 12px;
+    color: #44403c;
+}
+.bezel-crt-portrait .bezel-led { background: #ef4444; box-shadow: 0 0 5px #ef4444; }
+
+.bezel-crt-pc {
+    background: linear-gradient(180deg, #262420, #161513);
+    border: 2px solid #44403c;
+    border-radius: 10px;
+    color: #d6d3d1;
+}
+.bezel-crt-pc .bezel-led { background: #f59e0b; box-shadow: 0 0 6px #f59e0b; }
+
+.bezel-compact-mac {
+    width: min(380px, 70vw);
+    height: min(340px, 48dvh);
+    padding: 18px 22px 20px;
+    background: linear-gradient(180deg, #e7dfd1, #d3c8b4);
+    border: 2px solid #f3ede2;
+    border-radius: 16px 16px 10px 10px;
+    color: #57534e;
+}
+.bezel-compact-mac .bezel-screen { border-radius: 10px; }
+.bezel-floppy-slot {
+    width: 68px;
+    height: 5px;
+    background: #292524;
+    border-radius: 2px;
+    box-shadow: inset 0 1px 2px #000;
+}
+
+.bezel-next-cube {
+    background: linear-gradient(180deg, #18181b, #09090b);
+    border: 2px solid #27272a;
+    border-radius: 6px;
+    color: #a1a1aa;
+}
+
+.bezel-crt-tty {
+    background: linear-gradient(180deg, #1e293b, #0f172a);
+    border: 2px solid #334155;
+    border-radius: 16px;
+    color: #94a3b8;
+}
+.bezel-crt-tty .bezel-screen { border-radius: 12px; }
+.bezel-crt-tty .bezel-led { background: #38bdf8; box-shadow: 0 0 6px #38bdf8; }
+
+.bezel-beige-monitor {
+    background: linear-gradient(180deg, #e4e1d8, #c9c4b8);
+    border: 2px solid #f4f1ea;
+    border-radius: 14px;
+    color: #52525b;
+}
+
+.bezel-workstation-95 {
+    background: linear-gradient(180deg, #475569, #334155);
+    border: 2px solid #64748b;
+    border-radius: 10px;
+    color: #e2e8f0;
+}
+.bezel-workstation-95 .bezel-led { background: #60a5fa; box-shadow: 0 0 6px #60a5fa; }
+
+.bezel-aluminum-glass {
+    padding: 12px 12px 10px;
+    background: linear-gradient(180deg, #e2e8f0, #94a3b8);
+    border: 2px solid #f8fafc;
+    border-radius: 14px;
+    color: #334155;
+}
+.bezel-aluminum-glass .bezel-screen { border-color: #1e293b; border-radius: 8px; }
+.bezel-aluminum-glass .bezel-led { background: #ffffff; box-shadow: 0 0 6px #93c5fd; }
+
+.bezel-frameless-web {
+    padding: 0;
+    background: #0f172a;
+    border: 1px solid rgba(34, 211, 238, 0.45);
+    border-radius: 12px;
+    overflow: hidden;
+    color: #cbd5e1;
+}
+.bezel-frameless-web .bezel-screen { border: 0; border-radius: 0; }
+.bezel-frameless-web .bezel-chin { display: none; }
+
+/* Mini OS UI internals inside .bezel-screen */
+.mini-os {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.mini-cli {
+    padding: 12px 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.mini-cursor {
+    display: inline-block;
+    width: 7px;
+    height: 12px;
+    background: currentColor;
+    vertical-align: middle;
+    animation: mini-blink 1s steps(2, start) infinite;
+}
+
+@keyframes mini-blink {
+    to { opacity: 0; }
+}
+
+.mini-alto-desk {
+    height: 100%;
+    background: repeating-linear-gradient(45deg, #d4d4d4 0, #d4d4d4 1px, #e5e5e5 1px, #e5e5e5 3px);
+    padding: 12px;
+    color: #111;
+    font-family: ui-monospace, monospace;
+}
+
+.mini-alto-win {
+    background: #fff;
+    border: 2px solid #000;
+    box-shadow: 3px 3px 0 #000;
+    height: 82%;
+    display: flex;
+    flex-direction: column;
+}
+
+.mini-alto-bar {
+    background: #000;
+    color: #fff;
+    padding: 3px 8px;
+    font-weight: 700;
+    font-size: 10px;
+}
+
+.mini-mac1-bar {
+    background: #fff;
+    color: #000;
+    border-bottom: 1.5px solid #000;
+    padding: 2px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    gap: 10px;
+}
+
+.mini-mac1-win {
+    margin: 14px auto 0;
+    width: 76%;
+    background: #fff;
+    border: 1.5px solid #000;
+    box-shadow: 2px 2px 0 #000;
+}
+
+.mini-mac1-title {
+    border-bottom: 1.5px solid #000;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 0;
+    background: repeating-linear-gradient(to bottom, #000 0 1px, #fff 1px 3px);
+}
+
+.mini-mac1-title span { background: #fff; padding: 0 6px; }
+
+.mini-next-desk {
+    height: 100%;
+    background: #52525b;
+    display: flex;
+    justify-content: space-between;
+    padding: 12px;
+    gap: 10px;
+}
+
+.mini-next-win {
+    flex: 1;
+    background: #d4d4d8;
+    border: 1.5px solid #18181b;
+    color: #111;
+    display: flex;
+    flex-direction: column;
+}
+
+.mini-next-bar {
+    background: #18181b;
+    color: #fafafa;
+    padding: 3px 8px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.mini-next-dock {
+    width: 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.mini-next-tile {
+    height: 30px;
+    background: #3f3f46;
+    border: 1px solid #a1a1aa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+}
+
+.mini-win95-desk {
+    height: 100%;
+    background: #008080;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.mini-win95-win {
+    margin: 14px 20px;
+    background: #c0c0c0;
+    border: 2px solid;
+    border-color: #fff #000 #000 #fff;
+    color: #111;
+}
+
+.mini-win95-bar {
+    background: #000080;
+    color: #fff;
+    padding: 2px 6px;
+    font-weight: 700;
+    font-size: 10px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.mini-win95-taskbar {
+    background: #c0c0c0;
+    border-top: 2px solid #fff;
+    padding: 3px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    color: #111;
+}
+
+.mini-win95-start {
+    border: 2px solid;
+    border-color: #fff #000 #000 #fff;
+    padding: 1px 6px;
+    font-weight: 700;
+}
+
+.mini-beos-win {
+    margin: 16px 64px 0 14px;
+    background: #d8d8d8;
+    border: 1px solid #1e293b;
+    color: #111;
+}
+
+.mini-beos-tab {
+    display: inline-block;
+    background: #facc15;
+    padding: 2px 10px;
+    font-size: 10px;
+    font-weight: 700;
+    border: 1px solid #1e293b;
+    border-bottom: 0;
+}
+
+.mini-beos-deskbar {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 48px;
+    background: #cbd5e1;
+    border: 1px solid #1e293b;
+    color: #111;
+    font-size: 9px;
+    padding: 4px;
+    text-align: center;
+    font-weight: 700;
+}
+
+.mini-aqua-desk {
+    height: 100%;
+    background: radial-gradient(circle at 30% 25%, #60a5fa, #1d4ed8 75%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.mini-aqua-bar {
+    background: rgba(255, 255, 255, 0.86);
+    color: #0f172a;
+    padding: 2px 10px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.mini-aqua-win {
+    margin: 0 26px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+    color: #111;
+}
+
+.mini-aqua-title {
+    background: linear-gradient(180deg, #f8fafc, #cbd5e1);
+    padding: 4px 8px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.mini-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+.mini-aqua-dock {
+    margin: 0 auto 6px;
+    padding: 4px 10px;
+    background: rgba(255, 255, 255, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 10px;
+    display: flex;
+    gap: 8px;
+    font-size: 13px;
+}
+
+.mini-sparsh-chrome {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: #008080;
+}
+
+.mini-browser-bar {
+    background: #0f172a;
+    color: #94a3b8;
+    padding: 5px 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    border-bottom: 1px solid rgba(34, 211, 238, 0.3);
+}
+
+.mini-orb {
+    position: absolute;
+    right: 14px;
+    bottom: 34px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #67e8f9, #0284c7);
+    box-shadow: 0 0 14px rgba(34, 211, 238, 0.8);
+    border: 1.5px solid #fff;
+}
+
 [hidden] { display: none !important; }
 
 /* Era Theme Skins for Phase 1 Interactive Preview */

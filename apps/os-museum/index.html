@@ -75,6 +75,128 @@
             return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         }
 
+        function renderSlideScreen(ex) {
+            switch (ex.id) {
+                case 'unix':
+                    return '<div class="mini-os mini-cli">' +
+                        '<div>UNIX V6 (PDP-11/45) — tty0</div>' +
+                        '<div>$ cat notes.txt | grep unix | wc -l</div>' +
+                        '<div>4</div>' +
+                        '<div>$ who</div>' +
+                        '<div>ken &nbsp;&nbsp; tty0 &nbsp; Oct 14 09:12</div>' +
+                        '<div>dmr &nbsp;&nbsp; tty1 &nbsp; Oct 14 09:14</div>' +
+                        '<div>$ <span class="mini-cursor"></span></div>' +
+                    '</div>';
+                case 'alto':
+                    return '<div class="mini-os mini-alto-desk">' +
+                        '<div class="mini-alto-win">' +
+                            '<div class="mini-alto-bar">Smalltalk-76 — Alto 606×808</div>' +
+                            '<div style="padding:8px;font-size:10px;line-height:1.5;">' +
+                                '<div>[ Inspect ] [ DoIt ] [ Compile ]</div>' +
+                                '<div style="margin-top:6px;border-top:1px dashed #000;padding-top:6px;">' +
+                                    'Bitmapped Portrait CRT<br>3-Button Mouse · 3 Mbps Ethernet' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>' +
+                    '</div>';
+                case 'msdos':
+                    return '<div class="mini-os mini-cli">' +
+                        '<div>Microsoft(R) MS-DOS Version 5.00</div>' +
+                        '<div>C:\\&gt; DIR</div>' +
+                        '<div>COMMAND &nbsp;COM &nbsp; 47,845 &nbsp; 04-09-91</div>' +
+                        '<div>DOOM &nbsp;&nbsp;&nbsp;&nbsp;&lt;DIR&gt; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 12-10-93</div>' +
+                        '<div>C:\\&gt; MEM</div>' +
+                        '<div>598,416 bytes free conventional</div>' +
+                        '<div>C:\\&gt;<span class="mini-cursor"></span></div>' +
+                    '</div>';
+                case 'mac1':
+                    return '<div class="mini-os">' +
+                        '<div class="mini-mac1-bar"><span></span><span>File</span><span>Edit</span><span>View</span><span>Special</span></div>' +
+                        '<div class="mini-mac1-win">' +
+                            '<div class="mini-mac1-title"><span>Macintosh HD</span></div>' +
+                            '<div style="padding:10px;display:flex;justify-content:space-around;font-size:10px;text-align:center;">' +
+                                '<div>📁<br>System</div><div>📄<br>MacWrite</div><div>🗑️<br>Trash</div>' +
+                            '</div>' +
+                        '</div>' +
+                    '</div>';
+                case 'nextstep':
+                    return '<div class="mini-os mini-next-desk">' +
+                        '<div class="mini-next-win">' +
+                            '<div class="mini-next-bar">Workspace Manager</div>' +
+                            '<div style="padding:10px;font-size:10px;line-height:1.5;">' +
+                                '<strong>Display PostScript</strong><br>Objective-C AppKit · Mach + BSD<br>WorldWideWeb.app running' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="mini-next-dock">' +
+                            '<div class="mini-next-tile">🌐</div>' +
+                            '<div class="mini-next-tile">💻</div>' +
+                            '<div class="mini-next-tile">✉️</div>' +
+                        '</div>' +
+                    '</div>';
+                case 'linux':
+                    return '<div class="mini-os mini-cli">' +
+                        '<div>Linux version 2.4.18 (gcc 2.95)</div>' +
+                        '<div><span style="color:#4ade80">[ OK ]</span> Mounted VFS &amp; /proc</div>' +
+                        '<div><span style="color:#4ade80">[ OK ]</span> SMP 2 CPUs initialized</div>' +
+                        '<div>torvalds@linux:~$ uname -a</div>' +
+                        '<div>Linux 2.4.18 i686 GNU/Linux</div>' +
+                        '<div>torvalds@linux:~$ <span class="mini-cursor"></span></div>' +
+                    '</div>';
+                case 'win95':
+                    return '<div class="mini-os mini-win95-desk">' +
+                        '<div style="padding:8px 10px;color:#fff;font-size:10px;display:flex;gap:14px;">' +
+                            '<div>🖥️ My PC</div><div>🗑️ Recycle</div>' +
+                        '</div>' +
+                        '<div class="mini-win95-win">' +
+                            '<div class="mini-win95-bar"><span>Welcome to Windows 95</span><span>✕</span></div>' +
+                            '<div style="padding:8px;font-size:10px;">32-bit Preemptive Multitasking · Plug &amp; Play</div>' +
+                        '</div>' +
+                        '<div class="mini-win95-taskbar">' +
+                            '<span class="mini-win95-start">⊞ Start</span>' +
+                            '<span>12:00 PM</span>' +
+                        '</div>' +
+                    '</div>';
+                case 'beos':
+                    return '<div class="mini-os" style="padding:8px;">' +
+                        '<div class="mini-beos-deskbar">BeOS<br>Tracker<br>8 CPU</div>' +
+                        '<div class="mini-beos-win">' +
+                            '<div class="mini-beos-tab">/boot/home</div>' +
+                            '<div style="padding:8px;font-size:10px;border-top:1px solid #1e293b;">' +
+                                '64-bit Journaled BFS · Real-Time Media Threads' +
+                            '</div>' +
+                        '</div>' +
+                    '</div>';
+                case 'aqua':
+                    return '<div class="mini-os mini-aqua-desk">' +
+                        '<div class="mini-aqua-bar"> &nbsp; Finder &nbsp; File &nbsp; Edit &nbsp; View</div>' +
+                        '<div class="mini-aqua-win">' +
+                            '<div class="mini-aqua-title">' +
+                                '<span class="mini-dot" style="background:#ef4444;"></span>' +
+                                '<span class="mini-dot" style="background:#f59e0b;"></span>' +
+                                '<span class="mini-dot" style="background:#22c55e;"></span>' +
+                                '<span style="margin-left:6px;">Macintosh HD</span>' +
+                            '</div>' +
+                            '<div style="padding:10px;font-size:10px;">Quartz PDF Compositor · Darwin XNU</div>' +
+                        '</div>' +
+                        '<div class="mini-aqua-dock">🧭 📁 💬 🎵 🗑️</div>' +
+                    '</div>';
+                default:
+                    return '<div class="mini-os mini-sparsh-chrome">' +
+                        '<div class="mini-browser-bar">' +
+                            '<span class="mini-dot" style="background:#ef4444;"></span>' +
+                            '<span class="mini-dot" style="background:#f59e0b;"></span>' +
+                            '<span class="mini-dot" style="background:#22c55e;"></span>' +
+                            '<span style="margin-left:6px;">khannasparsh.cv</span>' +
+                        '</div>' +
+                        '<div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;position:relative;">' +
+                            '<div style="padding:10px 12px;color:#fff;font-size:10px;">WebGL LibreQuake · JS-DOS DOOM · Creative &amp; Music Studios</div>' +
+                            '<div class="mini-orb" title="Multiverse Switcher"></div>' +
+                            '<div class="mini-win95-taskbar"><span class="mini-win95-start">⊞ Start</span><span>2026</span></div>' +
+                        '</div>' +
+                    '</div>';
+            }
+        }
+
         function renderActiveEra() {
             var ex = exhibits[activeIdx];
             if (!ex) return;
@@ -91,11 +213,20 @@
             prevBtn.disabled = activeIdx === 0;
             nextBtn.disabled = activeIdx === exhibits.length - 1;
 
+            var chinExtra = ex.bezelType === 'compact-mac'
+                ? '<span class="bezel-floppy-slot"></span>'
+                : '<span class="bezel-led"></span>';
+
             trackEl.innerHTML =
                 '<div class="carousel-slide is-active">' +
-                    '<div class="slide-placeholder ' + escapeHtml(ex.skinClass || '') + '">' +
-                        '<div class="slide-placeholder-title">' + escapeHtml(ex.previewTitle || ex.name) + '</div>' +
-                        '<pre class="slide-placeholder-sample">' + escapeHtml(ex.previewSample || '') + '</pre>' +
+                    '<div class="hardware-bezel bezel-' + escapeHtml(ex.bezelType || 'crt-mono') + '">' +
+                        '<div class="bezel-screen ' + escapeHtml(ex.skinClass || '') + '">' +
+                            renderSlideScreen(ex) +
+                        '</div>' +
+                        '<div class="bezel-chin">' +
+                            '<span>' + escapeHtml(ex.eraShort || ex.year) + '</span>' +
+                            chinExtra +
+                        '</div>' +
                     '</div>' +
                 '</div>';
         }
