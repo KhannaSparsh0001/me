@@ -506,7 +506,7 @@
                     <div class="project-card-header">
                         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                             <span style="font-weight:700; font-size:16px; color:var(--md-sys-color-on-surface);">
-                                ${idx + 1}. ${escapeHtml(proj.title)}
+                                ${idx + 1}. ${escapeHtml(proj.title || 'New Project')}
                             </span>
                             <span class="lock-indicator ${isLocked ? 'locked' : 'unlocked'}">
                                 <span class="material-symbols-outlined" style="font-size:14px;">${isLocked ? 'lock' : 'lock_open'}</span>
@@ -558,11 +558,11 @@
                     <div class="m3-form-grid">
                         <div class="m3-field-box">
                             <label class="m3-field-label">Project Title</label>
-                            <input type="text" class="m3-input" value="${escapeHtml(proj.title)}" ${isLocked ? 'disabled' : ''} onchange="updateProjectField(${idx}, 'title', this.value)">
+                            <input type="text" class="m3-input" value="${escapeHtml(proj.title || '')}" placeholder="e.g. Multi-Agent RAG Pipeline" ${isLocked ? 'disabled' : ''} onchange="updateProjectField(${idx}, 'title', this.value)">
                         </div>
                         <div class="m3-field-box">
                             <label class="m3-field-label">Tech Stack</label>
-                            <input type="text" class="m3-input" value="${escapeHtml(proj.tech)}" ${isLocked ? 'disabled' : ''} onchange="updateProjectField(${idx}, 'tech', this.value)">
+                            <input type="text" class="m3-input" value="${escapeHtml(proj.tech || '')}" placeholder="e.g. Python, LangGraph, FastAPI" ${isLocked ? 'disabled' : ''} onchange="updateProjectField(${idx}, 'tech', this.value)">
                         </div>
                         <div class="m3-field-box full">
                             <label class="m3-field-label">Description</label>
@@ -577,11 +577,11 @@
                         </div>
                         <div class="m3-field-box">
                             <label class="m3-field-label">Metrics / Latency / Benchmark</label>
-                            <input type="text" class="m3-input" value="${escapeHtml(proj.metrics || '')}" ${isLocked ? 'disabled' : ''} onchange="updateProjectField(${idx}, 'metrics', this.value)">
+                            <input type="text" class="m3-input" value="${escapeHtml(proj.metrics || '')}" placeholder="e.g. <120ms latency · 3x throughput" ${isLocked ? 'disabled' : ''} onchange="updateProjectField(${idx}, 'metrics', this.value)">
                         </div>
                         <div class="m3-field-box">
                             <label class="m3-field-label">GitHub Repository Link</label>
-                            <input type="url" class="m3-input" value="${escapeHtml(proj.github || '')}" ${isLocked ? 'disabled' : ''} onchange="updateProjectField(${idx}, 'github', this.value)">
+                            <input type="url" class="m3-input" value="${escapeHtml(proj.github || '')}" placeholder="https://github.com/..." ${isLocked ? 'disabled' : ''} onchange="updateProjectField(${idx}, 'github', this.value)">
                         </div>
 
                         <!-- Dynamic Project Links Repeater (GitHub, Live Demo, Hardware Docs, Papers) -->
@@ -693,19 +693,19 @@
             if (!state.profile.projects) state.profile.projects = [];
             state.profile.projects.unshift({
                 id: 'proj_' + Date.now(),
-                title: 'New Technical Project',
-                tech: 'Rust, FastAPI, ESP32',
-                description: 'Detailed architectural overview and benchmark outcomes.',
-                metrics: 'High throughput pipeline',
-                year: '2026',
-                github: 'https://github.com/KhannaSparsh0001',
+                title: '',
+                tech: '',
+                description: '',
+                metrics: '',
+                year: '',
+                github: '',
                 images: [],
                 locked: false,
                 targetThemes: ['all'],
                 foundIn: ['studio-input']
             });
             renderProjects();
-            showSnackbar('Added new project! Ready to edit and assign themes.');
+            showSnackbar('Added blank project card — fill in details and assign themes.');
         }
 
         function removeProject(idx) {
@@ -1091,7 +1091,7 @@
         function addExperienceLink(expIdx) {
             const exp = state.profile.experience[expIdx];
             if (!exp.links) exp.links = [];
-            exp.links.push({ label: 'Supporting Doc', url: '' });
+            exp.links.push({ label: '', url: '' });
             renderExperience();
         }
 
@@ -1121,17 +1121,16 @@
             if (!state.profile.experience) state.profile.experience = [];
             state.profile.experience.unshift({
                 id: 'exp_' + Date.now(),
-                role: 'Software Developer',
-                org: 'Organization / Company Name',
-                period: '2026 – Present',
-                bullets: [
-                    'Architected core system features and accelerated delivery throughput.',
-                    'Engineered cross-platform utilities and high-performance workflows.'
-                ],
+                role: '',
+                org: '',
+                period: '',
+                bullets: [],
+                images: [],
+                links: [],
                 targetThemes: ['all']
             });
             renderExperience();
-            showSnackbar('Added new experience role! Customize fields and theme targets below.');
+            showSnackbar('Added blank experience role — fill in details and assign themes.');
         }
 
         function removeExperience(idx) {
@@ -1466,7 +1465,7 @@
         function addExtraContactLink() {
             if (!state.profile.contact) state.profile.contact = {};
             if (!state.profile.contact.extraLinks) state.profile.contact.extraLinks = [];
-            state.profile.contact.extraLinks.push({ label: 'New Supporting Link', url: '' });
+            state.profile.contact.extraLinks.push({ label: '', url: '' });
             renderExtraContactLinks();
         }
 
@@ -1508,7 +1507,7 @@
                 return;
             }
             if (!proj.links) proj.links = [];
-            proj.links.push({ label: 'Live Demo', url: '' });
+            proj.links.push({ label: '', url: '' });
             renderProjects();
         }
 
