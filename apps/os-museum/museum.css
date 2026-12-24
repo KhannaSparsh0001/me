@@ -139,21 +139,47 @@ html, body {
     align-items: center;
     justify-content: center;
     padding: 8px 56px;
+    perspective: 1200px;
+    touch-action: pan-y;
 }
 
 .carousel-track {
     position: relative;
     width: 100%;
     height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    transform-style: preserve-3d;
 }
 
 .carousel-slide {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin: 0;
+    transform-origin: center center;
+    transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease, filter 420ms ease;
+    will-change: transform, opacity;
+}
+
+.carousel-slide.is-neighbor {
+    cursor: pointer;
+    filter: brightness(0.76);
+}
+
+.carousel-slide.is-neighbor:hover {
+    filter: brightness(0.92);
+}
+
+.carousel-slide.is-far {
+    filter: brightness(0.5);
+}
+
+.bg-year.is-swapping {
+    opacity: 0.2;
+    transform: translate(-50%, -56%) scale(0.96);
+}
+
+.bg-year {
+    transition: opacity 240ms ease, transform 320ms ease;
 }
 
 .slide-placeholder {
@@ -724,6 +750,41 @@ html, body {
     background: radial-gradient(circle at 35% 35%, #67e8f9, #0284c7);
     box-shadow: 0 0 14px rgba(34, 211, 238, 0.8);
     border: 1.5px solid #fff;
+}
+
+/* ── PHASE 4: ERA TRANSITION CUES ── */
+.carousel-slide.fx-crt-flicker .bezel-screen {
+    animation: era-crt-flicker 240ms ease-out;
+}
+.carousel-slide.fx-bitmap-snap .bezel-screen {
+    animation: era-bitmap-snap 220ms steps(3, end);
+}
+.carousel-slide.fx-glass-sheen .bezel-screen::after {
+    animation: era-glass-sheen 560ms ease-out;
+}
+.carousel-slide.fx-modern-fade .bezel-screen {
+    animation: era-modern-fade 300ms ease-out;
+}
+
+@keyframes era-crt-flicker {
+    0% { filter: brightness(1.7) contrast(1.25); }
+    45% { filter: brightness(0.78); }
+    100% { filter: brightness(1); }
+}
+
+@keyframes era-bitmap-snap {
+    0% { filter: contrast(1.5) brightness(1.2); }
+    100% { filter: contrast(1) brightness(1); }
+}
+
+@keyframes era-glass-sheen {
+    0% { opacity: 0.9; transform: translateX(-35%); }
+    100% { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes era-modern-fade {
+    0% { opacity: 0.65; }
+    100% { opacity: 1; }
 }
 
 [hidden] { display: none !important; }

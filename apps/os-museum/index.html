@@ -62,6 +62,7 @@
 
         var activeIdx = 0;
         var galleryEl = document.getElementById('museum-gallery');
+        var viewportEl = document.getElementById('carousel-viewport');
         var trackEl = document.getElementById('carousel-track');
         var bgYearEl = document.getElementById('bg-year');
         var capYearEl = document.getElementById('caption-year');
@@ -70,6 +71,9 @@
         var interactBtn = document.getElementById('btn-interact');
         var prevBtn = document.getElementById('btn-prev');
         var nextBtn = document.getElementById('btn-next');
+        var sandboxOverlayEl = document.getElementById('sandbox-overlay');
+        var infoDrawerEl = document.getElementById('info-drawer');
+        var slideEls = [];
 
         function escapeHtml(str) {
             return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -197,28 +201,12 @@
             }
         }
 
-        function renderActiveEra() {
-            var ex = exhibits[activeIdx];
-            if (!ex) return;
-
-            galleryEl.style.setProperty('--era-accent', ex.accent || '#4ade80');
-            galleryEl.style.setProperty('--era-glow', ex.glow || 'rgba(74, 222, 128, 0.22)');
-
-            bgYearEl.textContent = ex.year;
-            capYearEl.textContent = ex.year;
-            capNameEl.textContent = ex.name;
-            capTagEl.textContent = ex.tagline;
-
-            interactBtn.hidden = !ex.interactive;
-            prevBtn.disabled = activeIdx === 0;
-            nextBtn.disabled = activeIdx === exhibits.length - 1;
-
-            var chinExtra = ex.bezelType === 'compact-mac'
-                ? '<span class="bezel-floppy-slot"></span>'
-                : '<span class="bezel-led"></span>';
-
-            trackEl.innerHTML =
-                '<div class="carousel-slide is-active">' +
+        function buildSlidesOnce() {
+            trackEl.innerHTML = exhibits.map(function (ex, idx) {
+                var chinExtra = ex.bezelType === 'compact-mac'
+                    ? '<span class="bezel-floppy-slot"></span>'
+                    : '<span class="bezel-led"></span>';
+                return '<div class="carousel-slide" data-idx="' + idx + '" data-id="' + escapeHtml(ex.id) + '">' +
                     '<div class="hardware-bezel bezel-' + escapeHtml(ex.bezelType || 'crt-mono') + '">' +
                         '<div class="bezel-screen ' + escapeHtml(ex.skinClass || '') + '">' +
                             renderSlideScreen(ex) +
@@ -229,23 +217,156 @@
                         '</div>' +
                     '</div>' +
                 '</div>';
+            }).join('');
+
+            slideEls = Array.prototype.slice.call(trackEl.querySelectorAll('.carousel-slide'));
+            slideEls.forEach(function (el) {
+                el.addEventListener('click', function () {
+                    var idx = Number(el.dataset.idx);
+                    if (idx !== activeIdx) goToEra(idx);
+                });
+            });
+        }
+
+        function applyCarouselPositions(targetIdx) {
+            slideEls.forEach(function (el, idx) {
+                var d = idx - targetIdx;
+                var absD = Math.abs(d);
+                el.classList.remove('is-active', 'is-neighbor', 'is-far', 'fx-crt-flicker', 'fx-bitmap-snap', 'fx-glass-sheen', 'fx-modern-fade');
+
+                if (d === 0) {
+                    el.classList.add('is-active');
+                    var styleKey = exhibits[idx] && exhibits[idx].transitionStyle;
+                    if (styleKey) el.classList.add('fx-' + styleKey);
+                    el.style.transform = 'translate(-50%, -50%) translateX(0) scale(1) rotateY(0deg)';
+                    el.style.opacity = '1';
+                    el.style.zIndex = '10';
+                    el.style.pointerEvents = 'auto';
+                } else if (absD === 1) {
+                    el.classList.add('is-neighbor');
+                    var sign = d > 0 ? 1 : -1;
+                    el.style.transform = 'translate(-50%, -50%) translateX(' + (sign * 62) + '%) scale(0.72) rotateY(' + (-sign * 18) + 'deg)';
+                    el.style.opacity = '0.42';
+                    el.style.zIndex = '5';
+                    el.style.pointerEvents = 'auto';
+                } else if (absD === 2) {
+                    el.classList.add('is-far');
+                    var signFar = d > 0 ? 1 : -1;
+                    el.style.transform = 'translate(-50%, -50%) translateX(' + (signFar * 105) + '%) scale(0.54) rotateY(' + (-signFar * 26) + 'deg)';
+                    el.style.opacity = '0.14';
+                    el.style.zIndex = '2';
+                    el.style.pointerEvents = 'none';
+                } else {
+                    var signHide = d > 0 ? 1 : -1;
+                    el.style.transform = 'translate(-50%, -50%) translateX(' + (signHide * 130) + '%) scale(0.45) rotateY(' + (-signHide * 30) + 'deg)';
+                    el.style.opacity = '0';
+                    el.style.zIndex = '0';
+                    el.style.pointerEvents = 'none';
+                }
+            });
+        }
+
+        function goToEra(idx) {
+            var clamped = Math.max(0, Math.min(exhibits.length - 1, idx));
+            activeIdx = clamped;
+            var ex = exhibits[activeIdx];
+            if (!ex) return;
+
+            galleryEl.style.setProperty('--era-accent', ex.accent || '#4ade80');
+            galleryEl.style.setProperty('--era-glow', ex.glow || 'rgba(74, 222, 128, 0.22)');
+
+            if (bgYearEl.textContent !== ex.year) {
+                bgYearEl.classList.add('is-swapping');
+                setTimeout(function () {
+                    bgYearEl.textContent = ex.year;
+                    bgYearEl.classList.remove('is-swapping');
+                }, 110);
+            }
+
+            capYearEl.textContent = ex.year;
+            capNameEl.textContent = ex.name;
+            capTagEl.textContent = ex.tagline;
+
+            interactBtn.hidden = !ex.interactive;
+            prevBtn.disabled = activeIdx === 0;
+            nextBtn.disabled = activeIdx === exhibits.length - 1;
+
+            applyCarouselPositions(activeIdx);
+
+            try {
+                if (window.history && window.history.replaceState) {
+                    window.history.replaceState(null, '', '#' + ex.id);
+                }
+            } catch (_) {}
+        }
+
+        function isOverlayBlocking() {
+            var tag = document.activeElement && document.activeElement.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+            if (sandboxOverlayEl && !sandboxOverlayEl.hidden) return true;
+            if (infoDrawerEl && !infoDrawerEl.hidden) return true;
+            return false;
         }
 
         prevBtn.addEventListener('click', function () {
-            if (activeIdx > 0) {
-                activeIdx--;
-                renderActiveEra();
-            }
+            if (activeIdx > 0) goToEra(activeIdx - 1);
         });
 
         nextBtn.addEventListener('click', function () {
-            if (activeIdx < exhibits.length - 1) {
-                activeIdx++;
-                renderActiveEra();
+            if (activeIdx < exhibits.length - 1) goToEra(activeIdx + 1);
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (isOverlayBlocking()) return;
+            if (e.key === 'ArrowLeft') { e.preventDefault(); goToEra(activeIdx - 1); }
+            else if (e.key === 'ArrowRight') { e.preventDefault(); goToEra(activeIdx + 1); }
+            else if (e.key === 'Home') { e.preventDefault(); goToEra(0); }
+            else if (e.key === 'End') { e.preventDefault(); goToEra(exhibits.length - 1); }
+        });
+
+        // Touch / Pointer horizontal swipe drag
+        var swipeStartX = 0;
+        var swipeStartTime = 0;
+        var isSwiping = false;
+
+        viewportEl.addEventListener('pointerdown', function (e) {
+            if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+            swipeStartX = e.clientX;
+            swipeStartTime = Date.now();
+            isSwiping = true;
+        });
+
+        viewportEl.addEventListener('pointerup', function (e) {
+            if (!isSwiping) return;
+            isSwiping = false;
+            var dx = e.clientX - swipeStartX;
+            var dt = Math.max(1, Date.now() - swipeStartTime);
+            var velocity = Math.abs(dx) / dt;
+            if (Math.abs(dx) > 50 || (Math.abs(dx) > 22 && velocity > 0.45)) {
+                if (dx < 0) goToEra(activeIdx + 1);
+                else goToEra(activeIdx - 1);
             }
         });
 
-        renderActiveEra();
+        viewportEl.addEventListener('pointercancel', function () { isSwiping = false; });
+
+        // Throttled horizontal wheel / trackpad gesture
+        var lastWheelAt = 0;
+        viewportEl.addEventListener('wheel', function (e) {
+            var delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : 0;
+            if (!delta || Math.abs(delta) < 12) return;
+            e.preventDefault();
+            var now = Date.now();
+            if (now - lastWheelAt < 350) return;
+            lastWheelAt = now;
+            if (delta > 0) goToEra(activeIdx + 1);
+            else goToEra(activeIdx - 1);
+        }, { passive: false });
+
+        buildSlidesOnce();
+        var hashId = (window.location.hash || '').replace(/^#/, '');
+        var initialIdx = hashId ? exhibits.findIndex(function (e) { return e.id === hashId; }) : 0;
+        goToEra(initialIdx >= 0 ? initialIdx : 0);
     })();
     </script>
 </body>
