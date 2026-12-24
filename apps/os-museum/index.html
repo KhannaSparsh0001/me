@@ -9,6 +9,7 @@
 <body>
     <div class="museum-gallery" id="museum-gallery">
         <header class="gallery-topbar">
+            <div class="reel-progress" id="reel-progress" aria-hidden="true"></div>
             <div class="gallery-brand">
                 <span class="gallery-kicker">OS EVOLUTION</span>
                 <span class="gallery-span">1971–2026</span>
@@ -46,10 +47,24 @@
         </footer>
     </div>
 
-    <!-- Phase 6 Placeholders: Opt-in Sandbox Overlay & Slide-over Specs Drawer -->
-    <div class="sandbox-overlay" id="sandbox-overlay" hidden></div>
+    <!-- Opt-in Sandbox Overlay & Slide-over Specs Drawer -->
+    <div class="sandbox-overlay" id="sandbox-overlay" role="dialog" aria-modal="true" aria-labelledby="sandbox-dialog-title" hidden>
+        <div class="sandbox-dialog">
+            <div class="sandbox-dialog-head">
+                <button type="button" class="g-btn" id="btn-close-sandbox">← Back to Gallery</button>
+                <span class="sandbox-dialog-title" id="sandbox-dialog-title">Interactive OS</span>
+            </div>
+            <div class="sandbox-dialog-body" id="sandbox-dialog-body"></div>
+        </div>
+    </div>
     <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
-    <aside class="info-drawer" id="info-drawer" aria-label="Technical Specifications" hidden></aside>
+    <aside class="info-drawer" id="info-drawer" aria-label="Technical Specifications" hidden>
+        <div class="drawer-head">
+            <span style="font-size:11px;font-weight:700;letter-spacing:0.12em;color:var(--muted);">TECHNICAL SPECS</span>
+            <button type="button" class="g-btn" id="btn-close-drawer" aria-label="Close Specs Drawer">✕</button>
+        </div>
+        <div class="drawer-body" id="drawer-body"></div>
+    </aside>
 
     <script src="exhibits.js"></script>
     <script src="sandboxes.js"></script>
@@ -71,9 +86,30 @@
         var interactBtn = document.getElementById('btn-interact');
         var prevBtn = document.getElementById('btn-prev');
         var nextBtn = document.getElementById('btn-next');
+        var playBtn = document.getElementById('btn-play');
+        var soundBtn = document.getElementById('btn-sound');
+        var infoBtn = document.getElementById('btn-info');
+        var reelProgressEl = document.getElementById('reel-progress');
+        var scrubberEl = document.getElementById('timeline-scrubber');
+        var scrubberFillEl = null;
+        var scrubberTicks = [];
+
         var sandboxOverlayEl = document.getElementById('sandbox-overlay');
+        var sandboxTitleEl = document.getElementById('sandbox-dialog-title');
+        var sandboxBodyEl = document.getElementById('sandbox-dialog-body');
+        var closeSandboxBtn = document.getElementById('btn-close-sandbox');
+
+        var drawerBackdropEl = document.getElementById('drawer-backdrop');
         var infoDrawerEl = document.getElementById('info-drawer');
+        var drawerBodyEl = document.getElementById('drawer-body');
+        var closeDrawerBtn = document.getElementById('btn-close-drawer');
+
         var slideEls = [];
+        var soundOn = false;
+        var audioCtx = null;
+        var isPlaying = false;
+        var playTimer = null;
+        var REEL_MS = 3200;
 
         function escapeHtml(str) {
             return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -266,8 +302,197 @@
             });
         }
 
-        function goToEra(idx) {
+        function playEraChime(ex) {
+            if (!soundOn || !ex) return;
+            try {
+                var AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return;
+                if (!audioCtx) audioCtx = new AC();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                var now = audioCtx.currentTime;
+                var freq = (ex.id === 'unix' || ex.id === 'linux') ? 740
+                    : (ex.id === 'msdos') ? 480
+                    : (ex.id === 'aqua' || ex.id === 'sparsh') ? 660
+                    : 540;
+                var osc = audioCtx.createOscillator();
+                var g = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+                g.gain.setValueAtTime(0.025, now);
+                g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+                osc.connect(g);
+                g.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.12);
+            } catch (_) {}
+        }
+
+        function buildScrubberOnce() {
+            scrubberEl.innerHTML =
+                '<div class="scrubber-track"><div class="scrubber-fill" id="scrubber-fill"></div></div>' +
+                '<div class="scrubber-ticks">' +
+                exhibits.map(function (ex, idx) {
+                    return '<button type="button" class="scrubber-tick" data-idx="' + idx + '" title="' + escapeHtml(ex.year + ' — ' + (ex.eraShort || ex.name)) + '">' +
+                        '<span class="scrubber-dot"></span>' +
+                        '<span class="scrubber-year">' + escapeHtml(ex.year) + '</span>' +
+                    '</button>';
+                }).join('') +
+                '</div>';
+
+            scrubberFillEl = document.getElementById('scrubber-fill');
+            scrubberTicks = Array.prototype.slice.call(scrubberEl.querySelectorAll('.scrubber-tick'));
+            scrubberTicks.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    stopAutoReel();
+                    goToEra(Number(btn.dataset.idx));
+                });
+            });
+
+            var scrubbing = false;
+            function scrubToPointer(clientX) {
+                var rect = scrubberEl.getBoundingClientRect();
+                if (rect.width <= 0) return;
+                var ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+                var target = Math.round(ratio * (exhibits.length - 1));
+                if (target !== activeIdx) goToEra(target);
+            }
+            scrubberEl.addEventListener('pointerdown', function (e) {
+                if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+                stopAutoReel();
+                scrubbing = true;
+                scrubToPointer(e.clientX);
+            });
+            window.addEventListener('pointermove', function (e) {
+                if (scrubbing) scrubToPointer(e.clientX);
+            });
+            window.addEventListener('pointerup', function () { scrubbing = false; });
+        }
+
+        function updateScrubber(targetIdx) {
+            if (scrubberFillEl) {
+                var pct = exhibits.length > 1 ? (targetIdx / (exhibits.length - 1)) * 100 : 0;
+                scrubberFillEl.style.width = pct + '%';
+            }
+            scrubberTicks.forEach(function (btn, idx) {
+                var active = idx === targetIdx;
+                btn.classList.toggle('is-active', active);
+                if (active) btn.setAttribute('aria-current', 'step');
+                else btn.removeAttribute('aria-current');
+            });
+        }
+
+        function startReelBar() {
+            if (!reelProgressEl) return;
+            reelProgressEl.style.transition = 'none';
+            reelProgressEl.style.width = '0%';
+            void reelProgressEl.offsetWidth;
+            reelProgressEl.style.transition = 'width ' + REEL_MS + 'ms linear';
+            reelProgressEl.style.width = '100%';
+        }
+
+        function stopAutoReel(finishedAtEnd) {
+            isPlaying = false;
+            clearTimeout(playTimer);
+            playTimer = null;
+            if (reelProgressEl) {
+                reelProgressEl.style.transition = 'none';
+                reelProgressEl.style.width = '0%';
+            }
+            playBtn.classList.remove('is-playing');
+            playBtn.textContent = finishedAtEnd ? '↻ Replay' : '▶ Play';
+        }
+
+        function scheduleNextReelStep() {
+            clearTimeout(playTimer);
+            startReelBar();
+            playTimer = setTimeout(function () {
+                if (!isPlaying) return;
+                if (activeIdx < exhibits.length - 1) {
+                    goToEra(activeIdx + 1, { fromReel: true });
+                    if (activeIdx === exhibits.length - 1) {
+                        stopAutoReel(true);
+                    } else {
+                        scheduleNextReelStep();
+                    }
+                } else {
+                    stopAutoReel(true);
+                }
+            }, REEL_MS);
+        }
+
+        function toggleAutoReel() {
+            if (isPlaying) {
+                stopAutoReel(false);
+                return;
+            }
+            if (activeIdx >= exhibits.length - 1) {
+                goToEra(0, { fromReel: true });
+            }
+            isPlaying = true;
+            playBtn.classList.add('is-playing');
+            playBtn.textContent = '⏸ Pause';
+            scheduleNextReelStep();
+        }
+
+        function renderInfoDrawer(ex) {
+            if (!ex || !drawerBodyEl) return;
+            var specs = [
+                ['Creator', ex.creator],
+                ['Kernel', ex.kernel],
+                ['Min Hardware', ex.minSpec],
+                ['Multitasking', ex.multitasking || '—'],
+                ['Filesystem', ex.filesystem || '—'],
+                ['UI Paradigm', ex.uiParadigm || '—']
+            ];
+            drawerBodyEl.innerHTML =
+                '<div class="drawer-era-kicker">' + escapeHtml(ex.year) + ' · ' + escapeHtml(ex.eraShort || '') + '</div>' +
+                '<h2>' + escapeHtml(ex.name) + '</h2>' +
+                '<div class="drawer-creator">' + escapeHtml(ex.creator) + '</div>' +
+                '<p style="margin:0;font-size:12.5px;color:#e2e8f0;">' + escapeHtml(ex.tagline) + '</p>' +
+                '<div class="drawer-spec-grid">' +
+                    specs.map(function (s) {
+                        return '<div class="drawer-spec-box"><span class="drawer-spec-label">' + escapeHtml(s[0]) + '</span><span>' + escapeHtml(s[1]) + '</span></div>';
+                    }).join('') +
+                '</div>' +
+                '<div class="drawer-section-title">Key Innovations</div>' +
+                '<ul class="drawer-list">' +
+                    (ex.innovations || []).map(function (it) { return '<li>' + escapeHtml(it) + '</li>'; }).join('') +
+                '</ul>' +
+                '<div class="drawer-section-title">Legacy</div>' +
+                '<p style="margin:0;font-size:12px;color:#cbd5e1;">' + escapeHtml(ex.legacy || '') + '</p>';
+        }
+
+        function openInfoDrawer() {
+            stopAutoReel(false);
+            renderInfoDrawer(exhibits[activeIdx]);
+            drawerBackdropEl.hidden = false;
+            infoDrawerEl.hidden = false;
+        }
+
+        function closeInfoDrawer() {
+            drawerBackdropEl.hidden = true;
+            infoDrawerEl.hidden = true;
+        }
+
+        function openSandboxOverlay() {
+            var ex = exhibits[activeIdx];
+            if (!ex || !ex.interactive || !window.OSMuseumSandboxes) return;
+            stopAutoReel(false);
+            sandboxTitleEl.textContent = ex.year + ' · ' + ex.name + ' (Interactive)';
+            sandboxBodyEl.className = 'sandbox-dialog-body ' + (ex.skinClass || '');
+            sandboxBodyEl.innerHTML = '';
+            window.OSMuseumSandboxes.mount(ex, sandboxBodyEl);
+            sandboxOverlayEl.hidden = false;
+        }
+
+        function closeSandboxOverlay() {
+            sandboxOverlayEl.hidden = true;
+            sandboxBodyEl.innerHTML = '';
+        }
+
+        function goToEra(idx, opts) {
             var clamped = Math.max(0, Math.min(exhibits.length - 1, idx));
+            var changed = clamped !== activeIdx;
             activeIdx = clamped;
             var ex = exhibits[activeIdx];
             if (!ex) return;
@@ -292,6 +517,13 @@
             nextBtn.disabled = activeIdx === exhibits.length - 1;
 
             applyCarouselPositions(activeIdx);
+            updateScrubber(activeIdx);
+            if (!infoDrawerEl.hidden) renderInfoDrawer(ex);
+            if (changed) playEraChime(ex);
+
+            if ((!opts || !opts.fromReel) && isPlaying) {
+                stopAutoReel(false);
+            }
 
             try {
                 if (window.history && window.history.replaceState) {
@@ -309,19 +541,46 @@
         }
 
         prevBtn.addEventListener('click', function () {
+            stopAutoReel(false);
             if (activeIdx > 0) goToEra(activeIdx - 1);
         });
 
         nextBtn.addEventListener('click', function () {
+            stopAutoReel(false);
             if (activeIdx < exhibits.length - 1) goToEra(activeIdx + 1);
         });
 
+        playBtn.addEventListener('click', toggleAutoReel);
+
+        soundBtn.addEventListener('click', function () {
+            soundOn = !soundOn;
+            soundBtn.textContent = soundOn ? '🔊' : '🔇';
+            soundBtn.setAttribute('aria-pressed', String(soundOn));
+            if (soundOn) playEraChime(exhibits[activeIdx]);
+        });
+
+        infoBtn.addEventListener('click', openInfoDrawer);
+        closeDrawerBtn.addEventListener('click', closeInfoDrawer);
+        drawerBackdropEl.addEventListener('click', closeInfoDrawer);
+
+        interactBtn.addEventListener('click', openSandboxOverlay);
+        closeSandboxBtn.addEventListener('click', closeSandboxOverlay);
+        sandboxOverlayEl.addEventListener('click', function (e) {
+            if (e.target === sandboxOverlayEl) closeSandboxOverlay();
+        });
+
         document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                if (!sandboxOverlayEl.hidden) { closeSandboxOverlay(); return; }
+                if (!infoDrawerEl.hidden) { closeInfoDrawer(); return; }
+            }
             if (isOverlayBlocking()) return;
-            if (e.key === 'ArrowLeft') { e.preventDefault(); goToEra(activeIdx - 1); }
-            else if (e.key === 'ArrowRight') { e.preventDefault(); goToEra(activeIdx + 1); }
-            else if (e.key === 'Home') { e.preventDefault(); goToEra(0); }
-            else if (e.key === 'End') { e.preventDefault(); goToEra(exhibits.length - 1); }
+            if (e.key === 'ArrowLeft') { e.preventDefault(); stopAutoReel(false); goToEra(activeIdx - 1); }
+            else if (e.key === 'ArrowRight') { e.preventDefault(); stopAutoReel(false); goToEra(activeIdx + 1); }
+            else if (e.key === 'Home') { e.preventDefault(); stopAutoReel(false); goToEra(0); }
+            else if (e.key === 'End') { e.preventDefault(); stopAutoReel(false); goToEra(exhibits.length - 1); }
+            else if (e.key === ' ') { e.preventDefault(); toggleAutoReel(); }
+            else if (e.key === 'i' || e.key === 'I') { e.preventDefault(); openInfoDrawer(); }
         });
 
         // Touch / Pointer horizontal swipe drag
@@ -364,6 +623,7 @@
         }, { passive: false });
 
         buildSlidesOnce();
+        buildScrubberOnce();
         var hashId = (window.location.hash || '').replace(/^#/, '');
         var initialIdx = hashId ? exhibits.findIndex(function (e) { return e.id === hashId; }) : 0;
         goToEra(initialIdx >= 0 ? initialIdx : 0);

@@ -294,8 +294,295 @@ html, body {
 }
 
 .timeline-scrubber {
-    min-height: 28px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    position: relative;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 8px 6px 2px;
+    user-select: none;
+    touch-action: none;
+}
+
+.scrubber-track {
+    position: relative;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+}
+
+.scrubber-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 0%;
+    background: var(--era-accent);
+    border-radius: 999px;
+    transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1), background 320ms ease;
+}
+
+.scrubber-ticks {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-top: -7px;
+    position: relative;
+    z-index: 2;
+}
+
+.scrubber-tick {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    padding: 0 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.scrubber-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #1e293b;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    transition: transform 200ms ease, background 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.scrubber-tick:hover .scrubber-dot {
+    transform: scale(1.2);
+    border-color: #fff;
+}
+
+.scrubber-tick.is-active .scrubber-dot {
+    background: var(--era-accent);
+    border-color: #fff;
+    transform: scale(1.32);
+    box-shadow: 0 0 12px var(--era-accent);
+}
+
+.scrubber-year {
+    font-size: 10px;
+    opacity: 0.72;
+    transition: opacity 200ms ease, color 200ms ease;
+}
+
+.scrubber-tick.is-active .scrubber-year {
+    opacity: 1;
+    color: var(--era-accent);
+    font-weight: 700;
+}
+
+.g-btn.is-playing {
+    border-color: var(--era-accent);
+    color: var(--era-accent);
+}
+
+.reel-progress {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 2px;
+    width: 0%;
+    background: var(--era-accent);
+    z-index: 30;
+    pointer-events: none;
+}
+
+/* ── PHASE 6: OPT-IN SANDBOX OVERLAY & SPECS DRAWER ── */
+.sandbox-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(5, 7, 11, 0.84);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+
+.sandbox-dialog {
+    width: min(680px, 94vw);
+    height: min(460px, 84dvh);
+    background: #11151d;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 14px;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85), 0 0 36px var(--era-glow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.sandbox-dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    gap: 10px;
+}
+
+.sandbox-dialog-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.sandbox-dialog-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(0, 0, 0, 0.55);
+}
+
+.info-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 55;
+    width: min(360px, 92vw);
+    background: rgba(15, 19, 28, 0.94);
+    backdrop-filter: blur(14px);
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    box-shadow: -18px 0 48px rgba(0, 0, 0, 0.65);
+}
+
+.drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.drawer-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 16px;
+    line-height: 1.55;
+}
+
+.drawer-era-kicker {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: var(--era-accent);
+    font-weight: 700;
+}
+
+.drawer-body h2 {
+    margin: 4px 0 4px;
+    font-size: 18px;
+    color: var(--text);
+}
+
+.drawer-creator {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 12px;
+}
+
+.drawer-spec-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 12px 0 16px;
+}
+
+.drawer-spec-box {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 11.5px;
+}
+
+.drawer-spec-label {
+    display: block;
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 2px;
+}
+
+.drawer-section-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin: 14px 0 6px;
+}
+
+.drawer-list {
+    margin: 0;
+    padding-left: 16px;
+    font-size: 12px;
+    color: #cbd5e1;
+}
+
+.drawer-list li { margin-bottom: 6px; }
+
+/* ── PHASE 7: ACCESSIBILITY, REDUCED MOTION & MOBILE POLISH ── */
+.g-btn:focus-visible,
+.nav-arrow:focus-visible,
+.scrubber-tick:focus-visible {
+    outline: 2px solid var(--era-accent);
+    outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+    .gallery-topbar { padding: 10px 12px 6px; }
+    .carousel-viewport { padding: 6px 40px; }
+    .hardware-bezel {
+        width: min(460px, 78vw);
+        height: min(275px, 41dvh);
+        padding: 12px 12px 9px;
+    }
+    .bezel-crt-portrait { width: min(280px, 64vw); height: min(295px, 44dvh); }
+    .bezel-compact-mac { width: min(320px, 70vw); height: min(285px, 43dvh); }
+    .nav-prev { left: 8px; }
+    .nav-next { right: 8px; }
+    .scrubber-tick:nth-child(even):not(.is-active) .scrubber-year { display: none; }
+}
+
+@media (max-width: 480px) {
+    .gallery-span { display: none; }
+    .carousel-viewport { padding: 4px 28px; }
+    .carousel-slide.is-far { opacity: 0 !important; }
+    .nav-arrow { width: 40px; height: 40px; font-size: 20px; }
+    .gallery-scrubber { padding: 6px 14px calc(12px + env(safe-area-inset-bottom, 0px)); }
+    .drawer-spec-grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .carousel-slide,
+    .spotlight-backdrop,
+    .bg-year,
+    .scrubber-fill,
+    .scrubber-dot,
+    .mini-cursor {
+        transition: opacity 150ms ease !important;
+        animation: none !important;
+    }
 }
 
 /* ── PHASE 3: ERA-AUTHENTIC HARDWARE BEZELS & MINI OS SCREENS ── */
