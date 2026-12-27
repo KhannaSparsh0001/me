@@ -123,13 +123,73 @@
             return !Array.isArray(img.targetThemes) || !img.targetThemes.length || img.targetThemes.includes('all') || img.targetThemes.includes(theme);
         });
         if (!visible.length) return '';
-        return `<div class="sparsh-item-gallery" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">${visible.map(img => {
+        return `<div class="sparsh-item-gallery" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;">${visible.map(img => {
             const src = resolveSrc(img.src);
             const cap = img.caption || img.alt || '';
             const safeSrc = escapeHtml(src).replace(/'/g, '&#39;');
             const safeCap = escapeHtml(cap).replace(/'/g, '&#39;');
-            return `<img src="${escapeHtml(src)}" alt="${escapeHtml(img.alt || cap)}" title="${escapeHtml(cap || 'Click to zoom')}" onclick="event.stopPropagation(); window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.openImageLightbox('${safeSrc}', '${safeCap}')" style="height:88px;width:auto;max-width:210px;object-fit:contain;border-radius:8px;border:1px solid rgba(148,163,184,0.45);padding:3px;cursor:zoom-in;background:rgba(4,8,16,0.65);">`;
+            return `<figure style="margin:0;display:inline-flex;flex-direction:column;gap:3px;max-width:220px;">
+                <img src="${escapeHtml(src)}" alt="${escapeHtml(img.alt || cap)}" title="${escapeHtml(cap || 'Click to zoom')}" onclick="event.stopPropagation(); window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.openImageLightbox('${safeSrc}', '${safeCap}')" style="height:96px;width:auto;max-width:210px;object-fit:contain;border-radius:8px;border:1px solid rgba(148,163,184,0.45);padding:4px;cursor:zoom-in;background:rgba(4,8,16,0.65);">
+                ${img.caption ? `<figcaption style="font-size:10.5px;opacity:0.78;line-height:1.25;">${escapeHtml(img.caption)}</figcaption>` : ''}
+            </figure>`;
         }).join('')}</div>`;
+    }
+
+    function injectHydratorStyles() {
+        if (typeof document === 'undefined' || document.getElementById('sparsh-hydrator-styles')) return;
+        const st = document.createElement('style');
+        st.id = 'sparsh-hydrator-styles';
+        st.textContent = `
+            .sparsh-scroll-box {
+                max-height: var(--sparsh-scroll-max, 58vh);
+                overflow-y: auto;
+                overflow-x: hidden;
+                padding-right: 6px;
+                scrollbar-width: thin;
+                scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+            }
+            .sparsh-scroll-box::-webkit-scrollbar { width: 6px; }
+            .sparsh-scroll-box::-webkit-scrollbar-track { background: transparent; }
+            .sparsh-scroll-box::-webkit-scrollbar-thumb {
+                background: rgba(148, 163, 184, 0.4);
+                border-radius: 999px;
+            }
+            .sparsh-scroll-box::-webkit-scrollbar-thumb:hover {
+                background: rgba(148, 163, 184, 0.7);
+            }
+        `;
+        (document.head || document.documentElement).appendChild(st);
+    }
+
+    function applyInternalScroll(theme, data) {
+        if (typeof document === 'undefined' || theme === 'resume') return;
+        injectHydratorStyles();
+        const themeConf = (data && data.themeConfigs && data.themeConfigs[theme]) ? data.themeConfigs[theme] : null;
+        const nonScroll = new Set(Array.isArray(themeConf?.nonScrollableSections) ? themeConf.nonScrollableSections : []);
+        const extraScroll = new Set(Array.isArray(themeConf?.scrollableSections) ? themeConf.scrollableSections : []);
+        const customSecs = (data && data.profile && Array.isArray(data.profile.customSections)) ? data.profile.customSections : [];
+        customSecs.forEach(cs => {
+            if (cs && cs.id && cs.scrollable) extraScroll.add(cs.id);
+        });
+
+        const defaultScroll = ['projects', 'experience', 'skills'];
+        const targetIds = new Set([...defaultScroll, ...extraScroll]);
+        nonScroll.forEach(id => targetIds.delete(id));
+
+        targetIds.forEach(secId => {
+            const inner = document.querySelector(`[data-profile-container="${secId}"]`)
+                || document.querySelector(`[data-profile-container="custom:${secId}"]`);
+            if (inner) {
+                inner.classList.add('sparsh-scroll-box');
+                return;
+            }
+            const secEl = document.querySelector(`[data-section="${secId}"]`);
+            if (secEl) secEl.classList.add('sparsh-scroll-box');
+        });
+
+        document.querySelectorAll('[data-scrollable="true"]').forEach(el => {
+            el.classList.add('sparsh-scroll-box');
+        });
     }
 
     window.SPARSH_HYDRATOR = {
@@ -292,9 +352,13 @@
             }
         }
 
-        // 3. Custom theme hook or default container injection
+        // 3. Custom theme hook or default container injection (isolated error boundary)
         if (typeof window.onProfileHydrated === 'function') {
-            window.onProfileHydrated(p, theme, data);
+            try {
+                window.onProfileHydrated(p, theme, data);
+            } catch (err) {
+                console.warn(`[Hydrator] onProfileHydrated error in '${theme}':`, err);
+            }
         }
 
         const isInThemeDir = window.location.pathname.replace(/\\/g, '/').toLowerCase().includes('/theme/');
@@ -508,6 +572,9 @@
                 els.forEach(el => firstParent.appendChild(el));
             }
         }
+
+        // 9. Universal Internal Container Scroll (projects, experience, skills, and opt-in custom sections)
+        applyInternalScroll(theme, data);
 
         window.dispatchEvent(new CustomEvent('profile:hydrated', { detail: { profile: p, theme: theme, data: data } }));
         console.log(`[Hydrator] Theme '${theme}' hydrated successfully.`);
