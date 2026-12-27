@@ -629,6 +629,7 @@
             /* ── LEFT: SINGLE-ROW PER THEME NAME (CLEAN VERTICAL COLUMN) ── */
             .chm-grid-col {
                 flex: 1.15;
+                min-width: 300px;
                 padding: 10px 12px;
                 display: flex;
                 flex-direction: column;
@@ -644,17 +645,28 @@
                 border-radius: 4px;
             }
 
-            .chm-item {
+            .chm-item,
+            .chm-item:link,
+            .chm-item:visited {
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
                 padding: 7px 10px;
                 border-radius: 5px;
-                text-decoration: none;
+                color: #e2e8f0 !important;
+                font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
+                text-decoration: none !important;
                 cursor: pointer;
                 transition: all 0.1s ease;
                 white-space: nowrap;
                 user-select: none;
+            }
+
+            .chm-item:hover,
+            .chm-item.active,
+            .chm-item.focused {
+                color: #ffffff !important;
+                background: rgba(255, 255, 255, 0.1) !important;
             }
 
             .chm-item-left {
@@ -662,12 +674,14 @@
                 align-items: center;
                 gap: 10px;
                 min-width: 0;
+                flex: 1;
             }
 
             .chm-item-idx {
-                font-family: monospace;
+                font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
                 font-size: 10px;
-                opacity: 0.55;
+                color: #94a3b8 !important;
+                opacity: 0.75;
                 flex-shrink: 0;
             }
 
@@ -681,6 +695,9 @@
             .chm-item-name {
                 font-size: 12px;
                 font-weight: 600;
+                color: inherit !important;
+                flex: 1;
+                min-width: 0;
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
@@ -696,9 +713,10 @@
             }
 
             .chm-item-right {
-                font-family: monospace;
+                font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
                 font-size: 10px;
-                opacity: 0.6;
+                color: #94a3b8 !important;
+                opacity: 0.75;
                 margin-left: 12px;
                 white-space: nowrap;
                 flex-shrink: 0;
