@@ -136,10 +136,16 @@
                             <p class="m3-card-subtitle">Select which themes each project is deployed to. Lock a project
                                 once finalized so its content and theme targets cannot be accidentally changed.</p>
                         </div>
-                        <button class="m3-btn m3-btn-tonal" onclick="addProject()">
-                            <span class="material-symbols-outlined">add</span>
-                            <span>Add Project</span>
-                        </button>
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <button type="button" id="btn-projects-compact" class="m3-btn m3-btn-outlined" onclick="toggleCompactReorder('projects')" title="Collapse cards for fast reordering">
+                                <span class="material-symbols-outlined">reorder</span>
+                                <span>Reorder View</span>
+                            </button>
+                            <button class="m3-btn m3-btn-tonal" onclick="addProject()">
+                                <span class="material-symbols-outlined">add</span>
+                                <span>Add Project</span>
+                            </button>
+                        </div>
                     </div>
 
                     <div id="projects-container">
@@ -250,10 +256,16 @@
                             <p class="m3-card-subtitle">Manage candidate roles, companies, dates, and accomplishments.
                                 Deploy each experience role to specific portfolio themes.</p>
                         </div>
-                        <button class="m3-btn m3-btn-tonal" onclick="addExperience()">
-                            <span class="material-symbols-outlined">add</span>
-                            <span>Add Experience Role</span>
-                        </button>
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <button type="button" id="btn-experience-compact" class="m3-btn m3-btn-outlined" onclick="toggleCompactReorder('experience')" title="Collapse cards for fast reordering">
+                                <span class="material-symbols-outlined">reorder</span>
+                                <span>Reorder View</span>
+                            </button>
+                            <button class="m3-btn m3-btn-tonal" onclick="addExperience()">
+                                <span class="material-symbols-outlined">add</span>
+                                <span>Add Experience Role</span>
+                            </button>
+                        </div>
                     </div>
 
                     <div id="experience-container">

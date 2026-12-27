@@ -689,11 +689,12 @@
                 }).join('');
 
                 return `
-                <div class="m3-project-card ${isLocked ? 'is-locked' : ''}" id="project-card-${idx}">
-                    <div class="project-card-header">
+                <div class="m3-project-card ${isLocked ? 'is-locked' : ''}" id="project-card-${idx}" style="${compactReorderState.projects ? 'padding:12px 16px; margin-bottom:10px;' : ''}">
+                    <div class="project-card-header" style="${compactReorderState.projects ? 'margin-bottom:0; border-bottom:0; padding-bottom:0;' : ''}">
                         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                            <span style="font-weight:700; color:#64748b; font-size:12px;">#${idx + 1}</span>
                             <span style="font-weight:700; font-size:16px; color:var(--md-sys-color-on-surface);">
-                                ${idx + 1}. ${escapeHtml(proj.title || 'New Project')}
+                                ${escapeHtml(proj.title || 'New Project')}
                             </span>
                             <span class="lock-indicator ${isLocked ? 'locked' : 'unlocked'}">
                                 <span class="material-symbols-outlined" style="font-size:14px;">${isLocked ? 'lock' : 'lock_open'}</span>
@@ -704,7 +705,13 @@
                             </div>
                         </div>
 
-                        <div style="display:flex; align-items:center; gap:8px;">
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="m3-btn m3-btn-outlined" style="padding:4px 8px; font-size:12px;" onclick="moveCollectionItem('projects', ${idx}, -1)" ${idx === 0 || isLocked ? 'disabled' : ''} title="Move project up">
+                                <span class="material-symbols-outlined" style="font-size:16px;">arrow_upward</span>
+                            </button>
+                            <button type="button" class="m3-btn m3-btn-outlined" style="padding:4px 8px; font-size:12px;" onclick="moveCollectionItem('projects', ${idx}, 1)" ${idx === projects.length - 1 || isLocked ? 'disabled' : ''} title="Move project down">
+                                <span class="material-symbols-outlined" style="font-size:16px;">arrow_downward</span>
+                            </button>
                             <button class="m3-btn ${isLocked ? 'm3-btn-outlined' : 'm3-btn-tonal'}" onclick="toggleProjectLock(${idx})">
                                 <span class="material-symbols-outlined">${isLocked ? 'lock_open' : 'lock'}</span>
                                 <span>${isLocked ? 'Unlock to Edit' : 'Lock Project'}</span>
@@ -716,6 +723,7 @@
                             ` : ''}
                         </div>
                     </div>
+                    ${compactReorderState.projects ? '' : `
 
                     <!-- Per-Project Theme Deployment Selector -->
                     <div style="margin-bottom:16px; background:var(--md-sys-color-surface-container-low); padding:12px 16px; border-radius:10px; border:1px solid #e2e8f0;">
@@ -808,6 +816,7 @@
                             disabled: isLocked
                         })}
                     </div>
+                    `}
                 </div>
             `;
             }).join('');
@@ -899,6 +908,29 @@
             const removed = state.profile.projects.splice(idx, 1)[0];
             renderProjects();
             showSnackbar(`Deleted project: ${removed ? removed.title : ''}`);
+        }
+
+        const compactReorderState = { projects: false, experience: false };
+
+        function toggleCompactReorder(kind) {
+            compactReorderState[kind] = !compactReorderState[kind];
+            const btn = document.getElementById(`btn-${kind}-compact`);
+            if (btn) {
+                btn.className = compactReorderState[kind] ? 'm3-btn m3-btn-filled' : 'm3-btn m3-btn-outlined';
+            }
+            rerenderMediaCollection(kind);
+        }
+
+        function moveCollectionItem(kind, idx, delta) {
+            const list = getMediaCollection(kind);
+            if (!Array.isArray(list)) return;
+            const target = idx + delta;
+            if (target < 0 || target >= list.length) return;
+            const [item] = list.splice(idx, 1);
+            list.splice(target, 0, item);
+            rerenderMediaCollection(kind);
+            scheduleStudioDraftSave();
+            showSnackbar(`Moved ${kind === 'experience' ? 'role' : 'project'} to position #${target + 1}.`);
         }
 
         function getMediaCollection(kind) {
@@ -1165,18 +1197,28 @@
                 const bulletsText = (exp.bullets || []).join('\n');
 
                 return `
-                <div class="m3-experience-card" id="experience-card-${idx}">
-                    <div class="experience-card-header">
+                <div class="m3-experience-card" id="experience-card-${idx}" style="${compactReorderState.experience ? 'padding:12px 16px; margin-bottom:10px;' : ''}">
+                    <div class="experience-card-header" style="${compactReorderState.experience ? 'margin-bottom:0; border-bottom:0; padding-bottom:0;' : ''}">
                         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                            <span style="font-weight:700; color:#64748b; font-size:12px;">#${idx + 1}</span>
                             <span style="font-weight:700; font-size:16px; color:var(--md-sys-color-on-surface);">
-                                ${idx + 1}. ${escapeHtml(exp.role || 'New Role')} · <span style="color:#0b57d0;">${escapeHtml(exp.org || 'Company')}</span>
+                                ${escapeHtml(exp.role || 'New Role')} · <span style="color:#0b57d0;">${escapeHtml(exp.org || 'Company')}</span>
                             </span>
                             <span class="m3-source-badge">${escapeHtml(exp.period || 'Active')}</span>
                         </div>
-                        <button class="m3-btn m3-btn-danger" onclick="removeExperience(${idx})">
-                            <span class="material-symbols-outlined">delete</span> Delete Role
-                        </button>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <button type="button" class="m3-btn m3-btn-outlined" style="padding:4px 8px; font-size:12px;" onclick="moveCollectionItem('experience', ${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Move role up">
+                                <span class="material-symbols-outlined" style="font-size:16px;">arrow_upward</span>
+                            </button>
+                            <button type="button" class="m3-btn m3-btn-outlined" style="padding:4px 8px; font-size:12px;" onclick="moveCollectionItem('experience', ${idx}, 1)" ${idx === exps.length - 1 ? 'disabled' : ''} title="Move role down">
+                                <span class="material-symbols-outlined" style="font-size:16px;">arrow_downward</span>
+                            </button>
+                            <button class="m3-btn m3-btn-danger" onclick="removeExperience(${idx})">
+                                <span class="material-symbols-outlined">delete</span> Delete Role
+                            </button>
+                        </div>
                     </div>
+                    ${compactReorderState.experience ? '' : `
 
                     <!-- Per-Experience Theme Deployment Selector -->
                     <div style="margin-bottom:16px; background:var(--md-sys-color-surface-container-low); padding:12px 16px; border-radius:10px; border:1px solid #e2e8f0;">
@@ -1269,6 +1311,7 @@
                             disabled: false
                         })}
                     </div>
+                    `}
                 </div>
                 `;
             }).join('');
