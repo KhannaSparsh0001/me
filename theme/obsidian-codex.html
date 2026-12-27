@@ -2007,6 +2007,7 @@
             if (!p) return;
             const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
             const md = (window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.renderRichMarkdown) ? window.SPARSH_HYDRATOR.renderRichMarkdown : esc;
+            const imgHtml = (it) => (window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.renderItemImagesHtml) ? window.SPARSH_HYDRATOR.renderItemImagesHtml(it, theme) : '';
             const matches = (it) => !it || !Array.isArray(it.targetThemes) || !it.targetThemes.length || it.targetThemes.includes('all') || it.targetThemes.includes(theme);
 
             const questList = document.querySelector('[data-profile-container="experience"]');
@@ -2021,6 +2022,7 @@
                         <div style="color:var(--gold-bright); font-weight:700;">⚔ ${esc((exp.role || '').toUpperCase())}${orgLabel ? ` · ${esc(orgLabel)}` : ''}</div>
                         ${exp.period ? `<div style="color:var(--bezel-gold); font-size:0.6rem;">[${esc(exp.period)}]</div>` : ''}
                         <div style="color:#DDD; margin-top:4px; font-size:0.62rem;">${bullets.map(b => `• ${md(b, true)}`).join('<br>')}</div>
+                        ${imgHtml(exp)}
                     </div>`;
                 });
                 const eduCards = matchingEdu.map(ed => `<div class="beveled-box" style="margin-bottom:8px;">

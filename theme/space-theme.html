@@ -599,6 +599,7 @@
             if (!p) return;
             const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
             const md = (window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.renderRichMarkdown) ? window.SPARSH_HYDRATOR.renderRichMarkdown : esc;
+            const imgHtml = (it) => (window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.renderItemImagesHtml) ? window.SPARSH_HYDRATOR.renderItemImagesHtml(it, theme) : '';
 
             const missionsGrid = document.querySelector('#projects .missions-grid');
             if (missionsGrid && Array.isArray(p.projects) && p.projects.length) {
@@ -621,6 +622,7 @@
                                 <h3 class="mission-name">${esc(proj.title || '')}</h3>
                                 <p class="mission-desc">${md(proj.description || '', true)}</p>
                                 ${linksHtml}
+                                ${imgHtml(proj)}
                             </div>
                             <div class="mission-stack">${chips}</div>
                         </article>`;
@@ -645,6 +647,7 @@
                         <div class="flight-period">${esc((exp.period || '').toUpperCase())}</div>
                         <p class="flight-notes">${bullets.map(b => md(b, true)).join(' ')}</p>
                         ${linksHtml}
+                        ${imgHtml(exp)}
                     </div>`;
                 });
                 const eduEntries = matchingEdu.map(ed => `<div class="flight-entry">

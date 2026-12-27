@@ -822,6 +822,7 @@
             if (!p) return;
             const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
             const md = (window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.renderRichMarkdown) ? window.SPARSH_HYDRATOR.renderRichMarkdown : esc;
+            const imgHtml = (it) => (window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.renderItemImagesHtml) ? window.SPARSH_HYDRATOR.renderItemImagesHtml(it, theme) : '';
             const matches = (it) => !it || !Array.isArray(it.targetThemes) || !it.targetThemes.length || it.targetThemes.includes('all') || it.targetThemes.includes(theme);
 
             // Action strip contact links
@@ -883,6 +884,7 @@
                                 ${exp.period ? `<em>${esc(exp.period)}</em><br>` : ''}
                                 ${bullets.length === 1 ? md(bullets[0], true) : `<ul>${bullets.map(b => `<li>${md(b, true)}</li>`).join('')}</ul>`}
                                 ${linksHtml}
+                                ${imgHtml(exp)}
                             </p>
                         `;
                     }).join('');

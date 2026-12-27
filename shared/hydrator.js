@@ -87,10 +87,57 @@
         return out;
     }
 
+    function openImageLightbox(src, caption) {
+        if (!src || typeof document === 'undefined') return;
+        let lb = document.getElementById('sparsh-hydrator-lightbox');
+        if (!lb) {
+            lb = document.createElement('div');
+            lb.id = 'sparsh-hydrator-lightbox';
+            lb.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(4,7,14,0.88);backdrop-filter:blur(6px);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;cursor:pointer;';
+            lb.innerHTML = '<button type="button" aria-label="Close preview" style="position:absolute;top:16px;right:18px;background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.25);border-radius:8px;padding:6px 10px;font-size:14px;cursor:pointer;">✕</button>' +
+                '<img id="sparsh-hydrator-lb-img" src="" alt="" style="max-width:92vw;max-height:78vh;border-radius:10px;border:1px solid rgba(255,255,255,0.22);box-shadow:0 20px 60px rgba(0,0,0,0.75);object-fit:contain;">' +
+                '<div id="sparsh-hydrator-lb-cap" style="margin-top:10px;color:#e2e8f0;font-size:12.5px;text-align:center;max-width:720px;"></div>';
+            lb.onclick = () => { lb.style.display = 'none'; };
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && lb.style.display === 'flex') lb.style.display = 'none';
+            });
+            document.body.appendChild(lb);
+        }
+        const imgEl = document.getElementById('sparsh-hydrator-lb-img');
+        const capEl = document.getElementById('sparsh-hydrator-lb-cap');
+        if (imgEl) { imgEl.src = src; imgEl.alt = caption || ''; }
+        if (capEl) { capEl.textContent = caption || ''; capEl.style.display = caption ? 'block' : 'none'; }
+        lb.style.display = 'flex';
+    }
+
+    function renderItemImagesHtml(item, theme) {
+        if (!item || !Array.isArray(item.images) || !item.images.length) return '';
+        const isInThemeDir = typeof window !== 'undefined' && window.location.pathname.replace(/\\/g, '/').toLowerCase().includes('/theme/');
+        const resolveSrc = (src) => {
+            const s = String(src || '').trim();
+            if (!s || /^(https?:|data:|\/|\.\.\/)/i.test(s)) return s;
+            return isInThemeDir ? ('../' + s) : s;
+        };
+        const visible = item.images.filter(img => {
+            if (!img || !img.src) return false;
+            return !Array.isArray(img.targetThemes) || !img.targetThemes.length || img.targetThemes.includes('all') || img.targetThemes.includes(theme);
+        });
+        if (!visible.length) return '';
+        return `<div class="sparsh-item-gallery" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">${visible.map(img => {
+            const src = resolveSrc(img.src);
+            const cap = img.caption || img.alt || '';
+            const safeSrc = escapeHtml(src).replace(/'/g, '&#39;');
+            const safeCap = escapeHtml(cap).replace(/'/g, '&#39;');
+            return `<img src="${escapeHtml(src)}" alt="${escapeHtml(img.alt || cap)}" title="${escapeHtml(cap || 'Click to zoom')}" onclick="event.stopPropagation(); window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.openImageLightbox('${safeSrc}', '${safeCap}')" style="width:72px;height:52px;object-fit:cover;border-radius:6px;border:1px solid rgba(148,163,184,0.45);cursor:zoom-in;background:#0f172a;">`;
+        }).join('')}</div>`;
+    }
+
     window.SPARSH_HYDRATOR = {
         escapeHtml,
         renderRichMarkdown,
-        getProjectLinks
+        getProjectLinks,
+        openImageLightbox,
+        renderItemImagesHtml
     };
 
     function detectTheme() {

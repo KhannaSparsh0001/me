@@ -1123,6 +1123,7 @@
             if (!p || typeof nodeData === 'undefined' || !nodeData) return;
             const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
             const md = (window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.renderRichMarkdown) ? window.SPARSH_HYDRATOR.renderRichMarkdown : esc;
+            const imgHtml = (it) => (window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.renderItemImagesHtml) ? window.SPARSH_HYDRATOR.renderItemImagesHtml(it, theme) : '';
             const matches = (it) => !it || !Array.isArray(it.targetThemes) || !it.targetThemes.length || it.targetThemes.includes('all') || it.targetThemes.includes(theme);
             const hiddenSecs = (data && data.themeConfigs && data.themeConfigs[theme] && Array.isArray(data.themeConfigs[theme].hiddenSections))
                 ? data.themeConfigs[theme].hiddenSections : [];
@@ -1148,6 +1149,7 @@
                             ${exp.period ? `<div style="font-size:0.65rem; color:var(--lamp-amber); margin-bottom:4px;">${esc(exp.period)}</div>` : ''}
                             <div class="card-desc">${bullets.map(b => `• ${md(b, true)}`).join('<br>')}</div>
                             ${linksHtml}
+                            ${imgHtml(exp)}
                         </div>`;
                     });
                     const eduHtml = matchingEdu.map(ed => `<div class="content-card">
