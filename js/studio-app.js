@@ -153,7 +153,116 @@
                     }
                 });
             }
-            window.addEventListener('beforeunload', saveStudioDraftNow);
+            window.addEventListener('beforeunload', (e) => {
+                saveStudioDraftNow();
+                if (hasUnsavedStudioChanges()) {
+                    if (isServerOnline && navigator.sendBeacon) {
+                        const payload = JSON.stringify({
+                            name: '',
+                            description: getPlainDiffSummary(),
+                            state
+                        });
+                        navigator.sendBeacon('/api/save-snapshot', new Blob([payload], { type: 'application/json' }));
+                    }
+                    e.preventDefault();
+                    e.returnValue = '';
+                }
+            });
+        }
+
+        function hasUnsavedStudioChanges() {
+            if (!initialSnapshot) return false;
+            try {
+                collectFormData();
+                return JSON.stringify(state) !== JSON.stringify(initialSnapshot);
+            } catch (_) {
+                return false;
+            }
+        }
+
+        function getPlainDiffSummary() {
+            try {
+                collectFormData();
+                const tmp = document.createElement('div');
+                tmp.innerHTML = generateDiffSummary();
+                const lines = [];
+                tmp.querySelectorAll(':scope > div').forEach(sec => {
+                    const parts = (sec.innerText || sec.textContent || '')
+                        .replace(/\s*\n\s*/g, '\n')
+                        .split('\n')
+                        .map(l => l.trim())
+                        .filter(Boolean);
+                    parts.forEach((line, idx) => {
+                        if (idx === 0 && /:$/.test(line)) lines.push(line.replace(/:\s*$/, ''));
+                        else if (/^[+~-]\s/.test(line)) lines.push(`- ${line.replace(/^[+~-]\s*/, '')}`);
+                        else lines.push(line);
+                    });
+                    if (lines.length && lines[lines.length - 1] !== '') lines.push('');
+                });
+                const text = lines.join('\n').trim();
+                return text || (hasUnsavedStudioChanges() ? 'Profile edits made in Studio.' : 'No unsaved changes.');
+            } catch (_) {
+                return 'Profile edits made in Studio.';
+            }
+        }
+
+        function openQuitStudioModal() {
+            const modal = document.getElementById('quit-studio-modal');
+            const nameEl = document.getElementById('quit-snapshot-name');
+            const descEl = document.getElementById('quit-snapshot-desc');
+            if (!modal || !nameEl || !descEl) return;
+
+            if (!hasUnsavedStudioChanges()) {
+                showSnackbar('No unsaved changes — safe to close Studio.');
+                return;
+            }
+            nameEl.value = '';
+            descEl.value = getPlainDiffSummary();
+            modal.style.display = 'flex';
+            nameEl.focus();
+        }
+
+        function closeQuitStudioModal() {
+            const modal = document.getElementById('quit-studio-modal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        function quitDiscardAllChanges() {
+            closeQuitStudioModal();
+            discardStudioDraft();
+        }
+
+        async function quitSaveSnapshotOnly() {
+            const name = (document.getElementById('quit-snapshot-name')?.value || '').trim();
+            const description = (document.getElementById('quit-snapshot-desc')?.value || '').trim() || getPlainDiffSummary();
+            collectFormData();
+
+            if (!isServerOnline) {
+                saveStudioDraftNow();
+                closeQuitStudioModal();
+                showSnackbar('Local API offline — saved to browser draft.');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/save-snapshot', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, description, state })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+                closeQuitStudioModal();
+                loadSnapshotsList();
+                showSnackbar(`✔ Snapshot "${data.snapshot?.name || 'saved'}" stored in data/snapshots/.`);
+            } catch (err) {
+                showSnackbar(`✖ Snapshot save failed: ${err.message}`);
+            }
+        }
+
+        async function quitSaveAndImplement() {
+            await quitSaveSnapshotOnly();
+            openImplementModal();
         }
 
         async function loadSnapshotsList() {
@@ -174,11 +283,13 @@
                 box.innerHTML = items.map(it => {
                     const dt = new Date(it.createdAt).toLocaleString();
                     const kb = Math.max(1, Math.round((it.size || 0) / 1024));
+                    const title = it.name && it.name !== it.filename.replace(/\.json$/, '') ? `${it.name} (${it.filename})` : it.filename;
                     return `
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 12px;">
-                            <div>
-                                <div style="font-size:12.5px; font-weight:600; color:#0f172a;"><code>${escapeHtml(it.filename)}</code></div>
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 12px;">
+                            <div style="flex:1; min-width:220px;">
+                                <div style="font-size:12.5px; font-weight:600; color:#0f172a;">${escapeHtml(title)}</div>
                                 <div style="font-size:11px; color:#64748b;">${escapeHtml(dt)} · ${kb} KB</div>
+                                ${it.description ? `<pre style="margin:6px 0 0; font-family:inherit; font-size:11.5px; color:#334155; white-space:pre-wrap; background:#ffffff; border:1px solid #e2e8f0; border-radius:6px; padding:6px 8px;">${escapeHtml(it.description)}</pre>` : ''}
                             </div>
                             <button type="button" class="m3-btn m3-btn-outlined" style="padding:4px 10px; font-size:11.5px;" onclick="restoreSnapshot('${escapeHtml(it.filename)}')">Restore</button>
                         </div>

@@ -1357,14 +1357,38 @@ const server = http.createServer((req, res) => {
     }
 
     const SNAPSHOTS_DIR = path.join(ROOT_DIR, 'data', 'snapshots');
-    function createProfileSnapshot() {
+    const SNAPSHOTS_INDEX_PATH = path.join(SNAPSHOTS_DIR, 'index.json');
+
+    function readSnapshotsIndex() {
+        try {
+            if (!fs.existsSync(SNAPSHOTS_INDEX_PATH)) return {};
+            return JSON.parse(fs.readFileSync(SNAPSHOTS_INDEX_PATH, 'utf8')) || {};
+        } catch (_) {
+            return {};
+        }
+    }
+
+    function writeSnapshotMeta(filename, meta) {
+        fs.mkdirSync(SNAPSHOTS_DIR, { recursive: true });
+        const idx = readSnapshotsIndex();
+        idx[filename] = meta;
+        fs.writeFileSync(SNAPSHOTS_INDEX_PATH, JSON.stringify(idx, null, 2) + '\n', 'utf8');
+    }
+
+    function createProfileSnapshot(customName = '', description = '') {
         fs.mkdirSync(SNAPSHOTS_DIR, { recursive: true });
         if (!fs.existsSync(PROFILE_PATH)) return null;
         const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-        const filename = `profile-${stamp}.json`;
+        const slug = String(customName || '').trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+        const filename = slug ? `${slug}-${stamp}.json` : `profile-${stamp}.json`;
         const dest = path.join(SNAPSHOTS_DIR, filename);
         fs.copyFileSync(PROFILE_PATH, dest);
         const st = fs.statSync(dest);
+        writeSnapshotMeta(filename, {
+            name: String(customName || '').trim() || filename.replace(/\.json$/, ''),
+            description: String(description || '').trim(),
+            createdAt: st.mtime
+        });
         return { filename, createdAt: st.mtime, size: st.size };
     }
 
@@ -1376,11 +1400,19 @@ const server = http.createServer((req, res) => {
                 res.end(JSON.stringify([]));
                 return;
             }
+            const metaIdx = readSnapshotsIndex();
             const files = fs.readdirSync(SNAPSHOTS_DIR)
-                .filter(f => f.endsWith('.json'))
+                .filter(f => f.endsWith('.json') && f !== 'index.json')
                 .map(f => {
                     const st = fs.statSync(path.join(SNAPSHOTS_DIR, f));
-                    return { filename: f, createdAt: st.mtime, size: st.size };
+                    const meta = metaIdx[f] || {};
+                    return {
+                        filename: f,
+                        name: meta.name || f.replace(/\.json$/, ''),
+                        description: meta.description || '',
+                        createdAt: st.mtime,
+                        size: st.size
+                    };
                 })
                 .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
             res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -1389,6 +1421,43 @@ const server = http.createServer((req, res) => {
             res.writeHead(500, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ error: err.message }));
         }
+        return;
+    }
+
+    // API: POST /api/save-snapshot (Saves a named + described snapshot from Studio Quit/Beacon)
+    if (pathname === '/api/save-snapshot' && req.method === 'POST') {
+        let body = '';
+        req.on('data', chunk => { body += chunk; });
+        req.on('end', () => {
+            try {
+                const payload = JSON.parse(body || '{}');
+                const snapState = payload.state;
+                if (!snapState || !snapState.profile) {
+                    res.writeHead(400, { 'Content-Type': 'application/json' });
+                    res.end(JSON.stringify({ error: 'Invalid state payload.' }));
+                    return;
+                }
+                fs.mkdirSync(SNAPSHOTS_DIR, { recursive: true });
+                const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+                const rawName = String(payload.name || '').trim();
+                const slug = rawName.toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+                const filename = slug ? `${slug}-${stamp}.json` : `profile-${stamp}.json`;
+                const dest = path.join(SNAPSHOTS_DIR, filename);
+                fs.writeFileSync(dest, JSON.stringify(snapState, null, 2) + '\n', 'utf8');
+                const st = fs.statSync(dest);
+                const meta = {
+                    name: rawName || filename.replace(/\.json$/, ''),
+                    description: String(payload.description || '').trim(),
+                    createdAt: st.mtime
+                };
+                writeSnapshotMeta(filename, meta);
+                res.writeHead(200, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ ok: true, snapshot: { filename, ...meta, size: st.size } }));
+            } catch (err) {
+                res.writeHead(500, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ error: err.message }));
+            }
+        });
         return;
     }
 

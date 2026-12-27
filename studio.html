@@ -118,6 +118,12 @@
                     <span class="material-symbols-outlined">data_object</span>
                     <span>View Raw JSON</span>
                 </button>
+                <button type="button" class="m3-btn m3-btn-outlined" id="btn-quit-studio" onclick="openQuitStudioModal()"
+                    style="border-color:#cbd5e1; color:#334155;"
+                    title="Review unsaved changes, name & describe edits, save snapshot, or discard before leaving">
+                    <span class="material-symbols-outlined">logout</span>
+                    <span>Quit Studio</span>
+                </button>
             </div>
         </aside>
 
@@ -1104,6 +1110,38 @@
             <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:12px; border-top:1px solid #e2e8f0;">
                 <button type="button" class="m3-btn m3-btn-outlined" onclick="closeSkillsDeleteModal()">Cancel</button>
                 <button type="button" class="m3-btn m3-btn-danger" onclick="confirmPermanentSkillDelete()">Delete Selected</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- M3 Dialog for Quit / Save / Discard Studio Session -->
+    <div class="m3-dialog-scrim" id="quit-studio-modal" onclick="if(event.target===this) closeQuitStudioModal()">
+        <div class="m3-dialog" onclick="event.stopPropagation()" style="max-width:600px; display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; padding-bottom:10px; border-bottom:1px solid #e2e8f0;">
+                <div>
+                    <h3 style="font-family:'Google Sans',sans-serif; color:#0f172a; margin:0; display:flex; align-items:center; gap:6px;">
+                        <span class="material-symbols-outlined" style="color:#0b57d0;">save_as</span>
+                        <span>Save or Discard Edits Before Leaving</span>
+                    </h3>
+                    <p style="font-size:12px; color:#64748b; margin:4px 0 0;">Name this edit session and describe what changed, or discard all unsaved edits.</p>
+                </div>
+                <button type="button" class="m3-btn m3-btn-outlined" onclick="closeQuitStudioModal()">✕ Close</button>
+            </div>
+            <div>
+                <label for="quit-snapshot-name" style="display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:4px;">Edit / Snapshot Name</label>
+                <input type="text" id="quit-snapshot-name" class="m3-input" style="width:100%; box-sizing:border-box;" placeholder="Leave blank to auto-name (e.g. profile-2026-12-28...)">
+            </div>
+            <div>
+                <label for="quit-snapshot-desc" style="display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:4px;">Description of Changes</label>
+                <textarea id="quit-snapshot-desc" class="m3-textarea" rows="5" style="width:100%; box-sizing:border-box; font-size:12px;" placeholder="Auto-populated with detected changes..."></textarea>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-top:10px; border-top:1px solid #e2e8f0;">
+                <button type="button" class="m3-btn m3-btn-danger" onclick="quitDiscardAllChanges()">Discard All Changes</button>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="m3-btn m3-btn-outlined" onclick="closeQuitStudioModal()">Cancel</button>
+                    <button type="button" class="m3-btn m3-btn-tonal" onclick="quitSaveSnapshotOnly()">Save Snapshot Only</button>
+                    <button type="button" class="m3-btn m3-btn-filled" onclick="quitSaveAndImplement()">Save &amp; Implement</button>
+                </div>
             </div>
         </div>
     </div>
