@@ -704,7 +704,50 @@
             n.y = Math.max(n.r + topBound, Math.min(height - n.r - bottomBound, n.y));
         }
 
-        function resetGraphLayout() {
+        const NEURAL_POS_KEY = 'NEURAL_POSITIONS_V1';
+        let dragOffsetX = 0;
+        let dragOffsetY = 0;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let didDrag = false;
+
+        function saveCustomPositions() {
+            try {
+                if (!width || !height) return;
+                const map = {};
+                rawNodes.forEach(n => {
+                    map[n.id] = {
+                        rx: Number((n.x / width).toFixed(4)),
+                        ry: Number((n.y / height).toFixed(4))
+                    };
+                });
+                localStorage.setItem(NEURAL_POS_KEY, JSON.stringify(map));
+            } catch (_) {}
+        }
+
+        function applySavedPositions() {
+            try {
+                const raw = localStorage.getItem(NEURAL_POS_KEY);
+                if (!raw) return;
+                const map = JSON.parse(raw);
+                if (!map || typeof map !== 'object') return;
+                rawNodes.forEach(n => {
+                    const pos = map[n.id];
+                    if (pos && typeof pos.rx === 'number' && typeof pos.ry === 'number') {
+                        n.x = pos.rx * width;
+                        n.y = pos.ry * height;
+                        clampNodeToBounds(n);
+                    }
+                });
+            } catch (_) {}
+        }
+
+        function clearSavedPositions() {
+            try { localStorage.removeItem(NEURAL_POS_KEY); } catch (_) {}
+        }
+
+        function resetGraphLayout(clearSaved) {
+            if (clearSaved !== false) clearSavedPositions();
             const cx = width * 0.5;
             const cy = height * 0.5;
             const topBound = width <= 768 ? 135 : 92;
@@ -742,10 +785,14 @@
             mouse.y = e.clientY;
 
             if (draggedNode) {
-                draggedNode.x = mouse.x;
-                draggedNode.y = mouse.y;
+                if (Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 5) {
+                    didDrag = true;
+                }
+                draggedNode.x = mouse.x + dragOffsetX;
+                draggedNode.y = mouse.y + dragOffsetY;
                 draggedNode.vx = 0;
                 draggedNode.vy = 0;
+                clampNodeToBounds(draggedNode);
                 canvas.style.cursor = 'grabbing';
             } else {
                 hoveredNode = findNodeAt(mouse.x, mouse.y);
@@ -758,13 +805,26 @@
             const hit = findNodeAt(e.clientX, e.clientY);
             if (hit) {
                 draggedNode = hit;
+                dragOffsetX = hit.x - e.clientX;
+                dragOffsetY = hit.y - e.clientY;
+                dragStartX = e.clientX;
+                dragStartY = e.clientY;
+                didDrag = false;
                 canvas.style.cursor = 'grabbing';
-                inspectNode(hit);
             }
         });
 
         window.addEventListener('mouseup', () => {
-            draggedNode = null;
+            if (draggedNode) {
+                const released = draggedNode;
+                draggedNode = null;
+                if (didDrag) {
+                    saveCustomPositions();
+                } else {
+                    inspectNode(released);
+                }
+                didDrag = false;
+            }
             canvas.style.cursor = hoveredNode ? 'pointer' : 'default';
         });
 
@@ -779,7 +839,11 @@
                 e.preventDefault();
                 draggedNode = hit;
                 hoveredNode = hit;
-                inspectNode(hit);
+                dragOffsetX = hit.x - t.clientX;
+                dragOffsetY = hit.y - t.clientY;
+                dragStartX = t.clientX;
+                dragStartY = t.clientY;
+                didDrag = false;
             }
         }, { passive: false });
 
@@ -787,14 +851,27 @@
             if (!draggedNode || !e.touches.length) return;
             e.preventDefault();
             const t = e.touches[0];
-            draggedNode.x = t.clientX;
-            draggedNode.y = t.clientY;
+            if (Math.hypot(t.clientX - dragStartX, t.clientY - dragStartY) > 6) {
+                didDrag = true;
+            }
+            draggedNode.x = t.clientX + dragOffsetX;
+            draggedNode.y = t.clientY + dragOffsetY;
             draggedNode.vx = 0;
             draggedNode.vy = 0;
+            clampNodeToBounds(draggedNode);
         }, { passive: false });
 
         canvas.addEventListener('touchend', () => {
-            draggedNode = null;
+            if (draggedNode) {
+                const released = draggedNode;
+                draggedNode = null;
+                if (didDrag) {
+                    saveCustomPositions();
+                } else {
+                    inspectNode(released);
+                }
+                didDrag = false;
+            }
         });
 
         // Keyboard shortcuts: Esc closes overlays/clears search, / focuses search, Enter inspects top match
@@ -953,7 +1030,7 @@
         // ── Calm Pinned Layout + Traveling Signal Packets (zero gravity snap-back) ──
         function updatePhysics() {
             const nodeById = new Map(rawNodes.map(n => [n.id, n]));
-            const focusNode = hoveredNode || selectedNode;
+            const focusNode = draggedNode || hoveredNode || selectedNode;
 
             rawNodes.forEach(n => {
                 clampNodeToBounds(n);
@@ -975,7 +1052,7 @@
         function render() {
             ctx.clearRect(0, 0, width, height);
 
-            const focusNode = hoveredNode || selectedNode;
+            const focusNode = draggedNode || hoveredNode || selectedNode;
             const focusNeighbors = getNeighborSet(focusNode);
             const nodeById = new Map(rawNodes.map(n => [n.id, n]));
 
@@ -1288,7 +1365,8 @@
 
             rawNodes = nextNodes;
             rawEdges = nextEdges;
-            resetGraphLayout();
+            resetGraphLayout(false);
+            applySavedPositions();
             signals = [];
             for (let i = 0; i < Math.min(32, Math.max(12, rawEdges.length)); i++) {
                 signals.push({
