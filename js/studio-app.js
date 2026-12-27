@@ -444,16 +444,53 @@
 
         function addCustomSkill() {
             const input = document.getElementById('new-skill-input');
-            const val = input.value.trim();
-            if (!val) return;
+            const raw = (input?.value || '').trim();
+            if (!raw) return;
 
             const p = state.profile;
-            if (!p.skillsList.includes(val)) {
-                p.skillsList.push(val);
+            if (!Array.isArray(p.skillsList)) p.skillsList = [];
+            if (!Array.isArray(p.stashedSkills)) p.stashedSkills = [];
+
+            const existing = new Set([
+                ...p.skillsList.map(s => String(s).trim().toLowerCase()),
+                ...p.stashedSkills.map(s => String(s).trim().toLowerCase())
+            ]);
+
+            const tokens = raw.split(/[,\n]+/).map(s => s.trim()).filter(Boolean);
+            let added = 0;
+            let skipped = 0;
+
+            tokens.forEach(token => {
+                const key = token.toLowerCase();
+                if (existing.has(key)) {
+                    skipped++;
+                    return;
+                }
+                existing.add(key);
+                p.skillsList.push(token);
+                if (Array.isArray(p.skills) && p.skills.length) {
+                    const firstGroup = p.skills[0];
+                    if (firstGroup && Array.isArray(firstGroup.items)) {
+                        firstGroup.items.push(token);
+                    }
+                }
+                added++;
+            });
+
+            if (added > 0) {
                 renderTwoBucketSkills();
                 populateRoleGenerator();
-                showSnackbar(`Added '${val}' to Active Skills.`);
+                scheduleStudioDraftSave();
             }
+
+            if (added > 0 && skipped > 0) {
+                showSnackbar(`Added ${added} skill${added > 1 ? 's' : ''} (${skipped} duplicate${skipped > 1 ? 's' : ''} skipped).`);
+            } else if (added > 0) {
+                showSnackbar(`Added ${added} skill${added > 1 ? 's' : ''} to Active Skills.`);
+            } else if (skipped > 0) {
+                showSnackbar(`All ${skipped} skill${skipped > 1 ? 's' : ''} already exist in Active or Stashed.`);
+            }
+
             input.value = '';
             toggleInlineSkillInput(false);
         }
