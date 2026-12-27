@@ -389,7 +389,7 @@
                 activeBox.innerHTML = '<span style="color:#8b949e; font-size:13px;">No active skills. Click "Add skill" or pick from the Available Bank below!</span>';
             } else {
                 activeBox.innerHTML = activeList.map((skill, idx) => `
-                    <div class="skill-pill-active" onclick="stashSkill(${idx})" title="Click to remove from active resume and move to stash">
+                    <div class="skill-pill-active" draggable="true" ondragstart="handleSkillDragStart(event, 'active', ${idx})" onclick="stashSkill(${idx})" title="Click to stash, or drag to Trash to permanently delete">
                         <span>${escapeHtml(skill)}</span>
                         <span class="check-icon">✓</span>
                     </div>
@@ -402,12 +402,149 @@
                 stashedBox.innerHTML = '<span style="color:#64748b; font-size:12px;">Stash is empty. Any skill you remove from active will be safely saved here.</span>';
             } else {
                 stashedBox.innerHTML = stashedList.map((skill, idx) => `
-                    <div class="skill-pill-stashed" onclick="unstashSkill(${idx})" title="Click to immediately re-add to Active Skills">
+                    <div class="skill-pill-stashed" draggable="true" ondragstart="handleSkillDragStart(event, 'stashed', ${idx})" onclick="unstashSkill(${idx})" title="Click to re-add to Active, or drag to Trash to permanently delete">
                         <span class="add-icon">+</span>
                         <span>${escapeHtml(skill)}</span>
                     </div>
                 `).join('');
             }
+        }
+
+        let lastDeletedSkillsUndo = null;
+
+        function removeSkillFromCategories(skillName) {
+            const key = String(skillName || '').trim().toLowerCase();
+            if (!Array.isArray(state.profile.skills)) return;
+            state.profile.skills.forEach(group => {
+                if (group && Array.isArray(group.items)) {
+                    group.items = group.items.filter(s => String(s).trim().toLowerCase() !== key);
+                }
+            });
+        }
+
+        function handleSkillDragStart(event, bucket, idx) {
+            if (!event || !event.dataTransfer) return;
+            event.dataTransfer.effectAllowed = 'move';
+            event.dataTransfer.setData('text/plain', JSON.stringify({ bucket, idx }));
+        }
+
+        function handleSkillTrashDrop(event) {
+            event.preventDefault();
+            const zone = document.getElementById('skills-trash-zone');
+            if (zone) {
+                zone.style.background = '#fef2f2';
+                zone.style.borderStyle = 'dashed';
+            }
+            let payload = null;
+            try {
+                payload = JSON.parse(event.dataTransfer?.getData('text/plain') || '');
+            } catch (_) {}
+            if (!payload || (payload.bucket !== 'active' && payload.bucket !== 'stashed')) return;
+
+            const p = state.profile;
+            const list = payload.bucket === 'active' ? p.skillsList : p.stashedSkills;
+            if (!Array.isArray(list) || payload.idx < 0 || payload.idx >= list.length) return;
+
+            const [removed] = list.splice(payload.idx, 1);
+            removeSkillFromCategories(removed);
+            lastDeletedSkillsUndo = [{ bucket: payload.bucket, skill: removed }];
+            renderTwoBucketSkills();
+            populateRoleGenerator();
+            scheduleStudioDraftSave();
+            showSnackbar(`Deleted '${removed}' permanently.`, 'Undo', undoLastSkillDelete);
+        }
+
+        function openSkillsDeleteModal() {
+            const modal = document.getElementById('skills-delete-modal');
+            const stashedEl = document.getElementById('skills-delete-stashed-list');
+            const activeEl = document.getElementById('skills-delete-active-list');
+            if (!modal || !stashedEl || !activeEl) return;
+
+            const stashed = state.profile.stashedSkills || [];
+            const active = state.profile.skillsList || [];
+
+            const renderChecklist = (items, bucket) => items.length ? items.map((s, idx) => `
+                <label style="display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; border:1px solid #cbd5e1; background:#f8fafc; font-size:12px; cursor:pointer;">
+                    <input type="checkbox" class="skill-del-chk" data-bucket="${bucket}" data-idx="${idx}" style="accent-color:#dc2626;">
+                    <span>${escapeHtml(s)}</span>
+                </label>
+            `).join('') : '<span style="font-size:12px; color:#94a3b8; font-style:italic;">None</span>';
+
+            stashedEl.innerHTML = renderChecklist(stashed, 'stashed');
+            activeEl.innerHTML = renderChecklist(active, 'active');
+            modal.style.display = 'flex';
+        }
+
+        function closeSkillsDeleteModal() {
+            const modal = document.getElementById('skills-delete-modal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        function toggleAllDeleteModalStashed(checked) {
+            document.querySelectorAll('#skills-delete-stashed-list .skill-del-chk').forEach(chk => {
+                chk.checked = checked;
+            });
+        }
+
+        function confirmPermanentSkillDelete() {
+            const checked = Array.from(document.querySelectorAll('#skills-delete-modal .skill-del-chk:checked'));
+            if (!checked.length) {
+                closeSkillsDeleteModal();
+                return;
+            }
+            const p = state.profile;
+            const stashedRemove = new Set();
+            const activeRemove = new Set();
+            const undoBatch = [];
+
+            checked.forEach(chk => {
+                const bucket = chk.dataset.bucket;
+                const idx = Number(chk.dataset.idx);
+                if (bucket === 'stashed' && p.stashedSkills?.[idx]) {
+                    stashedRemove.add(idx);
+                    undoBatch.push({ bucket: 'stashed', skill: p.stashedSkills[idx] });
+                    removeSkillFromCategories(p.stashedSkills[idx]);
+                } else if (bucket === 'active' && p.skillsList?.[idx]) {
+                    activeRemove.add(idx);
+                    undoBatch.push({ bucket: 'active', skill: p.skillsList[idx] });
+                    removeSkillFromCategories(p.skillsList[idx]);
+                }
+            });
+
+            if (Array.isArray(p.stashedSkills)) {
+                p.stashedSkills = p.stashedSkills.filter((_, i) => !stashedRemove.has(i));
+            }
+            if (Array.isArray(p.skillsList)) {
+                p.skillsList = p.skillsList.filter((_, i) => !activeRemove.has(i));
+            }
+
+            lastDeletedSkillsUndo = undoBatch;
+            closeSkillsDeleteModal();
+            renderTwoBucketSkills();
+            populateRoleGenerator();
+            scheduleStudioDraftSave();
+            showSnackbar(`Permanently deleted ${undoBatch.length} skill${undoBatch.length > 1 ? 's' : ''}.`, 'Undo', undoLastSkillDelete);
+        }
+
+        function undoLastSkillDelete() {
+            if (!Array.isArray(lastDeletedSkillsUndo) || !lastDeletedSkillsUndo.length) return;
+            const p = state.profile;
+            if (!Array.isArray(p.skillsList)) p.skillsList = [];
+            if (!Array.isArray(p.stashedSkills)) p.stashedSkills = [];
+
+            lastDeletedSkillsUndo.forEach(entry => {
+                if (entry.bucket === 'active' && !p.skillsList.includes(entry.skill)) {
+                    p.skillsList.push(entry.skill);
+                } else if (entry.bucket === 'stashed' && !p.stashedSkills.includes(entry.skill)) {
+                    p.stashedSkills.push(entry.skill);
+                }
+            });
+            const count = lastDeletedSkillsUndo.length;
+            lastDeletedSkillsUndo = null;
+            renderTwoBucketSkills();
+            populateRoleGenerator();
+            scheduleStudioDraftSave();
+            showSnackbar(`Restored ${count} deleted skill${count > 1 ? 's' : ''}.`);
         }
 
         function stashSkill(idx) {
@@ -3020,11 +3157,30 @@
             showSnackbar('✔ Downloaded profile.json (Save into data/profile.json)');
         }
 
-        function showSnackbar(msg) {
+        let snackbarTimer = null;
+        function showSnackbar(msg, actionLabel, actionFn) {
             const el = document.getElementById('m3-snackbar');
+            const actionBtn = document.getElementById('snackbar-action-btn');
             document.getElementById('snackbar-text').innerText = msg;
+            if (actionBtn) {
+                if (actionLabel && typeof actionFn === 'function') {
+                    actionBtn.textContent = actionLabel;
+                    actionBtn.style.display = 'inline-block';
+                    actionBtn.onclick = () => {
+                        actionBtn.style.display = 'none';
+                        actionFn();
+                    };
+                } else {
+                    actionBtn.style.display = 'none';
+                    actionBtn.onclick = null;
+                }
+            }
             el.classList.add('show');
-            setTimeout(() => { el.classList.remove('show'); }, 3800);
+            clearTimeout(snackbarTimer);
+            snackbarTimer = setTimeout(() => {
+                el.classList.remove('show');
+                if (actionBtn) actionBtn.style.display = 'none';
+            }, actionLabel ? 5200 : 3800);
         }
 
         function openJsonModal() {
