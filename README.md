@@ -71,7 +71,7 @@ Original Quake (1996) ports rely on proprietary id Software shareware assets (`p
 What began as CSS sandbox experiments evolved into a full dimensional multiverse. Each realm translates developer background, AI engineering projects, and system telemetry into a completely foreign visual and operational dialect.
 
 ### Act VI: The Backstage Workshop (`studio.html`)
-To inspect, reorder, preview, and bake these diverse multiverse themes without exposing internal developer tools to public visitors, **SPARSH Studio** was constructed. Acting as a private local developer cockpit and CMS, Studio features live theme section inspectors, granular delta diff engines, and safe container injection—kept backstage so the public desktop remains authentic and focused.
+To inspect, reorder, preview, and bake these diverse multiverse themes without exposing internal developer tools to public visitors, **SPARSH Studio** was constructed. Acting as a private local developer cockpit and CMS, Studio features live theme section inspectors, FLIP drag-and-drop reordering, categorized skill headers, Education CRUD, drag-and-drop image uploads (`assets/uploads/`), `localStorage` Draft Mode, and named timestamped snapshots (`data/snapshots/`)—kept backstage so the public desktop remains authentic and focused.
 
 ### Act VII: The Universal Magnetic Bridge (`shared/realm-switcher.js`)
 To seamlessly bind all 12+ dimensions together without breaking immersion, the **Universal Magnetic Realm Switcher** was engineered: an AssistiveTouch-style draggable floating orb that glides across desktop and mobile viewports, spring-snapping with velocity physics to the nearest screen edge, and persisting its dock coordinates across page reloads via `localStorage`. Clicking the orb opens an opaque, zero-bleed dimensional portal with real-time interactive canvas wireframes.
@@ -148,7 +148,7 @@ The portfolio doubles as an in-browser retro arcade running fully authentic 90s 
 Built directly into the desktop as native zero-dependency HTML5/Web Audio applications:
 - **SPARSH OS Creative Studio (`apps/creative-studio/`):** Layer-based pixel-art and graphics workstation combining Paint simplicity with Aseprite-style precision — offscreen layer stack (`rename`, `reorder`, `merge down`, `opacity`), undo/redo history, Bresenham pixel-perfect pencil/brush/shapes, scanline flood fill, marquee selection & clipboard, retro palettes (PICO-8, Game Boy, Classic Paint, Endesga 32, Custom), `1×–8×` nearest-neighbor PNG export, `.json` project save/open, and `localStorage` autosave.
 - **SPARSH OS Music Studio (`apps/music-studio/`):** Web Audio API chiptune tracker and mini-DAW featuring a multi-track pattern sequencer, visual piano roll, waveform synthesis + noise percussion, track mute/solo, `.json` project persistence, and WAV export.
-- **OS History Museum (`apps/os-museum/`):** Interactive computing history exhibit inside SPARSH OS.
+- **OS History Museum (`apps/os-museum/`):** Dark Spotlight Gallery 3D Cover Flow carousel showcasing OS evolution (1971–2026) with 10 era-authentic hardware monitor bezels, a chronological timeline scrubber, Play Evolution auto-reel, opt-in interactive sandboxes, and a slide-over specs drawer.
 
 ---
 
@@ -173,10 +173,11 @@ The floating navigation orb features custom spring and momentum physics:
 - Screen coordinates snap to dynamic boundaries during window resizing and orientation changes.
 - Coordinates persist in `localStorage`, remembering exactly where the user docked the orb across dimensional jumps.
 
-### 4. Profile Hydration, Static Fallbacks & Baseline Reset (`shared/hydrator.js`, `scripts/reset-profile.js`)
-- **Single Source of Truth (`data/profile.json`):** Enabled themes hydrate dynamically from `data/profile.json` via `shared/hydrator.js` and each theme's `window.onProfileHydrated` hook, while disabled themes (`!activeThemes.includes(theme)`) are intentionally skipped so their static snapshot remains untouched.
-- **Static Fallback Guards After `reset-profile.js`:** Running `node scripts/reset-profile.js` backs up `data/profile.json` to `data/profile.backup.json` and resets collections (`projects`, `experience`, `education`, `achievements`, `skills`, `customSections`) to empty arrays. Themes such as `index.html` (`win95`) and `theme/neural.html` clear their slots unconditionally, whereas other themes guard `innerHTML` updates with `.length` checks (e.g., `p.projects.length`) so their hardcoded fallback HTML remains visible until new items are entered in Studio.
-- **Static Baking (`resume.html`):** `resume.html` is statically baked by `studio-server.js` (`bakeThemeHtmlFiles`) and updates when you click **Confirm & Implement** in SPARSH Studio.
+### 4. Profile Hydration, Internal Scroll, Snapshots & Baseline Reset (`shared/hydrator.js`, `studio-server.js`, `scripts/reset-profile.js`)
+- **Single Source of Truth (`data/profile.json`):** Enabled themes hydrate dynamically from `data/profile.json` via `shared/hydrator.js` and each theme's `window.onProfileHydrated` hook (isolated in an error boundary), while disabled themes (`!activeThemes.includes(theme)`) are intentionally skipped so their static snapshot remains untouched.
+- **Section Reordering & Internal Container Scroll:** `shared/hydrator.js` reorders sibling `[data-section]` elements per parent via comment slot anchors (`sectionOrder`) and applies `.sparsh-scroll-box` internal scrolling to `projects`, `experience`, `skills`, and opt-in scrollable custom sections (exempting `resume.html` and `win95`). `win95` renders attachments as full-width elongated retro strips opening a classic Win95 Picture Viewer modal.
+- **In-Studio Snapshots & Baseline Reset:** Studio's **Identity & Contact** tab (`#card-snapshots-reset`) and **Quit Studio** modal create named/timestamped backups in `data/snapshots/` (with `data/snapshots/index.json` metadata and `sendBeacon` fallback on abrupt close), alongside `node scripts/reset-profile.js`.
+- **Static Baking (`resume.html`):** `resume.html` is statically baked by `studio-server.js` (`bakeThemeHtmlFiles`) with grouped skill categories and updates when you click **Confirm & Implement** in SPARSH Studio.
 
 ---
 

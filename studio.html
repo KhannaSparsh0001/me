@@ -1009,19 +1009,19 @@
                     <div class="api-guide-steps" style="margin-top:0;">
                         <div class="guide-step" style="background:#ffffff; border-radius:10px; border:1px solid #e2e8f0; padding:12px 14px;">
                             <strong style="color:#0f172a;">Single Source of Truth</strong><br>
-                            <span style="font-size:12px; color:#475569;"><code>data/profile.json</code> stores your identity, projects, experience, active/stashed skills, custom sections, and Realm Switcher state.</span>
+                            <span style="font-size:12px; color:#475569;"><code>data/profile.json</code> stores your identity (including X, Discord, Medium, DSA, Markdown summary), projects, experience, education, categorized/stashed skills, custom sections, section order, and Realm Switcher state.</span>
                         </div>
                         <div class="guide-step" style="background:#ffffff; border-radius:10px; border:1px solid #e2e8f0; padding:12px 14px;">
-                            <strong style="color:#0f172a;">Local API Server</strong><br>
-                            <span style="font-size:12px; color:#475569;"><code>studio-server.js</code> saves <code>profile.json</code>, discovers <code>theme/*.html</code> files, and bakes static HTML strictly for <code>resume.html</code>.</span>
+                            <strong style="color:#0f172a;">Local API Server &amp; Snapshots</strong><br>
+                            <span style="font-size:12px; color:#475569;"><code>studio-server.js</code> saves <code>profile.json</code>, uploads dropped media to <code>assets/uploads/</code>, manages named backups in <code>data/snapshots/</code>, discovers <code>theme/*.html</code>, and bakes static HTML for <code>resume.html</code>.</span>
                         </div>
                         <div class="guide-step" style="background:#ffffff; border-radius:10px; border:1px solid #e2e8f0; padding:12px 14px;">
                             <strong style="color:#0f172a;">Native Live Hydration</strong><br>
-                            <span style="font-size:12px; color:#475569;"><code>shared/hydrator.js</code> populates interactive themes natively from <code>profile.json</code> without rewriting or breaking their HTML layouts.</span>
+                            <span style="font-size:12px; color:#475569;"><code>shared/hydrator.js</code> populates enabled themes natively, reorders sibling <code>[data-section]</code> slots, applies internal container scrolling (except <code>resume</code> &amp; <code>win95</code>), and renders <code>targetThemes</code> image galleries + Win95 Picture Viewer.</span>
                         </div>
                         <div class="guide-step" style="background:#ffffff; border-radius:10px; border:1px solid #e2e8f0; padding:12px 14px;">
-                            <strong style="color:#0f172a;">Zero Production Backend</strong><br>
-                            <span style="font-size:12px; color:#475569;">When deployed to GitHub/Vercel, <code>data/profile.json</code> ships as a plain static file — no database or server required online.</span>
+                            <strong style="color:#0f172a;">Draft Mode &amp; Zero Backend</strong><br>
+                            <span style="font-size:12px; color:#475569;">Unsaved edits auto-save to <code>localStorage</code>; <strong>Quit Studio</strong> lets you name/describe snapshots or discard changes (with auto-snapshot on abrupt tab close). Online deployments ship pure static files.</span>
                         </div>
                     </div>
                 </div>
