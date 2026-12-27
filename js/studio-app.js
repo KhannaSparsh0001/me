@@ -522,12 +522,21 @@
             box.innerHTML = groups.map((group, cIdx) => {
                 const isMissingName = !(group.category || '').trim();
                 return `
-                <div style="background:#f8fafc; border:1px solid ${isMissingName ? '#fca5a5' : '#cbd5e1'}; border-radius:10px; padding:10px 12px;"
+                <div data-collection-kind="skills" data-collection-idx="${cIdx}"
+                     style="background:#f8fafc; border:1px solid ${isMissingName ? '#fca5a5' : '#cbd5e1'}; border-radius:10px; padding:10px 12px;"
                      ondragover="event.preventDefault(); this.style.borderColor='#0b57d0'; this.style.background='#eff6ff';"
                      ondragleave="this.style.borderColor='${isMissingName ? '#fca5a5' : '#cbd5e1'}'; this.style.background='#f8fafc';"
                      ondrop="handleSkillCategoryDrop(event, ${cIdx})">
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
                         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex:1; min-width:220px;">
+                            <span class="realm-drag-handle"
+                                  tabindex="0"
+                                  role="button"
+                                  aria-label="Reorder ${escapeHtml(group.category || 'Skill Category')}. Press Up or Down arrow to move."
+                                  onpointerdown="handleRealmPointerDown(event, this)"
+                                  onkeydown="handleSkillCategoryKeydown(event, ${cIdx})"
+                                  title="Drag to reorder or use Up/Down arrows">⠿</span>
+                            <span style="font-weight:700; color:#64748b; font-size:12px;">#${cIdx + 1}</span>
                             <input type="text" id="skill-cat-input-${cIdx}" class="m3-input"
                                    style="max-width:260px; padding:4px 8px; font-size:12.5px; font-weight:700; ${isMissingName ? 'border-color:#ef4444; background:#fef2f2;' : ''}"
                                    value="${escapeHtml(group.category || '')}" placeholder="Category Header (e.g. AI & ML)"
@@ -535,9 +544,13 @@
                             ${isMissingName ? '<span style="font-size:11px; color:#b91c1c; font-weight:600;">⚠ Header name required</span>' : ''}
                         </div>
                         <div style="display:flex; align-items:center; gap:6px;">
-                            <button type="button" class="m3-btn m3-btn-outlined" style="padding:2px 7px; font-size:11px;" onclick="moveSkillCategory(${cIdx}, -1)" ${cIdx === 0 ? 'disabled' : ''} title="Move category up">↑</button>
-                            <button type="button" class="m3-btn m3-btn-outlined" style="padding:2px 7px; font-size:11px;" onclick="moveSkillCategory(${cIdx}, 1)" ${cIdx === groups.length - 1 ? 'disabled' : ''} title="Move category down">↓</button>
-                            <button type="button" class="m3-btn m3-btn-danger" style="padding:2px 8px; font-size:11px;" onclick="deleteSkillCategory(${cIdx})" title="Delete category (moves items to Stash)">Delete</button>
+                            <button type="button" class="m3-btn m3-btn-outlined" style="padding:4px 8px; font-size:12px;" onclick="moveSkillCategory(${cIdx}, -1)" ${cIdx === 0 ? 'disabled' : ''} title="Move category up">
+                                <span class="material-symbols-outlined" style="font-size:16px;">arrow_upward</span>
+                            </button>
+                            <button type="button" class="m3-btn m3-btn-outlined" style="padding:4px 8px; font-size:12px;" onclick="moveSkillCategory(${cIdx}, 1)" ${cIdx === groups.length - 1 ? 'disabled' : ''} title="Move category down">
+                                <span class="material-symbols-outlined" style="font-size:16px;">arrow_downward</span>
+                            </button>
+                            <button type="button" class="m3-btn m3-btn-danger" style="padding:4px 10px; font-size:11.5px;" onclick="deleteSkillCategory(${cIdx})" title="Delete category (moves items to Stash)">Delete</button>
                         </div>
                     </div>
                     <div style="display:flex; flex-wrap:wrap; gap:6px;">
@@ -2658,7 +2671,11 @@
             const container = isSectionRow
                 ? document.getElementById('theme-sections-container')
                 : isCollectionRow
-                    ? document.getElementById(collectionKind === 'experience' ? 'experience-container' : 'projects-container')
+                    ? document.getElementById(
+                        collectionKind === 'experience' ? 'experience-container'
+                            : collectionKind === 'skills' ? 'skill-categories-box'
+                                : 'projects-container'
+                    )
                     : document.getElementById('switcher-items-container');
             if (!row || !container) return;
 
@@ -2782,22 +2799,29 @@
 
                     const toIdx = stateObj.currentIdx;
                     if (isCollectionRow && collectionKind) {
-                        const list = getMediaCollection(collectionKind);
+                        const list = collectionKind === 'skills' ? state.profile.skills : getMediaCollection(collectionKind);
                         let movedEntry = null;
                         if (Array.isArray(list) && toIdx !== stateObj.fromIdx && list[stateObj.fromIdx]) {
                             movedEntry = list.splice(stateObj.fromIdx, 1)[0];
                             list.splice(toIdx, 0, movedEntry);
                         }
-                        rerenderMediaCollection(collectionKind);
+                        if (collectionKind === 'skills') {
+                            renderTwoBucketSkills();
+                            populateRoleGenerator();
+                        } else {
+                            rerenderMediaCollection(collectionKind);
+                        }
                         if (movedEntry) {
                             scheduleStudioDraftSave();
-                            const updatedContainer = document.getElementById(collectionKind === 'experience' ? 'experience-container' : 'projects-container');
+                            const cid = collectionKind === 'experience' ? 'experience-container' : collectionKind === 'skills' ? 'skill-categories-box' : 'projects-container';
+                            const updatedContainer = document.getElementById(cid);
                             const settledCard = updatedContainer?.querySelectorAll('[data-collection-idx]')[toIdx];
                             if (settledCard) {
                                 settledCard.classList.add('is-settled');
                                 setTimeout(() => settledCard.classList.remove('is-settled'), 560);
                             }
-                            showSnackbar(`Moved ${collectionKind === 'experience' ? 'role' : 'project'} to position #${toIdx + 1}.`);
+                            const label = collectionKind === 'experience' ? 'role' : collectionKind === 'skills' ? 'skill category' : 'project';
+                            showSnackbar(`Moved ${label} to position #${toIdx + 1}.`);
                         }
                         return;
                     }
@@ -2870,6 +2894,19 @@
                 moveThemeSection(themeId, idx, 1);
                 const handles = document.getElementById('theme-sections-container')?.querySelectorAll('.realm-drag-handle');
                 if (handles && handles.length) handles[Math.min(handles.length - 1, idx + 1)]?.focus();
+            }
+        }
+
+        function handleSkillCategoryKeydown(e, cIdx) {
+            if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                moveSkillCategory(cIdx, -1);
+                document.getElementById('skill-categories-box')?.querySelectorAll('.realm-drag-handle')[Math.max(0, cIdx - 1)]?.focus();
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                moveSkillCategory(cIdx, 1);
+                const handles = document.getElementById('skill-categories-box')?.querySelectorAll('.realm-drag-handle');
+                if (handles && handles.length) handles[Math.min(handles.length - 1, cIdx + 1)]?.focus();
             }
         }
 
