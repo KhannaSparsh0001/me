@@ -95,17 +95,29 @@
             color: #CCC;
         }
 
-        .browser-right-links a {
+        .browser-right-links {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .browser-right-links a,
+        .browser-right-links button {
+            background: transparent;
             color: var(--bezel-gold);
+            font-family: inherit;
+            font-size: inherit;
             text-decoration: none;
-            margin-left: 10px;
             border: 1px solid var(--gold-shadow);
-            padding: 2px 6px;
-            border-radius: 2px;
+            padding: 3px 9px;
+            border-radius: 3px;
+            cursor: pointer;
             transition: all 0.1s steps(2);
         }
 
-        .browser-right-links a:hover {
+        .browser-right-links a:hover,
+        .browser-right-links button:hover {
             background: var(--bezel-gold);
             color: #000;
         }
@@ -943,9 +955,7 @@
         </div>
         <div class="browser-address">sparsh.game/resume</div>
         <div class="browser-right-links">
-            <a href="blueprint-pcb.html">PCB BLUEPRINT</a>
-            <a href="isometric-studio.html">PIXEL STUDIO</a>
-            <a href="../index.html">WIN95</a>
+            <button type="button" onclick="window.openRealmSwitcher ? window.openRealmSwitcher() : (window.location.href='../index.html')">⚔ SWITCH REALM</button>
         </div>
     </div>
 

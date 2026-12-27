@@ -1164,6 +1164,7 @@
                 updatePreviewStage(activeElem.getAttribute('data-realm-id'));
             }
         }
+        window.openRealmSwitcher = openModal;
 
         function closeModal() {
             backdrop.classList.remove('active');
