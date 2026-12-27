@@ -387,8 +387,162 @@
             renderExtraContactLinks();
         }
 
+        function syncSkillsListFromCategories() {
+            const p = state.profile;
+            if (!Array.isArray(p.skills)) p.skills = [];
+            if (!Array.isArray(p.skillsList)) p.skillsList = [];
+            if (!Array.isArray(p.stashedSkills)) p.stashedSkills = [];
+
+            const stashedSet = new Set(p.stashedSkills.map(s => String(s).trim().toLowerCase()));
+            if (p.skills.length === 0 && p.skillsList.length > 0) {
+                const activeSeed = p.skillsList.filter(s => s && !stashedSet.has(String(s).trim().toLowerCase()));
+                if (activeSeed.length) {
+                    p.skills.push({ category: 'Core Stack', items: activeSeed });
+                }
+            }
+
+            if (p.skills.length > 0) {
+                const seen = new Set();
+                const flat = [];
+                p.skills.forEach(group => {
+                    if (!group || !Array.isArray(group.items)) return;
+                    group.items = group.items.filter(item => {
+                        const clean = String(item || '').trim();
+                        const key = clean.toLowerCase();
+                        if (!clean || stashedSet.has(key) || seen.has(key)) return false;
+                        seen.add(key);
+                        flat.push(clean);
+                        return true;
+                    });
+                });
+                p.skillsList = flat;
+            }
+        }
+
+        function renderSkillCategories() {
+            const box = document.getElementById('skill-categories-box');
+            const selectEl = document.getElementById('new-skill-category');
+            const groups = state.profile.skills || [];
+
+            if (selectEl) {
+                const prev = selectEl.value;
+                selectEl.innerHTML = groups.length
+                    ? groups.map((g, idx) => `<option value="${idx}">${escapeHtml(g.category || 'Category ' + (idx + 1))}</option>`).join('')
+                    : '<option value="0">Core Stack</option>';
+                if (prev !== '' && Number(prev) < groups.length) selectEl.value = prev;
+            }
+
+            if (!box) return;
+            if (!groups.length) {
+                box.innerHTML = '<div style="font-size:12px; color:#94a3b8; font-style:italic; padding:8px 0;">No skill category headers yet. Click "+ Add Category Header" to group skills cleanly.</div>';
+                return;
+            }
+
+            box.innerHTML = groups.map((group, cIdx) => `
+                <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px;"
+                     ondragover="event.preventDefault(); this.style.borderColor='#0b57d0'; this.style.background='#eff6ff';"
+                     ondragleave="this.style.borderColor='#cbd5e1'; this.style.background='#f8fafc';"
+                     ondrop="handleSkillCategoryDrop(event, ${cIdx})">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                        <input type="text" class="m3-input" style="max-width:260px; padding:4px 8px; font-size:12.5px; font-weight:700;"
+                               value="${escapeHtml(group.category || '')}" placeholder="Category Header (e.g. AI & ML)"
+                               onchange="renameSkillCategory(${cIdx}, this.value)">
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            <button type="button" class="m3-btn m3-btn-outlined" style="padding:2px 7px; font-size:11px;" onclick="moveSkillCategory(${cIdx}, -1)" ${cIdx === 0 ? 'disabled' : ''} title="Move category up">↑</button>
+                            <button type="button" class="m3-btn m3-btn-outlined" style="padding:2px 7px; font-size:11px;" onclick="moveSkillCategory(${cIdx}, 1)" ${cIdx === groups.length - 1 ? 'disabled' : ''} title="Move category down">↓</button>
+                            <button type="button" class="m3-btn m3-btn-danger" style="padding:2px 8px; font-size:11px;" onclick="deleteSkillCategory(${cIdx})" title="Delete category (moves items to Stash)">Delete</button>
+                        </div>
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                        ${(group.items && group.items.length) ? group.items.map(skill => `
+                            <div class="skill-pill-active" draggable="true"
+                                 ondragstart="handleSkillDragStart(event, 'category', ${cIdx}, '${escapeHtml(skill).replace(/'/g, '&#39;')}')"
+                                 onclick="stashSkillByName('${escapeHtml(skill).replace(/'/g, '&#39;')}')"
+                                 title="Click to stash, or drag to another category / Trash">
+                                <span>${escapeHtml(skill)}</span>
+                                <span class="check-icon">✓</span>
+                            </div>
+                        `).join('') : '<span style="font-size:11.5px; color:#94a3b8; font-style:italic;">Empty — drag a skill pill here or add one using this header.</span>'}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addSkillCategory() {
+            if (!Array.isArray(state.profile.skills)) state.profile.skills = [];
+            state.profile.skills.push({ category: 'New Category', items: [] });
+            renderTwoBucketSkills();
+            scheduleStudioDraftSave();
+        }
+
+        function renameSkillCategory(cIdx, name) {
+            if (!state.profile.skills?.[cIdx]) return;
+            state.profile.skills[cIdx].category = String(name || '').trim() || 'Core Stack';
+            renderSkillCategories();
+            scheduleStudioDraftSave();
+        }
+
+        function moveSkillCategory(cIdx, delta) {
+            const list = state.profile.skills;
+            if (!Array.isArray(list)) return;
+            const target = cIdx + delta;
+            if (target < 0 || target >= list.length) return;
+            const [moved] = list.splice(cIdx, 1);
+            list.splice(target, 0, moved);
+            renderTwoBucketSkills();
+            populateRoleGenerator();
+            scheduleStudioDraftSave();
+        }
+
+        function deleteSkillCategory(cIdx) {
+            const list = state.profile.skills;
+            if (!Array.isArray(list) || !list[cIdx]) return;
+            const [removed] = list.splice(cIdx, 1);
+            if (!Array.isArray(state.profile.stashedSkills)) state.profile.stashedSkills = [];
+            (removed.items || []).forEach(s => {
+                if (s && !state.profile.stashedSkills.includes(s)) state.profile.stashedSkills.unshift(s);
+            });
+            renderTwoBucketSkills();
+            populateRoleGenerator();
+            scheduleStudioDraftSave();
+            showSnackbar(`Removed category '${removed.category}' (skills moved to Stash).`);
+        }
+
+        function handleSkillCategoryDrop(event, targetCatIdx) {
+            event.preventDefault();
+            let payload = null;
+            try { payload = JSON.parse(event.dataTransfer?.getData('text/plain') || ''); } catch (_) {}
+            if (!payload) return;
+            const p = state.profile;
+            const targetGroup = p.skills?.[targetCatIdx];
+            if (!targetGroup) return;
+
+            let skillName = '';
+            if (payload.bucket === 'category' && p.skills?.[payload.idx]) {
+                skillName = payload.skill || '';
+                removeSkillFromCategories(skillName);
+            } else if (payload.bucket === 'active' && p.skillsList?.[payload.idx]) {
+                skillName = p.skillsList[payload.idx];
+                removeSkillFromCategories(skillName);
+            } else if (payload.bucket === 'stashed' && p.stashedSkills?.[payload.idx]) {
+                skillName = p.stashedSkills.splice(payload.idx, 1)[0];
+            }
+            if (!skillName) return;
+            if (!Array.isArray(targetGroup.items)) targetGroup.items = [];
+            if (!targetGroup.items.includes(skillName)) targetGroup.items.push(skillName);
+            renderTwoBucketSkills();
+            populateRoleGenerator();
+            scheduleStudioDraftSave();
+        }
+
+        function stashSkillByName(skillName) {
+            const idx = (state.profile.skillsList || []).indexOf(skillName);
+            if (idx >= 0) stashSkill(idx);
+        }
+
         /* ── TWO-BUCKET SKILLS SYSTEM ── */
         function renderTwoBucketSkills() {
+            syncSkillsListFromCategories();
             const p = state.profile;
             const activeList = p.skillsList || [];
             const stashedList = p.stashedSkills || [];
@@ -421,6 +575,7 @@
                     </div>
                 `).join('');
             }
+            renderSkillCategories();
         }
 
         let lastDeletedSkillsUndo = null;
@@ -435,10 +590,10 @@
             });
         }
 
-        function handleSkillDragStart(event, bucket, idx) {
+        function handleSkillDragStart(event, bucket, idx, skillName) {
             if (!event || !event.dataTransfer) return;
             event.dataTransfer.effectAllowed = 'move';
-            event.dataTransfer.setData('text/plain', JSON.stringify({ bucket, idx }));
+            event.dataTransfer.setData('text/plain', JSON.stringify({ bucket, idx, skill: skillName || '' }));
         }
 
         function handleSkillTrashDrop(event) {
@@ -452,15 +607,23 @@
             try {
                 payload = JSON.parse(event.dataTransfer?.getData('text/plain') || '');
             } catch (_) {}
-            if (!payload || (payload.bucket !== 'active' && payload.bucket !== 'stashed')) return;
+            if (!payload || (payload.bucket !== 'active' && payload.bucket !== 'stashed' && payload.bucket !== 'category')) return;
 
             const p = state.profile;
-            const list = payload.bucket === 'active' ? p.skillsList : p.stashedSkills;
-            if (!Array.isArray(list) || payload.idx < 0 || payload.idx >= list.length) return;
-
-            const [removed] = list.splice(payload.idx, 1);
-            removeSkillFromCategories(removed);
-            lastDeletedSkillsUndo = [{ bucket: payload.bucket, skill: removed }];
+            let removed = '';
+            if (payload.bucket === 'category') {
+                removed = payload.skill || '';
+                if (!removed) return;
+                removeSkillFromCategories(removed);
+                p.skillsList = (p.skillsList || []).filter(s => s !== removed);
+                lastDeletedSkillsUndo = [{ bucket: 'active', skill: removed }];
+            } else {
+                const list = payload.bucket === 'active' ? p.skillsList : p.stashedSkills;
+                if (!Array.isArray(list) || payload.idx < 0 || payload.idx >= list.length) return;
+                removed = list.splice(payload.idx, 1)[0];
+                removeSkillFromCategories(removed);
+                lastDeletedSkillsUndo = [{ bucket: payload.bucket, skill: removed }];
+            }
             renderTwoBucketSkills();
             populateRoleGenerator();
             scheduleStudioDraftSave();
@@ -563,22 +726,28 @@
         function stashSkill(idx) {
             const p = state.profile;
             const item = p.skillsList.splice(idx, 1)[0];
-            if (item && !p.stashedSkills.includes(item)) {
-                p.stashedSkills.unshift(item);
+            if (item) {
+                removeSkillFromCategories(item);
+                if (!p.stashedSkills.includes(item)) p.stashedSkills.unshift(item);
             }
             renderTwoBucketSkills();
             populateRoleGenerator();
+            scheduleStudioDraftSave();
             showSnackbar(`Moved '${item}' to Available Stash.`);
         }
 
         function unstashSkill(idx) {
             const p = state.profile;
             const item = p.stashedSkills.splice(idx, 1)[0];
-            if (item && !p.skillsList.includes(item)) {
-                p.skillsList.push(item);
+            if (item) {
+                if (!p.skillsList.includes(item)) p.skillsList.push(item);
+                if (!Array.isArray(p.skills)) p.skills = [];
+                if (!p.skills.length) p.skills.push({ category: 'Core Stack', items: [] });
+                if (!p.skills[0].items.includes(item)) p.skills[0].items.push(item);
             }
             renderTwoBucketSkills();
             populateRoleGenerator();
+            scheduleStudioDraftSave();
             showSnackbar(`Activated '${item}' on your live resume!`);
         }
 
@@ -618,11 +787,12 @@
                 }
                 existing.add(key);
                 p.skillsList.push(token);
-                if (Array.isArray(p.skills) && p.skills.length) {
-                    const firstGroup = p.skills[0];
-                    if (firstGroup && Array.isArray(firstGroup.items)) {
-                        firstGroup.items.push(token);
-                    }
+                if (!Array.isArray(p.skills)) p.skills = [];
+                if (!p.skills.length) p.skills.push({ category: 'Core Stack', items: [] });
+                const catIdx = Number(document.getElementById('new-skill-category')?.value || 0);
+                const targetGroup = p.skills[catIdx] || p.skills[0];
+                if (targetGroup && Array.isArray(targetGroup.items)) {
+                    targetGroup.items.push(token);
                 }
                 added++;
             });

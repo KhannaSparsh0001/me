@@ -837,15 +837,26 @@ function bakeThemeHtmlFiles(profileData, targetThemes = [], passedThemeConfigs =
                     `$1\n${expArticles}\n            $3`
                 );
             }
-            // 7. Active Skills in resume.html (respects stashedSkills)
-            if (Array.isArray(p.skillsList) && p.skillsList.length) {
-                const stashedSet = new Set((Array.isArray(p.stashedSkills) ? p.stashedSkills : []).map(s => String(s).trim().toLowerCase()));
+            // 7. Active Skills in resume.html (grouped by category headers, respecting stashedSkills)
+            const stashedSet = new Set((Array.isArray(p.stashedSkills) ? p.stashedSkills : []).map(s => String(s).trim().toLowerCase()));
+            let skillsBlock = '';
+            if (Array.isArray(p.skills) && p.skills.length) {
+                skillsBlock = p.skills.map(group => {
+                    if (!group || !Array.isArray(group.items)) return '';
+                    const visible = group.items.filter(s => s && !stashedSet.has(String(s).trim().toLowerCase()));
+                    if (!visible.length) return '';
+                    return `\n                    <div class="skill-category">\n                        <span class="skill-label">${escapeHtml(group.category || 'Core Stack')}</span>\n                        <p class="skill-items">${escapeHtml(visible.join(', '))}</p>\n                    </div>`;
+                }).filter(Boolean).join('');
+            }
+            if (!skillsBlock && Array.isArray(p.skillsList) && p.skillsList.length) {
                 const activeSkills = p.skillsList.filter(s => s && !stashedSet.has(String(s).trim().toLowerCase()));
                 if (activeSkills.length) {
-                    const skillsBlock = `\n                    <div class="skill-category">\n                        <span class="skill-label">Core Stack</span>\n                        <p class="skill-items">${escapeHtml(activeSkills.join(', '))}</p>\n                    </div>\n                `;
-                    const skillsGridRep = replaceBalancedDivByAttr(html, 'class="skills-grid"', skillsBlock);
-                    if (skillsGridRep.changed) html = skillsGridRep.html;
+                    skillsBlock = `\n                    <div class="skill-category">\n                        <span class="skill-label">Core Stack</span>\n                        <p class="skill-items">${escapeHtml(activeSkills.join(', '))}</p>\n                    </div>\n                `;
                 }
+            }
+            if (skillsBlock) {
+                const skillsGridRep = replaceBalancedDivByAttr(html, 'class="skills-grid"', `${skillsBlock}\n                `);
+                if (skillsGridRep.changed) html = skillsGridRep.html;
             }
             // 8. Education & Achievements in resume.html
             const matchingEdu = Array.isArray(p.education) ? p.education.filter(ed => matchesTheme(ed, 'resume')) : [];

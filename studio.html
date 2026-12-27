@@ -204,11 +204,29 @@
 
                     <div id="inline-skill-adder"
                         style="display:none; margin-bottom:24px; align-items:center; gap:10px; flex-wrap:wrap; background:#f0f4f9; padding:14px; border-radius:12px;">
+                        <select id="new-skill-category" class="m3-input" style="max-width:200px;" aria-label="Target Skill Category"></select>
                         <input type="text" class="m3-input" id="new-skill-input"
                             placeholder="Type skills separated by commas (e.g. PyTorch, MicroPython, Kafka)..." style="max-width:340px;"
                             onkeydown="if(event.key==='Enter') addCustomSkill()">
                         <button class="m3-btn m3-btn-filled" onclick="addCustomSkill()">Add Skill</button>
                         <button class="m3-btn m3-btn-outlined" onclick="toggleInlineSkillInput(false)">Cancel</button>
+                    </div>
+
+                    <!-- 1B. SKILL CATEGORY HEADERS (GROUPED DISPLAY) -->
+                    <div style="border-top:1px solid var(--md-sys-color-outline-variant); padding-top:18px; margin-bottom:22px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+                            <div class="skills-bucket-title">
+                                <span style="color:#0b57d0;">▤</span>
+                                <span style="font-weight:700;">Skill Category Headers (Grouped Display)</span>
+                            </div>
+                            <button type="button" class="m3-btn m3-btn-outlined" style="padding:4px 12px; font-size:12px;" onclick="addSkillCategory()">
+                                <span class="material-symbols-outlined" style="font-size:16px;">add</span> Add Category Header
+                            </button>
+                        </div>
+                        <p class="skills-bucket-desc">Group active skills under headers (e.g. AI &amp; ML, Systems, Frontend) so resumes render compact rows instead of one long list. Drag pills between categories to organize.</p>
+                        <div id="skill-categories-box" style="display:flex; flex-direction:column; gap:10px;">
+                            <!-- Injected by renderSkillCategories() -->
+                        </div>
                     </div>
 
                     <!-- 2. STASHED / AVAILABLE SKILLS BANK -->
