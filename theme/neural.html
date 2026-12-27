@@ -814,11 +814,30 @@
             }
         });
 
+        function nudgeOverlappingNeighbors(anchor) {
+            if (!anchor) return;
+            rawNodes.forEach(other => {
+                if (other === anchor) return;
+                let dx = other.x - anchor.x;
+                let dy = other.y - anchor.y;
+                let dist = Math.hypot(dx, dy);
+                const minDist = anchor.r + other.r + 36;
+                if (dist < minDist) {
+                    if (dist < 0.01) { dx = 1; dy = 0; dist = 1; }
+                    const push = minDist - dist;
+                    other.x += (dx / dist) * push;
+                    other.y += (dy / dist) * push;
+                    clampNodeToBounds(other);
+                }
+            });
+        }
+
         window.addEventListener('mouseup', () => {
             if (draggedNode) {
                 const released = draggedNode;
                 draggedNode = null;
                 if (didDrag) {
+                    nudgeOverlappingNeighbors(released);
                     saveCustomPositions();
                 } else {
                     inspectNode(released);
@@ -866,6 +885,7 @@
                 const released = draggedNode;
                 draggedNode = null;
                 if (didDrag) {
+                    nudgeOverlappingNeighbors(released);
                     saveCustomPositions();
                 } else {
                     inspectNode(released);
