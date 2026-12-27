@@ -569,13 +569,31 @@
             }
         });
 
-        // 8. Dynamic Section Reordering (only among siblings sharing a single parent container)
+        // 8. Dynamic Section Reordering (per-parent slot-anchor replacement)
         if (themeConf && Array.isArray(themeConf.sectionOrder) && themeConf.sectionOrder.length) {
-            const els = themeConf.sectionOrder.map(secId => document.querySelector(`[data-section="${secId}"]`)).filter(Boolean);
-            const firstParent = els[0] && els[0].parentNode;
-            if (firstParent && els.every(el => el.parentNode === firstParent)) {
-                els.forEach(el => firstParent.appendChild(el));
-            }
+            const orderIndex = new Map(themeConf.sectionOrder.map((id, i) => [id, i]));
+            const byParent = new Map();
+            document.querySelectorAll('[data-section]').forEach(el => {
+                const secId = el.getAttribute('data-section');
+                if (!secId || !el.parentNode || !orderIndex.has(secId)) return;
+                if (!byParent.has(el.parentNode)) byParent.set(el.parentNode, []);
+                byParent.get(el.parentNode).push(el);
+            });
+
+            byParent.forEach((siblings, parent) => {
+                if (siblings.length < 2) return;
+                const anchors = siblings.map(el => {
+                    const marker = document.createComment('sparsh-sec-slot');
+                    parent.insertBefore(marker, el);
+                    return marker;
+                });
+                const sorted = [...siblings].sort((a, b) => {
+                    return orderIndex.get(a.getAttribute('data-section')) - orderIndex.get(b.getAttribute('data-section'));
+                });
+                sorted.forEach((el, idx) => {
+                    parent.replaceChild(el, anchors[idx]);
+                });
+            });
         }
 
         // 9. Universal Internal Container Scroll (projects, experience, skills, and opt-in custom sections)
