@@ -174,7 +174,7 @@
         document.querySelectorAll('[data-profile="name"]').forEach(el => el.textContent = p.name || '');
         document.querySelectorAll('[data-profile="title"]').forEach(el => el.textContent = p.title || '');
         document.querySelectorAll('[data-profile="tagline"]').forEach(el => el.textContent = p.tagline || '');
-        document.querySelectorAll('[data-profile="summary"]').forEach(el => el.textContent = p.summary || '');
+        document.querySelectorAll('[data-profile="summary"]').forEach(el => el.innerHTML = renderRichMarkdown(p.summary || '', true));
         document.querySelectorAll('[data-profile="location"]').forEach(el => el.textContent = p.location || '');
 
         // 2. Contact Links

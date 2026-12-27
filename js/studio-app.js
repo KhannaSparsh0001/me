@@ -345,7 +345,20 @@
             document.getElementById('prof-title').value = p.title || '';
             document.getElementById('prof-tagline').value = p.tagline || '';
             document.getElementById('prof-location').value = p.location || '';
-            document.getElementById('prof-summary').value = p.summary || '';
+            const summarySlot = document.getElementById('prof-summary-editor-slot');
+            if (summarySlot && typeof renderMarkdownEditorHtml === 'function') {
+                summarySlot.innerHTML = renderMarkdownEditorHtml({
+                    id: 'prof-summary',
+                    value: p.summary || '',
+                    placeholder: 'Write a concise professional summary (supports **bold**, *italic*, <u>underline</u>, `code`, links)...',
+                    rows: 4,
+                    disabled: false,
+                    onchangeAttr: 'state.profile.summary = this.value; scheduleStudioDraftSave();'
+                });
+            } else {
+                const summaryEl = document.getElementById('prof-summary');
+                if (summaryEl) summaryEl.value = p.summary || '';
+            }
             const avatarEl = document.getElementById('prof-avatar');
             if (avatarEl) {
                 avatarEl.value = p.avatar || 'pfp.png';
@@ -3103,7 +3116,8 @@
             state.profile.title = document.getElementById('prof-title').value;
             state.profile.tagline = document.getElementById('prof-tagline').value;
             state.profile.location = document.getElementById('prof-location').value;
-            state.profile.summary = document.getElementById('prof-summary').value;
+            const summaryInput = document.getElementById('prof-summary');
+            if (summaryInput) state.profile.summary = summaryInput.value;
             const avatarInput = document.getElementById('prof-avatar');
             if (avatarInput) state.profile.avatar = avatarInput.value.trim() || 'pfp.png';
 
