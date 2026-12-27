@@ -1011,7 +1011,10 @@
             }
         };
 
+        let currentActiveNode = 1;
+
         function selectNode(id) {
+            currentActiveNode = id;
             playPixelClick();
 
             // Camera stepped zoom
@@ -1215,8 +1218,8 @@
                 if (contactHtml || achHtml) nodeData[4].body = contactHtml + achHtml;
             }
 
-            if (typeof selectNode === 'function' && typeof activeNode !== 'undefined') {
-                selectNode(activeNode);
+            if (typeof selectNode === 'function') {
+                selectNode(currentActiveNode);
             }
         };
     </script>

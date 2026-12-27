@@ -957,6 +957,10 @@ a {
 .order-card.compact-row {
     padding: 10px 14px;
     cursor: pointer;
+    transition: border-color 140ms ease, background 140ms ease;
+}
+.order-card.compact-row:hover {
+    border-color: var(--neon-green);
 }
 .order-row-head {
     display: flex;
