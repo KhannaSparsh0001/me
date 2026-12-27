@@ -14,10 +14,8 @@
     "secret",
     "jyotish",
     "false_test",
-    "blueprint_pcb",
     "interstellar_flight_deck",
     "interstellar_transit_hud",
-    "pcb_schematic",
     "shokkenki"
   ],
   "profile": {
@@ -25,7 +23,7 @@
     "title": "Software Developer",
     "tagline": "Systems & AI Engineer • Agentic Workflows • Edge Computing • Amritsar, Punjab, India",
     "location": "Amritsar, Punjab, India",
-    "summary": "Software & Systems Developer specializing in Agentic AI (LangGraph, Stateful RAG), edge computing (ESP32), and high-performance full-stack systems. Experienced in building autonomous agents, asynchronous data pipelines, and scalable applications.\n\nLeadership & Execution | GNDU Placement Head: Led 10+ recruitment drives for Fortune/tier-1 firms (TCS, KPMG, Nagarro), improving drive throughput by 200%. Directed 6 cross-functional teams (4–50 members), evaluated 45+ candidates, and earned an official Letter of Recommendation from the University Placement Office. India Skill Competition 2024 – State Winner.",
+    "summary": "**Software & Systems Developer** specializing in Agentic AI (LangGraph, Stateful RAG), edge computing (ESP32), autonomous agents, data pipelines, and full-stack development.\n\n**Leadership & Achievements • GNDU Placement Head:** Led 6 teams (4–50 members), coordinated **10+ recruitment drives** for TCS, KPMG, and Nagarro, improved placement productivity by **200%**, and evaluated **45+ candidates**. Awarded a university **Letter of Recommendation (LOR)**. **State Winner, India Skill Competition 2024.**",
     "avatar": "pfp.png",
     "themeOverrides": {},
     "contact": {
@@ -43,50 +41,197 @@
         }
       ]
     },
-    "skills": [],
+    "skills": [
+      {
+        "category": "AI & Machine Learning",
+        "items": [
+          "Agentic & Generative AI (LLMs",
+          "SLMs)",
+          "LangChain",
+          "LangGraph",
+          "LangFlow",
+          "n8n",
+          "Multi-Agent Systems",
+          "Prompt Engineering",
+          "Machine Learning",
+          "TTS",
+          "STT",
+          "Tokenisation"
+        ]
+      },
+      {
+        "category": "Software Engineering",
+        "items": [
+          "Python",
+          "JavaScript (JSX)",
+          "Java",
+          "Django",
+          "Django REST Framework",
+          "React.js",
+          "HTML5",
+          "CSS3",
+          "System Architecture",
+          "MCP",
+          "REST APIs",
+          "WebSockets"
+        ]
+      },
+      {
+        "category": "Hardware & IoT",
+        "items": [
+          "ESP32",
+          "Microcontrollers",
+          "Internet of Things (IoT)",
+          "IoT Protocols",
+          "Sensors",
+          "Electronics"
+        ]
+      },
+      {
+        "category": "Data & Analytics",
+        "items": [
+          "Data Analysis",
+          "Data Modeling",
+          "Data Processing",
+          "Power BI",
+          "Power Query",
+          "Pandas",
+          "NumPy",
+          "MySQL",
+          "SQLite",
+          "MongoDB",
+          "MATLAB",
+          "Simulink",
+          "Data Visualization",
+          "CSV"
+        ]
+      },
+      {
+        "category": "Operations & Leadership",
+        "items": [
+          "Event Planning",
+          "Campus Recruitment Drives",
+          "Project Management",
+          "Team Management",
+          "Interview Facilitation",
+          "Conflict Resolution",
+          "Sales",
+          "Negotiation",
+          "Customer Service"
+        ]
+      },
+      {
+        "category": "Web & IT Operations",
+        "items": [
+          "UI/UX Design",
+          "WordPress",
+          "Shopify",
+          "Responsive Web Design",
+          "Deployment",
+          "Backend Operations",
+          "Software Testing",
+          "Open Source"
+        ]
+      }
+    ],
     "skillsList": [
+      "Agentic & Generative AI (LLMs",
+      "SLMs)",
+      "LangChain",
       "LangGraph",
+      "LangFlow",
+      "n8n",
+      "Multi-Agent Systems",
+      "Prompt Engineering",
+      "Machine Learning",
+      "TTS",
+      "STT",
+      "Tokenisation",
       "Python",
-      "Rust",
-      "ESP32",
-      "Stateful RAG",
-      "FastAPI",
+      "JavaScript (JSX)",
+      "Java",
+      "Django",
+      "Django REST Framework",
       "React.js",
-      "Next.js",
-      "Django REST",
-      "Docker",
-      "Git",
-      "GitHub",
-      "Vite",
-      "Tailwind CSS",
-      "JWT",
-      "Web Design",
-      "Team Leadership",
-      "pandas",
-      "Postman",
-      "PowerBI",
-      "Javascript",
-      "Supabase",
-      "Interview Facilitation & Conflict Resolution",
-      "Sales, Negotiation & Customer Service",
-      "Deployment & Back-end Ops",
-      "REST APIs, WebSockets, JWT",
-      "Multi-agent Systems (Loop, Parallel, Sequential)",
-      "Prompt Engineering & ML",
-      "TTS, STT & Tokenisation"
+      "HTML5",
+      "CSS3",
+      "System Architecture",
+      "MCP",
+      "REST APIs",
+      "WebSockets",
+      "ESP32",
+      "Microcontrollers",
+      "Internet of Things (IoT)",
+      "IoT Protocols",
+      "Sensors",
+      "Electronics",
+      "Data Analysis",
+      "Data Modeling",
+      "Data Processing",
+      "Power BI",
+      "Power Query",
+      "Pandas",
+      "NumPy",
+      "MySQL",
+      "SQLite",
+      "MongoDB",
+      "MATLAB",
+      "Simulink",
+      "Data Visualization",
+      "CSV",
+      "Event Planning",
+      "Campus Recruitment Drives",
+      "Project Management",
+      "Team Management",
+      "Interview Facilitation",
+      "Conflict Resolution",
+      "Sales",
+      "Negotiation",
+      "Customer Service",
+      "UI/UX Design",
+      "WordPress",
+      "Shopify",
+      "Responsive Web Design",
+      "Deployment",
+      "Backend Operations",
+      "Software Testing",
+      "Open Source"
     ],
     "stashedSkills": [
-      "pandav",
-      "Postman, javascript, pandas, PowerBI",
+      "Git",
+      "GitHub",
       "PostgreSQL",
       "C++",
       "MicroPython",
       "pgvector",
+      "Supabase",
       "Placement Operations",
+      "Team Leadership",
       "Linux",
-      "Postman"
+      "JWT",
+      "Tailwind CSS",
+      "Vite",
+      "Postman",
+      "Web Design"
     ],
     "projects": [
+      {
+        "id": "proj_1798143837121",
+        "title": "ReV – High-Throughput DAG Execution Engine",
+        "tech": "Rust, Next.js, TypeScript, Asynchronous Runtimes",
+        "description": "- Engineered an **asynchronous Directed Acyclic Graph (DAG) task-orchestration engine** in Rust providing deterministic workflow execution with zero-cost abstractions.\n- Designed a Next.js / TypeScript frontend visualizer to model dependencies, stream task state in real time, and monitor concurrent thread pools.\n- Eliminated data races through Rust's strict ownership semantics, guaranteeing memory safety across multi-threaded computational pipelines.",
+        "metrics": "Designed a Next.js / TypeScript frontend visualizer to model dependencies, stream task state in real time, and monitor concurrent thread pools. ",
+        "year": "",
+        "github": "https://github.com/fev-06/rev",
+        "images": [],
+        "locked": false,
+        "targetThemes": [
+          "all"
+        ],
+        "foundIn": [
+          "studio-input"
+        ]
+      },
       {
         "id": "proj_1798144556109",
         "title": "Social Detective ",
@@ -102,6 +247,29 @@
         ],
         "foundIn": [
           "studio-input"
+        ]
+      },
+      {
+        "id": "proj_1798143750656",
+        "title": "Blinky",
+        "tech": "Tauri (Rust), React 19, TypeScript, Python, Bun, Ollama, Groq, Playwright, Windows OCR, Sarvam AI, and SearXNG.",
+        "description": "An offline-first, privacy-respecting AI desktop tutor that reads your screen and guides you visually or runs autopilot computer automation. My role was developing the vad system, ui ux, ai and ml features, stt and tts, and training the wake word engine. <u>**WON THE NAMESPACE HACKAZARD 2026 GLOBAL COMPETITION**</u>",
+        "metrics": "",
+        "year": "",
+        "github": " https://github.com/KingSahil/Blinky",
+        "images": [],
+        "locked": false,
+        "targetThemes": [
+          "all"
+        ],
+        "foundIn": [
+          "studio-input"
+        ],
+        "links": [
+          {
+            "label": "CERTIFICATE",
+            "url": "https://www.namespace.world/credentials/certificates/OY3NyQy3D1QY"
+          }
         ]
       },
       {
@@ -180,46 +348,6 @@
         ],
         "foundIn": [
           "studio-input"
-        ]
-      },
-      {
-        "id": "proj_1798143837121",
-        "title": "ReV – High-Throughput DAG Execution Engine",
-        "tech": "Rust, Next.js, TypeScript, Asynchronous Runtimes",
-        "description": "- Engineered an **asynchronous Directed Acyclic Graph (DAG) task-orchestration engine** in Rust providing deterministic workflow execution with zero-cost abstractions.\n- Designed a Next.js / TypeScript frontend visualizer to model dependencies, stream task state in real time, and monitor concurrent thread pools.\n- Eliminated data races through Rust's strict ownership semantics, guaranteeing memory safety across multi-threaded computational pipelines.",
-        "metrics": "Designed a Next.js / TypeScript frontend visualizer to model dependencies, stream task state in real time, and monitor concurrent thread pools. ",
-        "year": "",
-        "github": "https://github.com/fev-06/rev",
-        "images": [],
-        "locked": false,
-        "targetThemes": [
-          "all"
-        ],
-        "foundIn": [
-          "studio-input"
-        ]
-      },
-      {
-        "id": "proj_1798143750656",
-        "title": "Blinky",
-        "tech": "Tauri (Rust), React 19, TypeScript, Python, Bun, Ollama, Groq, Playwright, Windows OCR, Sarvam AI, and SearXNG.",
-        "description": "An offline-first, privacy-respecting AI desktop tutor that reads your screen and guides you visually or runs autopilot computer automation. My role was developing the vad system, ui ux, ai and ml features, stt and tts, and training the wake word engine. <u>**WON THE NAMESPACE HACKAZARD 2026 GLOBAL COMPETITION**</u>",
-        "metrics": "",
-        "year": "",
-        "github": " https://github.com/KingSahil/Blinky",
-        "images": [],
-        "locked": false,
-        "targetThemes": [
-          "all"
-        ],
-        "foundIn": [
-          "studio-input"
-        ],
-        "links": [
-          {
-            "label": "CERTIFICATE",
-            "url": "https://www.namespace.world/credentials/certificates/OY3NyQy3D1QY"
-          }
         ]
       },
       {
@@ -317,43 +445,6 @@
     ],
     "experience": [
       {
-        "id": "exp_1798143407261",
-        "role": "Java Intern",
-        "org": "ApTech Institute ",
-        "period": "Jun 2024 - July 2024",
-        "bullets": [
-          "Developed a Tender Management System using HTML, CSS, SQL, and Java"
-        ],
-        "images": [],
-        "links": [],
-        "targetThemes": [
-          "all"
-        ]
-      },
-      {
-        "id": "exp_1798143213294",
-        "role": "Placement Head",
-        "org": "Electronics Forum, GNDU",
-        "period": "Apr'24 - Aug'26",
-        "bullets": [
-          "Boosted placement **productivity by 200%** through better delegation, interviews, and recruiter outreach.",
-          "Coordinated 10+ drives for firms like ***TCS, KPMG, and Nagarro***.",
-          "**Managed 6 teams** (4–50 members) and led major events (TCL Connect, 2 TCS Workshops).",
-          "**Interviewed 45+ candidates** for team selection.",
-          "**Awarded Letter of Recommendation (LOR) from The Placement Office** for outstanding leadership and performance."
-        ],
-        "images": [],
-        "links": [
-          {
-            "label": "Official Placement LOR (Drive)",
-            "url": "https://drive.google.com/drive/folders/1dt9hjfUmlBzcIeVf16jTz26QtQQYuks-?usp=sharing"
-          }
-        ],
-        "targetThemes": [
-          "all"
-        ]
-      },
-      {
         "id": "exp_1798142867526",
         "role": "Program Manager- OSCI'26",
         "org": "OSC (Charitable Volunteer Initiative)",
@@ -382,6 +473,43 @@
             "url": "https://osci.osconnect.org/"
           }
         ],
+        "targetThemes": [
+          "all"
+        ]
+      },
+      {
+        "id": "exp_1798143213294",
+        "role": "Placement Head",
+        "org": "Electronics Forum, GNDU",
+        "period": "Apr'24 - Aug'26",
+        "bullets": [
+          "Boosted placement **productivity by 200%** through better delegation, interviews, and recruiter outreach.",
+          "Coordinated 10+ drives for firms like ***TCS, KPMG, and Nagarro***.",
+          "**Managed 6 teams** (4–50 members) and led major events (TCL Connect, 2 TCS Workshops).",
+          "**Interviewed 45+ candidates** for team selection.",
+          "**Awarded Letter of Recommendation (LOR) from The Placement Office** for outstanding leadership and performance."
+        ],
+        "images": [],
+        "links": [
+          {
+            "label": "Official Placement LOR (Drive)",
+            "url": "https://drive.google.com/drive/folders/1dt9hjfUmlBzcIeVf16jTz26QtQQYuks-?usp=sharing"
+          }
+        ],
+        "targetThemes": [
+          "all"
+        ]
+      },
+      {
+        "id": "exp_1798143407261",
+        "role": "Java Intern",
+        "org": "ApTech Institute ",
+        "period": "Jun 2024 - July 2024",
+        "bullets": [
+          "Developed a Tender Management System using HTML, CSS, SQL, and Java"
+        ],
+        "images": [],
+        "links": [],
         "targetThemes": [
           "all"
         ]
