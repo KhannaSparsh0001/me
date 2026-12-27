@@ -184,7 +184,9 @@
                 return;
             }
             const secEl = document.querySelector(`[data-section="${secId}"]`);
-            if (secEl) secEl.classList.add('sparsh-scroll-box');
+            if (secEl && !secEl.querySelector('[data-scrollable="true"]')) {
+                secEl.classList.add('sparsh-scroll-box');
+            }
         });
 
         document.querySelectorAll('[data-scrollable="true"]').forEach(el => {
