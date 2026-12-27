@@ -123,13 +123,16 @@
             return !Array.isArray(img.targetThemes) || !img.targetThemes.length || img.targetThemes.includes('all') || img.targetThemes.includes(theme);
         });
         if (!visible.length) return '';
+        const imgStyle = theme === 'win95'
+            ? 'height:96px;width:auto;max-width:210px;object-fit:contain;border-radius:0;border:2px inset #808080;padding:2px;cursor:zoom-in;background:#ffffff;'
+            : 'height:96px;width:auto;max-width:210px;object-fit:contain;border-radius:8px;border:1px solid rgba(148,163,184,0.45);padding:4px;cursor:zoom-in;background:rgba(4,8,16,0.65);';
         return `<div class="sparsh-item-gallery" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;">${visible.map(img => {
             const src = resolveSrc(img.src);
             const cap = img.caption || img.alt || '';
             const safeSrc = escapeHtml(src).replace(/'/g, '&#39;');
             const safeCap = escapeHtml(cap).replace(/'/g, '&#39;');
             return `<figure style="margin:0;display:inline-flex;flex-direction:column;gap:3px;max-width:220px;">
-                <img src="${escapeHtml(src)}" alt="${escapeHtml(img.alt || cap)}" title="${escapeHtml(cap || 'Click to zoom')}" onclick="event.stopPropagation(); window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.openImageLightbox('${safeSrc}', '${safeCap}')" style="height:96px;width:auto;max-width:210px;object-fit:contain;border-radius:8px;border:1px solid rgba(148,163,184,0.45);padding:4px;cursor:zoom-in;background:rgba(4,8,16,0.65);">
+                <img src="${escapeHtml(src)}" alt="${escapeHtml(img.alt || cap)}" title="${escapeHtml(cap || 'Click to zoom')}" onclick="event.stopPropagation(); window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.openImageLightbox('${safeSrc}', '${safeCap}')" style="${imgStyle}">
                 ${img.caption ? `<figcaption style="font-size:10.5px;opacity:0.78;line-height:1.25;">${escapeHtml(img.caption)}</figcaption>` : ''}
             </figure>`;
         }).join('')}</div>`;
@@ -162,7 +165,7 @@
     }
 
     function applyInternalScroll(theme, data) {
-        if (typeof document === 'undefined' || theme === 'resume') return;
+        if (typeof document === 'undefined' || theme === 'resume' || theme === 'win95') return;
         injectHydratorStyles();
         const themeConf = (data && data.themeConfigs && data.themeConfigs[theme]) ? data.themeConfigs[theme] : null;
         const nonScroll = new Set(Array.isArray(themeConf?.nonScrollableSections) ? themeConf.nonScrollableSections : []);
