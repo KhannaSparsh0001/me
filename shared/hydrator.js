@@ -89,6 +89,39 @@
 
     function openImageLightbox(src, caption) {
         if (!src || typeof document === 'undefined') return;
+        if (detectTheme() === 'win95') {
+            let win = document.getElementById('sparsh-win95-viewer');
+            if (!win) {
+                win = document.createElement('div');
+                win.id = 'sparsh-win95-viewer';
+                win.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.48);display:none;align-items:center;justify-content:center;padding:16px;';
+                win.innerHTML =
+                    '<div onclick="event.stopPropagation()" style="background:#c0c0c0;border:2px solid;border-color:#ffffff #000000 #000000 #ffffff;box-shadow:4px 4px 0 rgba(0,0,0,0.45);padding:3px;max-width:92vw;max-height:90vh;display:flex;flex-direction:column;font-family:\'MS Sans Serif\',Tahoma,Arial,sans-serif;">' +
+                        '<div style="background:#000080;color:#ffffff;padding:3px 6px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;font-weight:bold;">' +
+                            '<span id="sparsh-w95-title">Picture Viewer</span>' +
+                            '<button type="button" id="sparsh-w95-close" aria-label="Close" style="background:#c0c0c0;color:#000000;border:2px solid;border-color:#ffffff #000000 #000000 #ffffff;width:18px;height:18px;line-height:12px;font-size:11px;font-weight:bold;padding:0;cursor:pointer;">✕</button>' +
+                        '</div>' +
+                        '<div style="margin-top:3px;border:2px inset #808080;background:#111111;padding:6px;display:flex;align-items:center;justify-content:center;overflow:auto;">' +
+                            '<img id="sparsh-w95-img" src="" alt="" style="max-width:86vw;max-height:74vh;object-fit:contain;display:block;">' +
+                        '</div>' +
+                        '<div id="sparsh-w95-cap" style="margin-top:3px;border:1px inset #808080;background:#c0c0c0;color:#111111;padding:3px 6px;font-size:11px;"></div>' +
+                    '</div>';
+                win.onclick = () => { win.style.display = 'none'; };
+                win.querySelector('#sparsh-w95-close').onclick = () => { win.style.display = 'none'; };
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && win.style.display === 'flex') win.style.display = 'none';
+                });
+                document.body.appendChild(win);
+            }
+            document.getElementById('sparsh-w95-title').textContent = caption ? `Picture Viewer — ${caption}` : 'Picture Viewer';
+            const imgEl = document.getElementById('sparsh-w95-img');
+            imgEl.src = src;
+            imgEl.alt = caption || '';
+            document.getElementById('sparsh-w95-cap').textContent = caption ? `${caption} (Press Esc or ✕ to close)` : 'Full Image View (Press Esc or ✕ to close)';
+            win.style.display = 'flex';
+            return;
+        }
+
         let lb = document.getElementById('sparsh-hydrator-lightbox');
         if (!lb) {
             lb = document.createElement('div');
@@ -123,9 +156,25 @@
             return !Array.isArray(img.targetThemes) || !img.targetThemes.length || img.targetThemes.includes('all') || img.targetThemes.includes(theme);
         });
         if (!visible.length) return '';
-        const imgStyle = theme === 'win95'
-            ? 'height:96px;width:auto;max-width:210px;object-fit:contain;border-radius:0;border:2px inset #808080;padding:2px;cursor:zoom-in;background:#ffffff;'
-            : 'height:96px;width:auto;max-width:210px;object-fit:contain;border-radius:8px;border:1px solid rgba(148,163,184,0.45);padding:4px;cursor:zoom-in;background:rgba(4,8,16,0.65);';
+        if (theme === 'win95') {
+            return `<div class="sparsh-item-gallery" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;width:100%;">${visible.map(img => {
+                const src = resolveSrc(img.src);
+                const cap = img.caption || img.alt || '';
+                const safeSrc = escapeHtml(src).replace(/'/g, '&#39;');
+                const safeCap = escapeHtml(cap).replace(/'/g, '&#39;');
+                return `<figure style="margin:0;width:100%;box-sizing:border-box;background:#c0c0c0;border:2px solid;border-color:#ffffff #808080 #808080 #ffffff;padding:4px;">
+                    <div style="border:2px inset #808080;background:#000000;overflow:hidden;cursor:zoom-in;" title="${escapeHtml(cap || 'Click to open full image in Picture Viewer')}" onclick="event.stopPropagation(); window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.openImageLightbox('${safeSrc}', '${safeCap}')">
+                        <img src="${escapeHtml(src)}" alt="${escapeHtml(img.alt || cap)}" style="width:100%;height:115px;display:block;object-fit:cover;object-position:center;">
+                    </div>
+                    <figcaption style="margin-top:3px;display:flex;justify-content:space-between;align-items:center;font-family:'MS Sans Serif',Tahoma,Arial,sans-serif;font-size:11px;color:#111111;padding:1px 3px;">
+                        <span>${escapeHtml(cap || 'Attachment')}</span>
+                        <span style="color:#000080;text-decoration:underline;cursor:pointer;" onclick="event.stopPropagation(); window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.openImageLightbox('${safeSrc}', '${safeCap}')">[Open Full Image]</span>
+                    </figcaption>
+                </figure>`;
+            }).join('')}</div>`;
+        }
+
+        const imgStyle = 'height:96px;width:auto;max-width:210px;object-fit:contain;border-radius:8px;border:1px solid rgba(148,163,184,0.45);padding:4px;cursor:zoom-in;background:rgba(4,8,16,0.65);';
         return `<div class="sparsh-item-gallery" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;">${visible.map(img => {
             const src = resolveSrc(img.src);
             const cap = img.caption || img.alt || '';
