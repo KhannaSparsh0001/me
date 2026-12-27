@@ -1228,7 +1228,7 @@
                             <span>ARTIFACT VAULT // ALL CREATIONS &amp; PROJECTS</span>
                             <span style="color: var(--bezel-gold);">TOTAL WEIGHT: 14.5 STONES</span>
                         </div>
-                        <div data-profile-container="projects" style="display: flex; flex-direction: column; gap: 10px; font-size: 0.62rem; line-height: 1.6;">
+                        <div data-profile-container="projects" style="display: flex; flex-direction: column; gap: 10px; font-size: 0.62rem; line-height: 1.6; max-height: 60vh; overflow-y: auto; padding-right: 6px;">
                             
                             <div class="beveled-box" style="display: flex; justify-content: space-between; align-items: center;">
                                 <div>
@@ -2036,6 +2036,34 @@
                 </div>`);
                 const allCards = [...expCards, ...eduCards, ...achCards];
                 if (allCards.length) questList.innerHTML = allCards.join('');
+            }
+
+            // Skills Arsenal Codex (keeps top 5 mastery bars + compact grouped Passive Perks codex)
+            const arsenalBox = document.querySelector('.col-skills-arsenal .beveled-box');
+            if (arsenalBox && (Array.isArray(p.skills) || Array.isArray(p.skillsList))) {
+                const stashed = new Set((Array.isArray(p.stashedSkills) ? p.stashedSkills : []).map(s => String(s).trim().toLowerCase()));
+                const cats = Array.isArray(p.skills) && p.skills.length
+                    ? p.skills.map(c => ({
+                        category: c.category || 'Core Stack',
+                        items: (c.items || []).filter(s => s && !stashed.has(String(s).trim().toLowerCase()))
+                    })).filter(c => c.items.length)
+                    : [{
+                        category: 'Active Skills',
+                        items: (p.skillsList || []).filter(s => s && !stashed.has(String(s).trim().toLowerCase()))
+                    }].filter(c => c.items.length);
+
+                const totalSkills = cats.reduce((sum, c) => sum + c.items.length, 0);
+                if (totalSkills) {
+                    let codex = document.getElementById('obsidian-skill-codex');
+                    if (!codex) {
+                        codex = document.createElement('div');
+                        codex.id = 'obsidian-skill-codex';
+                        codex.style.cssText = 'margin-top:12px; padding-top:10px; border-top:1px dashed var(--bezel-gold); max-height:220px; overflow-y:auto; padding-right:4px; font-size:0.58rem; line-height:1.55;';
+                        arsenalBox.appendChild(codex);
+                    }
+                    codex.innerHTML = `<div style="color:var(--gold-bright); font-weight:700; margin-bottom:6px;">PASSIVE PERKS CODEX (${totalSkills})</div>` +
+                        cats.map(c => `<div style="margin-bottom:6px;"><span style="color:var(--bezel-gold); font-weight:700;">${esc(c.category.toUpperCase())}:</span> <span style="color:#DDD;">${esc(c.items.join(' · '))}</span></div>`).join('');
+                }
             }
         };
     </script>

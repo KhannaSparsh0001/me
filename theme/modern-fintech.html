@@ -632,22 +632,22 @@
                     : '';
 
                 return `
-                <article class="order-card ${proj.featured ? 'featured' : ''}" data-cat="${cats.join(' ')}">
-                    <div>
-                        <div class="order-top">
+                <article class="order-card compact-row ${proj.featured ? 'featured' : ''}" data-cat="${cats.join(' ')}" onclick="if(!event.target.closest('a')) this.classList.toggle('is-expanded')">
+                    <div class="order-row-head">
+                        <div class="order-row-left">
                             <span class="order-ticker">${escapeHtml(ticker)}</span>
-                            <span class="order-status">● ${escapeHtml(proj.year || 'ACTIVE')}</span>
+                            <h3 class="order-name">${escapeHtml(proj.title)}</h3>
                         </div>
-                        <h3 class="order-name">${escapeHtml(proj.title)}</h3>
+                        <div class="order-row-right">
+                            <div class="chip-row">${chips}</div>
+                            <span class="order-status">● ${escapeHtml(proj.year || 'ACTIVE')}</span>
+                            <span class="order-expand-hint">▾</span>
+                        </div>
+                    </div>
+                    <div class="order-row-details">
                         <div class="order-desc">${renderRichMarkdown(proj.description)}</div>
                         ${proj.metrics ? `<div style="font-size:11px; color:#00ff88; margin-top:4px;">⚡ ${escapeHtml(proj.metrics)}</div>` : ''}
                         ${linksRow}
-                    </div>
-                    <div class="order-footer">
-                        <div class="chip-row">${chips}</div>
-                        <svg class="mini-spark" viewBox="0 0 56 20" fill="none">
-                            <path d="M1 16 L14 12 L25 13 L37 6 L46 7 L55 3" stroke="#00ff88" stroke-width="1.6" />
-                        </svg>
                     </div>
                 </article>`;
             }
@@ -658,9 +658,11 @@
             const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
             const md = (window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.renderRichMarkdown) ? window.SPARSH_HYDRATOR.renderRichMarkdown : esc;
 
+            const ordersGrid = document.querySelector('[data-profile-container="projects"]');
+            if (ordersGrid) ordersGrid.classList.add('compact-orderbook');
             const allBtn = document.querySelector('.filter-btn[data-filter="all"]');
             if (allBtn && Array.isArray(p.projects)) {
-                allBtn.textContent = `ALL (${document.querySelectorAll('.order-card').length})`;
+                allBtn.textContent = `ALL (${p.projects.filter(matches).length})`;
             }
 
             // Sync ticker skills from profile.json (respecting stashedSkills)

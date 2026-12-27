@@ -128,7 +128,7 @@
             const cap = img.caption || img.alt || '';
             const safeSrc = escapeHtml(src).replace(/'/g, '&#39;');
             const safeCap = escapeHtml(cap).replace(/'/g, '&#39;');
-            return `<img src="${escapeHtml(src)}" alt="${escapeHtml(img.alt || cap)}" title="${escapeHtml(cap || 'Click to zoom')}" onclick="event.stopPropagation(); window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.openImageLightbox('${safeSrc}', '${safeCap}')" style="width:72px;height:52px;object-fit:cover;border-radius:6px;border:1px solid rgba(148,163,184,0.45);cursor:zoom-in;background:#0f172a;">`;
+            return `<img src="${escapeHtml(src)}" alt="${escapeHtml(img.alt || cap)}" title="${escapeHtml(cap || 'Click to zoom')}" onclick="event.stopPropagation(); window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.openImageLightbox('${safeSrc}', '${safeCap}')" style="height:88px;width:auto;max-width:210px;object-fit:contain;border-radius:8px;border:1px solid rgba(148,163,184,0.45);padding:3px;cursor:zoom-in;background:rgba(4,8,16,0.65);">`;
         }).join('')}</div>`;
     }
 

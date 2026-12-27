@@ -1134,6 +1134,28 @@
                 if (btn) btn.style.display = hiddenSecs.includes(navMap[k]) ? 'none' : '';
             });
 
+            if (nodeData[1] && Array.isArray(p.projects) && p.projects.length) {
+                const matchingProj = p.projects.filter(matches);
+                if (matchingProj.length) {
+                    nodeData[1].title = `MONITORS // FLAGSHIP PROJECTS (${matchingProj.length})`;
+                    nodeData[1].body = matchingProj.map(proj => {
+                        const chips = (proj.tech || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 5)
+                            .map(t => `<span class="tech-badge">${esc(t)}</span>`).join('');
+                        const links = (window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.getProjectLinks) ? window.SPARSH_HYDRATOR.getProjectLinks(proj) : [];
+                        const linksHtml = links.length
+                            ? `<div style="margin-top:6px;">${links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--lamp-cyan); font-size:0.65rem; text-decoration:underline; margin-right:8px;">↗ ${esc(l.label)}</a>`).join('')}</div>`
+                            : '';
+                        return `<div class="content-card">
+                            <div class="card-title">${esc(proj.title || '')}${proj.year ? ` <span style="color:var(--lamp-amber); font-size:0.65rem;">(${esc(proj.year)})</span>` : ''}</div>
+                            <div class="card-desc">${md(proj.description || '', true)}</div>
+                            ${chips ? `<div class="badge-cloud" style="margin-top:8px;">${chips}</div>` : ''}
+                            ${linksHtml}
+                            ${imgHtml(proj)}
+                        </div>`;
+                    }).join('');
+                }
+            }
+
             if (nodeData[2] && Array.isArray(p.experience) && p.experience.length) {
                 const matchingExp = p.experience.filter(matches);
                 const matchingEdu = Array.isArray(p.education) ? p.education.filter(matches) : [];
@@ -1161,11 +1183,27 @@
                 }
             }
 
-            if (nodeData[3] && Array.isArray(p.skillsList) && p.skillsList.length) {
+            if (nodeData[3] && (Array.isArray(p.skills) || Array.isArray(p.skillsList))) {
                 const stashed = new Set((Array.isArray(p.stashedSkills) ? p.stashedSkills : []).map(s => String(s).trim().toLowerCase()));
-                const active = p.skillsList.filter(s => s && !stashed.has(String(s).trim().toLowerCase()));
-                if (active.length) {
-                    nodeData[3].body = `<div class="content-card"><div class="card-title">ACTIVE STACK (${active.length})</div><div class="badge-cloud" style="margin-top:8px;">${active.map(s => `<span class="tech-badge">${esc(s)}</span>`).join('')}</div></div>`;
+                const cats = Array.isArray(p.skills) && p.skills.length
+                    ? p.skills.map(c => ({
+                        category: c.category || 'Core Stack',
+                        items: (c.items || []).filter(s => s && !stashed.has(String(s).trim().toLowerCase()))
+                    })).filter(c => c.items.length)
+                    : [{
+                        category: 'Active Stack',
+                        items: (p.skillsList || []).filter(s => s && !stashed.has(String(s).trim().toLowerCase()))
+                    }].filter(c => c.items.length);
+
+                const total = cats.reduce((sum, c) => sum + c.items.length, 0);
+                if (cats.length) {
+                    nodeData[3].title = `BOOKSHELF // TECHNICAL SKILLS (${total})`;
+                    nodeData[3].body = cats.map(c => `
+                        <div class="content-card">
+                            <div class="card-title">${esc(c.category.toUpperCase())} (${c.items.length})</div>
+                            <div class="badge-cloud" style="margin-top:8px;">${c.items.map(s => `<span class="tech-badge">${esc(s)}</span>`).join('')}</div>
+                        </div>
+                    `).join('');
                 }
             }
 
@@ -1173,8 +1211,12 @@
                 const achList = Array.isArray(p.achievements) ? p.achievements.filter(matches) : [];
                 const extraLinks = (p.contact && Array.isArray(p.contact.extraLinks)) ? p.contact.extraLinks.filter(l => l && l.url && matches(l)) : [];
                 const achHtml = achList.map(ac => `<div class="content-card"><div class="card-title">🏆 ${esc(ac.title || '')}</div><div class="card-desc">${md(ac.detail || '', true)}</div></div>`).join('');
-                const contactHtml = p.contact ? `<div class="content-card"><div class="card-title">${esc(p.name || 'Sparsh Khanna')} · ${esc(p.title || '')}</div><div class="card-desc">${esc(p.summary || '')}</div><div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:8px;">${p.contact.email ? `<a href="mailto:${esc(p.contact.email)}" style="color:var(--lamp-cyan); font-size:0.65rem;">Email</a>` : ''}${p.contact.github ? `<a href="${esc(p.contact.github)}" target="_blank" style="color:var(--lamp-cyan); font-size:0.65rem;">GitHub</a>` : ''}${p.contact.linkedin ? `<a href="${esc(p.contact.linkedin)}" target="_blank" style="color:var(--lamp-cyan); font-size:0.65rem;">LinkedIn</a>` : ''}${extraLinks.map(l => `<a href="${esc(l.url)}" target="_blank" style="color:var(--lamp-amber); font-size:0.65rem;">${esc(l.label || 'Link')}</a>`).join('')}</div></div>` : '';
+                const contactHtml = p.contact ? `<div class="content-card"><div class="card-title">${esc(p.name || 'Sparsh Khanna')} · ${esc(p.title || '')}</div><div class="card-desc">${md(p.summary || '', true)}</div><div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:8px;">${p.contact.email ? `<a href="mailto:${esc(p.contact.email)}" style="color:var(--lamp-cyan); font-size:0.65rem;">Email</a>` : ''}${p.contact.github ? `<a href="${esc(p.contact.github)}" target="_blank" style="color:var(--lamp-cyan); font-size:0.65rem;">GitHub</a>` : ''}${p.contact.linkedin ? `<a href="${esc(p.contact.linkedin)}" target="_blank" style="color:var(--lamp-cyan); font-size:0.65rem;">LinkedIn</a>` : ''}${extraLinks.map(l => `<a href="${esc(l.url)}" target="_blank" style="color:var(--lamp-amber); font-size:0.65rem;">${esc(l.label || 'Link')}</a>`).join('')}</div></div>` : '';
                 if (contactHtml || achHtml) nodeData[4].body = contactHtml + achHtml;
+            }
+
+            if (typeof selectNode === 'function' && typeof activeNode !== 'undefined') {
+                selectNode(activeNode);
             }
         };
     </script>

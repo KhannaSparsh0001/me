@@ -944,3 +944,58 @@ a {
     display: none;
   }
 }
+
+/* Compact Order-Book Blotter (click row to expand details) */
+.orders-grid.compact-orderbook {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 540px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+.order-card.compact-row {
+    padding: 10px 14px;
+    cursor: pointer;
+}
+.order-row-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.order-row-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+}
+.order-row-left .order-name {
+    margin: 0;
+    font-size: 13.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.order-row-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.order-row-details {
+    display: none;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.14);
+}
+.order-card.compact-row.is-expanded .order-row-details {
+    display: block;
+}
+.order-expand-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+}
