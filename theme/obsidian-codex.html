@@ -1232,11 +1232,11 @@
                 </div>
 
                 <!-- ── VIEW 2: INVENTORY (Dedicated Full Artifact Vault) ── -->
-                <div class="tab-view-container" id="view-INVENTORY">
+                <div class="tab-view-container" id="view-INVENTORY" data-section="projects">
                     <div class="beveled-box">
                         <div class="box-title-bar">
-                            <span>ARTIFACT VAULT // ALL CREATIONS &amp; PROJECTS</span>
-                            <span style="color: var(--bezel-gold);">TOTAL WEIGHT: 14.5 STONES</span>
+                            <span id="obsidian-vault-title">ARTIFACT VAULT // ALL CREATIONS &amp; PROJECTS</span>
+                            <span style="color: var(--bezel-gold);" id="obsidian-vault-count">12 ITEMS</span>
                         </div>
                         <div data-profile-container="projects" style="display: flex; flex-direction: column; gap: 10px; font-size: 0.62rem; line-height: 1.6; max-height: 60vh; overflow-y: auto; padding-right: 6px;">
                             
@@ -2048,6 +2048,13 @@
                 if (allCards.length) questList.innerHTML = allCards.join('');
             }
 
+            // Update Artifact Vault dynamic count
+            const vaultTitle = document.getElementById('obsidian-vault-title');
+            const vaultCount = document.getElementById('obsidian-vault-count');
+            const matchingProj = Array.isArray(p.projects) ? p.projects.filter(matches) : [];
+            if (vaultTitle && matchingProj.length) vaultTitle.textContent = `ARTIFACT VAULT // ALL CREATIONS & PROJECTS`;
+            if (vaultCount && matchingProj.length) vaultCount.textContent = `${matchingProj.length} ITEMS`;
+
             // Skills Arsenal Codex (keeps top 5 mastery bars + compact grouped Passive Perks codex)
             const arsenalBox = document.querySelector('.col-skills-arsenal .beveled-box');
             if (arsenalBox && (Array.isArray(p.skills) || Array.isArray(p.skillsList))) {
@@ -2068,11 +2075,12 @@
                     if (!codex) {
                         codex = document.createElement('div');
                         codex.id = 'obsidian-skill-codex';
-                        codex.style.cssText = 'margin-top:12px; padding-top:10px; border-top:1px dashed var(--bezel-gold); max-height:220px; overflow-y:auto; padding-right:4px; font-size:0.58rem; line-height:1.55;';
+                        codex.className = 'sparsh-scroll-box';
+                        codex.style.cssText = '--sparsh-scroll-max:230px; margin-top:12px; padding-top:10px; border-top:1px dashed var(--bezel-gold); font-family:system-ui,-apple-system,sans-serif; font-size:11.5px; line-height:1.5;';
                         arsenalBox.appendChild(codex);
                     }
-                    codex.innerHTML = `<div style="color:var(--gold-bright); font-weight:700; margin-bottom:6px;">PASSIVE PERKS CODEX (${totalSkills})</div>` +
-                        cats.map(c => `<div style="margin-bottom:6px;"><span style="color:var(--bezel-gold); font-weight:700;">${esc(c.category.toUpperCase())}:</span> <span style="color:#DDD;">${esc(c.items.join(' · '))}</span></div>`).join('');
+                    codex.innerHTML = `<div style="color:var(--gold-bright); font-weight:700; margin-bottom:6px; letter-spacing:0.4px;">PASSIVE PERKS CODEX (${totalSkills})</div>` +
+                        cats.map(c => `<div style="margin-bottom:6px;"><span style="color:var(--bezel-gold); font-weight:700;">${esc(c.category.toUpperCase())}:</span> <span style="color:#e5e7eb;">${esc(c.items.join(' · '))}</span></div>`).join('');
                 }
             }
         };
