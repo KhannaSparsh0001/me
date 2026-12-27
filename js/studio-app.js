@@ -1389,15 +1389,20 @@ function renderMediaRepeaterHtml({ kind, idx, slug, images, disabled }) {
                             ${list.map((img, iIdx) => {
         const targets = Array.isArray(img.targetThemes) && img.targetThemes.length ? img.targetThemes : ['all'];
         const isAll = targets.includes('all');
+        const pos = escapeHtml(img.objectPosition || '50% 50%');
         return `
                                     <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:8px; display:flex; flex-direction:column; gap:6px;">
-                                        <div style="position:relative; border-radius:6px; overflow:hidden; background:#0f172a; height:100px;">
-                                            <img src="${escapeHtml(img.src || '')}" alt="${escapeHtml(img.alt || '')}" style="width:100%; height:100%; object-fit:cover; display:block;" onerror="this.style.opacity='0.25'">
+                                        <div onpointerdown="${disabled ? '' : `startCropPan(event, this, '${kind}', ${idx}, ${iIdx})`}"
+                                             title="${disabled ? '' : 'Drag to adjust which part of the image appears in Win95 elongated banner'}"
+                                             style="position:relative; border:2px inset #808080; overflow:hidden; background:#000000; height:115px; ${disabled ? '' : 'cursor:grab; touch-action:none;'}">
+                                            <img class="crop-preview-img" src="${escapeHtml(img.src || '')}" alt="${escapeHtml(img.alt || '')}" style="width:100%; height:100%; object-fit:cover; object-position:${pos}; display:block; pointer-events:none; user-select:none;" onerror="this.style.opacity='0.25'">
+                                            <span class="crop-pos-badge" style="position:absolute; left:5px; bottom:5px; background:rgba(15,23,42,0.78); color:#f8fafc; font-size:9.5px; font-family:monospace; padding:2px 6px; border-radius:4px; pointer-events:none;">Win95 Crop: ${pos}</span>
                                             ${!disabled ? `
                                                 <div style="position:absolute; top:5px; right:5px; display:flex; gap:4px;">
-                                                    <button type="button" onclick="moveItemImage('${kind}', ${idx}, ${iIdx}, -1)" ${iIdx === 0 ? 'disabled' : ''} style="background:rgba(15,23,42,0.8); color:#fff; border:0; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:11px;">←</button>
-                                                    <button type="button" onclick="moveItemImage('${kind}', ${idx}, ${iIdx}, 1)" ${iIdx === list.length - 1 ? 'disabled' : ''} style="background:rgba(15,23,42,0.8); color:#fff; border:0; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:11px;">→</button>
-                                                    <button type="button" onclick="removeItemImage('${kind}', ${idx}, ${iIdx})" style="background:#dc2626; color:#fff; border:0; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:11px;">×</button>
+                                                    <button type="button" onpointerdown="event.stopPropagation()" onclick="resetCropPan('${kind}', ${idx}, ${iIdx})" title="Reset crop to center" style="background:rgba(15,23,42,0.8); color:#fff; border:0; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:10px;">Center</button>
+                                                    <button type="button" onpointerdown="event.stopPropagation()" onclick="moveItemImage('${kind}', ${idx}, ${iIdx}, -1)" ${iIdx === 0 ? 'disabled' : ''} style="background:rgba(15,23,42,0.8); color:#fff; border:0; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:11px;">←</button>
+                                                    <button type="button" onpointerdown="event.stopPropagation()" onclick="moveItemImage('${kind}', ${idx}, ${iIdx}, 1)" ${iIdx === list.length - 1 ? 'disabled' : ''} style="background:rgba(15,23,42,0.8); color:#fff; border:0; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:11px;">→</button>
+                                                    <button type="button" onpointerdown="event.stopPropagation()" onclick="removeItemImage('${kind}', ${idx}, ${iIdx})" style="background:#dc2626; color:#fff; border:0; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:11px;">×</button>
                                                 </div>
                                             ` : ''}
                                         </div>
@@ -1424,6 +1429,64 @@ function renderMediaRepeaterHtml({ kind, idx, slug, images, disabled }) {
                     ` : `<div style="font-size:12px; color:#94a3b8; font-style:italic;">No images attached yet. Drop files above or paste a URL (ignored harmlessly by themes that don't opt in).</div>`}
                 </div>
             `;
+}
+
+function getCropTargetImage(kind, itemIdx, imgIdx) {
+    if (kind === 'custom') return customSectionImagesDraft?.[imgIdx] || null;
+    return getMediaCollection(kind)?.[itemIdx]?.images?.[imgIdx] || null;
+}
+
+function parseObjectPos(val) {
+    const m = String(val || '').match(/(\d+(?:\.\d+)?)%\s+(\d+(?:\.\d+)?)%/);
+    if (m) return { x: Number(m[1]), y: Number(m[2]) };
+    return { x: 50, y: 50 };
+}
+
+function resetCropPan(kind, itemIdx, imgIdx) {
+    const img = getCropTargetImage(kind, itemIdx, imgIdx);
+    if (!img) return;
+    img.objectPosition = '50% 50%';
+    if (kind === 'custom') renderCustomSectionImagesDraft();
+    else rerenderMediaCollection(kind);
+    scheduleStudioDraftSave();
+}
+
+function startCropPan(event, boxEl, kind, itemIdx, imgIdx) {
+    if (event.button !== undefined && event.button !== 0 && event.pointerType === 'mouse') return;
+    const imgObj = getCropTargetImage(kind, itemIdx, imgIdx);
+    const imgEl = boxEl?.querySelector('.crop-preview-img');
+    const badgeEl = boxEl?.querySelector('.crop-pos-badge');
+    if (!imgObj || !imgEl) return;
+
+    event.preventDefault();
+    const startPos = parseObjectPos(imgObj.objectPosition);
+    const startClientX = event.clientX;
+    const startClientY = event.clientY;
+    const rect = boxEl.getBoundingClientRect();
+    boxEl.style.cursor = 'grabbing';
+
+    const onMove = (ev) => {
+        const dx = ev.clientX - startClientX;
+        const dy = ev.clientY - startClientY;
+        const nx = Math.max(0, Math.min(100, Math.round(startPos.x - (dx / Math.max(60, rect.width)) * 100)));
+        const ny = Math.max(0, Math.min(100, Math.round(startPos.y - (dy / Math.max(60, rect.height)) * 100)));
+        const posStr = `${nx}% ${ny}%`;
+        imgObj.objectPosition = posStr;
+        imgEl.style.objectPosition = posStr;
+        if (badgeEl) badgeEl.textContent = `Win95 Crop: ${posStr}`;
+    };
+
+    const onUp = () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+        boxEl.style.cursor = 'grab';
+        scheduleStudioDraftSave();
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
 }
 
 function handleItemMediaDrop(event, kind, idx) {
@@ -2576,14 +2639,19 @@ function renderCustomSectionImagesDraft() {
     box.innerHTML = customSectionImagesDraft.map((img, idx) => {
         const targets = Array.isArray(img.targetThemes) && img.targetThemes.length ? img.targetThemes : ['all'];
         const isAll = targets.includes('all');
+        const pos = escapeHtml(img.objectPosition || '50% 50%');
         return `
                     <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:8px;">
-                        <div style="position:relative; border-radius:6px; overflow:hidden; background:#0f172a; height:110px;">
-                            <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt || '')}" style="width:100%; height:100%; object-fit:cover; display:block;">
+                        <div onpointerdown="startCropPan(event, this, 'custom', 0, ${idx})"
+                             title="Drag to adjust which part of the image appears in Win95 elongated banner"
+                             style="position:relative; border:2px inset #808080; overflow:hidden; background:#000000; height:115px; cursor:grab; touch-action:none;">
+                            <img class="crop-preview-img" src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt || '')}" style="width:100%; height:100%; object-fit:cover; object-position:${pos}; display:block; pointer-events:none; user-select:none;">
+                            <span class="crop-pos-badge" style="position:absolute; left:6px; bottom:6px; background:rgba(15,23,42,0.78); color:#f8fafc; font-size:9.5px; font-family:monospace; padding:2px 6px; border-radius:4px; pointer-events:none;">Win95 Crop: ${pos}</span>
                             <div style="position:absolute; top:6px; right:6px; display:flex; gap:4px;">
-                                <button type="button" onclick="moveCustomSectionImage(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} style="background:rgba(15,23,42,0.8); color:#fff; border:0; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:11px;">←</button>
-                                <button type="button" onclick="moveCustomSectionImage(${idx}, 1)" ${idx === customSectionImagesDraft.length - 1 ? 'disabled' : ''} style="background:rgba(15,23,42,0.8); color:#fff; border:0; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:11px;">→</button>
-                                <button type="button" onclick="removeCustomSectionImage(${idx})" style="background:#dc2626; color:#fff; border:0; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:11px;">×</button>
+                                <button type="button" onpointerdown="event.stopPropagation()" onclick="resetCropPan('custom', 0, ${idx})" title="Reset crop to center" style="background:rgba(15,23,42,0.8); color:#fff; border:0; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:10px;">Center</button>
+                                <button type="button" onpointerdown="event.stopPropagation()" onclick="moveCustomSectionImage(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} style="background:rgba(15,23,42,0.8); color:#fff; border:0; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:11px;">←</button>
+                                <button type="button" onpointerdown="event.stopPropagation()" onclick="moveCustomSectionImage(${idx}, 1)" ${idx === customSectionImagesDraft.length - 1 ? 'disabled' : ''} style="background:rgba(15,23,42,0.8); color:#fff; border:0; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:11px;">→</button>
+                                <button type="button" onpointerdown="event.stopPropagation()" onclick="removeCustomSectionImage(${idx})" style="background:#dc2626; color:#fff; border:0; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:11px;">×</button>
                             </div>
                         </div>
                         <div style="font-size:10.5px; color:#64748b; word-break:break-all;"><code>${escapeHtml(img.src)}</code></div>
@@ -2673,6 +2741,7 @@ function editCustomSection(secId) {
         src: im.src || '',
         alt: im.alt || sec.title || '',
         caption: im.caption || '',
+        objectPosition: im.objectPosition || '50% 50%',
         targetThemes: Array.isArray(im.targetThemes) && im.targetThemes.length ? [...im.targetThemes] : ['all']
     })) : [];
     const lbl = document.getElementById('cs-save-label');
@@ -2714,6 +2783,7 @@ function saveCustomSection() {
             src: im.src,
             alt: im.alt || title,
             caption: im.caption || '',
+            objectPosition: im.objectPosition || '50% 50%',
             targetThemes: (Array.isArray(im.targetThemes) && im.targetThemes.length) ? [...im.targetThemes] : ['all']
         }))
     };

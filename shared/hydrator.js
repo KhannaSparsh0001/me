@@ -164,7 +164,7 @@
                 const safeCap = escapeHtml(cap).replace(/'/g, '&#39;');
                 return `<figure style="margin:0;width:100%;box-sizing:border-box;background:#c0c0c0;border:2px solid;border-color:#ffffff #808080 #808080 #ffffff;padding:4px;">
                     <div style="border:2px inset #808080;background:#000000;overflow:hidden;cursor:zoom-in;" title="${escapeHtml(cap || 'Click to open full image in Picture Viewer')}" onclick="event.stopPropagation(); window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.openImageLightbox('${safeSrc}', '${safeCap}')">
-                        <img src="${escapeHtml(src)}" alt="${escapeHtml(img.alt || cap)}" style="width:100%;height:115px;display:block;object-fit:cover;object-position:center;">
+                        <img src="${escapeHtml(src)}" alt="${escapeHtml(img.alt || cap)}" style="width:100%;height:115px;display:block;object-fit:cover;object-position:${escapeHtml(img.objectPosition || 'center')};">
                     </div>
                     <figcaption style="margin-top:3px;display:flex;justify-content:space-between;align-items:center;font-family:'MS Sans Serif',Tahoma,Arial,sans-serif;font-size:11px;color:#111111;padding:1px 3px;">
                         <span>${escapeHtml(cap || 'Attachment')}</span>
