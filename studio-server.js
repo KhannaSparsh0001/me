@@ -633,7 +633,7 @@ function saveUploadedImage({ scope, slug, filename, dataUrl }) {
     return { ok: true, src: relPath, bytes: buffer.length };
 }
 
-function injectThemeSection(themeId, rawSection, customTitle = '') {
+function injectThemeSection(themeId, rawSection, customTitle = '', scrollable = false) {
     const info = THEME_MAP[themeId];
     if (!info) throw new Error(`Unknown theme: ${themeId}`);
     const filePath = path.join(ROOT_DIR, info.file);
@@ -659,11 +659,12 @@ function injectThemeSection(themeId, rawSection, customTitle = '') {
     };
     const title = escapeHtml(customTitle || titleMap[section] || section.replace(/[-_]+/g, ' ').toUpperCase());
 
+    const scrollAttrs = scrollable ? ' data-scrollable="true" class="sparsh-scroll-box"' : '';
     let sectionMarkup = '';
     if (info.file === 'theme/false-theme.html') {
-        sectionMarkup = `\n        <!-- Section: ${title} -->\n        <div class="card" data-section="${section}" id="sec-${section}">\n            <h3 style="color:var(--accent); font-size:14px; margin-bottom:12px;">${title}</h3>\n            <div data-profile-container="${containerAttr}">\n                <div style="padding:10px; border:1px solid #374151; border-radius:6px; opacity:0.75;">\n                    <span style="font-size:11px; color:#9ca3af;">[Status: Ready for Dynamic Sync]</span>\n                </div>\n            </div>\n        </div>\n`;
+        sectionMarkup = `\n        <!-- Section: ${title} -->\n        <div class="card" data-section="${section}" id="sec-${section}">\n            <h3 style="color:var(--accent); font-size:14px; margin-bottom:12px;">${title}</h3>\n            <div data-profile-container="${containerAttr}"${scrollAttrs}>\n                <div style="padding:10px; border:1px solid #374151; border-radius:6px; opacity:0.75;">\n                    <span style="font-size:11px; color:#9ca3af;">[Status: Ready for Dynamic Sync]</span>\n                </div>\n            </div>\n        </div>\n`;
     } else {
-        sectionMarkup = `\n        <section class="theme-section-block" data-section="${section}" id="sec-${section}">\n            <h3 class="section-title">${title}</h3>\n            <div data-profile-container="${containerAttr}"></div>\n        </section>\n`;
+        sectionMarkup = `\n        <section class="theme-section-block" data-section="${section}" id="sec-${section}">\n            <h3 class="section-title">${title}</h3>\n            <div data-profile-container="${containerAttr}"${scrollAttrs}></div>\n        </section>\n`;
     }
 
     const STUDIO_MARKER = '<!-- STUDIO:SECTIONS -->';
@@ -1105,8 +1106,8 @@ const server = http.createServer((req, res) => {
         req.on('data', chunk => { body += chunk; });
         req.on('end', () => {
             try {
-                const { themeId, section, title } = JSON.parse(body);
-                const result = injectThemeSection(themeId, section, title || '');
+                const { themeId, section, title, scrollable } = JSON.parse(body);
+                const result = injectThemeSection(themeId, section, title || '', Boolean(scrollable));
                 res.writeHead(200, { 'Content-Type': 'application/json' });
                 res.end(JSON.stringify(result));
             } catch (err) {

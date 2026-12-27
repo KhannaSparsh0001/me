@@ -2423,6 +2423,9 @@ function renderThemeSectionReorder() {
                                     + Inject
                                 </button>
                             `}
+                            <button type="button" class="m3-btn m3-btn-outlined" style="padding:3px 8px; font-size:11px;" onclick="toggleSectionScroll('${safeTheme}', '${safeSec}')" title="Toggle internal container scroll for this section">
+                                ${(Array.isArray(config.nonScrollableSections) && config.nonScrollableSections.includes(sec)) ? 'Full Height' : ((['projects', 'experience', 'skills'].includes(sec) || (Array.isArray(config.scrollableSections) && config.scrollableSections.includes(sec)) || customSecs.some(cs => cs && cs.id === sec && cs.scrollable !== false)) ? '↕ Scroll' : 'Full Height')}
+                            </button>
                             <span style="font-size:11px; padding:2px 8px; border-radius:9999px; font-weight:600; background:${!isHidden ? '#f0fdf4' : '#fef2f2'}; color:${!isHidden ? '#15803d' : '#b91c1c'}; border:1px solid ${!isHidden ? '#bbf7d0' : '#fecaca'};">
                                 ${!isHidden ? 'Visible' : 'Hidden'}
                             </span>
@@ -2646,6 +2649,8 @@ function resetCustomSectionForm() {
     customSectionTargetThemesDraft = ['all'];
     const ids = ['cs-title', 'cs-id', 'cs-body', 'cs-image-url'];
     ids.forEach(i => { const el = document.getElementById(i); if (el) el.value = ''; });
+    const scrollChk = document.getElementById('cs-scrollable');
+    if (scrollChk) scrollChk.checked = true;
     const lbl = document.getElementById('cs-save-label');
     if (lbl) lbl.textContent = 'Save Custom Section';
     renderCustomSectionTargetThemes();
@@ -2661,6 +2666,8 @@ function editCustomSection(secId) {
     document.getElementById('cs-id').value = sec.id || '';
     document.getElementById('cs-body').value = sec.body || '';
     document.getElementById('cs-image-url').value = '';
+    const scrollChk = document.getElementById('cs-scrollable');
+    if (scrollChk) scrollChk.checked = sec.scrollable !== false;
     customSectionTargetThemesDraft = Array.isArray(sec.targetThemes) && sec.targetThemes.length ? [...sec.targetThemes] : ['all'];
     customSectionImagesDraft = Array.isArray(sec.images) ? sec.images.map(im => ({
         src: im.src || '',
@@ -2696,10 +2703,12 @@ function saveCustomSection() {
         customSectionImagesDraft.push({ src: pendingUrl, alt: title, caption: '', targetThemes: ['all'] });
     }
 
+    const scrollChk = document.getElementById('cs-scrollable');
     const entry = {
         id: rawId,
         title,
         body,
+        scrollable: scrollChk ? Boolean(scrollChk.checked) : true,
         targetThemes: (Array.isArray(customSectionTargetThemesDraft) && customSectionTargetThemesDraft.length) ? [...customSectionTargetThemesDraft] : ['all'],
         images: customSectionImagesDraft.map(im => ({
             src: im.src,
@@ -2752,7 +2761,7 @@ function renderCustomSectionsList() {
     box.innerHTML = list.map(sec => `
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:10px 14px;">
                     <div style="min-width:0;">
-                        <div style="font-weight:600; font-size:13.5px; color:#0f172a;">${escapeHtml(sec.title || sec.id)}</div>
+                        <div style="font-weight:600; font-size:13.5px; color:#0f172a;">${escapeHtml(sec.title || sec.id)}${sec.scrollable !== false ? ' <span class="m3-source-badge" style="margin-left:6px;">↕ Scrollable</span>' : ''}</div>
                         <div style="font-size:11px; color:#64748b;"><code>data-profile-container="custom:${escapeHtml(sec.id)}"</code>${(sec.images && sec.images.length) ? ` · ${sec.images.length} image` : ''}</div>
                     </div>
                     <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
@@ -2794,13 +2803,43 @@ function toggleSectionVisibility(themeId, sec) {
     renderThemeSectionReorder();
 }
 
+function toggleSectionScroll(themeId, sec) {
+    const config = state.themeConfigs?.[themeId];
+    if (!config) return;
+    if (!Array.isArray(config.scrollableSections)) config.scrollableSections = [];
+    if (!Array.isArray(config.nonScrollableSections)) config.nonScrollableSections = [];
+
+    const customSecs = (state.profile && Array.isArray(state.profile.customSections)) ? state.profile.customSections : [];
+    const defaultScroll = ['projects', 'experience', 'skills'].includes(sec)
+        || customSecs.some(cs => cs && cs.id === sec && cs.scrollable !== false);
+
+    const currentlyDisabled = config.nonScrollableSections.includes(sec);
+    const currentlyExplicit = config.scrollableSections.includes(sec);
+    const isScrollableNow = !currentlyDisabled && (defaultScroll || currentlyExplicit);
+
+    if (isScrollableNow) {
+        config.scrollableSections = config.scrollableSections.filter(s => s !== sec);
+        if (!config.nonScrollableSections.includes(sec)) config.nonScrollableSections.push(sec);
+        showSnackbar(`Full Height: section '${sec}' on ${themeId}.`);
+    } else {
+        config.nonScrollableSections = config.nonScrollableSections.filter(s => s !== sec);
+        if (!defaultScroll && !config.scrollableSections.includes(sec)) config.scrollableSections.push(sec);
+        showSnackbar(`Internal Scroll ON: section '${sec}' on ${themeId}.`);
+    }
+    scheduleStudioDraftSave();
+    renderThemeSectionReorder();
+}
+
 async function injectMissingSection(themeId, section, customTitle = '') {
     showSnackbar(`Injecting '${section}' container into ${themeId}...`);
+    const customSecs = (state.profile && Array.isArray(state.profile.customSections)) ? state.profile.customSections : [];
+    const matchCs = customSecs.find(cs => cs && cs.id === section);
+    const scrollable = matchCs ? matchCs.scrollable !== false : ['projects', 'experience', 'skills'].includes(section);
     try {
         const res = await fetch('/api/inject-theme-section', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ themeId, section, title: customTitle })
+            body: JSON.stringify({ themeId, section, title: customTitle, scrollable })
         });
         if (res.ok) {
             const data = await res.json();
