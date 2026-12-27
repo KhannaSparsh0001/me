@@ -897,6 +897,32 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- ── SNAPSHOTS & PROFILE RESET CARD ── -->
+                <div class="m3-card" id="card-snapshots-reset" style="margin-top:16px; border:1px solid #fecaca;">
+                    <div class="m3-card-header">
+                        <div>
+                            <h3 class="m3-card-title" style="color:#991b1b;">
+                                <span class="material-symbols-outlined">history</span>
+                                <span>Snapshots &amp; Clean Baseline Reset</span>
+                            </h3>
+                            <p class="m3-card-subtitle">Automatically saves timestamped backups in <code>data/snapshots/</code> before resetting or restoring.</p>
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="m3-btn m3-btn-outlined" onclick="loadSnapshotsList()">
+                                <span class="material-symbols-outlined">refresh</span>
+                                <span>Refresh</span>
+                            </button>
+                            <button type="button" class="m3-btn m3-btn-danger" onclick="confirmResetProfile()">
+                                <span class="material-symbols-outlined">delete_sweep</span>
+                                <span>Erase All Content &amp; Reset</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="snapshots-list" style="display:flex; flex-direction:column; gap:8px;">
+                        <span style="font-size:12px; color:#64748b;">Connect local Studio server to view or restore snapshots.</span>
+                    </div>
+                </div>
             </section>
 
             <!-- ── TAB 6: HOW THIS ARCHITECTURE WORKS ── -->

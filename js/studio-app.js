@@ -62,6 +62,7 @@
             initialSnapshot = JSON.parse(JSON.stringify(state));
             restoreStudioDraftIfPresent();
             initDraftAutosaveListeners();
+            if (isServerOnline) loadSnapshotsList();
         }
 
         const STUDIO_DRAFT_KEY = 'SPARSH_STUDIO_DRAFT_V1';
@@ -153,6 +154,86 @@
                 });
             }
             window.addEventListener('beforeunload', saveStudioDraftNow);
+        }
+
+        async function loadSnapshotsList() {
+            const box = document.getElementById('snapshots-list');
+            if (!box) return;
+            if (!isServerOnline) {
+                box.innerHTML = '<span style="font-size:12px; color:#64748b;">Local API offline — run <code>node studio-server.js</code> to manage snapshots.</span>';
+                return;
+            }
+            try {
+                const res = await fetch('/api/snapshots');
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const items = await res.json();
+                if (!Array.isArray(items) || !items.length) {
+                    box.innerHTML = '<span style="font-size:12px; color:#94a3b8; font-style:italic;">No snapshots yet. A backup is automatically saved here whenever you reset or restore.</span>';
+                    return;
+                }
+                box.innerHTML = items.map(it => {
+                    const dt = new Date(it.createdAt).toLocaleString();
+                    const kb = Math.max(1, Math.round((it.size || 0) / 1024));
+                    return `
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 12px;">
+                            <div>
+                                <div style="font-size:12.5px; font-weight:600; color:#0f172a;"><code>${escapeHtml(it.filename)}</code></div>
+                                <div style="font-size:11px; color:#64748b;">${escapeHtml(dt)} · ${kb} KB</div>
+                            </div>
+                            <button type="button" class="m3-btn m3-btn-outlined" style="padding:4px 10px; font-size:11.5px;" onclick="restoreSnapshot('${escapeHtml(it.filename)}')">Restore</button>
+                        </div>
+                    `;
+                }).join('');
+            } catch (err) {
+                box.innerHTML = `<span style="font-size:12px; color:#b91c1c;">Failed to load snapshots: ${escapeHtml(err.message)}</span>`;
+            }
+        }
+
+        function applyReplacedProfileState(nextState, msg) {
+            state = nextState;
+            initialSnapshot = JSON.parse(JSON.stringify(state));
+            clearStudioDraft();
+            ensureSkillsBucketsSeeded();
+            populateForm();
+            renderThemeSectionReorder();
+            renderSwitcherDeck();
+            loadSnapshotsList();
+            showSnackbar(msg);
+        }
+
+        async function confirmResetProfile() {
+            if (!isServerOnline) {
+                showSnackbar('Local API offline — run node studio-server.js first.');
+                return;
+            }
+            if (!confirm('Save a timestamped snapshot and erase all Projects, Experience, Skills, Summary, Education, Achievements, and Custom Sections?')) {
+                return;
+            }
+            try {
+                const res = await fetch('/api/reset-profile', { method: 'POST' });
+                const data = await res.json();
+                if (!res.ok || !data.state) throw new Error(data.error || `HTTP ${res.status}`);
+                applyReplacedProfileState(data.state, '✔ Profile reset to clean baseline (snapshot saved).');
+            } catch (err) {
+                showSnackbar(`✖ Reset failed: ${err.message}`);
+            }
+        }
+
+        async function restoreSnapshot(filename) {
+            if (!isServerOnline) return;
+            if (!confirm(`Restore "${filename}"? Current profile.json will be backed up first.`)) return;
+            try {
+                const res = await fetch('/api/restore-snapshot', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ filename })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.state) throw new Error(data.error || `HTTP ${res.status}`);
+                applyReplacedProfileState(data.state, `✔ Restored snapshot ${filename}.`);
+            } catch (err) {
+                showSnackbar(`✖ Restore failed: ${err.message}`);
+            }
         }
 
         async function syncDiscoveredThemes(showToast = false) {

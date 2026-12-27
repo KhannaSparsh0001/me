@@ -1356,6 +1356,124 @@ const server = http.createServer((req, res) => {
         return;
     }
 
+    const SNAPSHOTS_DIR = path.join(ROOT_DIR, 'data', 'snapshots');
+    function createProfileSnapshot() {
+        fs.mkdirSync(SNAPSHOTS_DIR, { recursive: true });
+        if (!fs.existsSync(PROFILE_PATH)) return null;
+        const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+        const filename = `profile-${stamp}.json`;
+        const dest = path.join(SNAPSHOTS_DIR, filename);
+        fs.copyFileSync(PROFILE_PATH, dest);
+        const st = fs.statSync(dest);
+        return { filename, createdAt: st.mtime, size: st.size };
+    }
+
+    // API: GET /api/snapshots (Lists saved profile snapshots in data/snapshots/)
+    if (pathname === '/api/snapshots' && req.method === 'GET') {
+        try {
+            if (!fs.existsSync(SNAPSHOTS_DIR)) {
+                res.writeHead(200, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify([]));
+                return;
+            }
+            const files = fs.readdirSync(SNAPSHOTS_DIR)
+                .filter(f => f.endsWith('.json'))
+                .map(f => {
+                    const st = fs.statSync(path.join(SNAPSHOTS_DIR, f));
+                    return { filename: f, createdAt: st.mtime, size: st.size };
+                })
+                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify(files));
+        } catch (err) {
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: err.message }));
+        }
+        return;
+    }
+
+    // API: POST /api/reset-profile (Saves snapshot, clears collections, and re-bakes resume.html)
+    if (pathname === '/api/reset-profile' && req.method === 'POST') {
+        try {
+            const current = fs.existsSync(PROFILE_PATH)
+                ? JSON.parse(fs.readFileSync(PROFILE_PATH, 'utf8'))
+                : {};
+            const snapshot = createProfileSnapshot();
+            const currProfile = current.profile || {};
+            const cleanBaseline = {
+                activeThemes: Array.isArray(current.activeThemes) ? current.activeThemes : [],
+                profile: {
+                    name: currProfile.name || 'Sparsh Khanna',
+                    title: currProfile.title || 'Software Developer',
+                    tagline: currProfile.tagline || '',
+                    location: currProfile.location || '',
+                    summary: '',
+                    avatar: currProfile.avatar || 'pfp.png',
+                    themeOverrides: {},
+                    contact: currProfile.contact || { email: '', github: '', linkedin: '', lor: '', extraLinks: [] },
+                    skills: [],
+                    skillsList: [],
+                    stashedSkills: [],
+                    projects: [],
+                    experience: [],
+                    education: [],
+                    achievements: [],
+                    customSections: []
+                },
+                themeConfigs: current.themeConfigs || {},
+                realmSwitcher: current.realmSwitcher || { enabled: true, items: [] }
+            };
+            fs.writeFileSync(PROFILE_PATH, JSON.stringify(cleanBaseline, null, 2) + '\n', 'utf8');
+            try {
+                bakeThemeHtmlFiles(cleanBaseline, cleanBaseline.activeThemes, cleanBaseline.themeConfigs);
+            } catch (bakeErr) {
+                console.warn('[SPARSH Studio] Reset bake warning:', bakeErr.message);
+            }
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: true, snapshot, state: cleanBaseline }));
+        } catch (err) {
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: err.message }));
+        }
+        return;
+    }
+
+    // API: POST /api/restore-snapshot (Safely snapshots current state and restores selected snapshot)
+    if (pathname === '/api/restore-snapshot' && req.method === 'POST') {
+        let body = '';
+        req.on('data', chunk => { body += chunk; });
+        req.on('end', () => {
+            try {
+                const { filename } = JSON.parse(body || '{}');
+                if (!filename || !/^[a-zA-Z0-9._-]+\.json$/.test(filename) || filename.includes('..')) {
+                    res.writeHead(400, { 'Content-Type': 'application/json' });
+                    res.end(JSON.stringify({ error: 'Invalid snapshot filename.' }));
+                    return;
+                }
+                const targetPath = path.join(SNAPSHOTS_DIR, filename);
+                if (!fs.existsSync(targetPath)) {
+                    res.writeHead(404, { 'Content-Type': 'application/json' });
+                    res.end(JSON.stringify({ error: 'Snapshot not found.' }));
+                    return;
+                }
+                createProfileSnapshot();
+                const restored = JSON.parse(fs.readFileSync(targetPath, 'utf8'));
+                fs.writeFileSync(PROFILE_PATH, JSON.stringify(restored, null, 2) + '\n', 'utf8');
+                try {
+                    bakeThemeHtmlFiles(restored, restored.activeThemes || [], restored.themeConfigs || {});
+                } catch (bakeErr) {
+                    console.warn('[SPARSH Studio] Restore bake warning:', bakeErr.message);
+                }
+                res.writeHead(200, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ ok: true, state: restored }));
+            } catch (err) {
+                res.writeHead(500, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ error: err.message }));
+            }
+        });
+        return;
+    }
+
     // API: POST /api/upload-image (Stores uploaded images under assets/uploads/<scope>/...)
     if (pathname === '/api/upload-image' && req.method === 'POST') {
         let body = '';
