@@ -867,7 +867,23 @@
                         </div>
                         <div class="m3-field-box">
                             <label class="m3-field-label">LinkedIn URL</label>
-                            <input type="url" class="m3-input" id="prof-linkedin">
+                            <input type="url" class="m3-input" id="prof-linkedin" placeholder="https://www.linkedin.com/in/...">
+                        </div>
+                        <div class="m3-field-box">
+                            <label class="m3-field-label">X (Twitter) Handle or URL</label>
+                            <input type="text" class="m3-input" id="prof-x" placeholder="@handle or https://x.com/...">
+                        </div>
+                        <div class="m3-field-box">
+                            <label class="m3-field-label">Discord Handle / User URL</label>
+                            <input type="text" class="m3-input" id="prof-discord" placeholder="username or https://discord.com/users/...">
+                        </div>
+                        <div class="m3-field-box">
+                            <label class="m3-field-label">Medium URL</label>
+                            <input type="url" class="m3-input" id="prof-medium" placeholder="https://medium.com/@...">
+                        </div>
+                        <div class="m3-field-box">
+                            <label class="m3-field-label">DSA / GFG / LeetCode URL</label>
+                            <input type="url" class="m3-input" id="prof-dsa" placeholder="https://www.geeksforgeeks.org/user/...">
                         </div>
                         <div class="m3-field-box full">
                             <label class="m3-field-label">Official Placement Letter of Recommendation (LOR) Drive
@@ -907,6 +923,26 @@
                             <label class="m3-field-label">Professional Summary</label>
                             <div id="prof-summary-editor-slot"></div>
                         </div>
+                    </div>
+                </div>
+
+                <!-- ── EDUCATION & ACADEMIC DEGREES CARD ── -->
+                <div class="m3-card" id="card-education-editor" style="margin-top:16px;">
+                    <div class="m3-card-header">
+                        <div>
+                            <h3 class="m3-card-title">
+                                <span class="material-symbols-outlined">school</span>
+                                <span>Education &amp; Academic Degrees</span>
+                            </h3>
+                            <p class="m3-card-subtitle">Manage degrees, institutions, dates, and GPA/scores synced across themes and resume.html.</p>
+                        </div>
+                        <button type="button" class="m3-btn m3-btn-tonal" onclick="addEducation()">
+                            <span class="material-symbols-outlined">add</span>
+                            <span>Add Education</span>
+                        </button>
+                    </div>
+                    <div id="education-container" style="display:flex; flex-direction:column; gap:12px;">
+                        <!-- Injected by renderEducation() -->
                     </div>
                 </div>
 

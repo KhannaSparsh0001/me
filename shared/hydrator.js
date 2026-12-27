@@ -241,6 +241,46 @@
             document.querySelectorAll('[data-profile="lor"]').forEach(el => {
                 if (el.tagName === 'A') el.href = p.contact.lor || '#';
             });
+            const normalizeSocial = (val, prefix) => {
+                const v = String(val || '').trim();
+                if (!v) return '';
+                if (/^https?:\/\//i.test(v)) return v;
+                return prefix + v.replace(/^@/, '');
+            };
+            const xUrl = normalizeSocial(p.contact.x || p.contact.twitter, 'https://x.com/');
+            if (xUrl) {
+                document.querySelectorAll('[data-profile="x"]').forEach(el => {
+                    if (el.tagName === 'A') {
+                        el.href = xUrl;
+                        if (el.dataset.showUrl === '1') el.textContent = xUrl.replace(/^https?:\/\//, '');
+                    } else el.textContent = p.contact.x || p.contact.twitter || '';
+                });
+            }
+            const discordUrl = normalizeSocial(p.contact.discord, 'https://discord.com/users/');
+            if (discordUrl) {
+                document.querySelectorAll('[data-profile="discord"]').forEach(el => {
+                    if (el.tagName === 'A') {
+                        el.href = discordUrl;
+                        if (el.dataset.showUrl === '1') el.textContent = discordUrl.replace(/^https?:\/\//, '');
+                    } else el.textContent = p.contact.discord || '';
+                });
+            }
+            if (p.contact.medium) {
+                document.querySelectorAll('[data-profile="medium"]').forEach(el => {
+                    if (el.tagName === 'A') {
+                        el.href = p.contact.medium;
+                        if (el.dataset.showUrl === '1') el.textContent = p.contact.medium.replace(/^https?:\/\//, '');
+                    }
+                });
+            }
+            if (p.contact.dsa) {
+                document.querySelectorAll('[data-profile="dsa"]').forEach(el => {
+                    if (el.tagName === 'A') {
+                        el.href = p.contact.dsa;
+                        if (el.dataset.showUrl === '1') el.textContent = p.contact.dsa.replace(/^https?:\/\//, '');
+                    }
+                });
+            }
 
             // Extra Links & Supporting Documents container (respects per-link targetThemes)
             const extraContainer = document.querySelector('[data-profile-container="extra-links"]');

@@ -562,6 +562,14 @@ function populateForm() {
         document.getElementById('prof-github').value = p.contact.github || '';
         document.getElementById('prof-linkedin').value = p.contact.linkedin || '';
         document.getElementById('prof-lor').value = p.contact.lor || '';
+        const xEl = document.getElementById('prof-x');
+        if (xEl) xEl.value = p.contact.x || p.contact.twitter || '';
+        const discEl = document.getElementById('prof-discord');
+        if (discEl) discEl.value = p.contact.discord || '';
+        const medEl = document.getElementById('prof-medium');
+        if (medEl) medEl.value = p.contact.medium || '';
+        const dsaEl = document.getElementById('prof-dsa');
+        if (dsaEl) dsaEl.value = p.contact.dsa || '';
     }
 
     const active = state.activeThemes || [];
@@ -576,6 +584,7 @@ function populateForm() {
     renderProjects();
     renderTwoBucketSkills();
     renderExperience();
+    renderEducation();
     renderExtraContactLinks();
 }
 
@@ -2085,18 +2094,108 @@ function renderExtraContactLinks() {
     }
 
     container.innerHTML = list.map((item, idx) => `
-                <div style="display:flex; gap:10px; align-items:center; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 12px;">
-                    <div style="flex:1; max-width:280px;">
-                        <input type="text" class="m3-input" style="font-size:12.5px; padding:6px 10px;" value="${escapeHtml(item.label)}" placeholder="Label (e.g. Official LOR, LeetCode)" onchange="updateExtraContactLink(${idx}, 'label', this.value)">
+                <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 12px;">
+                    <div style="flex:1 1 220px; min-width:180px;">
+                        <input type="text" class="m3-input" style="width:100%; box-sizing:border-box; font-size:12.5px; padding:6px 10px;" value="${escapeHtml(item.label)}" placeholder="Label (e.g. Official LOR, LeetCode)" onchange="updateExtraContactLink(${idx}, 'label', this.value)">
                     </div>
-                    <div style="flex:2;">
-                        <input type="url" class="m3-input" style="font-size:12.5px; padding:6px 10px;" value="${escapeHtml(item.url)}" placeholder="https://..." onchange="updateExtraContactLink(${idx}, 'url', this.value)">
+                    <div style="flex:2 1 360px; min-width:240px;">
+                        <input type="url" class="m3-input" style="width:100%; box-sizing:border-box; font-size:12.5px; padding:6px 10px;" value="${escapeHtml(item.url)}" placeholder="https://..." onchange="updateExtraContactLink(${idx}, 'url', this.value)">
                     </div>
-                    <button type="button" class="m3-btn m3-btn-danger" style="padding:6px; min-width:auto;" onclick="removeExtraContactLink(${idx})" title="Remove link">
+                    <button type="button" class="m3-btn m3-btn-danger" style="padding:6px; min-width:auto; flex-shrink:0;" onclick="removeExtraContactLink(${idx})" title="Remove link">
                         <span class="material-symbols-outlined" style="font-size:16px;">delete</span>
                     </button>
                 </div>
             `).join('');
+}
+
+/* ── EDUCATION & ACADEMIC DEGREES CRUD ── */
+function renderEducation() {
+    const container = document.getElementById('education-container');
+    if (!container) return;
+    const list = state.profile.education || [];
+    if (!list.length) {
+        container.innerHTML = `
+            <div style="text-align:center; padding:24px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:12px;">
+                <p style="color:#64748b; font-size:13px; margin-bottom:10px;">No education entries added yet.</p>
+                <button type="button" class="m3-btn m3-btn-tonal" onclick="addEducation()">
+                    <span class="material-symbols-outlined">add</span> Add Education Entry
+                </button>
+            </div>
+        `;
+        return;
+    }
+    container.innerHTML = list.map((ed, idx) => `
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                <span style="font-weight:700; font-size:14px; color:#0f172a;">#${idx + 1} · ${escapeHtml(ed.degree || 'New Degree')}</span>
+                <div style="display:flex; gap:6px;">
+                    <button type="button" class="m3-btn m3-btn-outlined" style="padding:4px 8px; font-size:12px;" onclick="moveEducation(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Move up">
+                        <span class="material-symbols-outlined" style="font-size:16px;">arrow_upward</span>
+                    </button>
+                    <button type="button" class="m3-btn m3-btn-outlined" style="padding:4px 8px; font-size:12px;" onclick="moveEducation(${idx}, 1)" ${idx === list.length - 1 ? 'disabled' : ''} title="Move down">
+                        <span class="material-symbols-outlined" style="font-size:16px;">arrow_downward</span>
+                    </button>
+                    <button type="button" class="m3-btn m3-btn-danger" style="padding:4px 10px; font-size:12px;" onclick="removeEducation(${idx})">Delete</button>
+                </div>
+            </div>
+            <div class="m3-form-grid">
+                <div class="m3-field-box">
+                    <label class="m3-field-label">Degree / Program</label>
+                    <input type="text" class="m3-input" value="${escapeHtml(ed.degree || '')}" placeholder="e.g. B.Tech Electronics & Computer Engineering" onchange="updateEducationField(${idx}, 'degree', this.value)">
+                </div>
+                <div class="m3-field-box">
+                    <label class="m3-field-label">Institution</label>
+                    <input type="text" class="m3-input" value="${escapeHtml(ed.institution || '')}" placeholder="e.g. Guru Nanak Dev University, Amritsar" onchange="updateEducationField(${idx}, 'institution', this.value)">
+                </div>
+                <div class="m3-field-box">
+                    <label class="m3-field-label">Period</label>
+                    <input type="text" class="m3-input" value="${escapeHtml(ed.period || '')}" placeholder="e.g. 2022 – 2026" onchange="updateEducationField(${idx}, 'period', this.value)">
+                </div>
+                <div class="m3-field-box">
+                    <label class="m3-field-label">Score / CGPA / Highlights</label>
+                    <input type="text" class="m3-input" value="${escapeHtml(ed.score || '')}" placeholder="e.g. CGPA: 8.6 / 10" onchange="updateEducationField(${idx}, 'score', this.value)">
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function addEducation() {
+    if (!Array.isArray(state.profile.education)) state.profile.education = [];
+    state.profile.education.push({
+        id: 'edu_' + Date.now(),
+        institution: '',
+        degree: '',
+        period: '',
+        score: '',
+        targetThemes: ['all']
+    });
+    renderEducation();
+    scheduleStudioDraftSave();
+}
+
+function updateEducationField(idx, field, val) {
+    if (!state.profile.education?.[idx]) return;
+    state.profile.education[idx][field] = val;
+    scheduleStudioDraftSave();
+}
+
+function moveEducation(idx, delta) {
+    const list = state.profile.education;
+    if (!Array.isArray(list)) return;
+    const target = idx + delta;
+    if (target < 0 || target >= list.length) return;
+    const [moved] = list.splice(idx, 1);
+    list.splice(target, 0, moved);
+    renderEducation();
+    scheduleStudioDraftSave();
+}
+
+function removeEducation(idx) {
+    if (!Array.isArray(state.profile.education)) return;
+    state.profile.education.splice(idx, 1);
+    renderEducation();
+    scheduleStudioDraftSave();
 }
 
 function addExtraContactLink() {
@@ -3271,7 +3370,12 @@ function generateDiffSummary() {
     if (p.summary !== bp.summary) identityChanges.push(chipMod('Summary refined'));
     if ((p.avatar || 'pfp.png') !== (bp.avatar || 'pfp.png')) identityChanges.push(chipMod(`Avatar: "${p.avatar || 'pfp.png'}"`));
     if (p.contact?.email !== bp.contact?.email) identityChanges.push(chipMod(`Email: "${p.contact?.email || ''}"`));
+    if ((p.contact?.x || '') !== (bp.contact?.x || '')) identityChanges.push(chipMod(`X: "${p.contact?.x || ''}"`));
+    if ((p.contact?.discord || '') !== (bp.contact?.discord || '')) identityChanges.push(chipMod(`Discord: "${p.contact?.discord || ''}"`));
+    if ((p.contact?.medium || '') !== (bp.contact?.medium || '')) identityChanges.push(chipMod(`Medium: "${p.contact?.medium || ''}"`));
+    if ((p.contact?.dsa || '') !== (bp.contact?.dsa || '')) identityChanges.push(chipMod(`DSA: "${p.contact?.dsa || ''}"`));
     if (p.contact?.lor !== bp.contact?.lor) identityChanges.push(chipMod('Placement LOR Link modified'));
+    if (JSON.stringify(p.education || []) !== JSON.stringify(bp.education || [])) identityChanges.push(chipMod('Education entries updated'));
 
     if (identityChanges.length) {
         diffSections.push(`
@@ -3651,6 +3755,14 @@ function collectFormData() {
     state.profile.contact.github = document.getElementById('prof-github').value;
     state.profile.contact.linkedin = document.getElementById('prof-linkedin').value;
     state.profile.contact.lor = document.getElementById('prof-lor').value;
+    const xEl = document.getElementById('prof-x');
+    if (xEl) state.profile.contact.x = xEl.value.trim();
+    const discEl = document.getElementById('prof-discord');
+    if (discEl) state.profile.contact.discord = discEl.value.trim();
+    const medEl = document.getElementById('prof-medium');
+    if (medEl) state.profile.contact.medium = medEl.value.trim();
+    const dsaEl = document.getElementById('prof-dsa');
+    if (dsaEl) state.profile.contact.dsa = dsaEl.value.trim();
 
     // Synchronize LOR with extraLinks
     if (state.profile.contact.extraLinks) {
