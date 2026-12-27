@@ -940,9 +940,16 @@
                 }).join('');
 
                 return `
-                <div class="m3-project-card ${isLocked ? 'is-locked' : ''}" id="project-card-${idx}" style="${compactReorderState.projects ? 'padding:12px 16px; margin-bottom:10px;' : ''}">
+                <div class="m3-project-card ${isLocked ? 'is-locked' : ''}" id="project-card-${idx}" data-collection-kind="projects" data-collection-idx="${idx}" style="${compactReorderState.projects ? 'padding:12px 16px; margin-bottom:10px;' : ''}">
                     <div class="project-card-header" style="${compactReorderState.projects ? 'margin-bottom:0; border-bottom:0; padding-bottom:0;' : ''}">
                         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                            <span class="realm-drag-handle"
+                                  tabindex="0"
+                                  role="button"
+                                  aria-label="Reorder ${escapeHtml(proj.title || 'Project')}. Press Up or Down arrow to move."
+                                  onpointerdown="handleRealmPointerDown(event, this)"
+                                  onkeydown="handleCollectionHandleKeydown(event, 'projects', ${idx})"
+                                  title="Drag to reorder or use Up/Down arrows">⠿</span>
                             <span style="font-weight:700; color:#64748b; font-size:12px;">#${idx + 1}</span>
                             <span style="font-weight:700; font-size:16px; color:var(--md-sys-color-on-surface);">
                                 ${escapeHtml(proj.title || 'New Project')}
@@ -1448,9 +1455,16 @@
                 const bulletsText = (exp.bullets || []).join('\n');
 
                 return `
-                <div class="m3-experience-card" id="experience-card-${idx}" style="${compactReorderState.experience ? 'padding:12px 16px; margin-bottom:10px;' : ''}">
+                <div class="m3-experience-card" id="experience-card-${idx}" data-collection-kind="experience" data-collection-idx="${idx}" style="${compactReorderState.experience ? 'padding:12px 16px; margin-bottom:10px;' : ''}">
                     <div class="experience-card-header" style="${compactReorderState.experience ? 'margin-bottom:0; border-bottom:0; padding-bottom:0;' : ''}">
                         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                            <span class="realm-drag-handle"
+                                  tabindex="0"
+                                  role="button"
+                                  aria-label="Reorder ${escapeHtml(exp.role || 'Role')}. Press Up or Down arrow to move."
+                                  onpointerdown="handleRealmPointerDown(event, this)"
+                                  onkeydown="handleCollectionHandleKeydown(event, 'experience', ${idx})"
+                                  title="Drag to reorder or use Up/Down arrows">⠿</span>
                             <span style="font-weight:700; color:#64748b; font-size:12px;">#${idx + 1}</span>
                             <span style="font-weight:700; font-size:16px; color:var(--md-sys-color-on-surface);">
                                 ${escapeHtml(exp.role || 'New Role')} · <span style="color:#0b57d0;">${escapeHtml(exp.org || 'Company')}</span>
@@ -2615,16 +2629,24 @@
             if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
             if (realmDragState) return;
 
-            const row = handleEl.closest('.realm-row');
+            const row = handleEl.closest('.realm-row, [data-collection-idx]');
             const isSectionRow = row && row.dataset.sectionIdx !== undefined;
+            const isCollectionRow = row && row.dataset.collectionKind !== undefined;
+            const collectionKind = isCollectionRow ? row.dataset.collectionKind : null;
             const container = isSectionRow
                 ? document.getElementById('theme-sections-container')
-                : document.getElementById('switcher-items-container');
+                : isCollectionRow
+                    ? document.getElementById(collectionKind === 'experience' ? 'experience-container' : 'projects-container')
+                    : document.getElementById('switcher-items-container');
             if (!row || !container) return;
 
             e.preventDefault();
 
-            const fromIdx = Number(isSectionRow ? row.dataset.sectionIdx : row.dataset.realmIdx);
+            const fromIdx = Number(
+                isSectionRow ? row.dataset.sectionIdx
+                    : isCollectionRow ? row.dataset.collectionIdx
+                        : row.dataset.realmIdx
+            );
             const sectionThemeId = isSectionRow ? row.dataset.themeId : null;
             const rect = row.getBoundingClientRect();
             const startY = e.clientY;
@@ -2679,7 +2701,7 @@
 
                 const dragCenterY = stateObj.rect.top + dy + stateObj.rect.height / 2;
                 const siblings = Array.from(container.children).filter(
-                    el => el !== row && el !== placeholder && el.classList.contains('realm-row')
+                    el => el !== row && el !== placeholder && (el.classList.contains('realm-row') || el.dataset.collectionIdx !== undefined)
                 );
 
                 let targetIdx = siblings.length;
@@ -2737,6 +2759,26 @@
                     realmDragState = null;
 
                     const toIdx = stateObj.currentIdx;
+                    if (isCollectionRow && collectionKind) {
+                        const list = getMediaCollection(collectionKind);
+                        let movedEntry = null;
+                        if (Array.isArray(list) && toIdx !== stateObj.fromIdx && list[stateObj.fromIdx]) {
+                            movedEntry = list.splice(stateObj.fromIdx, 1)[0];
+                            list.splice(toIdx, 0, movedEntry);
+                        }
+                        rerenderMediaCollection(collectionKind);
+                        if (movedEntry) {
+                            scheduleStudioDraftSave();
+                            const updatedContainer = document.getElementById(collectionKind === 'experience' ? 'experience-container' : 'projects-container');
+                            const settledCard = updatedContainer?.querySelectorAll('[data-collection-idx]')[toIdx];
+                            if (settledCard) {
+                                settledCard.classList.add('is-settled');
+                                setTimeout(() => settledCard.classList.remove('is-settled'), 560);
+                            }
+                            showSnackbar(`Moved ${collectionKind === 'experience' ? 'role' : 'project'} to position #${toIdx + 1}.`);
+                        }
+                        return;
+                    }
                     if (isSectionRow && sectionThemeId) {
                         const order = state.themeConfigs?.[sectionThemeId]?.sectionOrder;
                         let movedSec = null;
@@ -2805,6 +2847,21 @@
                 e.preventDefault();
                 moveThemeSection(themeId, idx, 1);
                 const handles = document.getElementById('theme-sections-container')?.querySelectorAll('.realm-drag-handle');
+                if (handles && handles.length) handles[Math.min(handles.length - 1, idx + 1)]?.focus();
+            }
+        }
+
+        function handleCollectionHandleKeydown(e, kind, idx) {
+            if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                moveCollectionItem(kind, idx, -1);
+                const containerId = kind === 'experience' ? 'experience-container' : 'projects-container';
+                document.getElementById(containerId)?.querySelectorAll('.realm-drag-handle')[Math.max(0, idx - 1)]?.focus();
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                moveCollectionItem(kind, idx, 1);
+                const containerId = kind === 'experience' ? 'experience-container' : 'projects-container';
+                const handles = document.getElementById(containerId)?.querySelectorAll('.realm-drag-handle');
                 if (handles && handles.length) handles[Math.min(handles.length - 1, idx + 1)]?.focus();
             }
         }
