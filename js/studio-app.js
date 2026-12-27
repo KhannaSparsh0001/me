@@ -508,7 +508,7 @@
             if (selectEl) {
                 const prev = selectEl.value;
                 selectEl.innerHTML = groups.length
-                    ? groups.map((g, idx) => `<option value="${idx}">${escapeHtml(g.category || 'Category ' + (idx + 1))}</option>`).join('')
+                    ? groups.map((g, idx) => `<option value="${idx}">${escapeHtml((g.category || '').trim() || `Category #${idx + 1} (Untitled)`)}</option>`).join('')
                     : '<option value="0">Core Stack</option>';
                 if (prev !== '' && Number(prev) < groups.length) selectEl.value = prev;
             }
@@ -519,15 +519,21 @@
                 return;
             }
 
-            box.innerHTML = groups.map((group, cIdx) => `
-                <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px;"
+            box.innerHTML = groups.map((group, cIdx) => {
+                const isMissingName = !(group.category || '').trim();
+                return `
+                <div style="background:#f8fafc; border:1px solid ${isMissingName ? '#fca5a5' : '#cbd5e1'}; border-radius:10px; padding:10px 12px;"
                      ondragover="event.preventDefault(); this.style.borderColor='#0b57d0'; this.style.background='#eff6ff';"
-                     ondragleave="this.style.borderColor='#cbd5e1'; this.style.background='#f8fafc';"
+                     ondragleave="this.style.borderColor='${isMissingName ? '#fca5a5' : '#cbd5e1'}'; this.style.background='#f8fafc';"
                      ondrop="handleSkillCategoryDrop(event, ${cIdx})">
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-                        <input type="text" class="m3-input" style="max-width:260px; padding:4px 8px; font-size:12.5px; font-weight:700;"
-                               value="${escapeHtml(group.category || '')}" placeholder="Category Header (e.g. AI & ML)"
-                               onchange="renameSkillCategory(${cIdx}, this.value)">
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex:1; min-width:220px;">
+                            <input type="text" id="skill-cat-input-${cIdx}" class="m3-input"
+                                   style="max-width:260px; padding:4px 8px; font-size:12.5px; font-weight:700; ${isMissingName ? 'border-color:#ef4444; background:#fef2f2;' : ''}"
+                                   value="${escapeHtml(group.category || '')}" placeholder="Category Header (e.g. AI & ML)"
+                                   onchange="renameSkillCategory(${cIdx}, this.value)">
+                            ${isMissingName ? '<span style="font-size:11px; color:#b91c1c; font-weight:600;">⚠ Header name required</span>' : ''}
+                        </div>
                         <div style="display:flex; align-items:center; gap:6px;">
                             <button type="button" class="m3-btn m3-btn-outlined" style="padding:2px 7px; font-size:11px;" onclick="moveSkillCategory(${cIdx}, -1)" ${cIdx === 0 ? 'disabled' : ''} title="Move category up">↑</button>
                             <button type="button" class="m3-btn m3-btn-outlined" style="padding:2px 7px; font-size:11px;" onclick="moveSkillCategory(${cIdx}, 1)" ${cIdx === groups.length - 1 ? 'disabled' : ''} title="Move category down">↓</button>
@@ -546,21 +552,29 @@
                         `).join('') : '<span style="font-size:11.5px; color:#94a3b8; font-style:italic;">Empty — drag a skill pill here or add one using this header.</span>'}
                     </div>
                 </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
         function addSkillCategory() {
             if (!Array.isArray(state.profile.skills)) state.profile.skills = [];
-            state.profile.skills.push({ category: 'New Category', items: [] });
+            state.profile.skills.push({ category: '', items: [] });
             renderTwoBucketSkills();
             scheduleStudioDraftSave();
+            const newIdx = state.profile.skills.length - 1;
+            const inp = document.getElementById(`skill-cat-input-${newIdx}`);
+            if (inp) inp.focus();
         }
 
         function renameSkillCategory(cIdx, name) {
             if (!state.profile.skills?.[cIdx]) return;
-            state.profile.skills[cIdx].category = String(name || '').trim() || 'Core Stack';
+            const trimmed = String(name || '').trim();
+            state.profile.skills[cIdx].category = trimmed;
             renderSkillCategories();
             scheduleStudioDraftSave();
+            if (!trimmed) {
+                showSnackbar('⚠ Skill category header cannot be empty.');
+            }
         }
 
         function moveSkillCategory(cIdx, delta) {
@@ -2032,6 +2046,14 @@
         /* ── IMPLEMENTATION REVIEW MODAL & DIFF PREVIEW ── */
         async function openImplementModal() {
             collectFormData();
+
+            const untitledIdx = (state.profile.skills || []).findIndex(g => g && !(g.category || '').trim());
+            if (untitledIdx !== -1) {
+                showSnackbar('⚠ Please enter a header name for every Skill Category before implementing.');
+                const inp = document.getElementById(`skill-cat-input-${untitledIdx}`);
+                if (inp) inp.focus();
+                return;
+            }
 
             // 1. Render diff summary
             const diffHtml = generateDiffSummary();
