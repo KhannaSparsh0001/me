@@ -569,7 +569,7 @@
     <!-- Bottom Telemetry Footer -->
     <footer class="hud-footer">
         <div>NODES: <span id="telemetry-nodes" style="color:var(--neon-cyan)">24</span> | SYNAPSES: <span id="telemetry-edges" style="color:var(--neon-green)">48</span></div>
-        <div class="hud-footer-hint">DRAG TO REPOSITION · CLICK TO INSPECT · / SEARCH · ESC CLOSE</div>
+        <div class="hud-footer-hint">DRAG TO PIN NODE · CLICK TO INSPECT · / SEARCH · ESC CLOSE</div>
         <div>STATION: 31.63° N, 74.87° E</div>
     </footer>
 
@@ -697,10 +697,21 @@
             return set;
         }
 
+        function clampNodeToBounds(n) {
+            const topBound = width <= 768 ? 135 : 92;
+            const bottomBound = width <= 768 ? 58 : 66;
+            n.x = Math.max(n.r + 28, Math.min(width - n.r - 28, n.x));
+            n.y = Math.max(n.r + topBound, Math.min(height - n.r - bottomBound, n.y));
+        }
+
         function resetGraphLayout() {
             const cx = width * 0.5;
             const cy = height * 0.5;
-            const minDim = Math.min(width, height);
+            const topBound = width <= 768 ? 135 : 92;
+            const bottomBound = width <= 768 ? 58 : 66;
+            const availW = Math.max(240, width - 96);
+            const availH = Math.max(220, height - topBound - bottomBound - 40);
+
             const core = rawNodes.find(n => n.cat === 'core');
             if (core) {
                 core.x = cx;
@@ -709,18 +720,19 @@
                 core.vy = 0;
             }
             const ringGroups = [
-                { cats: ['career'], radius: minDim * 0.21, offset: -Math.PI / 2 },
-                { cats: ['ai', 'systems'], radius: minDim * 0.27, offset: 0.35 },
-                { cats: ['projects'], radius: minDim * 0.37, offset: -0.25 }
+                { cats: ['career'], rx: availW * 0.21, ry: availH * 0.22, offset: -Math.PI / 2 },
+                { cats: ['ai', 'systems'], rx: availW * 0.34, ry: availH * 0.34, offset: 0.25 },
+                { cats: ['projects'], rx: availW * 0.45, ry: availH * 0.45, offset: -0.35 }
             ];
             ringGroups.forEach(group => {
                 const list = rawNodes.filter(n => group.cats.includes(n.cat));
                 list.forEach((n, idx) => {
                     const angle = (idx / Math.max(1, list.length)) * Math.PI * 2 + group.offset;
-                    n.x = cx + Math.cos(angle) * group.radius;
-                    n.y = cy + Math.sin(angle) * group.radius;
+                    n.x = cx + Math.cos(angle) * group.rx;
+                    n.y = cy + Math.sin(angle) * group.ry;
                     n.vx = 0;
                     n.vy = 0;
+                    clampNodeToBounds(n);
                 });
             });
         }
@@ -938,83 +950,16 @@
             selectedNode = null;
         }
 
-        // ── Force-Directed Physics Loop (no runaway mouse repulsion) ──
+        // ── Calm Pinned Layout + Traveling Signal Packets (zero gravity snap-back) ──
         function updatePhysics() {
-            const cx = width * 0.5;
-            const cy = height * 0.5;
-            const topBound = width <= 768 ? 135 : 92;
-            const bottomBound = width <= 768 ? 58 : 66;
-            const minSep = width <= 768 ? 72 : 98;
             const nodeById = new Map(rawNodes.map(n => [n.id, n]));
             const focusNode = hoveredNode || selectedNode;
 
             rawNodes.forEach(n => {
-                if (typeof n.vx !== 'number') n.vx = 0;
-                if (typeof n.vy !== 'number') n.vy = 0;
+                clampNodeToBounds(n);
             });
 
-            // 1. Pairwise node repulsion to prevent overlapping nodes/labels
-            for (let i = 0; i < rawNodes.length; i++) {
-                const a = rawNodes[i];
-                for (let j = i + 1; j < rawNodes.length; j++) {
-                    const b = rawNodes[j];
-                    let dx = b.x - a.x;
-                    let dy = b.y - a.y;
-                    let dist = Math.sqrt(dx * dx + dy * dy);
-                    if (dist < 0.01) { dx = 1; dy = 0; dist = 1; }
-                    const targetDist = Math.max(minSep, a.r + b.r + 48);
-                    if (dist < targetDist) {
-                        const push = ((targetDist - dist) / targetDist) * 0.38;
-                        const fx = (dx / dist) * push;
-                        const fy = (dy / dist) * push;
-                        if (a !== draggedNode && a !== hoveredNode) { a.vx -= fx; a.vy -= fy; }
-                        if (b !== draggedNode && b !== hoveredNode) { b.vx += fx; b.vy += fy; }
-                    }
-                }
-            }
-
-            // 2. Gentle edge springs to keep related nodes grouped
-            rawEdges.forEach(e => {
-                const a = nodeById.get(e.from);
-                const b = nodeById.get(e.to);
-                if (!a || !b) return;
-                const dx = b.x - a.x;
-                const dy = b.y - a.y;
-                const dist = Math.sqrt(dx * dx + dy * dy) || 1;
-                const restLen = width <= 768 ? 115 : 155;
-                const pull = (dist - restLen) * 0.0022;
-                const fx = (dx / dist) * pull;
-                const fy = (dy / dist) * pull;
-                if (a !== draggedNode && a !== hoveredNode) { a.vx += fx; a.vy += fy; }
-                if (b !== draggedNode && b !== hoveredNode) { b.vx -= fx; b.vy -= fy; }
-            });
-
-            // 3. Soft center pull, organic drift (paused on hover/drag), damping & bounds
-            const time = performance.now() * 0.001;
-            rawNodes.forEach((n, idx) => {
-                if (n === draggedNode || n === hoveredNode) {
-                    n.vx *= 0.2;
-                    n.vy *= 0.2;
-                    return;
-                }
-                const gravity = n.cat === 'core' ? 0.015 : 0.0018;
-                n.vx += (cx - n.x) * gravity;
-                n.vy += (cy - n.y) * gravity;
-
-                // Very subtle breathing motion so graph feels alive without fleeing the cursor
-                n.vx += Math.sin(time + idx) * 0.015;
-                n.vy += Math.cos(time + idx * 0.8) * 0.015;
-
-                n.vx *= 0.84;
-                n.vy *= 0.84;
-                n.x += n.vx;
-                n.y += n.vy;
-
-                n.x = Math.max(n.r + 24, Math.min(width - n.r - 24, n.x));
-                n.y = Math.max(n.r + topBound, Math.min(height - n.r - bottomBound, n.y));
-            });
-
-            // 4. Signal packet travel (boost speed on focused neighborhood edges)
+            // Signal packet travel (boost speed on focused neighborhood edges)
             signals.forEach(s => {
                 const edge = rawEdges[s.edgeIndex];
                 const boosted = focusNode && edge && (edge.from === focusNode.id || edge.to === focusNode.id);
@@ -1343,6 +1288,7 @@
 
             rawNodes = nextNodes;
             rawEdges = nextEdges;
+            resetGraphLayout();
             signals = [];
             for (let i = 0; i < Math.min(32, Math.max(12, rawEdges.length)); i++) {
                 signals.push({
