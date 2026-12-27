@@ -638,7 +638,7 @@
                      ondragover="event.preventDefault(); this.style.borderColor='#0b57d0'; this.style.background='#eff6ff';"
                      ondragleave="this.style.borderColor='${isMissingName ? '#fca5a5' : '#cbd5e1'}'; this.style.background='#f8fafc';"
                      ondrop="handleSkillCategoryDrop(event, ${cIdx})">
-                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:${compactReorderState.skills ? '0' : '8px'};">
                         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex:1; min-width:220px;">
                             <span class="realm-drag-handle"
                                   tabindex="0"
@@ -652,6 +652,7 @@
                                    style="max-width:260px; padding:4px 8px; font-size:12.5px; font-weight:700; ${isMissingName ? 'border-color:#ef4444; background:#fef2f2;' : ''}"
                                    value="${escapeHtml(group.category || '')}" placeholder="Category Header (e.g. AI & ML)"
                                    onchange="renameSkillCategory(${cIdx}, this.value)">
+                            ${compactReorderState.skills ? `<span class="m3-source-badge">${(group.items || []).length} skill${(group.items || []).length === 1 ? '' : 's'}</span>` : ''}
                             ${isMissingName ? '<span style="font-size:11px; color:#b91c1c; font-weight:600;">⚠ Header name required</span>' : ''}
                         </div>
                         <div style="display:flex; align-items:center; gap:6px;">
@@ -664,6 +665,7 @@
                             <button type="button" class="m3-btn m3-btn-danger" style="padding:4px 10px; font-size:11.5px;" onclick="deleteSkillCategory(${cIdx})" title="Delete category (moves items to Stash)">Delete</button>
                         </div>
                     </div>
+                    ${compactReorderState.skills ? '' : `
                     <div style="display:flex; flex-wrap:wrap; gap:6px;">
                         ${(group.items && group.items.length) ? group.items.map(skill => `
                             <div class="skill-pill-active" draggable="true"
@@ -675,6 +677,7 @@
                             </div>
                         `).join('') : '<span style="font-size:11.5px; color:#94a3b8; font-style:italic;">Empty — drag a skill pill here or add one using this header.</span>'}
                     </div>
+                    `}
                 </div>
                 `;
             }).join('');
@@ -1306,7 +1309,7 @@
             showSnackbar(`Deleted project: ${removed ? removed.title : ''}`);
         }
 
-        const compactReorderState = { projects: false, experience: false };
+        const compactReorderState = { projects: false, experience: false, skills: false };
 
         function toggleCompactReorder(kind) {
             compactReorderState[kind] = !compactReorderState[kind];
@@ -1335,6 +1338,7 @@
 
         function rerenderMediaCollection(kind) {
             if (kind === 'experience') renderExperience();
+            else if (kind === 'skills') renderSkillCategories();
             else renderProjects();
         }
 

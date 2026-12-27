@@ -225,9 +225,15 @@
                                 <span style="color:#0b57d0;">▤</span>
                                 <span style="font-weight:700;">Skill Category Headers (Grouped Display)</span>
                             </div>
-                            <button type="button" class="m3-btn m3-btn-outlined" style="padding:4px 12px; font-size:12px;" onclick="addSkillCategory()">
-                                <span class="material-symbols-outlined" style="font-size:16px;">add</span> Add Category Header
-                            </button>
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <button type="button" id="btn-skills-compact" class="m3-btn m3-btn-outlined" style="padding:4px 12px; font-size:12px;" onclick="toggleCompactReorder('skills')" title="Collapse category cards for fast reordering">
+                                    <span class="material-symbols-outlined" style="font-size:16px;">reorder</span>
+                                    <span>Reorder View</span>
+                                </button>
+                                <button type="button" class="m3-btn m3-btn-outlined" style="padding:4px 12px; font-size:12px;" onclick="addSkillCategory()">
+                                    <span class="material-symbols-outlined" style="font-size:16px;">add</span> Add Category Header
+                                </button>
+                            </div>
                         </div>
                         <p class="skills-bucket-desc">Group active skills under headers (e.g. AI &amp; ML, Systems, Frontend) so resumes render compact rows instead of one long list. Drag pills between categories to organize.</p>
                         <div id="skill-categories-box" style="display:flex; flex-direction:column; gap:10px;">
