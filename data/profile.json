@@ -13,10 +13,7 @@
     "resume",
     "secret",
     "jyotish",
-    "false_test",
-    "interstellar_flight_deck",
-    "interstellar_transit_hud",
-    "shokkenki"
+    "false_test"
   ],
   "profile": {
     "name": "Sparsh Khanna",
@@ -39,7 +36,11 @@
             "all"
           ]
         }
-      ]
+      ],
+      "x": "",
+      "discord": "",
+      "medium": "",
+      "dsa": ""
     },
     "skills": [
       {
@@ -464,7 +465,8 @@
             "caption": "Official Recognition",
             "targetThemes": [
               "all"
-            ]
+            ],
+            "objectPosition": "44% 41%"
           }
         ],
         "links": [
