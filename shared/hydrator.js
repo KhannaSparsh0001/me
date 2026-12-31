@@ -631,12 +631,20 @@
             }).join('')}</div>`;
         }
 
-        const imgStyle = 'height:96px;width:auto;max-width:210px;object-fit:contain;border-radius:8px;border:1px solid rgba(148,163,184,0.45);padding:4px;cursor:zoom-in;background:rgba(4,8,16,0.65);';
+        const skin = getThemeImageSkin(theme);
+        const isEditorial = theme === 'newspaper' || theme === 'resume';
         return `<div class="sparsh-item-gallery" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;">${galleryItems.map((img, idx) => {
             const cap = img.caption;
-            return `<figure style="margin:0;display:inline-flex;flex-direction:column;gap:3px;max-width:220px;">
-                <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt)}" title="${escapeHtml(cap || 'Click to zoom')}" onclick="event.stopPropagation(); window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.openGalleryImage('${galleryId}', ${idx})" style="${imgStyle}">
-                ${cap ? `<figcaption style="font-size:10.5px;opacity:0.78;line-height:1.25;">${escapeHtml(cap)}</figcaption>` : ''}
+            const badgeText = `${skin.inlineBadge} ${idx + 1}`;
+            return `<figure onclick="event.stopPropagation(); window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.openGalleryImage('${galleryId}', ${idx})" title="${escapeHtml(cap || 'Click to open full image')}" style="margin:0;display:inline-flex;flex-direction:column;max-width:228px;cursor:zoom-in;border:${skin.inlineBorder};background:${skin.inlineBg};border-radius:${skin.radius};font-family:${skin.fontFamily};overflow:hidden;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 7px;font-size:10px;font-weight:600;background:${skin.headerBg};color:${skin.headerColor};border-bottom:${skin.inlineBorder};letter-spacing:0.03em;">
+                    <span>${escapeHtml(badgeText)}</span>
+                    <span style="opacity:0.85;">[↗]</span>
+                </div>
+                <div style="padding:5px;background:${skin.matBg};display:flex;align-items:center;justify-content:center;">
+                    <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt)}" style="height:92px;width:auto;max-width:210px;object-fit:contain;display:block;">
+                </div>
+                ${cap ? `<figcaption style="padding:3px 7px;font-size:10.5px;line-height:1.25;color:${skin.text};border-top:${skin.inlineBorder};${isEditorial ? 'font-style:italic;' : ''}">${escapeHtml(cap)}</figcaption>` : ''}
             </figure>`;
         }).join('')}</div>`;
     }
