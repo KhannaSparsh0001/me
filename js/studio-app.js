@@ -1393,8 +1393,8 @@ function renderMediaRepeaterHtml({ kind, idx, slug, images, disabled }) {
         return `
                                     <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:8px; display:flex; flex-direction:column; gap:6px;">
                                         <div onpointerdown="${disabled ? '' : `startCropPan(event, this, '${kind}', ${idx}, ${iIdx})`}"
-                                             title="${disabled ? '' : 'Drag to adjust which part of the image appears in Win95 elongated banner'}"
-                                             style="position:relative; border:2px inset #808080; overflow:hidden; background:#000000; height:115px; ${disabled ? '' : 'cursor:grab; touch-action:none;'}">
+                                             title="${disabled ? '' : 'Drag to adjust which part of the image appears in the 155px banner crop'}"
+                                             style="position:relative; border:2px inset #808080; overflow:hidden; background:#000000; height:155px; ${disabled ? '' : 'cursor:grab; touch-action:none;'}">
                                             <img class="crop-preview-img" src="${escapeHtml(img.src || '')}" alt="${escapeHtml(img.alt || '')}" style="width:100%; height:100%; object-fit:cover; object-position:${pos}; display:block; pointer-events:none; user-select:none;" onerror="this.style.opacity='0.25'">
                                             <span class="crop-pos-badge" style="position:absolute; left:5px; bottom:5px; background:rgba(15,23,42,0.78); color:#f8fafc; font-size:9.5px; font-family:monospace; padding:2px 6px; border-radius:4px; pointer-events:none;">Win95 Crop: ${pos}</span>
                                             ${!disabled ? `
@@ -1406,7 +1406,7 @@ function renderMediaRepeaterHtml({ kind, idx, slug, images, disabled }) {
                                                 </div>
                                             ` : ''}
                                         </div>
-                                        <div style="font-size:10px; color:#64748b; line-height:1.3;">Drag preview to adjust the 115px Win95 banner slice; all themes open the full image in their theme-native Picture Viewer.</div>
+                                        <div style="font-size:10px; color:#64748b; line-height:1.3;">Drag preview to adjust the 155px banner crop used across themes; clicking opens the full image in the theme-native Picture Viewer.</div>
                                         <input type="text" class="m3-input" style="width:100%; box-sizing:border-box; padding:4px 7px; font-size:11px;" value="${escapeHtml(img.src || '')}" placeholder="Image path or URL" ${disabled ? 'disabled' : ''} onchange="updateItemImageField('${kind}', ${idx}, ${iIdx}, 'src', this.value)">
                                         <input type="text" class="m3-input" style="width:100%; box-sizing:border-box; padding:4px 7px; font-size:11px;" value="${escapeHtml(img.caption || '')}" placeholder="Caption (optional)" ${disabled ? 'disabled' : ''} oninput="updateItemImageField('${kind}', ${idx}, ${iIdx}, 'caption', this.value)">
                                         <div style="border-top:1px solid #e2e8f0; padding-top:5px;">
@@ -2644,8 +2644,8 @@ function renderCustomSectionImagesDraft() {
         return `
                     <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:8px;">
                         <div onpointerdown="startCropPan(event, this, 'custom', 0, ${idx})"
-                             title="Drag to adjust which part of the image appears in Win95 elongated banner"
-                             style="position:relative; border:2px inset #808080; overflow:hidden; background:#000000; height:115px; cursor:grab; touch-action:none;">
+                             title="Drag to adjust which part of the image appears in the 155px banner crop"
+                             style="position:relative; border:2px inset #808080; overflow:hidden; background:#000000; height:155px; cursor:grab; touch-action:none;">
                             <img class="crop-preview-img" src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt || '')}" style="width:100%; height:100%; object-fit:cover; object-position:${pos}; display:block; pointer-events:none; user-select:none;">
                             <span class="crop-pos-badge" style="position:absolute; left:6px; bottom:6px; background:rgba(15,23,42,0.78); color:#f8fafc; font-size:9.5px; font-family:monospace; padding:2px 6px; border-radius:4px; pointer-events:none;">Win95 Crop: ${pos}</span>
                             <div style="position:absolute; top:6px; right:6px; display:flex; gap:4px;">
@@ -2655,7 +2655,7 @@ function renderCustomSectionImagesDraft() {
                                 <button type="button" onpointerdown="event.stopPropagation()" onclick="removeCustomSectionImage(${idx})" style="background:#dc2626; color:#fff; border:0; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:11px;">×</button>
                             </div>
                         </div>
-                        <div style="font-size:10px; color:#64748b; line-height:1.3;">Drag preview to adjust the 115px Win95 banner slice; all themes open the full image in their theme-native Picture Viewer.</div>
+                        <div style="font-size:10px; color:#64748b; line-height:1.3;">Drag preview to adjust the 155px banner crop used across themes; clicking opens the full image in the theme-native Picture Viewer.</div>
                         <div style="font-size:10.5px; color:#64748b; word-break:break-all;"><code>${escapeHtml(img.src)}</code></div>
                         <input type="text" class="m3-input" style="width:100%; box-sizing:border-box; padding:5px 8px; font-size:11.5px;" placeholder="Caption (optional)" value="${escapeHtml(img.caption || '')}" oninput="updateCustomSectionImageField(${idx}, 'caption', this.value)">
                         <div style="border-top:1px solid #e2e8f0; padding-top:6px;">

@@ -621,7 +621,7 @@
                 const cap = img.caption;
                 return `<figure style="margin:0;width:100%;box-sizing:border-box;background:#c0c0c0;border:2px solid;border-color:#ffffff #808080 #808080 #ffffff;padding:4px;">
                     <div style="border:2px inset #808080;background:#000000;overflow:hidden;cursor:zoom-in;" title="${escapeHtml(cap || 'Click to open full image in Picture Viewer')}" onclick="event.stopPropagation(); window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.openGalleryImage('${galleryId}', ${idx})">
-                        <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt)}" style="width:100%;height:115px;display:block;object-fit:cover;object-position:${escapeHtml(img.objectPosition || 'center')};">
+                        <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt)}" style="width:100%;height:155px;display:block;object-fit:cover;object-position:${escapeHtml(img.objectPosition || 'center')};">
                     </div>
                     <figcaption style="margin-top:3px;display:flex;justify-content:space-between;align-items:center;font-family:'MS Sans Serif',Tahoma,Arial,sans-serif;font-size:11px;color:#111111;padding:1px 3px;">
                         <span>${escapeHtml(cap || 'Attachment')}</span>
@@ -633,18 +633,18 @@
 
         const skin = getThemeImageSkin(theme);
         const isEditorial = theme === 'newspaper' || theme === 'resume';
-        return `<div class="sparsh-item-gallery" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;">${galleryItems.map((img, idx) => {
+        return `<div class="sparsh-item-gallery" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;width:100%;">${galleryItems.map((img, idx) => {
             const cap = img.caption;
             const badgeText = `${skin.inlineBadge} ${idx + 1}`;
-            return `<figure onclick="event.stopPropagation(); window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.openGalleryImage('${galleryId}', ${idx})" title="${escapeHtml(cap || 'Click to open full image')}" style="margin:0;display:inline-flex;flex-direction:column;max-width:228px;cursor:zoom-in;border:${skin.inlineBorder};background:${skin.inlineBg};border-radius:${skin.radius};font-family:${skin.fontFamily};overflow:hidden;">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 7px;font-size:10px;font-weight:600;background:${skin.headerBg};color:${skin.headerColor};border-bottom:${skin.inlineBorder};letter-spacing:0.03em;">
+            return `<figure onclick="event.stopPropagation(); window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.openGalleryImage('${galleryId}', ${idx})" title="${escapeHtml(cap || 'Click to open full image')}" style="margin:0;width:100%;box-sizing:border-box;display:flex;flex-direction:column;cursor:zoom-in;border:${skin.inlineBorder};background:${skin.inlineBg};border-radius:${skin.radius};font-family:${skin.fontFamily};overflow:hidden;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 8px;font-size:10px;font-weight:600;background:${skin.headerBg};color:${skin.headerColor};border-bottom:${skin.inlineBorder};letter-spacing:0.03em;">
                     <span>${escapeHtml(badgeText)}</span>
-                    <span style="opacity:0.85;">[↗]</span>
+                    <span style="opacity:0.9;">[Open Full Image ↗]</span>
                 </div>
-                <div style="padding:5px;background:${skin.matBg};display:flex;align-items:center;justify-content:center;">
-                    <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt)}" style="height:92px;width:auto;max-width:210px;object-fit:contain;display:block;">
+                <div style="background:${skin.matBg};overflow:hidden;">
+                    <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt)}" style="width:100%;height:155px;object-fit:cover;object-position:${escapeHtml(img.objectPosition || 'center')};display:block;">
                 </div>
-                ${cap ? `<figcaption style="padding:3px 7px;font-size:10.5px;line-height:1.25;color:${skin.text};border-top:${skin.inlineBorder};${isEditorial ? 'font-style:italic;' : ''}">${escapeHtml(cap)}</figcaption>` : ''}
+                ${cap ? `<figcaption style="padding:4px 8px;font-size:11px;line-height:1.3;color:${skin.text};border-top:${skin.inlineBorder};${isEditorial ? 'font-style:italic;' : ''}">${escapeHtml(cap)}</figcaption>` : ''}
             </figure>`;
         }).join('')}</div>`;
     }
