@@ -1406,6 +1406,7 @@ function renderMediaRepeaterHtml({ kind, idx, slug, images, disabled }) {
                                                 </div>
                                             ` : ''}
                                         </div>
+                                        <div style="font-size:10px; color:#64748b; line-height:1.3;">Drag preview to adjust the 115px Win95 banner slice; all themes open the full image in their theme-native Picture Viewer.</div>
                                         <input type="text" class="m3-input" style="width:100%; box-sizing:border-box; padding:4px 7px; font-size:11px;" value="${escapeHtml(img.src || '')}" placeholder="Image path or URL" ${disabled ? 'disabled' : ''} onchange="updateItemImageField('${kind}', ${idx}, ${iIdx}, 'src', this.value)">
                                         <input type="text" class="m3-input" style="width:100%; box-sizing:border-box; padding:4px 7px; font-size:11px;" value="${escapeHtml(img.caption || '')}" placeholder="Caption (optional)" ${disabled ? 'disabled' : ''} oninput="updateItemImageField('${kind}', ${idx}, ${iIdx}, 'caption', this.value)">
                                         <div style="border-top:1px solid #e2e8f0; padding-top:5px;">
@@ -2654,6 +2655,7 @@ function renderCustomSectionImagesDraft() {
                                 <button type="button" onpointerdown="event.stopPropagation()" onclick="removeCustomSectionImage(${idx})" style="background:#dc2626; color:#fff; border:0; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:11px;">×</button>
                             </div>
                         </div>
+                        <div style="font-size:10px; color:#64748b; line-height:1.3;">Drag preview to adjust the 115px Win95 banner slice; all themes open the full image in their theme-native Picture Viewer.</div>
                         <div style="font-size:10.5px; color:#64748b; word-break:break-all;"><code>${escapeHtml(img.src)}</code></div>
                         <input type="text" class="m3-input" style="width:100%; box-sizing:border-box; padding:5px 8px; font-size:11.5px;" placeholder="Caption (optional)" value="${escapeHtml(img.caption || '')}" oninput="updateCustomSectionImageField(${idx}, 'caption', this.value)">
                         <div style="border-top:1px solid #e2e8f0; padding-top:6px;">
