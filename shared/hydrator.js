@@ -4,7 +4,7 @@
  * Respects activeThemes allowlist configured in SPARSH Studio.
  */
 
-(function() {
+(function () {
     function escapeHtml(str) {
         return String(str || '').replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
@@ -87,7 +87,275 @@
         return out;
     }
 
-    function openImageLightbox(src, caption) {
+    const THEME_IMAGE_SKINS = {
+        terminal: {
+            id: 'terminal',
+            titlePrefix: 'IMAGE_VIEWER //',
+            inlineBadge: '[IMG]',
+            fontFamily: "'JetBrains Mono', 'Fira Code', Consolas, monospace",
+            backdrop: 'rgba(2, 8, 4, 0.90)',
+            surface: '#07110a',
+            headerBg: '#0b1f12',
+            headerColor: '#4ade80',
+            border: '1px solid #22c55e',
+            accent: '#4ade80',
+            text: '#dcfce7',
+            muted: '#86efac',
+            matBg: '#020603',
+            radius: '2px',
+            closeLabel: '[ESC] CLOSE',
+            inlineBorder: '1px solid rgba(34, 197, 94, 0.55)',
+            inlineBg: 'rgba(4, 14, 8, 0.85)'
+        },
+        codex: {
+            id: 'codex',
+            titlePrefix: 'CODEX ASSET //',
+            inlineBadge: 'ASSET',
+            fontFamily: "'JetBrains Mono', 'Fira Code', Consolas, monospace",
+            backdrop: 'rgba(9, 9, 11, 0.90)',
+            surface: '#111116',
+            headerBg: '#1b1b24',
+            headerColor: '#c4b5fd',
+            border: '1px solid rgba(167, 139, 250, 0.45)',
+            accent: '#a78bfa',
+            text: '#f4f4f5',
+            muted: '#a1a1aa',
+            matBg: '#09090d',
+            radius: '6px',
+            closeLabel: '✕',
+            inlineBorder: '1px solid rgba(167, 139, 250, 0.4)',
+            inlineBg: 'rgba(17, 17, 22, 0.85)'
+        },
+        fintech: {
+            id: 'fintech',
+            titlePrefix: 'EXHIBIT //',
+            inlineBadge: 'EXHIBIT',
+            fontFamily: "'Inter', system-ui, -apple-system, sans-serif",
+            backdrop: 'rgba(6, 10, 18, 0.88)',
+            surface: '#0f172a',
+            headerBg: '#1e293b',
+            headerColor: '#34d399',
+            border: '1px solid #334155',
+            accent: '#10b981',
+            text: '#f1f5f9',
+            muted: '#94a3b8',
+            matBg: '#020617',
+            radius: '4px',
+            closeLabel: 'CLOSE ✕',
+            inlineBorder: '1px solid rgba(51, 65, 85, 0.9)',
+            inlineBg: 'rgba(15, 23, 42, 0.82)'
+        },
+        space: {
+            id: 'space',
+            titlePrefix: 'VISUAL TELEMETRY //',
+            inlineBadge: 'FEED',
+            fontFamily: "'Space Grotesk', 'JetBrains Mono', system-ui, sans-serif",
+            backdrop: 'rgba(3, 7, 18, 0.90)',
+            surface: '#081022',
+            headerBg: '#0c1a36',
+            headerColor: '#38bdf8',
+            border: '1px solid rgba(56, 189, 248, 0.5)',
+            accent: '#38bdf8',
+            text: '#e0f2fe',
+            muted: '#7dd3fc',
+            matBg: '#020612',
+            radius: '4px',
+            closeLabel: 'ABORT ✕',
+            inlineBorder: '1px solid rgba(56, 189, 248, 0.42)',
+            inlineBg: 'rgba(6, 14, 30, 0.80)'
+        },
+        neural: {
+            id: 'neural',
+            titlePrefix: 'SYNAPSE CAPTURE //',
+            inlineBadge: 'NODE',
+            fontFamily: "'Inter', 'Space Grotesk', system-ui, sans-serif",
+            backdrop: 'rgba(5, 8, 20, 0.88)',
+            surface: '#0d1326',
+            headerBg: '#161f3d',
+            headerColor: '#818cf8',
+            border: '1px solid rgba(129, 140, 248, 0.45)',
+            accent: '#818cf8',
+            text: '#e0e7ff',
+            muted: '#a5b4fc',
+            matBg: '#040712',
+            radius: '10px',
+            closeLabel: '✕',
+            inlineBorder: '1px solid rgba(129, 140, 248, 0.4)',
+            inlineBg: 'rgba(13, 19, 38, 0.78)'
+        },
+        newspaper: {
+            id: 'newspaper',
+            titlePrefix: 'PLATE //',
+            inlineBadge: 'FIG.',
+            fontFamily: "'Georgia', 'Times New Roman', serif",
+            backdrop: 'rgba(24, 20, 16, 0.86)',
+            surface: '#f5efe2',
+            headerBg: '#e8dec8',
+            headerColor: '#1c1917',
+            border: '2px double #44403c',
+            accent: '#78350f',
+            text: '#1c1917',
+            muted: '#57534e',
+            matBg: '#ebe3d3',
+            radius: '0px',
+            closeLabel: '[ CLOSE PLATE ]',
+            inlineBorder: '1px solid #78716c',
+            inlineBg: '#f5efe2'
+        },
+        resume: {
+            id: 'resume',
+            titlePrefix: 'DOCUMENT PLATE //',
+            inlineBadge: 'FIG.',
+            fontFamily: "'Georgia', 'Times New Roman', serif",
+            backdrop: 'rgba(15, 23, 42, 0.82)',
+            surface: '#ffffff',
+            headerBg: '#f1f5f9',
+            headerColor: '#0f172a',
+            border: '1px solid #cbd5e1',
+            accent: '#1d4ed8',
+            text: '#0f172a',
+            muted: '#475569',
+            matBg: '#f8fafc',
+            radius: '4px',
+            closeLabel: 'Close ✕',
+            inlineBorder: '1px solid #cbd5e1',
+            inlineBg: '#ffffff'
+        },
+        arcade: {
+            id: 'arcade',
+            titlePrefix: 'SCREENSHOT //',
+            inlineBadge: 'CART',
+            fontFamily: "'Press Start 2P', 'Courier New', monospace",
+            backdrop: 'rgba(8, 4, 18, 0.92)',
+            surface: '#140b29',
+            headerBg: '#2b1252',
+            headerColor: '#facc15',
+            border: '3px solid #facc15',
+            accent: '#f472b6',
+            text: '#fef08a',
+            muted: '#e879f9',
+            matBg: '#090414',
+            radius: '0px',
+            closeLabel: '[X]',
+            inlineBorder: '2px solid #facc15',
+            inlineBg: 'rgba(20, 11, 41, 0.88)'
+        },
+        hn: {
+            id: 'hn',
+            titlePrefix: '[image]',
+            inlineBadge: '[img]',
+            fontFamily: "Verdana, Geneva, sans-serif",
+            backdrop: 'rgba(20, 20, 18, 0.84)',
+            surface: '#f6f6ef',
+            headerBg: '#ff6600',
+            headerColor: '#000000',
+            border: '1px solid #ff6600',
+            accent: '#ff6600',
+            text: '#111111',
+            muted: '#555555',
+            matBg: '#ffffff',
+            radius: '0px',
+            closeLabel: '[x]',
+            inlineBorder: '1px solid #d4d4c8',
+            inlineBg: '#f6f6ef'
+        },
+        studio: {
+            id: 'studio',
+            titlePrefix: 'Inspector //',
+            inlineBadge: 'PREVIEW',
+            fontFamily: "'Inter', system-ui, sans-serif",
+            backdrop: 'rgba(15, 23, 42, 0.82)',
+            surface: '#18181b',
+            headerBg: '#27272a',
+            headerColor: '#fafafa',
+            border: '1px solid rgba(255, 255, 255, 0.16)',
+            accent: '#60a5fa',
+            text: '#f4f4f5',
+            muted: '#a1a1aa',
+            matBg: '#09090b',
+            radius: '10px',
+            closeLabel: '✕',
+            inlineBorder: '1px solid rgba(255, 255, 255, 0.2)',
+            inlineBg: 'rgba(24, 24, 27, 0.78)'
+        },
+        jyotish: {
+            id: 'jyotish',
+            titlePrefix: 'FOLIO //',
+            inlineBadge: 'FOLIO',
+            fontFamily: "'Georgia', serif",
+            backdrop: 'rgba(18, 10, 6, 0.90)',
+            surface: '#1f1209',
+            headerBg: '#361e0d',
+            headerColor: '#fbbf24',
+            border: '2px double #d97706',
+            accent: '#f59e0b',
+            text: '#fef3c7',
+            muted: '#fcd34d',
+            matBg: '#120a04',
+            radius: '4px',
+            closeLabel: '✕',
+            inlineBorder: '1px solid rgba(217, 119, 6, 0.65)',
+            inlineBg: 'rgba(31, 18, 9, 0.85)'
+        },
+        secret: {
+            id: 'secret',
+            titlePrefix: 'CLASSIFIED //',
+            inlineBadge: 'EYES ONLY',
+            fontFamily: "'JetBrains Mono', monospace",
+            backdrop: 'rgba(4, 4, 8, 0.92)',
+            surface: '#0b0b12',
+            headerBg: '#1c0f16',
+            headerColor: '#f87171',
+            border: '1px solid #ef4444',
+            accent: '#ef4444',
+            text: '#fee2e2',
+            muted: '#fca5a5',
+            matBg: '#050508',
+            radius: '2px',
+            closeLabel: '[REDACT]',
+            inlineBorder: '1px solid rgba(239, 68, 68, 0.5)',
+            inlineBg: 'rgba(11, 11, 18, 0.88)'
+        },
+        false_test: {
+            id: 'false_test',
+            titlePrefix: 'PREVIEW //',
+            inlineBadge: 'IMG',
+            fontFamily: "system-ui, sans-serif",
+            backdrop: 'rgba(4, 7, 14, 0.88)',
+            surface: '#0f172a',
+            headerBg: '#1e293b',
+            headerColor: '#e2e8f0',
+            border: '1px solid rgba(148, 163, 184, 0.35)',
+            accent: '#60a5fa',
+            text: '#f1f5f9',
+            muted: '#94a3b8',
+            matBg: '#020617',
+            radius: '8px',
+            closeLabel: '✕',
+            inlineBorder: '1px solid rgba(148, 163, 184, 0.45)',
+            inlineBg: 'rgba(4, 8, 16, 0.65)'
+        }
+    };
+
+    function getThemeImageSkin(theme) {
+        const key = String(theme || detectTheme() || '').toLowerCase();
+        return THEME_IMAGE_SKINS[key] || THEME_IMAGE_SKINS.false_test;
+    }
+
+    const _imageGalleries = new Map();
+    let _imageGallerySeq = 0;
+
+    function openGalleryImage(galleryId, index) {
+        const items = _imageGalleries.get(galleryId);
+        if (!Array.isArray(items) || !items.length) return;
+        const idx = Math.max(0, Math.min(items.length - 1, Number(index) || 0));
+        const target = items[idx];
+        if (target && target.src) {
+            openImageLightbox(target.src, target.caption || '', items, idx);
+        }
+    }
+
+    function openImageLightbox(src, caption, galleryItems, startIndex) {
         if (!src || typeof document === 'undefined') return;
         if (detectTheme() === 'win95') {
             let win = document.getElementById('sparsh-win95-viewer');
@@ -97,14 +365,14 @@
                 win.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.48);display:none;align-items:center;justify-content:center;padding:16px;';
                 win.innerHTML =
                     '<div onclick="event.stopPropagation()" style="background:#c0c0c0;border:2px solid;border-color:#ffffff #000000 #000000 #ffffff;box-shadow:4px 4px 0 rgba(0,0,0,0.45);padding:3px;max-width:92vw;max-height:90vh;display:flex;flex-direction:column;font-family:\'MS Sans Serif\',Tahoma,Arial,sans-serif;">' +
-                        '<div style="background:#000080;color:#ffffff;padding:3px 6px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;font-weight:bold;">' +
-                            '<span id="sparsh-w95-title">Picture Viewer</span>' +
-                            '<button type="button" id="sparsh-w95-close" aria-label="Close" style="background:#c0c0c0;color:#000000;border:2px solid;border-color:#ffffff #000000 #000000 #ffffff;width:18px;height:18px;line-height:12px;font-size:11px;font-weight:bold;padding:0;cursor:pointer;">✕</button>' +
-                        '</div>' +
-                        '<div style="margin-top:3px;border:2px inset #808080;background:#111111;padding:6px;display:flex;align-items:center;justify-content:center;overflow:auto;">' +
-                            '<img id="sparsh-w95-img" src="" alt="" style="max-width:86vw;max-height:74vh;object-fit:contain;display:block;">' +
-                        '</div>' +
-                        '<div id="sparsh-w95-cap" style="margin-top:3px;border:1px inset #808080;background:#c0c0c0;color:#111111;padding:3px 6px;font-size:11px;"></div>' +
+                    '<div style="background:#000080;color:#ffffff;padding:3px 6px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;font-weight:bold;">' +
+                    '<span id="sparsh-w95-title">Picture Viewer</span>' +
+                    '<button type="button" id="sparsh-w95-close" aria-label="Close" style="background:#c0c0c0;color:#000000;border:2px solid;border-color:#ffffff #000000 #000000 #ffffff;width:18px;height:18px;line-height:12px;font-size:11px;font-weight:bold;padding:0;cursor:pointer;">✕</button>' +
+                    '</div>' +
+                    '<div style="margin-top:3px;border:2px inset #808080;background:#111111;padding:6px;display:flex;align-items:center;justify-content:center;overflow:auto;">' +
+                    '<img id="sparsh-w95-img" src="" alt="" style="max-width:86vw;max-height:74vh;object-fit:contain;display:block;">' +
+                    '</div>' +
+                    '<div id="sparsh-w95-cap" style="margin-top:3px;border:1px inset #808080;background:#c0c0c0;color:#111111;padding:3px 6px;font-size:11px;"></div>' +
                     '</div>';
                 win.onclick = () => { win.style.display = 'none'; };
                 win.querySelector('#sparsh-w95-close').onclick = () => { win.style.display = 'none'; };
@@ -156,33 +424,36 @@
             return !Array.isArray(img.targetThemes) || !img.targetThemes.length || img.targetThemes.includes('all') || img.targetThemes.includes(theme);
         });
         if (!visible.length) return '';
+        const galleryId = 'sparsh_gal_' + (++_imageGallerySeq);
+        const galleryItems = visible.map(img => ({
+            src: resolveSrc(img.src),
+            caption: img.caption || img.alt || '',
+            alt: img.alt || img.caption || '',
+            objectPosition: img.objectPosition || 'center'
+        }));
+        _imageGalleries.set(galleryId, galleryItems);
+
         if (theme === 'win95') {
-            return `<div class="sparsh-item-gallery" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;width:100%;">${visible.map(img => {
-                const src = resolveSrc(img.src);
-                const cap = img.caption || img.alt || '';
-                const safeSrc = escapeHtml(src).replace(/'/g, '&#39;');
-                const safeCap = escapeHtml(cap).replace(/'/g, '&#39;');
+            return `<div class="sparsh-item-gallery" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;width:100%;">${galleryItems.map((img, idx) => {
+                const cap = img.caption;
                 return `<figure style="margin:0;width:100%;box-sizing:border-box;background:#c0c0c0;border:2px solid;border-color:#ffffff #808080 #808080 #ffffff;padding:4px;">
-                    <div style="border:2px inset #808080;background:#000000;overflow:hidden;cursor:zoom-in;" title="${escapeHtml(cap || 'Click to open full image in Picture Viewer')}" onclick="event.stopPropagation(); window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.openImageLightbox('${safeSrc}', '${safeCap}')">
-                        <img src="${escapeHtml(src)}" alt="${escapeHtml(img.alt || cap)}" style="width:100%;height:115px;display:block;object-fit:cover;object-position:${escapeHtml(img.objectPosition || 'center')};">
+                    <div style="border:2px inset #808080;background:#000000;overflow:hidden;cursor:zoom-in;" title="${escapeHtml(cap || 'Click to open full image in Picture Viewer')}" onclick="event.stopPropagation(); window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.openGalleryImage('${galleryId}', ${idx})">
+                        <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt)}" style="width:100%;height:115px;display:block;object-fit:cover;object-position:${escapeHtml(img.objectPosition || 'center')};">
                     </div>
                     <figcaption style="margin-top:3px;display:flex;justify-content:space-between;align-items:center;font-family:'MS Sans Serif',Tahoma,Arial,sans-serif;font-size:11px;color:#111111;padding:1px 3px;">
                         <span>${escapeHtml(cap || 'Attachment')}</span>
-                        <span style="color:#000080;text-decoration:underline;cursor:pointer;" onclick="event.stopPropagation(); window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.openImageLightbox('${safeSrc}', '${safeCap}')">[Open Full Image]</span>
+                        <span style="color:#000080;text-decoration:underline;cursor:pointer;" onclick="event.stopPropagation(); window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.openGalleryImage('${galleryId}', ${idx})">[Open Full Image]</span>
                     </figcaption>
                 </figure>`;
             }).join('')}</div>`;
         }
 
         const imgStyle = 'height:96px;width:auto;max-width:210px;object-fit:contain;border-radius:8px;border:1px solid rgba(148,163,184,0.45);padding:4px;cursor:zoom-in;background:rgba(4,8,16,0.65);';
-        return `<div class="sparsh-item-gallery" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;">${visible.map(img => {
-            const src = resolveSrc(img.src);
-            const cap = img.caption || img.alt || '';
-            const safeSrc = escapeHtml(src).replace(/'/g, '&#39;');
-            const safeCap = escapeHtml(cap).replace(/'/g, '&#39;');
+        return `<div class="sparsh-item-gallery" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;">${galleryItems.map((img, idx) => {
+            const cap = img.caption;
             return `<figure style="margin:0;display:inline-flex;flex-direction:column;gap:3px;max-width:220px;">
-                <img src="${escapeHtml(src)}" alt="${escapeHtml(img.alt || cap)}" title="${escapeHtml(cap || 'Click to zoom')}" onclick="event.stopPropagation(); window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.openImageLightbox('${safeSrc}', '${safeCap}')" style="${imgStyle}">
-                ${img.caption ? `<figcaption style="font-size:10.5px;opacity:0.78;line-height:1.25;">${escapeHtml(img.caption)}</figcaption>` : ''}
+                <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt)}" title="${escapeHtml(cap || 'Click to zoom')}" onclick="event.stopPropagation(); window.SPARSH_HYDRATOR && window.SPARSH_HYDRATOR.openGalleryImage('${galleryId}', ${idx})" style="${imgStyle}">
+                ${cap ? `<figcaption style="font-size:10.5px;opacity:0.78;line-height:1.25;">${escapeHtml(cap)}</figcaption>` : ''}
             </figure>`;
         }).join('')}</div>`;
     }
@@ -250,6 +521,8 @@
         escapeHtml,
         renderRichMarkdown,
         getProjectLinks,
+        getThemeImageSkin,
+        openGalleryImage,
         openImageLightbox,
         renderItemImagesHtml
     };
@@ -303,7 +576,7 @@
         if (!activeThemes.includes(theme)) {
             console.log(`[Hydrator] Theme '${theme}' is excluded from dynamic sync in Studio. Preserving static snapshot.`);
             document.documentElement.setAttribute('data-sync-status', 'excluded');
-            
+
             const badge = document.getElementById('sync-indicator-badge');
             if (badge) {
                 badge.style.display = 'inline-block';
