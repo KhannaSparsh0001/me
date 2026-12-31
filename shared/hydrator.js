@@ -355,59 +355,242 @@
         }
     }
 
+    const _lightboxState = {
+        items: [],
+        index: 0,
+        zoomActual: false,
+        mode: 'themed'
+    };
+    let _lightboxKeyBound = false;
+
+    function getActiveLightboxOverlay() {
+        const w95 = document.getElementById('sparsh-win95-viewer');
+        if (w95 && w95.style.display === 'flex') return w95;
+        const lb = document.getElementById('sparsh-hydrator-lightbox');
+        if (lb && lb.style.display === 'flex') return lb;
+        return null;
+    }
+
+    function applyLightboxZoom(imgEl, matEl, zoomBtn, isActual) {
+        if (!imgEl || !matEl) return;
+        if (isActual) {
+            imgEl.style.maxWidth = 'none';
+            imgEl.style.maxHeight = 'none';
+            imgEl.style.width = 'auto';
+            imgEl.style.height = 'auto';
+            matEl.style.alignItems = 'flex-start';
+            matEl.style.justifyContent = 'flex-start';
+            if (zoomBtn) zoomBtn.textContent = 'Fit';
+        } else {
+            imgEl.style.maxWidth = '84vw';
+            imgEl.style.maxHeight = '72vh';
+            imgEl.style.width = '';
+            imgEl.style.height = '';
+            matEl.style.alignItems = 'center';
+            matEl.style.justifyContent = 'center';
+            if (zoomBtn) zoomBtn.textContent = '1:1';
+        }
+    }
+
+    function renderActiveLightboxItem() {
+        const items = _lightboxState.items;
+        if (!items.length) return;
+        const cur = items[_lightboxState.index] || items[0];
+        const multi = items.length > 1;
+        const counterText = `${_lightboxState.index + 1} / ${items.length}`;
+
+        if (_lightboxState.mode === 'win95') {
+            document.getElementById('sparsh-w95-title').textContent = cur.caption ? `Picture Viewer — ${cur.caption}` : 'Picture Viewer';
+            const imgEl = document.getElementById('sparsh-w95-img');
+            const matEl = document.getElementById('sparsh-w95-mat');
+            const zoomBtn = document.getElementById('sparsh-w95-zoom');
+            imgEl.src = cur.src;
+            imgEl.alt = cur.alt || cur.caption || '';
+            applyLightboxZoom(imgEl, matEl, zoomBtn, _lightboxState.zoomActual);
+            document.getElementById('sparsh-w95-cap').textContent = cur.caption ? `${cur.caption} (Esc or ✕ to close)` : 'Full Image View (Esc or ✕ to close)';
+            const navEl = document.getElementById('sparsh-w95-nav');
+            const countEl = document.getElementById('sparsh-w95-count');
+            if (navEl) navEl.style.display = multi ? 'inline-flex' : 'none';
+            if (countEl) countEl.textContent = counterText;
+            return;
+        }
+
+        const skin = getThemeImageSkin();
+        document.getElementById('sparsh-lb-title').textContent = `${skin.titlePrefix} ${cur.caption || 'Asset'}`.trim();
+        const imgEl = document.getElementById('sparsh-hydrator-lb-img');
+        const matEl = document.getElementById('sparsh-lb-mat');
+        const zoomBtn = document.getElementById('sparsh-lb-zoom');
+        imgEl.src = cur.src;
+        imgEl.alt = cur.alt || cur.caption || '';
+        applyLightboxZoom(imgEl, matEl, zoomBtn, _lightboxState.zoomActual);
+
+        const capEl = document.getElementById('sparsh-hydrator-lb-cap');
+        if (capEl) {
+            capEl.textContent = cur.caption || 'Full Image View';
+        }
+        const navEl = document.getElementById('sparsh-lb-nav');
+        const countEl = document.getElementById('sparsh-lb-count');
+        if (navEl) navEl.style.display = multi ? 'inline-flex' : 'none';
+        if (countEl) countEl.textContent = counterText;
+    }
+
+    function stepLightbox(delta) {
+        if (_lightboxState.items.length <= 1) return;
+        const len = _lightboxState.items.length;
+        _lightboxState.index = (_lightboxState.index + delta + len) % len;
+        _lightboxState.zoomActual = false;
+        renderActiveLightboxItem();
+    }
+
+    function toggleLightboxZoom() {
+        _lightboxState.zoomActual = !_lightboxState.zoomActual;
+        renderActiveLightboxItem();
+    }
+
+    function ensureLightboxKeyListener() {
+        if (_lightboxKeyBound || typeof document === 'undefined') return;
+        _lightboxKeyBound = true;
+        document.addEventListener('keydown', (e) => {
+            const active = getActiveLightboxOverlay();
+            if (!active) return;
+            if (e.key === 'Escape') {
+                active.style.display = 'none';
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                stepLightbox(-1);
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                stepLightbox(1);
+            }
+        });
+    }
+
     function openImageLightbox(src, caption, galleryItems, startIndex) {
         if (!src || typeof document === 'undefined') return;
+        ensureLightboxKeyListener();
+
+        const items = (Array.isArray(galleryItems) && galleryItems.length)
+            ? galleryItems
+            : [{ src, caption: caption || '', alt: caption || '' }];
+        const idx = Math.max(0, Math.min(items.length - 1, Number(startIndex) || 0));
+
+        _lightboxState.items = items;
+        _lightboxState.index = idx;
+        _lightboxState.zoomActual = false;
+
         if (detectTheme() === 'win95') {
+            _lightboxState.mode = 'win95';
             let win = document.getElementById('sparsh-win95-viewer');
             if (!win) {
                 win = document.createElement('div');
                 win.id = 'sparsh-win95-viewer';
                 win.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.48);display:none;align-items:center;justify-content:center;padding:16px;';
+                const w95BtnStyle = 'background:#c0c0c0;color:#000000;border:2px solid;border-color:#ffffff #000000 #000000 #ffffff;font-family:\'MS Sans Serif\',Tahoma,Arial,sans-serif;font-size:11px;font-weight:bold;padding:1px 6px;cursor:pointer;';
                 win.innerHTML =
                     '<div onclick="event.stopPropagation()" style="background:#c0c0c0;border:2px solid;border-color:#ffffff #000000 #000000 #ffffff;box-shadow:4px 4px 0 rgba(0,0,0,0.45);padding:3px;max-width:92vw;max-height:90vh;display:flex;flex-direction:column;font-family:\'MS Sans Serif\',Tahoma,Arial,sans-serif;">' +
                     '<div style="background:#000080;color:#ffffff;padding:3px 6px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;font-weight:bold;">' +
-                    '<span id="sparsh-w95-title">Picture Viewer</span>' +
-                    '<button type="button" id="sparsh-w95-close" aria-label="Close" style="background:#c0c0c0;color:#000000;border:2px solid;border-color:#ffffff #000000 #000000 #ffffff;width:18px;height:18px;line-height:12px;font-size:11px;font-weight:bold;padding:0;cursor:pointer;">✕</button>' +
+                    '<span id="sparsh-w95-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Picture Viewer</span>' +
+                    '<div style="display:flex;align-items:center;gap:4px;">' +
+                    '<button type="button" id="sparsh-w95-zoom" title="Toggle Fit / 1:1" style="' + w95BtnStyle + '">1:1</button>' +
+                    '<button type="button" id="sparsh-w95-close" aria-label="Close" style="' + w95BtnStyle + 'width:18px;height:18px;line-height:12px;padding:0;">✕</button>' +
                     '</div>' +
-                    '<div style="margin-top:3px;border:2px inset #808080;background:#111111;padding:6px;display:flex;align-items:center;justify-content:center;overflow:auto;">' +
-                    '<img id="sparsh-w95-img" src="" alt="" style="max-width:86vw;max-height:74vh;object-fit:contain;display:block;">' +
                     '</div>' +
-                    '<div id="sparsh-w95-cap" style="margin-top:3px;border:1px inset #808080;background:#c0c0c0;color:#111111;padding:3px 6px;font-size:11px;"></div>' +
+                    '<div id="sparsh-w95-mat" style="margin-top:3px;border:2px inset #808080;background:#111111;padding:6px;display:flex;align-items:center;justify-content:center;overflow:auto;max-width:88vw;max-height:74vh;">' +
+                    '<img id="sparsh-w95-img" src="" alt="" style="max-width:84vw;max-height:72vh;object-fit:contain;display:block;">' +
+                    '</div>' +
+                    '<div style="margin-top:3px;border:1px inset #808080;background:#c0c0c0;color:#111111;padding:3px 6px;font-size:11px;display:flex;align-items:center;justify-content:space-between;gap:10px;">' +
+                    '<span id="sparsh-w95-cap" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>' +
+                    '<span id="sparsh-w95-nav" style="display:none;align-items:center;gap:4px;flex-shrink:0;">' +
+                    '<button type="button" id="sparsh-w95-prev" style="' + w95BtnStyle + '">&lt; Prev</button>' +
+                    '<span id="sparsh-w95-count" style="font-size:11px;min-width:34px;text-align:center;"></span>' +
+                    '<button type="button" id="sparsh-w95-next" style="' + w95BtnStyle + '">Next &gt;</button>' +
+                    '</span>' +
+                    '</div>' +
                     '</div>';
                 win.onclick = () => { win.style.display = 'none'; };
                 win.querySelector('#sparsh-w95-close').onclick = () => { win.style.display = 'none'; };
-                document.addEventListener('keydown', (e) => {
-                    if (e.key === 'Escape' && win.style.display === 'flex') win.style.display = 'none';
-                });
+                win.querySelector('#sparsh-w95-zoom').onclick = () => toggleLightboxZoom();
+                win.querySelector('#sparsh-w95-prev').onclick = () => stepLightbox(-1);
+                win.querySelector('#sparsh-w95-next').onclick = () => stepLightbox(1);
                 document.body.appendChild(win);
             }
-            document.getElementById('sparsh-w95-title').textContent = caption ? `Picture Viewer — ${caption}` : 'Picture Viewer';
-            const imgEl = document.getElementById('sparsh-w95-img');
-            imgEl.src = src;
-            imgEl.alt = caption || '';
-            document.getElementById('sparsh-w95-cap').textContent = caption ? `${caption} (Press Esc or ✕ to close)` : 'Full Image View (Press Esc or ✕ to close)';
+            renderActiveLightboxItem();
             win.style.display = 'flex';
             return;
         }
 
+        _lightboxState.mode = 'themed';
+        const skin = getThemeImageSkin();
         let lb = document.getElementById('sparsh-hydrator-lightbox');
         if (!lb) {
             lb = document.createElement('div');
             lb.id = 'sparsh-hydrator-lightbox';
-            lb.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(4,7,14,0.88);backdrop-filter:blur(6px);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;cursor:pointer;';
-            lb.innerHTML = '<button type="button" aria-label="Close preview" style="position:absolute;top:16px;right:18px;background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.25);border-radius:8px;padding:6px 10px;font-size:14px;cursor:pointer;">✕</button>' +
-                '<img id="sparsh-hydrator-lb-img" src="" alt="" style="max-width:92vw;max-height:78vh;border-radius:10px;border:1px solid rgba(255,255,255,0.22);box-shadow:0 20px 60px rgba(0,0,0,0.75);object-fit:contain;">' +
-                '<div id="sparsh-hydrator-lb-cap" style="margin-top:10px;color:#e2e8f0;font-size:12.5px;text-align:center;max-width:720px;"></div>';
+            lb.style.cssText = 'position:fixed;inset:0;z-index:99999;backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:18px;cursor:pointer;';
+            lb.innerHTML =
+                '<div id="sparsh-lb-frame" onclick="event.stopPropagation()" style="max-width:92vw;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;cursor:default;box-shadow:0 24px 64px rgba(0,0,0,0.72);">' +
+                '<div id="sparsh-lb-header" style="padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;font-weight:600;">' +
+                '<span id="sparsh-lb-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>' +
+                '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">' +
+                '<button type="button" id="sparsh-lb-zoom" title="Toggle Fit / 1:1" style="cursor:pointer;padding:3px 8px;font-size:11px;font-weight:600;">1:1</button>' +
+                '<button type="button" id="sparsh-lb-close" aria-label="Close preview" style="cursor:pointer;padding:3px 9px;font-size:11px;font-weight:600;">✕</button>' +
+                '</div>' +
+                '</div>' +
+                '<div id="sparsh-lb-mat" style="padding:10px;display:flex;align-items:center;justify-content:center;overflow:auto;max-width:88vw;max-height:74vh;">' +
+                '<img id="sparsh-hydrator-lb-img" src="" alt="" style="max-width:84vw;max-height:72vh;object-fit:contain;display:block;">' +
+                '</div>' +
+                '<div id="sparsh-lb-footer" style="padding:7px 12px;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;">' +
+                '<span id="sparsh-hydrator-lb-cap" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>' +
+                '<span id="sparsh-lb-nav" style="display:none;align-items:center;gap:6px;flex-shrink:0;">' +
+                '<button type="button" id="sparsh-lb-prev" style="cursor:pointer;padding:2px 8px;font-size:11px;font-weight:600;">← Prev</button>' +
+                '<span id="sparsh-lb-count" style="font-size:11px;min-width:36px;text-align:center;"></span>' +
+                '<button type="button" id="sparsh-lb-next" style="cursor:pointer;padding:2px 8px;font-size:11px;font-weight:600;">Next →</button>' +
+                '</span>' +
+                '</div>' +
+                '</div>';
             lb.onclick = () => { lb.style.display = 'none'; };
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && lb.style.display === 'flex') lb.style.display = 'none';
-            });
+            lb.querySelector('#sparsh-lb-close').onclick = () => { lb.style.display = 'none'; };
+            lb.querySelector('#sparsh-lb-zoom').onclick = () => toggleLightboxZoom();
+            lb.querySelector('#sparsh-lb-prev').onclick = () => stepLightbox(-1);
+            lb.querySelector('#sparsh-lb-next').onclick = () => stepLightbox(1);
             document.body.appendChild(lb);
         }
-        const imgEl = document.getElementById('sparsh-hydrator-lb-img');
-        const capEl = document.getElementById('sparsh-hydrator-lb-cap');
-        if (imgEl) { imgEl.src = src; imgEl.alt = caption || ''; }
-        if (capEl) { capEl.textContent = caption || ''; capEl.style.display = caption ? 'block' : 'none'; }
+
+        lb.style.background = skin.backdrop;
+        const frame = document.getElementById('sparsh-lb-frame');
+        frame.style.background = skin.surface;
+        frame.style.border = skin.border;
+        frame.style.borderRadius = skin.radius;
+        frame.style.fontFamily = skin.fontFamily;
+        frame.style.color = skin.text;
+
+        const header = document.getElementById('sparsh-lb-header');
+        header.style.background = skin.headerBg;
+        header.style.color = skin.headerColor;
+        header.style.borderBottom = skin.border;
+
+        const mat = document.getElementById('sparsh-lb-mat');
+        mat.style.background = skin.matBg;
+
+        const footer = document.getElementById('sparsh-lb-footer');
+        footer.style.background = skin.surface;
+        footer.style.color = skin.muted;
+        footer.style.borderTop = skin.border;
+
+        const closeBtn = document.getElementById('sparsh-lb-close');
+        closeBtn.textContent = skin.closeLabel;
+
+        const btnIds = ['sparsh-lb-zoom', 'sparsh-lb-close', 'sparsh-lb-prev', 'sparsh-lb-next'];
+        btnIds.forEach(id => {
+            const b = document.getElementById(id);
+            if (!b) return;
+            b.style.background = 'transparent';
+            b.style.color = skin.headerColor;
+            b.style.border = skin.border;
+            b.style.borderRadius = skin.radius;
+            b.style.fontFamily = skin.fontFamily;
+        });
+
+        renderActiveLightboxItem();
         lb.style.display = 'flex';
     }
 
