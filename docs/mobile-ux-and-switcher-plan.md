@@ -54,3 +54,22 @@ While `win95` provides a strong mobile and overall experience (single-focus wind
 3. **Phase 3 — Mobile Overhaul for Neural:** Add `< 768px` ambient-canvas + structured card layout and bottom-sheet node inspector.
 4. **Phase 4 — Space & Fintech Polish + Global Mobile Scroll:** Add sticky quick-jump bars, `< 640px` padding/chrome cleanup, and single-axis mobile scroll behavior in `shared/hydrator.js`.
 5. **Phase 5 — Cross-Viewport Verification & Docs:** Run `scripts/verify-themes.js` and test mobile (`375px`) + desktop (`1440px`) viewports across all updated themes.
+
+---
+
+## Integrating `simple-sandbox` (`khannasparsh0001/simple-sandbox`) on Vercel Hobby Tier
+
+### Stack & Compatibility
+- **Architecture:** 100% static client-side app (HTML, CSS, vanilla ES modules, Canvas 2D, and optional module Web Worker `src/core/sim.worker.js`). No React/Vue build step, no Node server, no Docker/PTY/WebSocket backend.
+- **Vercel Hobby Tier Impact:** Zero backend/serverless impact (does not use the 12 Serverless Function quota or execution timeouts), and compatible with `vercel.json`'s global `COOP: unsafe-none` / `COEP: unsafe-none` / `CORP: cross-origin` headers.
+
+### Recommended Integration (`apps/simple-sandbox/`)
+1. **Static Placement:** Copy `index.html`, `src/` (including `src/core/sim.worker.js`), and assets into `apps/simple-sandbox/` (excluding dev `tests/` via `.vercelignore` if desired).
+2. **Relative Path Audit:** Ensure all module imports and worker URLs inside `apps/simple-sandbox/` use relative paths (`./src/main.js`, `new URL('./sim.worker.js', import.meta.url)` or `./src/core/sim.worker.js`) rather than root-absolute `/src/...` paths.
+3. **Portfolio Launcher:**
+   - **Win95 (`index.html`):** Add a Desktop icon & Start Menu entry (`Simple Sandbox`) opening an `<iframe>` window to `apps/simple-sandbox/index.html`, with a **`[↗ Fullscreen]`** button in the titlebar so users can pop it into a dedicated tab for `#hash` URL sharing, `localStorage` stamps, and mobile touch play.
+   - **Other Themes / `data/profile.json`:** Link `apps/simple-sandbox/index.html` as a Live Demo URL on project cards.
+4. **Alternative (Separate Repo Deploy):** Deploy `khannasparsh0001/simple-sandbox` as its own free Vercel Hobby static project and embed/rewrite via `vercel.json`, though same-origin `apps/simple-sandbox/` is simpler and avoids cross-origin `localStorage`/hash quirks.
+
+### Additional Phase
+6. **Phase 6 — Integrate `simple-sandbox`:** Copy runtime files into `apps/simple-sandbox/`, verify relative ES module & Web Worker paths, wire the Win95 Desktop/Start Menu launcher (+ fullscreen pop-out), and verify on Vercel Hobby static preview.
